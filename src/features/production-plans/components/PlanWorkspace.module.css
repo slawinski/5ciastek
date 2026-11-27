@@ -1,0 +1,21 @@
+.workspace { display: grid; gap: 1.5rem; min-width: 0; }
+.workspace p, .workspace li, .workspace a { overflow-wrap: anywhere; }
+.workspace h3 { font-family: var(--font-mono); margin: 0 0 1rem; }
+.workspace select { font: inherit; color: var(--color-black); background: var(--color-white); padding: .75rem; border: var(--border-width) solid var(--color-black); width: 100%; min-width: 0; min-height: 48px; }
+.workspace input { min-width: 0; width: 100%; box-sizing: border-box; }
+.workspace button { min-height: 48px; white-space: normal; }
+.workspace :focus-visible { outline: var(--border-width) solid var(--color-black); outline-offset: 4px; }
+.workspace [aria-invalid="true"] { border-style: dashed; }
+.workspace a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; padding-block: .5rem; }
+.links { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.links select { width: auto; }
+.editor, .approved, .error { padding: 1rem; border: var(--border-width) solid var(--color-black); background: var(--color-white); }
+.approved { background: var(--color-yellow); box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-black); }
+.error { background: var(--color-pink); }
+.notice { font-weight: 700; }
+.item { border: 0; border-top: var(--border-width) solid var(--color-black); margin: 1.5rem 0; padding: 1rem 0; min-width: 0; }
+.item legend { font-family: var(--font-mono); font-weight: 700; padding-inline-end: .75rem; }
+.fields { display: grid; gap: 1rem; margin-top: 1rem; }
+.weighing { list-style: none; padding: 0; }
+.weighing li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding-block: .5rem; border-bottom: 1px solid var(--color-black); }
+@media (--laptop) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .editor, .approved, .error { padding: 1.5rem; } }

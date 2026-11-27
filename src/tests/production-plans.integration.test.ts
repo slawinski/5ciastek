@@ -1,0 +1,95 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { getPayload } from 'payload';
+import { createClient } from '@libsql/client';
+import { savePlan, approvePlan, readPlan, listPlans } from '@/features/production-plans/service';
+import { planItem } from './fixtures/production-plans';
+
+test('PLN immutable history, atomic approval, source access and durable recovery', async () => {
+  const directory = await mkdtemp(join(tmpdir(), '5ciastek-plans-test-'));
+  process.env.PAYLOAD_SECRET = randomBytes(32).toString('hex'); process.env.DATABASE_URI = `file:${join(directory, 'plans.db')}`;
+  const migration = spawnSync(process.execPath, ['scripts/migrate.mjs'], { env: { ...process.env, CONFIRM_DATABASE_URI: process.env.DATABASE_URI }, encoding: 'utf8' });
+  assert.equal(migration.status, 0, migration.stdout + migration.stderr);
+  const payload = await getPayload({ config: (await import('@/payload.config')).default });
+  const independent = createClient({ url: process.env.DATABASE_URI });
+  try {
+    const admin = await payload.create({ collection: 'users', data: { email: 'admin@example.invalid', password: randomBytes(24).toString('hex'), role: 'administrator' } });
+    const baker = await payload.create({ collection: 'users', data: { email: 'baker@example.invalid', password: randomBytes(24).toString('hex'), role: 'baker' } });
+    const other = await payload.create({ collection: 'users', data: { email: 'other@example.invalid', password: randomBytes(24).toString('hex'), role: 'baker' } });
+    const editor = await payload.create({ collection: 'users', data: { email: 'editor@example.invalid', password: randomBytes(24).toString('hex'), role: 'editor' } });
+    const flour = await payload.create({ collection: 'ingredients', user: admin, overrideAccess: false, data: { name: 'Mąka', kind: 'flour', flourType: 'pszenna' } });
+    const recipe = await payload.create({ collection: 'recipes', user: admin, overrideAccess: false, data: { name: 'Chleb', audience: 'bakers', yield: 10, standalone: true, description: 'Syntetyczna receptura', process: [{ instruction: 'Wypiek' }], ingredients: [{ ingredient: flour.id, mass: '500' }], publishNow: true } });
+    const publication = (await payload.find({ collection: 'publications', user: baker, overrideAccess: false })).docs[0];
+    const command = { planKey: 'p', expectedVersion: 0, requestKey: randomUUID(), items: [planItem(publication.id)] };
+    const first = await savePlan(payload, baker, command);
+    assert.equal(first.version, 1); assert.equal(first.body.items[0].scaled.totalGrams, '1000.000');
+    assert.equal((await independent.execute('SELECT count(*) n FROM plan_revisions')).rows[0].n, 1);
+    assert.equal((await savePlan(payload, baker, command)).id, first.id);
+    await assert.rejects(savePlan(payload, baker, { ...command, items: [{ ...command.items[0], quantity: 30 }] }), /ponowienia/);
+    const approvalCommand = { planKey: 'p', revisionId: first.id, expectedApprovalId: null, requestKey: randomUUID() };
+    const approved = await approvePlan(payload, admin, approvalCommand);
+    const second = await savePlan(payload, baker, { ...command, expectedVersion: 1, requestKey: randomUUID(), items: [{ ...command.items[0], quantity: 30 }] });
+    assert.equal((await readPlan(payload, baker, 'p')).current?.revisionId, first.id);
+    await assert.rejects(approvePlan(payload, admin, { ...approvalCommand, revisionId: second.id, requestKey: randomUUID() }), /zmieniony/);
+    const nextApproval = { ...approvalCommand, revisionId: second.id, expectedApprovalId: approved.id, requestKey: randomUUID() };
+    // Real busy COMMIT, not a mocked database method: a second connection holds a shared read lock.
+    const reader = createClient({ url: process.env.DATABASE_URI });
+    await reader.execute('BEGIN'); await reader.execute('SELECT id FROM plan_approvals');
+    try { await assert.rejects(approvePlan(payload, admin, nextApproval), /potwierdzono/); }
+    finally { await reader.execute('ROLLBACK'); reader.close(); }
+    assert.equal((await independent.execute('SELECT count(*) n FROM plan_approvals')).rows[0].n, 1);
+    assert.equal((await readPlan(payload, baker, 'p')).current?.id, approved.id);
+    const hooks = payload.collections['plan-approvals'].config.hooks!.afterChange ??= [];
+    hooks.push(() => { throw new Error('Injected after append'); });
+    await assert.rejects(approvePlan(payload, admin, nextApproval)); hooks.pop();
+    assert.equal((await independent.execute('SELECT count(*) n FROM plan_approvals')).rows[0].n, 1);
+    const recovered = await approvePlan(payload, admin, nextApproval);
+    assert.equal((await approvePlan(payload, admin, nextApproval)).id, recovered.id);
+    assert.equal((await approvePlan(payload, admin, { ...nextApproval, requestKey: randomUUID() })).id, recovered.id);
+    assert.equal((await approvePlan(payload, admin, approvalCommand)).id, approved.id);
+    assert.equal((await readPlan(payload, baker, 'p')).current?.id, recovered.id);
+    assert.deepEqual((await readPlan(payload, baker, 'p')).revisions.find(row => row.id === first.id)?.body, first.body);
+    await payload.update({ collection: 'recipes', id: recipe.id, user: admin, overrideAccess: false, data: { name: 'Chleb v2', publishNow: true } });
+    assert.deepEqual((await readPlan(payload, baker, 'p')).revisions.find(row => row.id === first.id)?.body, first.body);
+    for (const actor of [null, editor, other]) {
+      await assert.rejects(savePlan(payload, actor, { ...command, expectedVersion: 2, requestKey: randomUUID() }));
+      await assert.rejects(approvePlan(payload, actor, nextApproval));
+      await assert.rejects(readPlan(payload, actor, 'p'));
+    }
+    await assert.rejects(approvePlan(payload, baker, nextApproval));
+    for (const collection of ['plan-revisions', 'plan-approvals'] as const) {
+      const id = collection === 'plan-revisions' ? first.id : approved.id;
+      await assert.rejects(payload.create({ collection, user: admin, overrideAccess: false, context: { planAppend: true }, data: {}, draft: true }));
+      await assert.rejects(payload.update({ collection, id, user: admin, overrideAccess: false, data: { planKey: 'forged' } }));
+      await assert.rejects(payload.delete({ collection, id, user: admin, overrideAccess: false }));
+      assert.equal((await payload.find({ collection, user: other, overrideAccess: false, depth: 3 })).totalDocs, 0);
+    }
+    await assert.rejects(payload.delete({ collection: 'users', id: baker.id, user: admin, overrideAccess: false }));
+    await assert.rejects(savePlan(payload, baker, { ...command, expectedVersion: 2, requestKey: randomUUID(), items: [planItem(999999)] }));
+    const racing = await Promise.allSettled([1, 2].map(() => savePlan(payload, baker, { ...command, expectedVersion: 2, requestKey: randomUUID() })));
+    assert.equal(racing.filter(row => row.status === 'fulfilled').length, 1);
+    const third = (await readPlan(payload, baker, 'p')).revisions[0];
+    const competing = await Promise.allSettled([1, 2].map(() => approvePlan(payload, admin, { ...nextApproval, expectedApprovalId: recovered.id, revisionId: third.id, requestKey: randomUUID() })));
+    assert.ok(competing.some(row => row.status === 'fulfilled'));
+    assert.equal((await independent.execute('SELECT count(*) n FROM plan_approvals')).rows[0].n, 3);
+    const writer = createClient({ url: process.env.DATABASE_URI }); await writer.execute('BEGIN IMMEDIATE');
+    try { await assert.rejects(savePlan(payload, baker, { ...command, expectedVersion: 3, requestKey: randomUUID() }), /zajęty/); }
+    finally { await writer.execute('ROLLBACK'); writer.close(); }
+    const before = (await independent.execute('SELECT count(*) n FROM plan_revisions')).rows;
+    await listPlans(payload, baker); await readPlan(payload, baker, 'p'); await readPlan(payload, baker, 'p');
+    assert.deepEqual((await independent.execute('SELECT count(*) n FROM plan_revisions')).rows, before);
+    // A stored private publication must not leak after an author loses editorial access.
+    const privateRecipe = await payload.create({ collection: 'recipes', user: admin, overrideAccess: false, data: { name: 'Prywatny', audience: 'editors', yield: 1, standalone: true, description: 'Tajne', process: [{ instruction: 'Etap' }], ingredients: [{ ingredient: flour.id, mass: '1' }], publishNow: true } });
+    const privatePub = (await payload.find({ collection: 'publications', user: admin, overrideAccess: false, where: { recipe: { equals: privateRecipe.id } } })).docs[0];
+    const privatePlan = await savePlan(payload, admin, { ...command, planKey: 'private', requestKey: randomUUID(), items: [planItem(privatePub.id)] });
+    const downgraded = await payload.update({ collection: 'users', id: admin.id, data: { role: 'baker' } });
+    await assert.rejects(readPlan(payload, downgraded, 'private'));
+    await assert.rejects(payload.findByID({ collection: 'plan-revisions', id: privatePlan.id, user: downgraded, overrideAccess: false, depth: 3 }));
+    assert.equal((await payload.find({ collection: 'plan-revisions', user: downgraded, overrideAccess: false, depth: 3 })).totalDocs, 0);
+  } finally { independent.close(); await payload.destroy(); await rm(directory, { recursive: true, force: true }); }
+});

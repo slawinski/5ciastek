@@ -58,3 +58,31 @@ it('ignores a late plan A load after navigation to B', async () => {
   resolveA(loaded({ ...initial, revisions: [revision(99, 99)] }));
   await waitFor(() => expect((screen.getByLabelText('Liczba sztuk — pozycja 1') as HTMLInputElement).value).toBe('20'));
 });
+it('retains the current approval after a failed approval and retries the exact command', async () => {
+  actions.approve.mockResolvedValue({ ok: false, category: 'persistence', message: 'Nie potwierdzono zatwierdzenia.', fields: [] });
+  render(<PlanWorkspace planKey="p" />); await screen.findByLabelText('Liczba sztuk — pozycja 1');
+  fireEvent.click(screen.getByRole('button', { name: 'Zatwierdź zapisaną wersję v1' }));
+  await screen.findByText('Nie potwierdzono zatwierdzenia.');
+  expect(screen.getByTestId('current-approval').textContent).toContain('20 szt.');
+  fireEvent.click(screen.getByRole('button', { name: 'Zatwierdź zapisaną wersję v1' }));
+  await waitFor(() => expect(actions.approve).toHaveBeenCalledTimes(2));
+  expect(actions.approve.mock.calls[1][0]).toEqual(actions.approve.mock.calls[0][0]);
+});
+it('ignores an in-flight save result after navigating to another plan', async () => {
+  let complete!: (value: { ok: true; revision: ReturnType<typeof revision>; plan: PlanRead }) => void;
+  actions.save.mockImplementation(() => new Promise(resolve => { complete = resolve; }));
+  const view = render(<PlanWorkspace planKey="A" />); await screen.findByLabelText('Liczba sztuk — pozycja 1');
+  fireEvent.change(screen.getByLabelText('Liczba sztuk — pozycja 1'), { target: { value: '30' } });
+  fireEvent.click(screen.getByText('Zapisz nową wersję szkicu'));
+  view.rerender(<PlanWorkspace planKey="B" />); await screen.findByLabelText('Liczba sztuk — pozycja 1');
+  complete({ ok: true, revision: revision(2, 30), plan: { ...initial, revisions: [revision(2, 30), first] } });
+  await waitFor(() => expect((screen.getByLabelText('Liczba sztuk — pozycja 1') as HTMLInputElement).value).toBe('20'));
+  expect(screen.queryByText(/Zapisano szkic v2/)).toBeNull();
+});
+it('switches weighing units without changing input quantities or invoking a write', async () => {
+  render(<PlanWorkspace planKey="p" />); await screen.findByLabelText('Liczba sztuk — pozycja 1');
+  fireEvent.change(screen.getByLabelText('Jednostka masy'), { target: { value: 'kg' } });
+  expect(screen.getByText('20 szt. · 1,7 kg ciasta')).toBeTruthy();
+  expect((screen.getByLabelText('Liczba sztuk — pozycja 1') as HTMLInputElement).value).toBe('20');
+  expect(actions.save).not.toHaveBeenCalled(); expect(actions.approve).not.toHaveBeenCalled();
+});

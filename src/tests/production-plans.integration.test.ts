@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { copyFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -9,6 +9,13 @@ import { getPayload } from 'payload';
 import { createClient } from '@libsql/client';
 import { savePlan, approvePlan, readPlan, listPlans } from '@/features/production-plans/service';
 import { planItem } from './fixtures/production-plans';
+import { saveScenario } from '@/features/investment-scenarios/service';
+import { prepareComparisonRun, saveComparison } from '@/features/investment-scenarios/comparison-service';
+import { scenarioFixture } from './fixtures/investment-scenarios';
+import { upgradeScenario } from '@/features/investment-scenarios/upgrade';
+import { up as plansUp, down as plansDown } from '@/migrations/20261127_160015_production_plans';
+import { createLocalReq } from 'payload';
+import { drizzle } from 'drizzle-orm/libsql';
 
 test('PLN immutable history, atomic approval, source access and durable recovery', async () => {
   const directory = await mkdtemp(join(tmpdir(), '5ciastek-plans-test-'));
@@ -83,6 +90,74 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     const before = (await independent.execute('SELECT count(*) n FROM plan_revisions')).rows;
     await listPlans(payload, baker); await readPlan(payload, baker, 'p'); await readPlan(payload, baker, 'p');
     assert.deepEqual((await independent.execute('SELECT count(*) n FROM plan_revisions')).rows, before);
+    // Competing different targets on one approval base: the stale target cannot win.
+    const currentThird = (await readPlan(payload, admin, 'p')).current!;
+    const fourth = await savePlan(payload, baker, { ...command, expectedVersion: 3, requestKey: randomUUID(), items: [{ ...command.items[0], quantity: 40 }] });
+    const fifth = await savePlan(payload, baker, { ...command, expectedVersion: 4, requestKey: randomUUID(), items: [{ ...command.items[0], quantity: 50 }] });
+    const contenders = await Promise.allSettled([fifth, fourth].map(target => approvePlan(payload, admin, { planKey: 'p', revisionId: target.id, expectedApprovalId: currentThird.id, requestKey: randomUUID() })));
+    assert.equal(contenders.filter(result => result.status === 'fulfilled').length, 1, contenders.map(result => result.status === 'rejected' ? String(result.reason) : 'committed').join('; '));
+    assert.equal((await readPlan(payload, admin, 'p')).current?.revisionId, fifth.id);
+    const readHooks = payload.collections['plan-revisions'].config.hooks!.afterRead ??= [];
+    let observedRead = false;
+    readHooks.push(async ({ doc }) => {
+      if (!observedRead) {
+        observedRead = true;
+        // A projection cannot interleave a newly saved/approved head between
+        // its revision and receipt queries and return a mixed recipient view.
+        await assert.rejects(savePlan(payload, baker, { ...command, expectedVersion: 5, requestKey: randomUUID() }), /zajęty/);
+      }
+      return doc;
+    });
+    try { assert.equal((await readPlan(payload, admin, 'p')).current?.revisionId, fifth.id); assert.equal(observedRead, true); }
+    finally { readHooks.pop(); }
+    const corrupt = String((await independent.execute({ sql: 'SELECT snapshot FROM publications WHERE id=?', args: [publication.id] })).rows[0].snapshot);
+    await independent.execute({ sql: 'UPDATE publications SET snapshot=? WHERE id=?', args: ['{}', publication.id] });
+    await assert.rejects(savePlan(payload, baker, { ...command, expectedVersion: 5, requestKey: randomUUID() }));
+    await independent.execute({ sql: 'UPDATE publications SET snapshot=? WHERE id=?', args: [corrupt, publication.id] });
+    const sourceHooks = payload.collections.publications.config.hooks!.beforeRead ??= [];
+    sourceHooks.push(() => { throw new Error('Injected source read failure'); });
+    await assert.rejects(savePlan(payload, baker, { ...command, expectedVersion: 5, requestKey: randomUUID() })); sourceHooks.pop();
+    assert.equal((await independent.execute('SELECT count(*) n FROM plan_revisions')).rows[0].n, 5);
+    const legacySnapshot = async () => {
+      const result: Record<string, object[]> = {};
+      for (const table of ['publications', 'scenario_revisions', 'scenario_runs', 'scenario_comparisons']) result[table] = (await independent.execute(`SELECT * FROM ${table} ORDER BY id`)).rows;
+      return result;
+    };
+    // Populate genuine scenario/comparison history before the additive migration drill.
+    const runs = [];
+    for (const key of ['legacy-a', 'legacy-b']) {
+      const revision = await saveScenario(payload, admin, { scenarioKey: key, expectedRevision: 0, requestKey: randomUUID(), input: upgradeScenario(scenarioFixture(publication.id, publication.id)) });
+      runs.push(await prepareComparisonRun(payload, admin, { revisionId: revision.id, requestKey: randomUUID() }));
+    }
+    await saveComparison(payload, admin, { comparisonKey: randomUUID(), requestKey: randomUUID(), runIds: runs.map(run => run.runId) });
+    const legacy = await legacySnapshot();
+    const plan = await readPlan(payload, admin, 'p');
+    // Snapshot a consistent committed database, then reopen with a separate process.
+    await independent.execute({ sql: 'VACUUM INTO ?', args: [join(directory, 'restored.db')] });
+    await writeFile(join(directory, 'expected.json'), JSON.stringify({ email: admin.email, planKey: 'p', plan, legacy }));
+    const restored = spawnSync(process.execPath, ['--import', 'tsx', 'src/tests/fixtures/production-plans-smoke.ts'], { env: { ...process.env, DATABASE_URI: `file:${join(directory, 'restored.db')}`, PLANS_EXPECTED: join(directory, 'expected.json') }, encoding: 'utf8' });
+    assert.equal(restored.status, 0, restored.stdout + restored.stderr);
+    await copyFile(join(directory, 'restored.db'), join(directory, 'migration.db'));
+    const migrationClient = createClient({ url: `file:${join(directory, 'migration.db')}` });
+    const migrationArgs = { db: drizzle(migrationClient), payload, req: await createLocalReq({ user: admin }, payload) };
+    try {
+      // This explicitly destroys only PLN records in a disposable copy.
+      await plansDown(migrationArgs);
+      for (const table of Object.keys(legacy)) assert.deepEqual((await migrationClient.execute(`SELECT * FROM ${table} ORDER BY id`)).rows, legacy[table]);
+      assert.deepEqual((await migrationClient.execute('PRAGMA foreign_key_check')).rows, []);
+      await migrationClient.execute("DELETE FROM payload_migrations WHERE name='20261127_160015_production_plans'");
+      await migrationClient.execute({ sql: 'VACUUM INTO ?', args: [join(directory, 'pre-pln-backup.db')] });
+      const backupClient = createClient({ url: `file:${join(directory, 'pre-pln-backup.db')}` });
+      try { for (const table of Object.keys(legacy)) assert.deepEqual((await backupClient.execute(`SELECT * FROM ${table} ORDER BY id`)).rows, legacy[table]); }
+      finally { backupClient.close(); }
+      const migrateCopy = spawnSync(process.execPath, ['scripts/migrate.mjs'], { env: { ...process.env, DATABASE_URI: `file:${join(directory, 'migration.db')}`, CONFIRM_DATABASE_URI: `file:${join(directory, 'migration.db')}`, VERIFIED_BACKUP_PATH: join(directory, 'pre-pln-backup.db') }, encoding: 'utf8' });
+      assert.equal(migrateCopy.status, 0, migrateCopy.stdout + migrateCopy.stderr);
+      for (const table of Object.keys(legacy)) assert.deepEqual((await migrationClient.execute(`SELECT * FROM ${table} ORDER BY id`)).rows, legacy[table]);
+      assert.equal((await migrationClient.execute('SELECT count(*) n FROM plan_revisions')).rows[0].n, 0);
+      assert.deepEqual((await migrationClient.execute('PRAGMA foreign_key_check')).rows, []);
+      await plansDown(migrationArgs); await plansUp(migrationArgs);
+    } finally { migrationClient.close(); }
+    assert.deepEqual(await legacySnapshot(), legacy); assert.deepEqual(await readPlan(payload, admin, 'p'), plan);
     // A stored private publication must not leak after an author loses editorial access.
     const privateRecipe = await payload.create({ collection: 'recipes', user: admin, overrideAccess: false, data: { name: 'Prywatny', audience: 'editors', yield: 1, standalone: true, description: 'Tajne', process: [{ instruction: 'Etap' }], ingredients: [{ ingredient: flour.id, mass: '1' }], publishNow: true } });
     const privatePub = (await payload.find({ collection: 'publications', user: admin, overrideAccess: false, where: { recipe: { equals: privateRecipe.id } } })).docs[0];

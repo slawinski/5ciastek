@@ -72,9 +72,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
-  await db.run(sql`DROP TABLE \`plan_revisions\`;`)
-  await db.run(sql`DROP TABLE \`plan_revisions_rels\`;`)
+  // Drop dependants before immutable required relationships, with FKs enabled.
   await db.run(sql`DROP TABLE \`plan_approvals\`;`)
+  await db.run(sql`DROP TABLE \`plan_revisions_rels\`;`)
+  await db.run(sql`DROP TABLE \`plan_revisions\`;`)
   await db.run(sql`PRAGMA foreign_keys=OFF;`)
   await db.run(sql`CREATE TABLE \`__new_payload_locked_documents_rels\` (
   	\`id\` integer PRIMARY KEY NOT NULL,

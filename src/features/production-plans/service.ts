@@ -89,11 +89,14 @@ export async function approvePlan(payload: Payload, actor: PayloadRequest['user'
 }
 export async function readPlan(payload: Payload, actor: PayloadRequest['user'], planKey: string): Promise<PlanRead> {
   authorizePlanner({ user: actor }); planKeySchema.parse(planKey);
-  const req = await createLocalReq({ user: actor ?? undefined }, payload);
-  const saved = await revisions(payload, req, planKey);
-  if (!saved.length) throw new APIError('Nie znaleziono planu lub brak dostępu.', 404);
-  const history = (await approvals(payload, req, planKey)).map(approvalDTO);
-  return { revisions: saved.map(revisionDTO), approvals: history, current: history[0] ?? null };
+  // Reuse the local adapter's serialized boundary for a consistent recipient
+  // projection. This appends nothing, including when opening pinned history.
+  return transaction(payload, actor, async req => {
+    const saved = await revisions(payload, req, planKey);
+    if (!saved.length) throw new APIError('Nie znaleziono planu lub brak dostępu.', 404);
+    const history = (await approvals(payload, req, planKey)).map(approvalDTO);
+    return { revisions: saved.map(revisionDTO), approvals: history, current: history[0] ?? null };
+  });
 }
 export async function listPlans(payload: Payload, actor: PayloadRequest['user']) {
   authorizePlanner({ user: actor });

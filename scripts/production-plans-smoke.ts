@@ -133,6 +133,15 @@ try {
     assert.ok(process.env.SMOKE_PASSWORD, 'Browser hold requires an explicit disposable SMOKE_PASSWORD; credentials are not printed.');
     console.log(`BROWSER_READY ${origin}/production-plans/${command.planKey} ${directory}`);
     await new Promise<void>(resolve => { process.once('SIGTERM', resolve); process.once('SIGINT', resolve); });
+    // Browser QA may deliberately save successors. Restore must preserve the
+    // final confirmed state, rather than compare it to the pre-interaction seed.
+    const final = await action('loadPlanWorkspaceAction', admin, command.planKey); assert.ok(final.ok);
+    const client = createClient({ url: target });
+    try {
+      const legacy: Record<string, object[]> = {};
+      for (const table of ['publications', 'scenario_revisions', 'scenario_runs', 'scenario_comparisons']) legacy[table] = (await client.execute(`SELECT * FROM ${table} ORDER BY id`)).rows;
+      await writeFile(join(directory, 'expected.json'), JSON.stringify({ email: 'administrator@example.invalid', planKey: command.planKey, plan: final.plan, legacy }));
+    } finally { client.close(); }
   }
   running.kill('SIGTERM'); await new Promise<void>(resolve => running.once('exit', () => resolve()));
   await copyFile(join(directory, 'smoke.db'), join(directory, 'restored.db'));

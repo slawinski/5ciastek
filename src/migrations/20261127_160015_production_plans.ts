@@ -72,6 +72,11 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
+  // Remove only locks on PLN documents before their non-cascading targets.
+  await db.run(sql`DELETE FROM \`payload_locked_documents\` WHERE \`id\` IN (
+    SELECT \`parent_id\` FROM \`payload_locked_documents_rels\`
+    WHERE \`plan_revisions_id\` IS NOT NULL OR \`plan_approvals_id\` IS NOT NULL
+  );`)
   // Drop dependants before immutable required relationships, with FKs enabled.
   await db.run(sql`DROP TABLE \`plan_approvals\`;`)
   await db.run(sql`DROP TABLE \`plan_revisions_rels\`;`)

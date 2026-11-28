@@ -14,6 +14,63 @@ const initial: PlanRead = { revisions: [first], approvals: [approved], current: 
 const loaded = (plan = initial, canApprove = true) => ({ ok: true as const, plan, canApprove, plans: [{ planKey: 'p', version: 1 }], publications: [{ id: 1, versionKey: 'r:1', snapshot: planPublication }] });
 beforeEach(() => { vi.resetAllMocks(); actions.load.mockResolvedValue(loaded()); });
 afterEach(cleanup);
+it.each([false, true])('synchronizes the clean form with a newer approval projection (lost acknowledgement: %s)', async lostAck => {
+  const second = revision(2, 30);
+  const successor = { ...initial, revisions: [second, first] };
+  let complete!: (value: { ok: true; approval: typeof approved; plan: PlanRead }) => void;
+  if (lostAck) actions.approve.mockResolvedValueOnce({ ok: false, category: 'persistence', message: 'Nie potwierdzono zatwierdzenia.', fields: [] });
+  actions.approve.mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
+  actions.save.mockResolvedValue({ ok: false, category: 'persistence', message: 'Nie potwierdzono zapisu.', fields: [] });
+  render(<PlanWorkspace planKey="p" />);
+  await screen.findByLabelText('Liczba sztuk — pozycja 1');
+  // Leave an unconfirmed save command tied to the old clean head.
+  fireEvent.click(screen.getByText('Zapisz nową wersję szkicu'));
+  await screen.findByText('Nie potwierdzono zapisu.');
+  fireEvent.click(screen.getByText('Zatwierdź zapisaną wersję v1'));
+  if (lostAck) {
+    await screen.findByText('Nie potwierdzono zatwierdzenia.');
+    fireEvent.click(screen.getByText('Zatwierdź zapisaną wersję v1'));
+    expect(actions.approve.mock.calls[1][0]).toEqual(actions.approve.mock.calls[0][0]);
+  }
+  expect(screen.getByLabelText('Liczba sztuk — pozycja 1').matches(':disabled')).toBe(true);
+  complete({ ok: true, approval: approved, plan: successor });
+  await screen.findByText(/Potwierdzono zatwierdzenie/);
+  expect((screen.getByLabelText('Liczba sztuk — pozycja 1') as HTMLInputElement).value).toBe('30');
+  expect(screen.getByText('Formularz odpowiada zapisanej wersji.')).toBeTruthy();
+  expect(screen.getByTestId('current-approval').textContent).toContain('20 szt.');
+  fireEvent.click(screen.getByText('Zapisz nową wersję szkicu'));
+  await waitFor(() => expect(actions.save).toHaveBeenCalledTimes(2));
+  expect(actions.save.mock.calls[1][0]).toMatchObject({ expectedVersion: 2, items: [{ quantity: 30 }] });
+  expect(actions.save.mock.calls[1][0].requestKey).not.toBe(actions.save.mock.calls[0][0].requestKey);
+});
+it('creates two separate plans from the same root route', async () => {
+  actions.load.mockResolvedValue({ ...loaded(), plan: null });
+  actions.save.mockImplementation(async command => {
+    const saved = { ...first, planKey: command.planKey, body: { ...first.body, items: [{ ...first.body.items[0], id: command.items[0].id }] } };
+    return { ok: true, revision: saved, plan: { revisions: [saved], approvals: [], current: null } };
+  });
+  render(<PlanWorkspace />);
+  const fillAndSave = async () => {
+    await screen.findByLabelText('Liczba sztuk — pozycja 1');
+    fireEvent.change(screen.getByLabelText('Publikacja — pozycja 1'), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText('Gotowość lokalna — pozycja 1'), { target: { value: '2026-11-22T06:00:00' } });
+    fireEvent.change(screen.getByLabelText('Strefa zakładu (IANA) — pozycja 1'), { target: { value: 'Europe/Warsaw' } });
+    fireEvent.change(screen.getByLabelText('Offset / wystąpienie — pozycja 1'), { target: { value: '+01:00' } });
+    fireEvent.click(screen.getByText('Zapisz nową wersję szkicu'));
+    await screen.findByText(/Zapisano szkic v1/);
+  };
+  await fillAndSave();
+  fireEvent.click(screen.getByRole('link', { name: 'Nowy plan' }));
+  await screen.findByText('Nowy szkic');
+  expect((screen.getByLabelText('Publikacja — pozycja 1') as HTMLSelectElement).value).toBe('0');
+  await fillAndSave();
+  const [firstCommand, secondCommand] = actions.save.mock.calls.map(([command]) => command);
+  expect(firstCommand.expectedVersion).toBe(0); expect(secondCommand.expectedVersion).toBe(0);
+  expect(secondCommand.planKey).not.toBe(firstCommand.planKey);
+  expect(secondCommand.requestKey).not.toBe(firstCommand.requestKey);
+  expect(secondCommand.items[0].id).not.toBe(firstCommand.items[0].id);
+  expect(actions.load).toHaveBeenCalledTimes(2);
+});
 it('keeps approved 20 beside successor 30 until explicit saved approval', async () => {
   const second = revision(2, 30); const successor = { ...initial, revisions: [second, first] };
   actions.save.mockResolvedValue({ ok: true, revision: second, plan: successor });

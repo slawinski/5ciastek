@@ -1,6 +1,6 @@
 # Production plans — local implementation evidence
 
-Date: **2026-11-27**. Scope: TASK-PLN-001, PLN-AC-001–003/006–007 (R1–R8). Synthetic data only. No claim for PLN-AC-004/005, business savings, actual-data release, CI enforcement or independent code review.
+Original implementation date: **2026-11-27**; review-fix verification: **2026-11-28**. Scope: TASK-PLN-001, PLN-AC-001–003/006–007 (R1–R8). Synthetic data only. No claim for PLN-AC-004/005, business savings, actual-data release or CI enforcement. The original receipts below precede the supplied completed review; final-tree receipts and retained findings are recorded separately below.
 
 ## Version, environment and isolation
 
@@ -69,8 +69,48 @@ Local screenshot artifacts (under the approved temporary `opencode` directory):
 
 Screenshots were opened/inspected during the run. The layout uses an incumbent internally scrolling page container, so editor/history were scrolled into view for viewport captures; a nominal full-page capture alone did not show the entire form. UI screenshots were taken from application source a11685d, identical to dd5d9fe's application source. They are local evidence for the caller, not remotely published artifacts or CI attachments.
 
+## Completed review and authorized mechanical fixes — 2026-11-28
+
+The caller supplied the completed review at `opencode/pln-review-resume/review.json` under the approved OS-temporary artifact directory. Its reviewed baseline is **39ab3c9a7fd6062e8635e1fb39b1a5c2770b1d11**, plus the three offered unstaged simplifications in `PlanWorkspace.tsx`, `plan.actions.ts` and `service.ts`; all three were preserved. The supplied review reports 12 completed reviewers and four confirmed findings, with no different-provider cross-model review available. This fix pass confirmed the evidence in source and executable regressions; it did not rerun the reviewer panel or claim cross-family independence.
+
+Caller-authorized scope: findings **#1 (100)**, **#2 (100)** and **#3 (75, correctness/frontend-races corroboration)** only. No permission, command contract, dependency or feature expansion was made.
+
+| Finding | Red evidence before its fix | Fix and green evidence |
+|---|---|---|
+| #1 — approval projection/form baseline | Both deferred first-response and lost-acknowledgement retry cases failed with expected quantity `30`, received `20`, after accepting a newer head. The retry used the exact original approval command. An initial test assertion incorrectly inspected the input's own `disabled` property instead of inherited fieldset disabling; corrected to `:disabled` before recording the behavioral red. | Accepting the approval projection now synchronizes clean items with its head and clears pending save/approval commands. Both cases pass, retain approved 20 beside draft 30 and submit quantity 30 against expected version 2 with a fresh save key. All 10 workspace cases pass. |
+| #2 — retained document locks block disposable down | Authenticated Payload creates real revision and approval locks plus an unrelated recipe lock. With `foreign_keys=1`, populated-copy down failed on `DROP TABLE plan_approvals` with `SQLITE_CONSTRAINT_FOREIGNKEY`. After selective lock cleanup, the same test reached the snapshot comparison and failed on actual `no action` versus recorded `cascade`. | Down deletes only lock documents referencing PLN before dropping their targets; unrelated lock document and relation identities/values survive down, confirmed forward migration and another down/up. Snapshot actions now match the unchanged executed `NO ACTION` FKs. FK-enabled round trips, empty `foreign_key_check`, legacy domain comparisons and separate-process restored plan readback pass. |
+| #3 — second plan on the root route | After first save at `/production-plans`, clicking “Nowy plan” failed to find “Nowy szkic”; the saved editor remained. | Ordinary same-route clicks explicitly call existing `load()`, clearing head, form and command identities; modifier clicks retain link behavior. The regression creates two separately identified plans without remounting or changing props, each with expected version 0, distinct request/item identities and a fresh publication selection. |
+
+The #2 regression extends the existing real-database recovery test without removing its previous assertions. Existing component/service/action tests and simplifications remain. Context7 guidance was consulted for Next Link click cancellation/state preservation and SQLite DROP/FK behavior; Next 16.4.6 was not indexed, so its current documentation was qualified against the installed implementation.
+
+### Final-tree local chain
+
+Executed under **Node 24.22.3 / npm 11.6.0** in the canonical worktree, branch `feat/approved-production-plans`. Exact source under test: HEAD **39ab3c9a7fd6062e8635e1fb39b1a5c2770b1d11** plus the seven-file unstaged `src/` patch (including offered simplifications). SHA-256 of `git diff -- src`: **8d0b4a05f9afb2d60f6ebb56f94ae42b5800d1df1ae645b67130e906cead7191**. Only the two delivery/evidence Markdown files changed after this chain. No commit, staging, push or PR was performed by this pass.
+
+Raw final-chain transcript: `/var/folders/zl/fkgnlthd363175f4ffymzcjh0000gn/T/opencode/pln-review-final-checks.log`. The following commands ran sequentially with failure propagation, and the complete chain exited **0**:
+
+| Command | Final-tree actual result |
+|---|---|
+| `npm ci` | Passed, no manifest/lockfile changes; 0 vulnerabilities. Existing dependency deprecation warnings remain, not silently treated as fixes. |
+| `npm run lint` | Passed |
+| `npm run typecheck` | Passed |
+| `npm test` | **215 tests / 32 files passed**, no skips |
+| `npm run test:integration` | **6 passed, 0 skipped**, including lock-populated PLN down/up and legacy/restore assertions |
+| `npm run build` | Passed with an explicit ephemeral synthetic secret and isolated absolute build-only database URI |
+| `npm run test:production` | Passed, recipe HTTP regression |
+| `npm run test:scenarios:production` | Passed, scenario v1/v2 HTTP regression |
+| `npm run test:plans:production` | Passed, authenticated PLN HTTP acceptance/denials and stopped-server separate-process restored readback |
+| `npm run security` | Passed, limited secret scan of **502 tracked paths**, audit **0 vulnerabilities** |
+| `git diff --check` | Passed |
+
+### Retained PR residuals — deliberately unapplied
+
+- **Finding #5 (75, single testing reviewer):** changed revision/approval-base reuse under an already committed approval request key lacks its negative regression. It is not eligible for automatic application at that LFG confidence anchor. **No #5 tests were added**; existing exact-key replay coverage is retained. This remains required follow-up/explicit caller disposition for KTD4 and U2 scenario 4, not a claim that the missing coverage passed.
+- **Report-only soft gap:** mixed public/private history followed by role downgrade lacks the distinguishing test that prevents an older visible approval being resurrected as current. Existing private-only denial tests remain unchanged.
+- **Report-only soft gap:** JSON-forged append authority with `overrideAccess: true` lacks a targeted hook-boundary test for each collection; existing `overrideAccess: false` denials do not establish that separate boundary. No demonstrated bypass was reported.
+
 ## Remaining owners and omissions
 
-Implementation/local verification is complete. Independent simplification/review, publication/PR, CI execution/watching and any required-check activation belong to the LFG caller and were **not run** here. A green local scan does not establish branch protection. Screen-reader and physical-device audits, native browser-toolbar zoom, actual bakery adoption/time savings and deployment-owner P0/privacy/retention/backup-frequency approval were not performed or fabricated. No event recorder, solver, MRP export, purchasing, shift publication or legal/food-safety compliance is claimed.
+Implementation, supplied review and authorized local fixes have receipts above; shipping remains caller-owned and pending. The caller inspects/stages scoped files for the required `fix(review)` commit, then owns publication/PR, residual disposition, CI execution/watching and required-check activation. A green local scan does not establish branch protection. The final-tree pass did **not** rerun live browser/viewport QA; the earlier screenshots and browser interactions remain evidence only for their explicitly named older source. Screen-reader and physical-device audits, native browser-toolbar zoom, actual bakery adoption/time savings and deployment-owner P0/privacy/retention/backup-frequency approval were not performed or fabricated. No event recorder, solver, MRP export, purchasing, shift publication or legal/food-safety compliance is claimed. Destructive down remains disposable-copy-only; verified stopped-writer backup restoration remains preferred operational recovery.
 
 The selected task's [delivery section](../projects/production-planning.md#task-pln-001) is the only mutable task-state record. [Architecture/recovery](../architecture/production-plans.md) records the actor, data, trust and operating boundaries for review.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -132,6 +132,9 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     await saveComparison(payload, admin, { comparisonKey: randomUUID(), requestKey: randomUUID(), runIds: runs.map(run => run.runId) });
     const legacy = await legacySnapshot();
     const plan = await readPlan(payload, admin, 'p');
+    const revisionLock = await payload.create({ collection: 'payload-locked-documents', user: admin, overrideAccess: false, data: { document: { relationTo: 'plan-revisions', value: first.id }, user: { relationTo: 'users', value: admin.id } } });
+    const approvalLock = await payload.create({ collection: 'payload-locked-documents', user: admin, overrideAccess: false, data: { document: { relationTo: 'plan-approvals', value: approved.id }, user: { relationTo: 'users', value: admin.id } } });
+    const legacyLock = await payload.create({ collection: 'payload-locked-documents', user: admin, overrideAccess: false, data: { document: { relationTo: 'recipes', value: recipe.id }, user: { relationTo: 'users', value: admin.id } } });
     // Snapshot a consistent committed database, then reopen with a separate process.
     await independent.execute({ sql: 'VACUUM INTO ?', args: [join(directory, 'restored.db')] });
     await writeFile(join(directory, 'expected.json'), JSON.stringify({ email: admin.email, planKey: 'p', plan, legacy }));
@@ -141,8 +144,21 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     const migrationClient = createClient({ url: `file:${join(directory, 'migration.db')}` });
     const migrationArgs = { db: drizzle(migrationClient), payload, req: await createLocalReq({ user: admin }, payload) };
     try {
+      await migrationClient.execute('PRAGMA foreign_keys=ON');
+      assert.equal((await migrationClient.execute('PRAGMA foreign_keys')).rows[0].foreign_keys, 1);
+      const legacyLockRows = (await migrationClient.execute({ sql: 'SELECT * FROM payload_locked_documents WHERE id=?', args: [legacyLock.id] })).rows;
+      const legacyLockRels = (await migrationClient.execute({ sql: 'SELECT id, "order", parent_id, path, recipes_id, users_id FROM payload_locked_documents_rels WHERE parent_id=? ORDER BY id', args: [legacyLock.id] })).rows;
+      assert.ok(legacyLockRels.length > 0);
+      const assertLocks = async () => {
+        assert.deepEqual((await migrationClient.execute({ sql: 'SELECT * FROM payload_locked_documents WHERE id=?', args: [legacyLock.id] })).rows, legacyLockRows);
+        assert.deepEqual((await migrationClient.execute({ sql: 'SELECT id, "order", parent_id, path, recipes_id, users_id FROM payload_locked_documents_rels WHERE parent_id=? ORDER BY id', args: [legacyLock.id] })).rows, legacyLockRels);
+        assert.equal((await migrationClient.execute({ sql: 'SELECT count(*) n FROM payload_locked_documents WHERE id IN (?,?)', args: [revisionLock.id, approvalLock.id] })).rows[0].n, 0);
+        assert.deepEqual((await migrationClient.execute('PRAGMA foreign_key_check')).rows, []);
+        assert.equal((await migrationClient.execute('PRAGMA foreign_keys')).rows[0].foreign_keys, 1);
+      };
       // This explicitly destroys only PLN records in a disposable copy.
       await plansDown(migrationArgs);
+      await assertLocks();
       for (const table of Object.keys(legacy)) assert.deepEqual((await migrationClient.execute(`SELECT * FROM ${table} ORDER BY id`)).rows, legacy[table]);
       assert.deepEqual((await migrationClient.execute('PRAGMA foreign_key_check')).rows, []);
       await migrationClient.execute("DELETE FROM payload_migrations WHERE name='20261127_160015_production_plans'");
@@ -152,10 +168,20 @@ test('PLN immutable history, atomic approval, source access and durable recovery
       finally { backupClient.close(); }
       const migrateCopy = spawnSync(process.execPath, ['scripts/migrate.mjs'], { env: { ...process.env, DATABASE_URI: `file:${join(directory, 'migration.db')}`, CONFIRM_DATABASE_URI: `file:${join(directory, 'migration.db')}`, VERIFIED_BACKUP_PATH: join(directory, 'pre-pln-backup.db') }, encoding: 'utf8' });
       assert.equal(migrateCopy.status, 0, migrateCopy.stdout + migrateCopy.stderr);
+      await assertLocks();
+      const snapshot = JSON.parse(await readFile(new URL('../migrations/20261127_160015_production_plans.json', import.meta.url), 'utf8'));
+      const lockFKs = (await migrationClient.execute('PRAGMA foreign_key_list(payload_locked_documents_rels)')).rows;
+      for (const table of ['plan_revisions', 'plan_approvals']) {
+        const fk = lockFKs.find(row => row.table === table)!;
+        const expected = snapshot.tables.payload_locked_documents_rels.foreignKeys[`payload_locked_documents_rels_${table}_fk`];
+        assert.equal(String(fk.on_delete).toLowerCase(), expected.onDelete);
+        assert.equal(String(fk.on_update).toLowerCase(), expected.onUpdate);
+      }
       for (const table of Object.keys(legacy)) assert.deepEqual((await migrationClient.execute(`SELECT * FROM ${table} ORDER BY id`)).rows, legacy[table]);
       assert.equal((await migrationClient.execute('SELECT count(*) n FROM plan_revisions')).rows[0].n, 0);
       assert.deepEqual((await migrationClient.execute('PRAGMA foreign_key_check')).rows, []);
       await plansDown(migrationArgs); await plansUp(migrationArgs);
+      await assertLocks();
     } finally { migrationClient.close(); }
     assert.deepEqual(await legacySnapshot(), legacy); assert.deepEqual(await readPlan(payload, admin, 'p'), plan);
     // A stored private publication must not leak after an author loses editorial access.

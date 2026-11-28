@@ -1,6 +1,4 @@
 'use client';
-// Operate: a working draft and the current approved quantities remain visibly
-// separate. Inherit the recipe catalog's tokens, controls and weighing list.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PageLayout } from '@/components/PageLayout';
@@ -19,7 +17,11 @@ type Workspace = Extract<Awaited<ReturnType<typeof loadPlanWorkspaceAction>>, { 
 const emptyItem = (): ItemForm => ({ id: crypto.randomUUID(), publicationId: 0, quantity: '20', local: '', offset: '', zone: '' });
 const editItems = (revision: PlanRevision): ItemForm[] => revision.body.items.map(item => ({ id: item.id, publicationId: item.publicationId, quantity: String(item.quantity), ...item.deadline, sku: item.sku }));
 const inputItems = (items: ItemForm[]) => items.map(item => ({ id: item.id, publicationId: item.publicationId, quantity: Number(item.quantity), deadline: { local: item.local.length === 16 ? `${item.local}:00` : item.local, offset: item.offset, zone: item.zone }, ...(item.sku ? { sku: item.sku } : {}) }));
-const mass = (grams: string, unit: 'g' | 'kg') => `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: unit === 'g' ? 3 : 6 }).format(Number(grams) / (unit === 'g' ? 1 : 1000))} ${unit}`;
+const massFormatters = {
+  g: new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 }),
+  kg: new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 6 }),
+};
+const mass = (grams: string, unit: 'g' | 'kg') => `${massFormatters[unit].format(Number(grams) / (unit === 'g' ? 1 : 1000))} ${unit}`;
 
 function Weighing({ snapshot, quantity, unit, saved }: { snapshot: Snapshot; quantity: number; unit: 'g' | 'kg'; saved?: PlanRevision['body']['items'][number]['scaled'] }) {
   const scaled = saved ?? (Number.isSafeInteger(quantity) && quantity > 0 ? scaleRecipe(snapshot, quantity) : null);
@@ -92,14 +94,14 @@ export default function PlanWorkspace({ planKey = null, revisionId = null }: { p
     try {
       const result = await approvePlanAction(pendingApproval.current); if (current !== generation.current) return;
       if (!result.ok) { showFailure(result); return; }
-      setPlan(result.plan); pendingApproval.current = null;
+      setPlan(result.plan); setItems(editItems(result.plan.revisions[0])); pendingSave.current = null; pendingApproval.current = null;
       setNotice(`Potwierdzono zatwierdzenie zapisanej wersji #${result.approval.revisionId}. Aktualna zatwierdzona wersja jest wskazana osobno.`);
     } catch { if (current === generation.current) showFailure(planFailure(new Error())); }
     finally { if (current === generation.current) setBusy(false); }
   }
   return <PageLayout title="Plany produkcji"><div className={styles.workspace}>
     <p>Zapisz ilości i terminy, następnie zatwierdź konkretną wersję. Zatwierdzenie nie potwierdza wykonalności, nie tworzy wykonania, grafiku ani zakupu.</p>
-    <nav aria-label="Plany produkcji" className={styles.links}><Link href="/production-plans">Nowy plan</Link>{workspace?.plans.map(row => <Link key={row.planKey} href={`/production-plans/${encodeURIComponent(row.planKey)}`}>Plan {row.planKey} · v{row.version}</Link>)}</nav>
+    <nav aria-label="Plany produkcji" className={styles.links}><Link href="/production-plans" onClick={event => { if (planKey === null && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); void load(); } }}>Nowy plan</Link>{workspace?.plans.map(row => <Link key={row.planKey} href={`/production-plans/${encodeURIComponent(row.planKey)}`}>Plan {row.planKey} · v{row.version}</Link>)}</nav>
     {loading && <p role="status">Pobieranie planów i publikacji…</p>}
     {failure && <section role="alert" className={styles.error}><p>{failure.message}</p>{failure.fields.map(field => <p key={field.path} id={`error-${field.path}`}>{field.path}: {field.message}</p>)}<Button onClick={() => void load()} disabled={busy}>Otwórz aktualny stan (odrzuca lokalne zmiany)</Button>{failure.category === 'denied' && <p><Link href="/recipes">Zaloguj się w katalogu receptur</Link></p>}</section>}
     {notice && <p role="status" className={styles.notice}>{notice}</p>}

@@ -39,7 +39,6 @@ async function approvals(payload: Payload, req: PayloadRequest, planKey: string)
 }
 export async function savePlan(payload: Payload, actor: PayloadRequest['user'], raw: SavePlanCommand): Promise<PlanRevision> {
   const user = authorizePlanner({ user: actor }); const command = savePlanSchema.parse(raw);
-  // Fingerprint normalized command input, not computed masses or a current recipe.
   const hash = fingerprint(command);
   return transaction(payload, actor, async req => {
     const replay = (await payload.find({ collection: 'plan-revisions', req, overrideAccess: false, depth: 0, where: { and: [{ author: { equals: user.id } }, { requestKey: { equals: command.requestKey } }] }, limit: 1 })).docs[0];
@@ -48,14 +47,12 @@ export async function savePlan(payload: Payload, actor: PayloadRequest['user'], 
       await sources(payload, req, planBodySchema.parse(replay.body)); return revisionDTO(replay);
     }
     const latest = (await revisions(payload, req, command.planKey))[0];
-    // A hidden head must not be mistaken for an available new plan identity.
     const exists = await payload.count({ collection: 'plan-revisions', req, overrideAccess: true, where: { planKey: { equals: command.planKey } } });
     if (exists.totalDocs && !latest) throw new APIError('Brak dostępu do planu.', 403);
     if ((latest?.version ?? 0) !== command.expectedVersion) throw new APIError('Plan został zmieniony. Otwórz najnowszą wersję.', 409);
     const items = [];
     for (const item of command.items) {
       const publication = await payload.findByID({ collection: 'publications', id: item.publicationId, req, overrideAccess: false, depth: 0 });
-      // deadline was transformed by validation; freeze takes only browser fields.
       const deadline = { local: item.deadline.local, offset: item.deadline.offset, zone: item.deadline.zone };
       items.push(freezePlanItem({ ...item, deadline }, { id: publication.id, versionKey: publication.versionKey, snapshot: snapshotSchema.parse(publication.snapshot) }));
     }
@@ -102,5 +99,11 @@ export async function listPlans(payload: Payload, actor: PayloadRequest['user'])
   authorizePlanner({ user: actor });
   const result = await payload.find({ collection: 'plan-revisions', user: actor, overrideAccess: false, depth: 0, sort: '-version', pagination: false, limit: 0 });
   const seen = new Set<string>();
-  return result.docs.filter(doc => !seen.has(doc.planKey) && !!seen.add(doc.planKey)).map(doc => ({ planKey: String(doc.planKey), version: Number(doc.version) }));
+  const plans: { planKey: string; version: number }[] = [];
+  for (const doc of result.docs) {
+    if (seen.has(doc.planKey)) continue;
+    seen.add(doc.planKey);
+    plans.push({ planKey: String(doc.planKey), version: Number(doc.version) });
+  }
+  return plans;
 }

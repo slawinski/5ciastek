@@ -27,7 +27,6 @@ export async function loadPlanWorkspaceAction(planKey: string | null) {
 export async function savePlanAction(raw: SavePlanCommand) {
   try {
     const { payload, user } = await session();
-    // Validate here as well as in the service: untrusted fields never claim an actor.
     const checked = savePlanSchema.parse(raw);
     const command = { ...checked, items: checked.items.map(item => ({ ...item, deadline: { local: item.deadline.local, zone: item.deadline.zone, offset: item.deadline.offset } })) };
     const revision = await savePlan(payload, user, command);

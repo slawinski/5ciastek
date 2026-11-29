@@ -21,6 +21,9 @@ export const Users: CollectionConfig = {
     update: ({ req }) => req.user?.role === 'administrator' ? true : req.user ? { id: { equals: req.user.id } } : false,
   },
   hooks: { beforeDelete: [async ({ id, req }) => {
+    const plans = await req.payload.count({ collection: 'plan-revisions', req, overrideAccess: true, where: { or: [{ creator: { equals: id } }, { author: { equals: id } }] } });
+    const approvals = await req.payload.count({ collection: 'plan-approvals', req, overrideAccess: true, where: { approver: { equals: id } } });
+    if (plans.totalDocs || approvals.totalDocs) throw new APIError('Konto jest powiązane z historią planów. Wymagana jest procedura retencji.', 403);
     if (!req.user || req.user.id === id) return;
     // Runs per document for single and bulk deletes; roles alone cannot identify
     // owners, since an owner may subsequently have been assigned another role.

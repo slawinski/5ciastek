@@ -18,6 +18,7 @@ import { projectComparison } from '@/features/investment-scenarios/comparison';
 import { missing } from '@/features/investment-scenarios/reference';
 import { persistedMonthInput } from './fixtures/investment-month';
 import { up as comparisonUp, down as comparisonDown } from '@/migrations/20261127_093515_mvp_two_comparisons';
+import { up as plansUp, down as plansDown } from '@/migrations/20261127_160015_production_plans';
 
 test('scenario revisions are owned, immutable, idempotent and independently committed', async () => {
   const directory = await mkdtemp(join(tmpdir(), '5ciastek-scenarios-test-'));
@@ -179,8 +180,10 @@ test('scenario revisions are owned, immutable, idempotent and independently comm
     await runScenario(payload, admin, { revisionId: beforeMigrationV2.id, requestKey: randomUUID() });
     const beforeMigration = (await independent.execute('SELECT id, body FROM scenario_runs ORDER BY id')).rows;
     const migrationArgs = { db: payload.db.drizzle, payload, req: await createLocalReq({ user: admin }, payload) };
+    await plansDown(migrationArgs);
     await comparisonDown(migrationArgs);
     await comparisonUp(migrationArgs);
+    await plansUp(migrationArgs);
     assert.deepEqual((await independent.execute('SELECT id, body FROM scenario_runs ORDER BY id')).rows, beforeMigration);
     const pairInputs = [40, 84].map(hours => {
       const input = upgradeScenario(command.input); input.name = `Wariant ${hours} h`; input.period = 'week';

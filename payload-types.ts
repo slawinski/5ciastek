@@ -74,6 +74,8 @@ export interface Config {
     'scenario-revisions': ScenarioRevision;
     'scenario-runs': ScenarioRun;
     'scenario-comparisons': ScenarioComparison;
+    'plan-revisions': PlanRevision;
+    'plan-approvals': PlanApproval;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -88,6 +90,8 @@ export interface Config {
     'scenario-revisions': ScenarioRevisionsSelect<false> | ScenarioRevisionsSelect<true>;
     'scenario-runs': ScenarioRunsSelect<false> | ScenarioRunsSelect<true>;
     'scenario-comparisons': ScenarioComparisonsSelect<false> | ScenarioComparisonsSelect<true>;
+    'plan-revisions': PlanRevisionsSelect<false> | PlanRevisionsSelect<true>;
+    'plan-approvals': PlanApprovalsSelect<false> | PlanApprovalsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -304,6 +308,49 @@ export interface ScenarioComparison {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plan-revisions".
+ */
+export interface PlanRevision {
+  id: number;
+  planKey: string;
+  version: number;
+  creator: number | User;
+  author: number | User;
+  previousRevision?: (number | null) | PlanRevision;
+  requestKey: string;
+  fingerprint: string;
+  schemaVersion: number;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  publications: (number | Publication)[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plan-approvals".
+ */
+export interface PlanApproval {
+  id: number;
+  planKey: string;
+  number: number;
+  revision: number | PlanRevision;
+  previousApproval?: (number | null) | PlanApproval;
+  approver: number | User;
+  requestKey: string;
+  fingerprint: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -353,6 +400,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'scenario-comparisons';
         value: number | ScenarioComparison;
+      } | null)
+    | ({
+        relationTo: 'plan-revisions';
+        value: number | PlanRevision;
+      } | null)
+    | ({
+        relationTo: 'plan-approvals';
+        value: number | PlanApproval;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -529,6 +584,39 @@ export interface ScenarioComparisonsSelect<T extends boolean = true> {
   fingerprint?: T;
   runs?: T;
   manifest?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plan-revisions_select".
+ */
+export interface PlanRevisionsSelect<T extends boolean = true> {
+  planKey?: T;
+  version?: T;
+  creator?: T;
+  author?: T;
+  previousRevision?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  schemaVersion?: T;
+  body?: T;
+  publications?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plan-approvals_select".
+ */
+export interface PlanApprovalsSelect<T extends boolean = true> {
+  planKey?: T;
+  number?: T;
+  revision?: T;
+  previousApproval?: T;
+  approver?: T;
+  requestKey?: T;
+  fingerprint?: T;
   updatedAt?: T;
   createdAt?: T;
 }

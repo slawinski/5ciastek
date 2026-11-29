@@ -13,6 +13,7 @@
     "test:scenarios": "NODE_ENV=test tsx --test src/tests/investment-scenarios.integration.test.ts",
     "test:production": "node scripts/production-smoke.mjs",
     "test:scenarios:production": "tsx scripts/investment-scenarios-smoke.ts",
+    "test:plans:production": "tsx scripts/production-plans-smoke.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts",
     "payload": "payload",

@@ -203,6 +203,52 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     // A stored private publication must not leak after an author loses editorial access.
     const privateRecipe = await payload.create({ collection: 'recipes', user: admin, overrideAccess: false, data: { name: 'Prywatny', audience: 'editors', yield: 1, standalone: true, description: 'Tajne', process: [{ instruction: 'Etap' }], ingredients: [{ ingredient: flour.id, mass: '1' }], publishNow: true } });
     const privatePub = (await payload.find({ collection: 'publications', user: admin, overrideAccess: false, where: { recipe: { equals: privateRecipe.id } } })).docs[0];
+    // Same owner: public approved history must not reappear when its mixed successor is denied.
+    const mixedOwner = await payload.create({ collection: 'users', data: { email: 'mixed-owner@example.invalid', password: randomBytes(24).toString('hex'), role: 'administrator' } });
+    const mixedCommand = { ...command, planKey: 'mixed-history', requestKey: randomUUID(), items: [{ ...planItem(publication.id), sku: 'mixed-public-v1-only' }] };
+    const publicV1 = await savePlan(payload, mixedOwner, mixedCommand);
+    const publicApproval = await approvePlan(payload, mixedOwner, { planKey: mixedCommand.planKey, revisionId: publicV1.id, expectedApprovalId: null, requestKey: randomUUID() });
+    const mixedV2 = await savePlan(payload, mixedOwner, { ...mixedCommand, expectedVersion: 1, requestKey: randomUUID(), items: [...mixedCommand.items, { ...planItem(privatePub.id), id: 'private-item', sku: 'mixed-private-v2-only' }] });
+    const mixedApproval = await approvePlan(payload, mixedOwner, { planKey: mixedCommand.planKey, revisionId: mixedV2.id, expectedApprovalId: publicApproval.id, requestKey: randomUUID() });
+    const control = await savePlan(payload, mixedOwner, { ...command, planKey: 'public-control', requestKey: randomUUID() });
+    const controlApproval = await approvePlan(payload, mixedOwner, { planKey: control.planKey, revisionId: control.id, expectedApprovalId: null, requestKey: randomUUID() });
+    const beforeMixedReads = await planRows();
+    const mixedBefore = await readPlan(payload, mixedOwner, mixedCommand.planKey);
+    assert.deepEqual(mixedBefore.current, mixedApproval);
+    assert.deepEqual(mixedBefore.approvals, [mixedApproval, publicApproval]);
+    assert.deepEqual(mixedBefore.revisions.map(row => row.body), [mixedV2.body, publicV1.body]);
+    for (const approval of [publicApproval, mixedApproval]) {
+      const populated = await payload.findByID({ collection: 'plan-approvals', id: approval.id, user: mixedOwner, overrideAccess: false, depth: 5 });
+      assert.equal(typeof populated.revision, 'object');
+      assert.ok(typeof populated.revision === 'object' && populated.revision !== null);
+      assert.equal(populated.revision.id, approval.revisionId);
+      assert.deepEqual(populated.revision.body, approval.id === publicApproval.id ? publicV1.body : mixedV2.body);
+    }
+    await payload.update({ collection: 'users', id: mixedOwner.id, data: { role: 'baker' } });
+    const mixedBaker = await payload.findByID({ collection: 'users', id: mixedOwner.id, user: admin, overrideAccess: false });
+    assert.equal(mixedBaker.role, 'baker');
+    const noMixedLeak = (value: object) => {
+      for (const marker of [mixedCommand.planKey, 'mixed-public-v1-only', 'mixed-private-v2-only']) assert.ok(!JSON.stringify(value).includes(marker), marker);
+    };
+    await assert.rejects(readPlan(payload, mixedBaker, mixedCommand.planKey), error => error instanceof APIError && error.status === 404);
+    const visiblePlans = await listPlans(payload, mixedBaker);
+    assert.deepEqual(visiblePlans, [{ planKey: control.planKey, version: 1 }]); noMixedLeak(visiblePlans);
+    assert.deepEqual((await readPlan(payload, mixedBaker, control.planKey)).current, controlApproval);
+    for (const depth of [0, 5]) {
+      for (const collection of ['plan-revisions', 'plan-approvals'] as const) {
+        const visible = await payload.find({ collection, user: mixedBaker, overrideAccess: false, depth, pagination: false });
+        assert.equal(visible.docs.length, 1); assert.equal(visible.docs[0].planKey, control.planKey); noMixedLeak(visible);
+        const filtered = await payload.find({ collection, user: mixedBaker, overrideAccess: false, depth, where: { planKey: { equals: mixedCommand.planKey } } });
+        assert.deepEqual(filtered.docs, []); noMixedLeak(filtered);
+        for (const id of collection === 'plan-revisions' ? [publicV1.id, mixedV2.id] : [publicApproval.id, mixedApproval.id]) {
+          await assert.rejects(payload.findByID({ collection, id, user: mixedBaker, overrideAccess: false, depth }), error => error instanceof APIError && [403, 404].includes(error.status));
+        }
+        const allowed = await payload.findByID({ collection, id: collection === 'plan-revisions' ? control.id : controlApproval.id, user: mixedBaker, overrideAccess: false, depth });
+        assert.equal(allowed.planKey, control.planKey); noMixedLeak(allowed);
+      }
+    }
+    assert.deepEqual(await readPlan(payload, admin, mixedCommand.planKey), mixedBefore);
+    assert.deepEqual(await planRows(), beforeMixedReads);
     const privatePlan = await savePlan(payload, admin, { ...command, planKey: 'private', requestKey: randomUUID(), items: [planItem(privatePub.id)] });
     const downgraded = await payload.update({ collection: 'users', id: admin.id, data: { role: 'baker' } });
     await assert.rejects(readPlan(payload, downgraded, 'private'));

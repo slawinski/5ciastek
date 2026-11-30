@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { getPayload } from 'payload';
+import { APIError, getPayload } from 'payload';
 import { createClient } from '@libsql/client';
 import { savePlan, approvePlan, readPlan, listPlans } from '@/features/production-plans/service';
 import { planItem } from './fixtures/production-plans';
@@ -24,6 +24,11 @@ test('PLN immutable history, atomic approval, source access and durable recovery
   assert.equal(migration.status, 0, migration.stdout + migration.stderr);
   const payload = await getPayload({ config: (await import('@/payload.config')).default });
   const independent = createClient({ url: process.env.DATABASE_URI });
+  const planRows = async () => {
+    const rows: Record<string, object[]> = {};
+    for (const table of ['plan_revisions', 'plan_revisions_rels', 'plan_approvals']) rows[table] = (await independent.execute(`SELECT * FROM ${table} ORDER BY id`)).rows;
+    return rows;
+  };
   try {
     const admin = await payload.create({ collection: 'users', data: { email: 'admin@example.invalid', password: randomBytes(24).toString('hex'), role: 'administrator' } });
     const baker = await payload.create({ collection: 'users', data: { email: 'baker@example.invalid', password: randomBytes(24).toString('hex'), role: 'baker' } });
@@ -42,6 +47,15 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     const approved = await approvePlan(payload, admin, approvalCommand);
     const second = await savePlan(payload, baker, { ...command, expectedVersion: 1, requestKey: randomUUID(), items: [{ ...command.items[0], quantity: 30 }] });
     assert.equal((await readPlan(payload, baker, 'p')).current?.revisionId, first.id);
+    for (const changed of [{ ...approvalCommand, revisionId: second.id }, { ...approvalCommand, expectedApprovalId: approved.id }]) {
+      const beforeConflict = await planRows();
+      const current = (await readPlan(payload, baker, 'p')).current;
+      await assert.rejects(approvePlan(payload, admin, changed), error => error instanceof APIError && error.status === 409 && error.message === 'Klucz ponowienia dotyczy innej treści.');
+      assert.deepEqual(await planRows(), beforeConflict);
+      assert.deepEqual((await readPlan(payload, baker, 'p')).current, current);
+      assert.deepEqual(await approvePlan(payload, admin, approvalCommand), approved);
+      assert.deepEqual(await planRows(), beforeConflict);
+    }
     await assert.rejects(approvePlan(payload, admin, { ...approvalCommand, revisionId: second.id, requestKey: randomUUID() }), /zmieniony/);
     const nextApproval = { ...approvalCommand, revisionId: second.id, expectedApprovalId: approved.id, requestKey: randomUUID() };
     // Real busy COMMIT, not a mocked database method: a second connection holds a shared read lock.
@@ -58,7 +72,9 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     const recovered = await approvePlan(payload, admin, nextApproval);
     assert.equal((await approvePlan(payload, admin, nextApproval)).id, recovered.id);
     assert.equal((await approvePlan(payload, admin, { ...nextApproval, requestKey: randomUUID() })).id, recovered.id);
-    assert.equal((await approvePlan(payload, admin, approvalCommand)).id, approved.id);
+    const beforeOldReplay = await planRows();
+    assert.deepEqual(await approvePlan(payload, admin, approvalCommand), approved);
+    assert.deepEqual(await planRows(), beforeOldReplay);
     assert.equal((await readPlan(payload, baker, 'p')).current?.id, recovered.id);
     assert.deepEqual((await readPlan(payload, baker, 'p')).revisions.find(row => row.id === first.id)?.body, first.body);
     await payload.update({ collection: 'recipes', id: recipe.id, user: admin, overrideAccess: false, data: { name: 'Chleb v2', publishNow: true } });

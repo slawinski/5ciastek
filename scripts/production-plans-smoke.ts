@@ -50,6 +50,14 @@ async function rest(path: string, token: string | null = null, method = 'GET', d
 async function success(path: string, token: string | null = null, method = 'GET', data?: object) {
   const response = await rest(path, token, method, data); assert.ok(response.ok, `${method} ${path}: ${response.status} ${await response.clone().text()}`); return response.json();
 }
+async function planRows() {
+  const client = createClient({ url: target });
+  try {
+    const rows: Record<string, object[]> = {};
+    for (const table of ['plan_revisions', 'plan_revisions_rels', 'plan_approvals']) rows[table] = (await client.execute(`SELECT * FROM ${table} ORDER BY id`)).rows;
+    return rows;
+  } finally { client.close(); }
+}
 try {
   run(['scripts/migrate.mjs']); run(['--import', 'tsx', 'src/tests/fixtures/production-plans-smoke.ts'], { PLANS_FIXTURE_MODE: 'users' });
   const running = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3197'], { env, stdio: ['ignore', 'pipe', 'pipe'] }); server = running;
@@ -80,9 +88,23 @@ try {
   const firstApproval = await action('approvePlanAction', admin, approvalCommand); assert.ok(firstApproval.ok, JSON.stringify(firstApproval));
   const next = await action('savePlanAction', baker, { ...command, expectedVersion: 1, requestKey: randomUUID(), items: [{ ...command.items[0], quantity: 30 }] }); assert.ok(next.ok);
   assert.equal(next.plan.current?.revisionId, saved.revision.id);
+  for (const changed of [{ ...approvalCommand, revisionId: next.revision.id }, { ...approvalCommand, expectedApprovalId: firstApproval.approval.id }]) {
+    const beforeConflict = await planRows();
+    const conflict = await action('approvePlanAction', admin, changed);
+    assert.ok(!conflict.ok); assert.equal(conflict.category, 'conflict');
+    assert.deepEqual(await planRows(), beforeConflict);
+    const current = await action('loadPlanWorkspaceAction', baker, command.planKey); assert.ok(current.ok);
+    assert.deepEqual(current.plan?.current, firstApproval.approval);
+    const identical = await action('approvePlanAction', admin, approvalCommand); assert.ok(identical.ok);
+    assert.deepEqual(identical.approval, firstApproval.approval);
+    assert.deepEqual(identical.plan.current, firstApproval.approval);
+    assert.deepEqual(await planRows(), beforeConflict);
+  }
   const secondApproval = await action('approvePlanAction', admin, { ...approvalCommand, revisionId: next.revision.id, expectedApprovalId: firstApproval.approval.id, requestKey: randomUUID() }); assert.ok(secondApproval.ok);
   assert.equal(secondApproval.plan.current?.revisionId, next.revision.id);
-  const oldRetry = await action('approvePlanAction', admin, approvalCommand); assert.ok(oldRetry.ok); assert.equal(oldRetry.approval.id, firstApproval.approval.id); assert.equal(oldRetry.plan.current?.id, secondApproval.approval.id);
+  const beforeOldRetry = await planRows();
+  const oldRetry = await action('approvePlanAction', admin, approvalCommand); assert.ok(oldRetry.ok); assert.deepEqual(oldRetry.approval, firstApproval.approval); assert.deepEqual(oldRetry.plan.current, secondApproval.approval);
+  assert.deepEqual(await planRows(), beforeOldRetry);
   await success(`recipes/${recipe.id}`, admin, 'PATCH', { name: 'Chleb v2', publishNow: true });
   const reopened = await action('loadPlanWorkspaceAction', baker, command.planKey); assert.ok(reopened.ok); assert.deepEqual(reopened.plan?.revisions.at(-1)?.body, saved.revision.body);
   const client = createClient({ url: target });

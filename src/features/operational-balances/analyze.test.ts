@@ -1,0 +1,36 @@
+import { expect, it } from 'vitest';
+import { analyzeSales, type PublicationOption } from './analyze';
+import { COLUMNS } from './csv';
+
+const row = 'P,7,CH,A,2026-11-30T10:00:00+01:00,3,piece,20.00,10,retail,gross';
+const publications: PublicationOption[] = [{ id: 1, versionKey: '1:1', name: 'Chleb' }];
+const mappings = [{ source: 'P', sourceSku: 'CH', publicationId: 1 }];
+const analyze = (rows: string[], mapping = mappings) => analyzeSales(`${COLUMNS}\n${rows.join('\n')}`, 'Europe/Warsaw', mapping, publications);
+it('counts a mapped line once with exact 54 PLN, and does not accumulate previews', () => {
+  const result = analyze([row, row]);
+  expect(result.rows.map(r => r.status)).toEqual(['accepted', 'duplicate']);
+  expect(result.total).toEqual({ quantity: '3', cents: '5400' });
+  expect(analyze([row]).total).toEqual(result.total);
+});
+it('excludes every conflicting identity regardless of order, including invalid alternatives', () => {
+  for (const changed of [row.replace(',3,', ',4,'), row.replace(',3,', ',-1,')]) {
+    for (const rows of [[row, changed, row], [changed, row, row], [row, row, changed]]) {
+      expect(analyze(rows).rows.every(r => r.status === 'conflict')).toBe(true);
+      expect(analyze(rows).total.cents).toBe('0');
+    }
+  }
+});
+it('exposes mapping and row errors and never interprets a net quantity as gross', () => {
+  expect(analyze([row], []).rows[0].reasons.join()).toMatch(/mapowania/);
+  expect(analyze([row], [{ ...mappings[0], publicationId: 999 }]).total.quantity).toBe('0');
+  const result = analyze([row.replace(',piece,', ',kg,').replace(',gross', ',net')]);
+  expect(result.rows[0].status).toBe('error'); expect(result.rows[0].reasons.length).toBeGreaterThanOrEqual(2);
+  expect(analyze([row.replace('P,7,', ',,')]).rows[0].status).toBe('error');
+});
+it('rounds each line half-up once, then sums, and separates location/channel', () => {
+  const tiny = row.replace(',20.00,', ',0.05,');
+  expect(analyze([tiny, tiny.replace('P,7,', 'P,8,')]).total.cents).toBe('28');
+  expect(analyze([row.replace(',10,retail', ',100,retail')]).total.cents).toBe('0');
+  expect(analyze([row, row.replace('P,7,', 'P,8,').replace(',A,', ',B,').replace(',retail,', ',b2b,')]).groups).toHaveLength(2);
+  expect(() => analyze([row.replace(',3,', ',9007199254740991,')])).toThrow(/zakres/);
+});

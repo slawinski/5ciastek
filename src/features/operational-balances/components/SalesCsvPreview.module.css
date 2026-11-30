@@ -1,0 +1,18 @@
+.workspace { display: grid; gap: 1.5rem; min-width: 0; }
+.workspace p { max-width: 75ch; }
+.section { min-width: 0; padding-block: 1rem; border-top: var(--border-width) solid var(--color-black); }
+.section h2 { font-family: var(--font-mono); margin: 0 0 1rem; }
+.notice { background: var(--color-yellow); border: var(--border-width) solid var(--color-black); padding: 1rem; box-shadow: var(--shadow-main); }
+.workspace textarea, .workspace select { display: block; width: 100%; min-width: 0; font: inherit; color: var(--color-black); background: var(--color-white); border: var(--border-width) solid var(--color-black); padding: .75rem; min-height: 2.75rem; }
+.workspace textarea { font-family: var(--font-mono); resize: vertical; margin-block: .5rem 1rem; }
+.workspace label { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.mapping { margin-block: 1rem; }
+.tableScroll { overflow: auto; border: var(--border-width) solid var(--color-black); max-height: 36rem; }
+.tableScroll table { width: 100%; border-collapse: collapse; background: var(--color-white); }
+.tableScroll caption { text-align: left; padding: .75rem; }
+.tableScroll th, .tableScroll td { text-align: left; padding: .75rem; border-bottom: 2px solid var(--color-black); vertical-align: top; overflow-wrap: anywhere; min-width: 8rem; }
+.tableScroll th { background: var(--color-grey-soft); }
+.tableScroll ul { padding-left: 1rem; }
+.workspace :focus-visible { outline: var(--border-width) solid var(--color-black); outline-offset: 3px; }
+@media (--laptop) { .mapping { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 1rem; } }

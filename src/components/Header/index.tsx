@@ -155,6 +155,7 @@ export default function Header() {
         </div>
 
         <nav className={styles.nav}>
+          <Link href="/operational-balances" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Podgląd sprzedaży CSV</span></Link>
           <Link href="/production-plans" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Plany produkcji</span></Link>
           <Link href="/investment-scenarios" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Scenariusze inwestycyjne</span></Link>
           <Link href="/recipes" onClick={() => setIsOpen(false)} className={styles.navLink}><Croissant size={20} /><span>Receptury</span></Link>

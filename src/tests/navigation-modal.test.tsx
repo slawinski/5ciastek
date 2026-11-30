@@ -24,6 +24,7 @@ it('moves focus into open navigation and returns it to the trigger on Escape', (
   const trigger = screen.getByRole('button', { name: 'Open menu' });
   fireEvent.click(trigger);
   expect(screen.getByRole('link', { name: 'Plany produkcji' }).getAttribute('href')).toBe('/production-plans');
+  expect(screen.getByRole('link', { name: 'Podgląd sprzedaży CSV' }).getAttribute('href')).toBe('/operational-balances');
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close menu' }));
   expect(trigger.getAttribute('aria-expanded')).toBe('true');
   fireEvent.keyDown(document, { key: 'Escape' });

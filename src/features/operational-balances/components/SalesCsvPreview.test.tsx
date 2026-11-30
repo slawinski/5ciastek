@@ -51,3 +51,29 @@ it('keeps no-publication state distinct from an empty CSV', () => {
   expect(screen.getByRole('status').textContent).toMatch(/Brak opublikowanych/);
   expect(screen.queryByRole('button', { name: 'Sprawdź CSV' })).toBeNull();
 });
+it('keeps the latest selected file when an earlier file read finishes last', async () => {
+  render(<SalesCsvPreview publications={publications} />);
+  let finishEarlier: (data: ArrayBuffer) => void = () => {};
+  const earlier = new Promise<ArrayBuffer>(resolve => { finishEarlier = resolve; });
+  fireEvent.change(screen.getByLabelText(/Plik CSV/), { target: { files: [{ size: 1, arrayBuffer: () => earlier }] } });
+  fireEvent.change(screen.getByLabelText(/Plik CSV/), { target: { files: [{ size: 1, arrayBuffer: () => Promise.resolve(new TextEncoder().encode('newest-file').buffer) }] } });
+  await waitFor(() => expect((screen.getByLabelText('Lub wklej CSV z nagłówkami') as HTMLTextAreaElement).value).toBe('newest-file'));
+  finishEarlier(new TextEncoder().encode('stale-file').buffer);
+  await waitFor(() => expect(screen.queryByText(/Odczytywanie/)).toBeNull());
+  expect((screen.getByLabelText('Lub wklej CSV z nagłówkami') as HTMLTextAreaElement).value).toBe('newest-file');
+});
+it('retains mappings after aggregate overflow so the operator can remove the offending group', () => {
+  render(<SalesCsvPreview publications={publications} />);
+  const large = row.replace(',3,', ',1,').replace(',20.00,', ',90071992547409.90,').replace(',10,retail', ',0,retail');
+  fireEvent.change(screen.getByLabelText('Lub wklej CSV z nagłówkami'), { target: { value: `${COLUMNS}\n${large}\n${large.replace('P,7,CH,', 'P,8,OTHER,')}` } });
+  fireEvent.change(screen.getByLabelText(/Strefa IANA/), { target: { value: 'Europe/Warsaw' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Sprawdź CSV' }));
+  fireEvent.change(screen.getByLabelText('Źródło P / SKU CH'), { target: { value: '1' } });
+  fireEvent.change(screen.getByLabelText('Źródło P / SKU OTHER'), { target: { value: '1' } });
+  expect(screen.getByRole('alert').textContent).toMatch(/zakres/);
+  expect(screen.queryByRole('table')).toBeNull();
+  fireEvent.change(screen.getByLabelText('Źródło P / SKU OTHER'), { target: { value: '' } });
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByRole('table')).toBeTruthy();
+  expect(screen.getAllByText(/90071992547409,90 PLN/).length).toBeGreaterThan(0);
+});

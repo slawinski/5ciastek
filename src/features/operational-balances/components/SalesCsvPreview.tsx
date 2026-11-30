@@ -36,8 +36,10 @@ export default function SalesCsvPreview({ publications }: { publications: Public
   }
   function calculate(nextMappings = mappings) {
     setResult(null); setError('');
-    try { setParsed(parseSalesCsv(text)); setResult(analyzeSales(text, zone, nextMappings, publications)); }
-    catch (failure) { setParsed(null); setError(failure instanceof Error ? failure.message : 'Nie obliczono podglądu.'); }
+    try { setParsed(parseSalesCsv(text)); }
+    catch (failure) { setParsed(null); setError(failure instanceof Error ? failure.message : 'Nie odczytano CSV.'); return; }
+    try { setResult(analyzeSales(text, zone, nextMappings, publications)); }
+    catch (failure) { setError(failure instanceof Error ? failure.message : 'Nie obliczono podglądu.'); }
   }
   const identities = [...new Map((parsed ?? []).filter(row => row.source && row.sourceSku).map(row => [JSON.stringify([row.source, row.sourceSku]), { source: row.source, sourceSku: row.sourceSku }])).values()];
   return <div className={styles.workspace}>

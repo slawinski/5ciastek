@@ -203,6 +203,38 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     // A stored private publication must not leak after an author loses editorial access.
     const privateRecipe = await payload.create({ collection: 'recipes', user: admin, overrideAccess: false, data: { name: 'Prywatny', audience: 'editors', yield: 1, standalone: true, description: 'Tajne', process: [{ instruction: 'Etap' }], ingredients: [{ ingredient: flour.id, mass: '1' }], publishNow: true } });
     const privatePub = (await payload.find({ collection: 'publications', user: admin, overrideAccess: false, where: { recipe: { equals: privateRecipe.id } } })).docs[0];
+    const hookOwner = await payload.create({ collection: 'users', data: { email: 'hook-owner@example.invalid', password: randomBytes(24).toString('hex'), role: 'administrator' } });
+    const hookPlan = await savePlan(payload, hookOwner, { ...command, planKey: 'hook-control', requestKey: randomUUID() });
+    for (const collection of ['plan-revisions', 'plan-approvals'] as const) {
+      for (const claim of [true, '5ciastek.plan-service-append']) {
+        const beforeForgedAppend = await planRows();
+        const current = (await readPlan(payload, hookOwner, hookPlan.planKey)).current;
+        assert.equal(current, null);
+        const req = await createLocalReq({ user: hookOwner, context: JSON.parse(JSON.stringify({ planAppend: claim })) }, payload);
+        const transactionID = await payload.db.beginTransaction();
+        assert.ok(transactionID != null);
+        req.transactionID = transactionID;
+        try {
+          const attempted = collection === 'plan-revisions'
+            ? payload.create({ collection, req, overrideAccess: true, depth: 0, data: {
+              planKey: `forged-${randomUUID()}`, version: 1, creator: hookOwner.id, author: hookOwner.id,
+              requestKey: randomUUID(), fingerprint: 'synthetic-forged-revision', schemaVersion: 1,
+              body: hookPlan.body, publications: [publication.id],
+            } })
+            : payload.create({ collection, req, overrideAccess: true, depth: 0, data: {
+              planKey: hookPlan.planKey, number: 1, revision: hookPlan.id, approver: hookOwner.id,
+              requestKey: randomUUID(), fingerprint: 'synthetic-forged-approval',
+            } });
+          await assert.rejects(attempted, error => error instanceof APIError && error.status === 403 && error.message === 'Historia planu jest niezmienna.');
+        } finally { await payload.db.rollbackTransaction(transactionID); }
+        assert.deepEqual(await planRows(), beforeForgedAppend);
+        assert.equal((await readPlan(payload, hookOwner, hookPlan.planKey)).current, current);
+      }
+    }
+    const hookApproval = await approvePlan(payload, hookOwner, { planKey: hookPlan.planKey, revisionId: hookPlan.id, expectedApprovalId: null, requestKey: randomUUID() });
+    const hookSuccessor = await savePlan(payload, hookOwner, { ...command, planKey: hookPlan.planKey, expectedVersion: 1, requestKey: randomUUID() });
+    assert.equal(hookSuccessor.version, 2);
+    assert.deepEqual((await readPlan(payload, hookOwner, hookPlan.planKey)).current, hookApproval);
     // Same owner: public approved history must not reappear when its mixed successor is denied.
     const mixedOwner = await payload.create({ collection: 'users', data: { email: 'mixed-owner@example.invalid', password: randomBytes(24).toString('hex'), role: 'administrator' } });
     const mixedCommand = { ...command, planKey: 'mixed-history', requestKey: randomUUID(), items: [{ ...planItem(publication.id), sku: 'mixed-public-v1-only' }] };

@@ -124,3 +124,38 @@ All publication evidence is synthetic. CI execution/required-check activation an
 Implementation, supplied review and authorized local fixes have receipts above. Publication/PR, residual disposition, CI execution/watching and required-check activation remain owned by the invoking LFG workflow. A green local scan does not establish branch protection. The final-chain pass did **not** rerun live browser/viewport QA; the subsequent browser run is qualified separately above. Screen-reader and physical-device audits, native browser-toolbar zoom, actual bakery adoption/time savings and deployment-owner P0/privacy/retention/backup-frequency approval were not performed or fabricated. No event recorder, solver, MRP export, purchasing, shift publication or legal/food-safety compliance is claimed. Destructive down remains disposable-copy-only; verified stopped-writer backup restoration remains preferred operational recovery.
 
 The selected task's [delivery section](../projects/production-planning.md#task-pln-001) is the only mutable task-state record. [Architecture/recovery](../architecture/production-plans.md) records the actor, data, trust and operating boundaries for review.
+
+## ASS-006 — distinguishing PLN regression evidence — 2026-11-30
+
+This bounded [assurance increment](../plans/2026-11-29-1945-test-pln-assurance-evidence-plan.md) follows up the three previously retained gaps. It changes only tests, the existing HTTP harness and evidence. Production code, access rules, schemas, migrations and dependencies are unchanged. Earlier failures, omissions and the historical unapplied disposition above remain historical facts, not retroactively passed checks.
+
+### Source and executed results
+
+Base: merged PR [#56](https://github.com/slawinski/5ciastek/pull/56), squash SHA **0c26e7fc400d82f7e02fbe07b1d0d92d778683e0**. Rechecked through GitHub on 2026-11-30: merged **2026-11-29T18:43:02Z**, with successful [Verify/verify](https://github.com/slawinski/5ciastek/actions/runs/46296526702/job/141451659882) on PR head `67f75e6cfb28e2136032b5105b80c5a3c1ba0a63`. A successful check and a merge do not prove required-check enforcement or a GitHub approving review.
+
+This increment's fresh local checks ran on branch `test/pln-assurance-evidence`, HEAD **378786c** plus the U3 integration-test patch. Exact Git blob identities under test: integration test **bb92e8d3726d9a5d15dde6dfd959a00c907a64fc**; production smoke **4d090145b2e11a0196cfa99379f26bf142e19c8a**. Only documentation changes follow these checks. Environment: macOS, Node **24.22.3**, npm **11.6.0**, installed stack from the unchanged lockfile. Commands executed directly in-session with exit status 0; no older or missing temporary transcript is substituted for this run.
+
+| Command | Executed result |
+|---|---|
+| `npm ci` | Passed; unchanged manifest/lockfile; existing dependency-deprecation warnings; audit 0 |
+| `npm run lint`; `npm run typecheck` | Passed |
+| `npm test` | **215 passed / 32 files**, no skips; no new unit-test count claimed for integration additions |
+| `npm run test:integration` | **6 passed, 0 skipped**; includes U1–U3 in the existing PLN test plus migration/restore and adjacent suites |
+| `npm run build` | Passed with ephemeral synthetic secret and explicit absolute build-only database URI |
+| `npm run test:plans:production` | Passed; extended cookie-action/REST cases plus stopped-server separate-process restored readback |
+| `npm run test:production`; `npm run test:scenarios:production` | Both passed; the separate historical scenario-template browser failure remains qualified above |
+| `npm run security` | Limited secret-pattern scan passed for 504 tracked paths; audit **0 vulnerabilities** |
+
+All data, actors, passwords and databases are disposable synthetic fixtures; HTTP runs remain loopback-only. The test harness cleans its owned temporary databases. No operational dataset or account was used.
+
+### Distinguishing assertions and original-gap disposition
+
+| Unit / former gap | New executed proof |
+|---|---|
+| U1 / finding #5 | A committed approval key with only `revisionId` changed to a real successor, then with only `expectedApprovalId` changed to a real receipt, gives the fingerprint-specific **409** in the database suite and serialized **conflict** through cookie actions. Exact raw revision/relationship/receipt rows and current approval remain unchanged. Identical replay succeeds; replay after successor approval returns the original historical receipt without restoring it as current. |
+| U2 / mixed-visibility history | One administrator-owner approves public v1, then mixed public/private v2, with a separate public control plan. After downgrade and fresh actor/session, service/action detail denies the mixed plan, list omits it, and both collections' list/filtered/direct-ID reads at depth **0 and 5** hide both revisions and receipts. Distinctive stored-body markers do not leak. Real populated approval-to-revision objects are asserted before downgrade; the same downgraded actor still reads its public control, including populated history. An independent administrator retains the exact original mixed history/current v2 and independent raw rows remain unchanged. |
+| U3 / forged hook authority | For **each** collection, valid-looking new records, administrator identity and a real active transaction are supplied to Local API with **`overrideAccess: true`**. JSON `planAppend: true` and the matching symbol-description string are each refused by the immutable-history hook's exact **403** error. Exact independent revision/relationship/receipt rows and current approval are unchanged after every attempt. Legitimate service approval and successor save succeed afterward, confirming transaction cleanup and the positive path. |
+
+These are characterization additions to existing behavior, not a runtime fix or a claim of a new red-to-green product change. No assertion was weakened to accommodate a failure. U1/U2 had already been committed as `7da27b4` / `378786c` when the interrupted implementation was resumed; the host then inspected them, completed U3 and freshly ran the entire chain above.
+
+The three previously retained gaps now have executed local evidence. Review and CI for this follow-up remain separate delivery gates until their own verified receipts exist. No repeated visual/browser-design audit was run because no UI or runtime source changed; real built-server actions/REST and restored readback were rerun. This does not erase the earlier comparison-route browser skip, establish branch protection, complete global ASS-006, or approve actual-data use.

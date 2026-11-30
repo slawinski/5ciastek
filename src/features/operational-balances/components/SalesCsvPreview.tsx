@@ -64,6 +64,7 @@ export default function SalesCsvPreview({ publications }: { publications: Public
         }}><option value="">Brak mapowania</option>{publications.map(publication => <option value={publication.id} key={publication.id}>{publication.name} · {publication.versionKey}</option>)}</select></div>)}
       </section>}
       {result && <section className={styles.section} aria-labelledby="preview-title"><h2 id="preview-title">Wynik podglądu</h2>
+        <p className={styles.notice}>Podgląd — nie zapisuje transakcji.</p>
         <p role="status">Pozycje: {result.rows.length}. Dopuszczone: {result.rows.filter(row => row.status === 'accepted').length}; powtórzone: {result.rows.filter(row => row.status === 'duplicate').length}; konflikty: {result.rows.filter(row => row.status === 'conflict').length}; błędne: {result.rows.filter(row => row.status === 'error').length}.</p>
         {result.rows.length === 0 ? <p>Plik zawiera tylko nagłówki — brak pozycji sprzedaży.</p> : <>
           <p><strong>Sumy wyłącznie dopuszczonych unikalnych pozycji:</strong> {result.total.quantity} szt. wydań brutto; {formatPLN(result.total.cents)} brutto po rabacie. Sumy obejmują wszystkie grupy poniżej.</p>

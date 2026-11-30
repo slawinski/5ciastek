@@ -55,6 +55,8 @@ MVP-2 adds versioned week/month/outlay inputs and pinned history at `/investment
 
 ## Engineering guidance
 
+The administrator-only `/operational-balances` workspace provides a browser-local [sales CSV admission preview](formats/kopiec-sales-csv-v1.md), not a saved import or stock report. `npm run test:sales:production` verifies its built page/action access boundary and unchanged business-record readback on a disposable database. [Preview evidence](verification/operational-balances-preview.md) records partial OPS-001 coverage and the remaining durable flows.
+
 Saved production planning is available at `/production-plans` and `/production-plans/[planKey]`, with pinned read-only history selected by `?revision=<record-id>`. Reuse the `/recipes` login. After a build, `npm run test:plans:production` drives cookie-authenticated plan actions, REST denials and separate-process restored readback against its own synthetic temporary database on loopback port 3197. See [PLN architecture and browser-hold commands](architecture/production-plans.md) and [actual local evidence](verification/production-plans.md); those receipts do not establish independent review or actual-data release approval.
 
 ### Structure and types

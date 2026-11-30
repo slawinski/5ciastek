@@ -34,3 +34,14 @@ it('rounds each line half-up once, then sums, and separates location/channel', (
   expect(analyze([row, row.replace('P,7,', 'P,8,').replace(',A,', ',B,').replace(',retail,', ',b2b,')]).groups).toHaveLength(2);
   expect(() => analyze([row.replace(',3,', ',9007199254740991,')])).toThrow(/zakres/);
 });
+it('keeps decimal discounts, zero prices and numeric source spellings exact', () => {
+  expect(analyze([row.replace(',10,retail', ',12.5,retail')]).total.cents).toBe('5250');
+  expect(analyze([row.replace(',10,retail', ',0,retail')]).total.cents).toBe('6000');
+  expect(analyze([row.replace(',20.00,', ',0.00,')]).total).toEqual({ quantity: '3', cents: '0' });
+  expect(analyze([row, row.replace(',20.00,', ',20.0,')]).rows.every(result => result.status === 'conflict')).toBe(true);
+});
+it('fails the whole preview when the aggregate exceeds its exact displayed range', () => {
+  const large = row.replace(',3,', ',1,').replace(',20.00,', ',90071992547409.90,').replace(',10,retail', ',0,retail');
+  expect(analyze([large]).total.cents).toBe('9007199254740990');
+  expect(() => analyze([large, large.replace('P,7,', 'P,8,')])).toThrow(/zakres/);
+});

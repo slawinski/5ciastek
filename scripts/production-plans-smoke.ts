@@ -50,6 +50,14 @@ async function rest(path: string, token: string | null = null, method = 'GET', d
 async function success(path: string, token: string | null = null, method = 'GET', data?: object) {
   const response = await rest(path, token, method, data); assert.ok(response.ok, `${method} ${path}: ${response.status} ${await response.clone().text()}`); return response.json();
 }
+async function planRows() {
+  const client = createClient({ url: target });
+  try {
+    const rows: Record<string, object[]> = {};
+    for (const table of ['plan_revisions', 'plan_revisions_rels', 'plan_approvals']) rows[table] = (await client.execute(`SELECT * FROM ${table} ORDER BY id`)).rows;
+    return rows;
+  } finally { client.close(); }
+}
 try {
   run(['scripts/migrate.mjs']); run(['--import', 'tsx', 'src/tests/fixtures/production-plans-smoke.ts'], { PLANS_FIXTURE_MODE: 'users' });
   const running = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3197'], { env, stdio: ['ignore', 'pipe', 'pipe'] }); server = running;
@@ -80,9 +88,23 @@ try {
   const firstApproval = await action('approvePlanAction', admin, approvalCommand); assert.ok(firstApproval.ok, JSON.stringify(firstApproval));
   const next = await action('savePlanAction', baker, { ...command, expectedVersion: 1, requestKey: randomUUID(), items: [{ ...command.items[0], quantity: 30 }] }); assert.ok(next.ok);
   assert.equal(next.plan.current?.revisionId, saved.revision.id);
+  for (const changed of [{ ...approvalCommand, revisionId: next.revision.id }, { ...approvalCommand, expectedApprovalId: firstApproval.approval.id }]) {
+    const beforeConflict = await planRows();
+    const conflict = await action('approvePlanAction', admin, changed);
+    assert.ok(!conflict.ok); assert.equal(conflict.category, 'conflict');
+    assert.deepEqual(await planRows(), beforeConflict);
+    const current = await action('loadPlanWorkspaceAction', baker, command.planKey); assert.ok(current.ok);
+    assert.deepEqual(current.plan?.current, firstApproval.approval);
+    const identical = await action('approvePlanAction', admin, approvalCommand); assert.ok(identical.ok);
+    assert.deepEqual(identical.approval, firstApproval.approval);
+    assert.deepEqual(identical.plan.current, firstApproval.approval);
+    assert.deepEqual(await planRows(), beforeConflict);
+  }
   const secondApproval = await action('approvePlanAction', admin, { ...approvalCommand, revisionId: next.revision.id, expectedApprovalId: firstApproval.approval.id, requestKey: randomUUID() }); assert.ok(secondApproval.ok);
   assert.equal(secondApproval.plan.current?.revisionId, next.revision.id);
-  const oldRetry = await action('approvePlanAction', admin, approvalCommand); assert.ok(oldRetry.ok); assert.equal(oldRetry.approval.id, firstApproval.approval.id); assert.equal(oldRetry.plan.current?.id, secondApproval.approval.id);
+  const beforeOldRetry = await planRows();
+  const oldRetry = await action('approvePlanAction', admin, approvalCommand); assert.ok(oldRetry.ok); assert.deepEqual(oldRetry.approval, firstApproval.approval); assert.deepEqual(oldRetry.plan.current, secondApproval.approval);
+  assert.deepEqual(await planRows(), beforeOldRetry);
   await success(`recipes/${recipe.id}`, admin, 'PATCH', { name: 'Chleb v2', publishNow: true });
   const reopened = await action('loadPlanWorkspaceAction', baker, command.planKey); assert.ok(reopened.ok); assert.deepEqual(reopened.plan?.revisions.at(-1)?.body, saved.revision.body);
   const client = createClient({ url: target });
@@ -122,6 +144,56 @@ try {
     assert.ok(!(await action('loadPlanWorkspaceAction', downgraded, 'private-plan')).ok);
     for (const path of [`plan-revisions/${privateSaved.revision.id}?depth=5`, `plan-approvals/${privateApproval.approval.id}?depth=5`]) { const response = await rest(path, downgraded); assert.ok([403, 404].includes(response.status)); assert.ok(!(await response.text()).includes('Private synthetic source')); }
     for (const path of ['plan-revisions?depth=5', 'plan-approvals?depth=5']) assert.equal((await success(path, downgraded)).docs.length, 0);
+    const mixedUser = (await success('users', admin, 'POST', { email: 'mixed-owner@example.invalid', password, role: 'administrator' })).doc;
+    const mixedOwner = await login('mixed-owner');
+    const mixedCommand = { ...command, planKey: 'mixed-history', requestKey: randomUUID(), items: [{ ...planItem(publication.id), sku: 'mixed-public-v1-only' }] };
+    const publicV1 = await action('savePlanAction', mixedOwner, mixedCommand); assert.ok(publicV1.ok);
+    const publicApproval = await action('approvePlanAction', mixedOwner, { planKey: mixedCommand.planKey, revisionId: publicV1.revision.id, expectedApprovalId: null, requestKey: randomUUID() }); assert.ok(publicApproval.ok);
+    const mixedV2 = await action('savePlanAction', mixedOwner, { ...mixedCommand, expectedVersion: 1, requestKey: randomUUID(), items: [...mixedCommand.items, { ...planItem(privatePublication.id), id: 'private-item', sku: 'mixed-private-v2-only' }] }); assert.ok(mixedV2.ok);
+    const mixedApproval = await action('approvePlanAction', mixedOwner, { planKey: mixedCommand.planKey, revisionId: mixedV2.revision.id, expectedApprovalId: publicApproval.approval.id, requestKey: randomUUID() }); assert.ok(mixedApproval.ok);
+    const control = await action('savePlanAction', mixedOwner, { ...command, planKey: 'public-control', requestKey: randomUUID() }); assert.ok(control.ok);
+    const controlApproval = await action('approvePlanAction', mixedOwner, { planKey: 'public-control', revisionId: control.revision.id, expectedApprovalId: null, requestKey: randomUUID() }); assert.ok(controlApproval.ok);
+    const beforeMixedReads = await planRows();
+    const mixedBefore = await action('loadPlanWorkspaceAction', mixedOwner, mixedCommand.planKey); assert.ok(mixedBefore.ok);
+    assert.deepEqual(mixedBefore.plan?.current, mixedApproval.approval);
+    assert.deepEqual(mixedBefore.plan?.approvals, [mixedApproval.approval, publicApproval.approval]);
+    assert.deepEqual(mixedBefore.plan?.revisions.map(row => row.body), [mixedV2.revision.body, publicV1.revision.body]);
+    for (const approval of [publicApproval.approval, mixedApproval.approval]) {
+      const populated = await success(`plan-approvals/${approval.id}?depth=5`, mixedOwner);
+      assert.equal(typeof populated.revision, 'object'); assert.equal(populated.revision.id, approval.revisionId);
+      assert.deepEqual(populated.revision.body, approval.id === publicApproval.approval.id ? publicV1.revision.body : mixedV2.revision.body);
+    }
+    await success(`users/${mixedUser.id}`, admin, 'PATCH', { role: 'baker' });
+    const mixedBaker = await login('mixed-owner');
+    const noMixedLeak = (value: object | string) => {
+      for (const marker of [mixedCommand.planKey, 'mixed-public-v1-only', 'mixed-private-v2-only']) assert.ok(!JSON.stringify(value).includes(marker), marker);
+    };
+    const deniedPlan = await action('loadPlanWorkspaceAction', mixedBaker, mixedCommand.planKey); assert.ok(!deniedPlan.ok); noMixedLeak(deniedPlan);
+    const visiblePlans = await action('loadPlanWorkspaceAction', mixedBaker, null); assert.ok(visiblePlans.ok);
+    assert.deepEqual(visiblePlans.plans, [{ planKey: 'public-control', version: 1 }]); assert.equal(visiblePlans.plan, null); noMixedLeak(visiblePlans);
+    const allowedPlan = await action('loadPlanWorkspaceAction', mixedBaker, 'public-control'); assert.ok(allowedPlan.ok);
+    assert.deepEqual(allowedPlan.plan?.current, controlApproval.approval); noMixedLeak(allowedPlan);
+    for (const depth of [0, 5]) {
+      for (const collection of ['plan-revisions', 'plan-approvals']) {
+        const visible = await success(`${collection}?depth=${depth}`, mixedBaker);
+        assert.equal(visible.docs.length, 1); assert.equal(visible.docs[0].planKey, 'public-control'); noMixedLeak(visible);
+        const filtered = await success(`${collection}?depth=${depth}&where[planKey][equals]=mixed-history`, mixedBaker);
+        assert.deepEqual(filtered.docs, []); noMixedLeak(filtered);
+        for (const id of collection === 'plan-revisions' ? [publicV1.revision.id, mixedV2.revision.id] : [publicApproval.approval.id, mixedApproval.approval.id]) {
+          const denied = await rest(`${collection}/${id}?depth=${depth}`, mixedBaker);
+          assert.ok([403, 404].includes(denied.status)); noMixedLeak(await denied.text());
+        }
+        const allowed = await success(`${collection}/${collection === 'plan-revisions' ? control.revision.id : controlApproval.approval.id}?depth=${depth}`, mixedBaker);
+        assert.equal(allowed.planKey, 'public-control'); noMixedLeak(allowed);
+        if (collection === 'plan-approvals' && depth === 5) {
+          assert.equal(typeof allowed.revision, 'object'); assert.equal(allowed.revision.id, control.revision.id);
+          assert.deepEqual(allowed.revision.body, control.revision.body);
+        }
+      }
+    }
+    const retained = await action('loadPlanWorkspaceAction', admin, mixedCommand.planKey); assert.ok(retained.ok);
+    assert.deepEqual(retained.plan, mixedBefore.plan);
+    assert.deepEqual(await planRows(), beforeMixedReads);
     assert.equal((await rest('graphql', admin, 'POST', { query: '{ PlanRevisions { docs { id } } }' })).status, 404);
     const legacy: Record<string, object[]> = {};
     for (const table of ['publications', 'scenario_revisions', 'scenario_runs', 'scenario_comparisons']) legacy[table] = (await client.execute(`SELECT * FROM ${table} ORDER BY id`)).rows;

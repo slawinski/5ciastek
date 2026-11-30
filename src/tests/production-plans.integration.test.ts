@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { getPayload } from 'payload';
+import { APIError, getPayload } from 'payload';
 import { createClient } from '@libsql/client';
 import { savePlan, approvePlan, readPlan, listPlans } from '@/features/production-plans/service';
 import { planItem } from './fixtures/production-plans';
@@ -24,6 +24,11 @@ test('PLN immutable history, atomic approval, source access and durable recovery
   assert.equal(migration.status, 0, migration.stdout + migration.stderr);
   const payload = await getPayload({ config: (await import('@/payload.config')).default });
   const independent = createClient({ url: process.env.DATABASE_URI });
+  const planRows = async () => {
+    const rows: Record<string, object[]> = {};
+    for (const table of ['plan_revisions', 'plan_revisions_rels', 'plan_approvals']) rows[table] = (await independent.execute(`SELECT * FROM ${table} ORDER BY id`)).rows;
+    return rows;
+  };
   try {
     const admin = await payload.create({ collection: 'users', data: { email: 'admin@example.invalid', password: randomBytes(24).toString('hex'), role: 'administrator' } });
     const baker = await payload.create({ collection: 'users', data: { email: 'baker@example.invalid', password: randomBytes(24).toString('hex'), role: 'baker' } });
@@ -42,6 +47,15 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     const approved = await approvePlan(payload, admin, approvalCommand);
     const second = await savePlan(payload, baker, { ...command, expectedVersion: 1, requestKey: randomUUID(), items: [{ ...command.items[0], quantity: 30 }] });
     assert.equal((await readPlan(payload, baker, 'p')).current?.revisionId, first.id);
+    for (const changed of [{ ...approvalCommand, revisionId: second.id }, { ...approvalCommand, expectedApprovalId: approved.id }]) {
+      const beforeConflict = await planRows();
+      const current = (await readPlan(payload, baker, 'p')).current;
+      await assert.rejects(approvePlan(payload, admin, changed), error => error instanceof APIError && error.status === 409 && error.message === 'Klucz ponowienia dotyczy innej treści.');
+      assert.deepEqual(await planRows(), beforeConflict);
+      assert.deepEqual((await readPlan(payload, baker, 'p')).current, current);
+      assert.deepEqual(await approvePlan(payload, admin, approvalCommand), approved);
+      assert.deepEqual(await planRows(), beforeConflict);
+    }
     await assert.rejects(approvePlan(payload, admin, { ...approvalCommand, revisionId: second.id, requestKey: randomUUID() }), /zmieniony/);
     const nextApproval = { ...approvalCommand, revisionId: second.id, expectedApprovalId: approved.id, requestKey: randomUUID() };
     // Real busy COMMIT, not a mocked database method: a second connection holds a shared read lock.
@@ -58,7 +72,9 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     const recovered = await approvePlan(payload, admin, nextApproval);
     assert.equal((await approvePlan(payload, admin, nextApproval)).id, recovered.id);
     assert.equal((await approvePlan(payload, admin, { ...nextApproval, requestKey: randomUUID() })).id, recovered.id);
-    assert.equal((await approvePlan(payload, admin, approvalCommand)).id, approved.id);
+    const beforeOldReplay = await planRows();
+    assert.deepEqual(await approvePlan(payload, admin, approvalCommand), approved);
+    assert.deepEqual(await planRows(), beforeOldReplay);
     assert.equal((await readPlan(payload, baker, 'p')).current?.id, recovered.id);
     assert.deepEqual((await readPlan(payload, baker, 'p')).revisions.find(row => row.id === first.id)?.body, first.body);
     await payload.update({ collection: 'recipes', id: recipe.id, user: admin, overrideAccess: false, data: { name: 'Chleb v2', publishNow: true } });
@@ -187,6 +203,84 @@ test('PLN immutable history, atomic approval, source access and durable recovery
     // A stored private publication must not leak after an author loses editorial access.
     const privateRecipe = await payload.create({ collection: 'recipes', user: admin, overrideAccess: false, data: { name: 'Prywatny', audience: 'editors', yield: 1, standalone: true, description: 'Tajne', process: [{ instruction: 'Etap' }], ingredients: [{ ingredient: flour.id, mass: '1' }], publishNow: true } });
     const privatePub = (await payload.find({ collection: 'publications', user: admin, overrideAccess: false, where: { recipe: { equals: privateRecipe.id } } })).docs[0];
+    const hookOwner = await payload.create({ collection: 'users', data: { email: 'hook-owner@example.invalid', password: randomBytes(24).toString('hex'), role: 'administrator' } });
+    const hookPlan = await savePlan(payload, hookOwner, { ...command, planKey: 'hook-control', requestKey: randomUUID() });
+    for (const collection of ['plan-revisions', 'plan-approvals'] as const) {
+      for (const claim of [true, '5ciastek.plan-service-append']) {
+        const beforeForgedAppend = await planRows();
+        const current = (await readPlan(payload, hookOwner, hookPlan.planKey)).current;
+        assert.equal(current, null);
+        const req = await createLocalReq({ user: hookOwner, context: JSON.parse(JSON.stringify({ planAppend: claim })) }, payload);
+        const transactionID = await payload.db.beginTransaction();
+        assert.ok(transactionID != null);
+        req.transactionID = transactionID;
+        try {
+          const attempted = collection === 'plan-revisions'
+            ? payload.create({ collection, req, overrideAccess: true, depth: 0, data: {
+              planKey: `forged-${randomUUID()}`, version: 1, creator: hookOwner.id, author: hookOwner.id,
+              requestKey: randomUUID(), fingerprint: 'synthetic-forged-revision', schemaVersion: 1,
+              body: hookPlan.body, publications: [publication.id],
+            } })
+            : payload.create({ collection, req, overrideAccess: true, depth: 0, data: {
+              planKey: hookPlan.planKey, number: 1, revision: hookPlan.id, approver: hookOwner.id,
+              requestKey: randomUUID(), fingerprint: 'synthetic-forged-approval',
+            } });
+          await assert.rejects(attempted, error => error instanceof APIError && error.status === 403 && error.message === 'Historia planu jest niezmienna.');
+        } finally { await payload.db.rollbackTransaction(transactionID); }
+        assert.deepEqual(await planRows(), beforeForgedAppend);
+        assert.equal((await readPlan(payload, hookOwner, hookPlan.planKey)).current, current);
+      }
+    }
+    const hookApproval = await approvePlan(payload, hookOwner, { planKey: hookPlan.planKey, revisionId: hookPlan.id, expectedApprovalId: null, requestKey: randomUUID() });
+    const hookSuccessor = await savePlan(payload, hookOwner, { ...command, planKey: hookPlan.planKey, expectedVersion: 1, requestKey: randomUUID() });
+    assert.equal(hookSuccessor.version, 2);
+    assert.deepEqual((await readPlan(payload, hookOwner, hookPlan.planKey)).current, hookApproval);
+    // Same owner: public approved history must not reappear when its mixed successor is denied.
+    const mixedOwner = await payload.create({ collection: 'users', data: { email: 'mixed-owner@example.invalid', password: randomBytes(24).toString('hex'), role: 'administrator' } });
+    const mixedCommand = { ...command, planKey: 'mixed-history', requestKey: randomUUID(), items: [{ ...planItem(publication.id), sku: 'mixed-public-v1-only' }] };
+    const publicV1 = await savePlan(payload, mixedOwner, mixedCommand);
+    const publicApproval = await approvePlan(payload, mixedOwner, { planKey: mixedCommand.planKey, revisionId: publicV1.id, expectedApprovalId: null, requestKey: randomUUID() });
+    const mixedV2 = await savePlan(payload, mixedOwner, { ...mixedCommand, expectedVersion: 1, requestKey: randomUUID(), items: [...mixedCommand.items, { ...planItem(privatePub.id), id: 'private-item', sku: 'mixed-private-v2-only' }] });
+    const mixedApproval = await approvePlan(payload, mixedOwner, { planKey: mixedCommand.planKey, revisionId: mixedV2.id, expectedApprovalId: publicApproval.id, requestKey: randomUUID() });
+    const control = await savePlan(payload, mixedOwner, { ...command, planKey: 'public-control', requestKey: randomUUID() });
+    const controlApproval = await approvePlan(payload, mixedOwner, { planKey: control.planKey, revisionId: control.id, expectedApprovalId: null, requestKey: randomUUID() });
+    const beforeMixedReads = await planRows();
+    const mixedBefore = await readPlan(payload, mixedOwner, mixedCommand.planKey);
+    assert.deepEqual(mixedBefore.current, mixedApproval);
+    assert.deepEqual(mixedBefore.approvals, [mixedApproval, publicApproval]);
+    assert.deepEqual(mixedBefore.revisions.map(row => row.body), [mixedV2.body, publicV1.body]);
+    for (const approval of [publicApproval, mixedApproval]) {
+      const populated = await payload.findByID({ collection: 'plan-approvals', id: approval.id, user: mixedOwner, overrideAccess: false, depth: 5 });
+      assert.equal(typeof populated.revision, 'object');
+      assert.ok(typeof populated.revision === 'object' && populated.revision !== null);
+      assert.equal(populated.revision.id, approval.revisionId);
+      assert.deepEqual(populated.revision.body, approval.id === publicApproval.id ? publicV1.body : mixedV2.body);
+    }
+    await payload.update({ collection: 'users', id: mixedOwner.id, data: { role: 'baker' } });
+    const mixedBaker = await payload.findByID({ collection: 'users', id: mixedOwner.id, user: admin, overrideAccess: false });
+    assert.equal(mixedBaker.role, 'baker');
+    const noMixedLeak = (value: object) => {
+      for (const marker of [mixedCommand.planKey, 'mixed-public-v1-only', 'mixed-private-v2-only']) assert.ok(!JSON.stringify(value).includes(marker), marker);
+    };
+    await assert.rejects(readPlan(payload, mixedBaker, mixedCommand.planKey), error => error instanceof APIError && error.status === 404);
+    const visiblePlans = await listPlans(payload, mixedBaker);
+    assert.deepEqual(visiblePlans, [{ planKey: control.planKey, version: 1 }]); noMixedLeak(visiblePlans);
+    assert.deepEqual((await readPlan(payload, mixedBaker, control.planKey)).current, controlApproval);
+    for (const depth of [0, 5]) {
+      for (const collection of ['plan-revisions', 'plan-approvals'] as const) {
+        const visible = await payload.find({ collection, user: mixedBaker, overrideAccess: false, depth, pagination: false });
+        assert.equal(visible.docs.length, 1); assert.equal(visible.docs[0].planKey, control.planKey); noMixedLeak(visible);
+        const filtered = await payload.find({ collection, user: mixedBaker, overrideAccess: false, depth, where: { planKey: { equals: mixedCommand.planKey } } });
+        assert.deepEqual(filtered.docs, []); noMixedLeak(filtered);
+        for (const id of collection === 'plan-revisions' ? [publicV1.id, mixedV2.id] : [publicApproval.id, mixedApproval.id]) {
+          await assert.rejects(payload.findByID({ collection, id, user: mixedBaker, overrideAccess: false, depth }), error => error instanceof APIError && [403, 404].includes(error.status));
+        }
+        const allowed = await payload.findByID({ collection, id: collection === 'plan-revisions' ? control.id : controlApproval.id, user: mixedBaker, overrideAccess: false, depth });
+        assert.equal(allowed.planKey, control.planKey); noMixedLeak(allowed);
+      }
+    }
+    assert.deepEqual(await readPlan(payload, admin, mixedCommand.planKey), mixedBefore);
+    assert.deepEqual(await planRows(), beforeMixedReads);
     const privatePlan = await savePlan(payload, admin, { ...command, planKey: 'private', requestKey: randomUUID(), items: [planItem(privatePub.id)] });
     const downgraded = await payload.update({ collection: 'users', id: admin.id, data: { role: 'baker' } });
     await assert.rejects(readPlan(payload, downgraded, 'private'));

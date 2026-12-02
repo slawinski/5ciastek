@@ -1,15 +1,17 @@
 import { COLUMNS, parseSalesCsv, type SaleRow } from './csv';
-import { hundredths, saleSchema, validSaleInstant } from './schema';
+import { discountedSaleCents, saleSchema, validSaleInstant } from './schema';
 
 export interface PublicationOption { id: number; versionKey: string; name: string }
 export interface SkuMapping { source: string; sourceSku: string; publicationId: number }
 export interface PreviewRow { record: number; source: SaleRow; status: 'accepted' | 'duplicate' | 'conflict' | 'error'; reasons: string[]; cents: string | null }
 export interface PreviewGroup { location: string; publicationId: number; channel: string; quantity: string; cents: string }
 export interface SalesPreview { rows: PreviewRow[]; groups: PreviewGroup[]; total: { quantity: string; cents: string } }
+export interface ExistingSale { source: SaleRow; publication: PublicationOption; zone: string }
 const MAX_TOTAL = BigInt(Number.MAX_SAFE_INTEGER);
 
-export function analyzeSales(text: string, zone: string, mappings: SkuMapping[], publications: PublicationOption[]): SalesPreview {
+export function analyzeSales(text: string, zone: string, mappings: SkuMapping[], publications: PublicationOption[], previous: ExistingSale[] = []): SalesPreview {
   const input = parseSalesCsv(text);
+  const history = new Map(previous.map(row => [JSON.stringify([row.source.source, row.source.lineId]), row]));
   const identities = new Map<string, Set<string>>();
   for (const row of input) {
     if (!row.source || !row.lineId) continue;
@@ -29,11 +31,16 @@ export function analyzeSales(text: string, zone: string, mappings: SkuMapping[],
     if (!publication) reasons.push('Brak jednoznacznego mapowania SKU na dostępną publikację.');
     const base = { record: index + 2, source, reasons, cents: null };
     if ((identities.get(key)?.size ?? 0) > 1) return { ...base, status: 'conflict', reasons: ['Sprzeczne treści tej samej pozycji źródła — cała grupa wykluczona.', ...reasons] };
+    const stored = history.get(key);
+    if (stored && (COLUMNS.some(column => stored.source[column] !== source[column]) || stored.zone !== zone || (publication && (stored.publication.id !== publication.id || stored.publication.versionKey !== publication.versionKey)))) {
+      return { ...base, status: 'conflict', reasons: ['Pozycja została już przyjęta z inną treścią, publikacją lub strefą.', ...reasons] };
+    }
     if (!parsed.success || !publication || reasons.length) return { ...base, status: 'error' };
+    if (stored) return { ...base, status: 'duplicate', reasons: ['Identyczna pozycja jest już zapisana — nie doliczono ponownie.'] };
     if (seen.has(key)) return { ...base, status: 'duplicate', reasons: ['Identyczna pozycja — nie doliczono ponownie.'] };
     seen.add(key);
     const sale = parsed.data;
-    const cents = (BigInt(sale.quantity) * hundredths(sale.unitPricePLN) * (10000n - hundredths(sale.discountPercent)) + 5000n) / 10000n;
+    const cents = discountedSaleCents(sale);
     totalQuantity += BigInt(sale.quantity); totalCents += cents;
     if (totalQuantity > MAX_TOTAL || totalCents > MAX_TOTAL) throw new Error('Suma przekracza obsługiwany zakres. Podgląd nie został obliczony.');
     const groupKey = JSON.stringify([sale.location, publication.id, sale.channel]);

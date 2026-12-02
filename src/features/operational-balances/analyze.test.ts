@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { analyzeSales, type PublicationOption } from './analyze';
-import { COLUMNS } from './csv';
+import { COLUMNS, parseSalesCsv } from './csv';
 
 const row = 'P,7,CH,A,2026-11-30T10:00:00+01:00,3,piece,20.00,10,retail,gross';
 const publications: PublicationOption[] = [{ id: 1, versionKey: '1:1', name: 'Chleb' }];
@@ -44,4 +44,19 @@ it('fails the whole preview when the aggregate exceeds its exact displayed range
   const large = row.replace(',3,', ',1,').replace(',20.00,', ',90071992547409.90,').replace(',10,retail', ',0,retail');
   expect(analyze([large]).total.cents).toBe('9007199254740990');
   expect(() => analyze([large, large.replace('P,7,', 'P,8,')])).toThrow(/zakres/);
+});
+it('excludes historical duplicates and conflicts before calculating new totals', () => {
+  const source = parseSalesCsv(`${COLUMNS}\n${row}`)[0];
+  const previous = [{ source, publication: publications[0], zone: 'Europe/Warsaw' }];
+  const result = analyzeSales(`${COLUMNS}\n${row}`, 'Europe/Warsaw', mappings, publications, previous);
+  expect(result.rows[0].status).toBe('duplicate'); expect(result.total.cents).toBe('0');
+  for (const changed of [row.replace(',3,', ',4,'), row.replace(',piece,', ',kg,')]) expect(analyzeSales(`${COLUMNS}\n${changed}`, 'Europe/Warsaw', mappings, publications, previous).rows[0].status).toBe('conflict');
+  expect(analyzeSales(`${COLUMNS}\n${row}`, 'Europe/Paris', mappings, publications, previous).rows[0].status).toBe('conflict');
+  expect(analyzeSales(`${COLUMNS}\n${row}`, 'Europe/Warsaw', [{ ...mappings[0], publicationId: 2 }], [{ id: 2, name: 'New', versionKey: '1:2' }], previous).rows[0].status).toBe('conflict');
+});
+it('separates each grouping dimension independently with exact amounts', () => {
+  for (const changed of [row.replace(',A,', ',B,'), row.replace(',retail,', ',b2b,'), row.replace(',CH,', ',OTHER,')]) {
+    const result = analyzeSales(`${COLUMNS}\n${row}\n${changed.replace('P,7,', 'P,8,')}`, 'Europe/Warsaw', [...mappings, { source: 'P', sourceSku: 'OTHER', publicationId: 2 }], [...publications, { id: 2, name: 'Other', versionKey: '2:1' }]);
+    expect(result.groups).toHaveLength(2); expect(result.groups.map(group => group.cents)).toEqual(['5400', '5400']); expect(result.total.quantity).toBe('6');
+  }
 });

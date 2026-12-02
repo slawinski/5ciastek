@@ -6,6 +6,8 @@ export function hundredths(value: string): bigint {
   const [whole, fraction = ''] = value.split('.');
   return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
 }
+export const discountedSaleCents = (sale: { quantity: number; unitPricePLN: string; discountPercent: string }): bigint =>
+  (BigInt(sale.quantity) * hundredths(sale.unitPricePLN) * (10000n - hundredths(sale.discountPercent)) + 5000n) / 10000n;
 export const saleSchema = z.object({
   source: identifier, lineId: identifier, sourceSku: identifier, location: identifier,
   occurredAt: z.string().max(25),

@@ -3,7 +3,7 @@ import { COLUMNS, MAX_BYTES, MAX_ROWS } from './csv';
 import { discountedSaleCents, saleSchema, validSaleInstant } from './schema';
 
 const identifier = z.string().min(1).max(128).refine(value => value.trim().length > 0);
-const natural = z.string().regex(/^(0|[1-9]\d*)$/).refine(value => BigInt(value) <= BigInt(Number.MAX_SAFE_INTEGER));
+const natural = z.string().regex(/^(0|[1-9]\d*)$/).refine(value => value.length <= 16 && /^(0|[1-9]\d*)$/.test(value) && BigInt(value) <= BigInt(Number.MAX_SAFE_INTEGER));
 const publicationSchema = z.object({ id: z.number().int().positive().safe(), versionKey: identifier, name: z.string() }).strict();
 export const rawSaleSchema = z.object({ source: z.string(), lineId: z.string(), sourceSku: z.string(), location: z.string(), occurredAt: z.string(), quantity: z.string(), unit: z.string(), unitPricePLN: z.string(), discountPercent: z.string(), channel: z.string(), basis: z.string() }).strict();
 export const admissionCommandSchema = z.object({

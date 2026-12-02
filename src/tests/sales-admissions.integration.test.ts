@@ -12,6 +12,12 @@ import { admitSales, listSalesAdmissions, readSalesAdmission } from '@/features/
 import { seedSalesPreview } from './fixtures/operational-balances';
 import { COLUMNS } from '@/features/operational-balances/csv';
 import { down, up } from '@/migrations/20261202_173815_sales_admissions';
+import { savePlan, approvePlan } from '@/features/production-plans/service';
+import { planItem } from './fixtures/production-plans';
+import { saveScenario } from '@/features/investment-scenarios/service';
+import { prepareComparisonRun, saveComparison } from '@/features/investment-scenarios/comparison-service';
+import { scenarioFixture } from './fixtures/investment-scenarios';
+import { upgradeScenario } from '@/features/investment-scenarios/upgrade';
 
 test('sales admission commits immutable globally deduplicated rows and recoverable receipts', async () => {
   const directory = await mkdtemp(join(tmpdir(), '5ciastek-sales-admission-'));
@@ -66,7 +72,8 @@ test('sales admission commits immutable globally deduplicated rows and recoverab
     const beforeFailures = await rows();
     const sourceHooks = payload.collections.publications.config.hooks!.beforeRead ??= [];
     sourceHooks.push(() => { throw new Error('injected source failure'); });
-    try { await assert.rejects(admitSales(payload, admin, next)); } finally { sourceHooks.pop(); }
+    try { await assert.rejects(admitSales(payload, admin, next)); assert.deepEqual(await admitSales(payload, admin, command), first); }
+    finally { sourceHooks.pop(); }
     for (const collection of ['sales-admission-rows', 'sales-admission-batches'] as const) {
       const hooks = payload.collections[collection].config.hooks!.afterChange ??= [];
       hooks.push(() => { throw new Error('injected append failure'); });
@@ -81,6 +88,7 @@ test('sales admission commits immutable globally deduplicated rows and recoverab
     const racingCommand = { ...command, requestKey: randomUUID(), text: command.text.replace('P,7,', 'P,11,') };
     const race = await Promise.allSettled([admitSales(payload, admin, racingCommand), admitSales(payload, other, { ...racingCommand, requestKey: randomUUID() })]);
     assert.ok(race.some(result => result.status === 'fulfilled'));
+    assert.equal(race.reduce((sum, result) => sum + (result.status === 'fulfilled' ? result.value.body.summary.accepted : 0), 0), 1);
     const afterRace = await admitSales(payload, admin, { ...racingCommand, requestKey: randomUUID() }); assert.equal(afterRace.body.summary.accepted, 0); assert.equal(afterRace.body.summary.duplicate, 1);
     assert.equal((await independent.execute("SELECT count(*) n FROM sales_admission_rows WHERE source='P' AND line_id='11'")).rows[0].n, 1);
     const original = await readSalesAdmission(payload, admin, first.id);
@@ -92,6 +100,14 @@ test('sales admission commits immutable globally deduplicated rows and recoverab
     await payload.delete({ collection: 'users', id: disposable.id, user: admin, overrideAccess: false });
     const history = await listSalesAdmissions(payload, admin, 1); assert.ok(history.docs.some(doc => doc.id === first.id));
     const snapshot = await rows();
+    const plan = await savePlan(payload, admin, { planKey: 'migration-plan', expectedVersion: 0, requestKey: randomUUID(), items: [planItem(publications[0].id)] });
+    await approvePlan(payload, admin, { planKey: plan.planKey, revisionId: plan.id, expectedApprovalId: null, requestKey: randomUUID() });
+    const runs = [];
+    for (const scenarioKey of ['migration-A', 'migration-B']) {
+      const revision = await saveScenario(payload, admin, { scenarioKey, expectedRevision: 0, requestKey: randomUUID(), input: upgradeScenario(scenarioFixture(publications[0].id, publications[0].id)) });
+      runs.push(await prepareComparisonRun(payload, admin, { revisionId: revision.id, requestKey: randomUUID() }));
+    }
+    await saveComparison(payload, admin, { comparisonKey: randomUUID(), requestKey: randomUUID(), runIds: runs.map(run => run.runId) });
     await independent.execute({ sql: 'VACUUM INTO ?', args: [join(directory, 'restored.db')] });
     const restored = createClient({ url: `file:${join(directory, 'restored.db')}` });
     try {
@@ -102,14 +118,23 @@ test('sales admission commits immutable globally deduplicated rows and recoverab
     await copyFile(join(directory, 'restored.db'), join(directory, 'migration.db'));
     const migrationClient = createClient({ url: `file:${join(directory, 'migration.db')}` });
     try {
-      const legacy = (await migrationClient.execute('SELECT * FROM publications ORDER BY id')).rows;
+      const legacy: Record<string, object[]> = {};
+      for (const table of ['recipes', 'publications', 'plan_revisions', 'plan_approvals', 'scenario_revisions', 'scenario_runs', 'scenario_comparisons']) legacy[table] = (await migrationClient.execute(`SELECT * FROM ${table} ORDER BY id`)).rows;
       const locks = (await migrationClient.execute('PRAGMA foreign_key_list(payload_locked_documents_rels)')).rows;
       const args = { db: drizzle(migrationClient), payload, req: await createLocalReq({ user: admin }, payload) };
-      await down(args); await up(args);
-      assert.deepEqual((await migrationClient.execute('SELECT * FROM publications ORDER BY id')).rows, legacy);
+      await down(args);
+      await migrationClient.execute("DELETE FROM payload_migrations WHERE name='20261202_173815_sales_admissions'");
+      await migrationClient.execute({ sql: 'VACUUM INTO ?', args: [join(directory, 'pre-admission-backup.db')] });
+      const backup = createClient({ url: `file:${join(directory, 'pre-admission-backup.db')}` });
+      try { for (const table of Object.keys(legacy)) assert.deepEqual((await backup.execute(`SELECT * FROM ${table} ORDER BY id`)).rows, legacy[table]); }
+      finally { backup.close(); }
+      const applied = spawnSync(process.execPath, ['scripts/migrate.mjs'], { env: { ...process.env, DATABASE_URI: `file:${join(directory, 'migration.db')}`, CONFIRM_DATABASE_URI: `file:${join(directory, 'migration.db')}`, VERIFIED_BACKUP_PATH: join(directory, 'pre-admission-backup.db') }, encoding: 'utf8' });
+      assert.equal(applied.status, 0, applied.stdout + applied.stderr);
+      for (const table of Object.keys(legacy)) assert.deepEqual((await migrationClient.execute(`SELECT * FROM ${table} ORDER BY id`)).rows, legacy[table]);
       assert.deepEqual((await migrationClient.execute('PRAGMA foreign_key_list(payload_locked_documents_rels)')).rows, locks);
       assert.equal((await migrationClient.execute('SELECT count(*) n FROM sales_admission_rows')).rows[0].n, 0);
       assert.deepEqual((await migrationClient.execute('PRAGMA foreign_key_check')).rows, []);
+      await down(args); await up(args);
     } finally { migrationClient.close(); }
     assert.deepEqual(await rows(), snapshot);
   } finally { independent.close(); await payload.destroy(); await rm(directory, { recursive: true, force: true }); }

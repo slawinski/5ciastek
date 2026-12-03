@@ -1,0 +1,30 @@
+import Button from '@/components/Button';
+import { InputField } from '@/components/InputField';
+import { engagementSchema, skillStateSchema, type WorkerInput, type TimePoint } from '../schema';
+export const fieldId = (path: string) => `wrk-${path.replaceAll('.', '-')}`;
+const fieldNames: Record<string, string> = { workers: 'Osoby', shifts: 'Zmiany', availability: 'Dostępność', intervals: 'Przedziały', skills: 'Umiejętności', label: 'Nazwa', role: 'Rola', engagement: 'Forma współpracy', breaks: 'Przerwy', workerId: 'Osoba', start: 'Początek', end: 'Koniec', local: 'Data/godzina', offset: 'Offset', reason: 'Powód', name: 'Nazwa', zone: 'Strefa' };
+export const fieldLabel = (path: string) => path.split('.').map(part => /^\d+$/.test(part) ? String(Number(part) + 1) : fieldNames[part] ?? part).join(' / ');
+export const emptyPoint = (): TimePoint => ({ local: '', offset: '' });
+export function IntervalFields({ path, value, onChange }: { path: string; value: { start: TimePoint; end: TimePoint }; onChange: (value: { start: TimePoint; end: TimePoint }) => void }) {
+  const parts = path.split('.'), label = parts[0] === 'workers' ? `osoby ${Number(parts[1]) + 1}, dostępność ${Number(parts[4]) + 1}` : parts.length > 2 ? `przerwy ${Number(parts[3]) + 1} zmiany ${Number(parts[1]) + 1}` : `zmiany ${Number(parts[1]) + 1}`;
+  return <div>{(['start', 'end'] as const).map(key => <div key={key}>
+    <InputField id={fieldId(`${path}.${key}.local`)} name={`${path}.${key}.local`} label={`${key === 'start' ? 'Początek' : 'Koniec'} ${label} — lokalnie`} type="datetime-local" step={1} value={value[key].local} onChange={event => onChange({ ...value, [key]: { ...value[key], local: event.target.value.length === 16 ? `${event.target.value}:00` : event.target.value } })} />
+    <InputField id={fieldId(`${path}.${key}.offset`)} name={`${path}.${key}.offset`} label={`Offset ${key === 'start' ? 'początku' : 'końca'} ${label} (np. +01:00)`} placeholder="±HH:MM" value={value[key].offset} onChange={event => onChange({ ...value, [key]: { ...value[key], offset: event.target.value } })} />
+  </div>)}</div>;
+}
+export default function WorkerForm({ worker, index, onChange, onRemove }: { worker: WorkerInput; index: number; onChange: (worker: WorkerInput) => void; onRemove: () => void }) {
+  const path = `workers.${index}`;
+  return <fieldset><legend>Osoba {index + 1}</legend>
+    <InputField id={fieldId(`${path}.label`)} name={`${path}.label`} label={`Nazwa / alias osoby ${index + 1}`} value={worker.label} onChange={event => onChange({ ...worker, label: event.target.value })} />
+    <InputField id={fieldId(`${path}.role`)} name={`${path}.role`} label={`Rola osoby ${index + 1}`} value={worker.role} onChange={event => onChange({ ...worker, role: event.target.value })} />
+    <label htmlFor={fieldId(`${path}.engagement`)}>Forma współpracy osoby {index + 1}</label><select id={fieldId(`${path}.engagement`)} value={worker.engagement} onChange={event => onChange({ ...worker, engagement: engagementSchema.parse(event.target.value) })}>{[['unknown', 'Brak danych'], ['owner', 'Właściciel'], ['employment', 'Umowa o pracę'], ['contract', 'Zlecenie'], ['other', 'Inna']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+    <label><input type="checkbox" checked={worker.availability.known} onChange={event => onChange({ ...worker, availability: { known: event.target.checked, intervals: [] } })} /> Dostępność osoby {index + 1} znana</label>
+    <p>{worker.availability.known ? 'Brak przedziałów oznacza znaną niedostępność.' : 'Dostępność niezweryfikowana — nie zakładamy pełnej dostępności.'}</p>
+    {worker.availability.known && <><Button type="button" onClick={() => onChange({ ...worker, availability: { known: true, intervals: [...worker.availability.intervals, { id: crypto.randomUUID(), start: emptyPoint(), end: emptyPoint() }] } })}>Dodaj dostępność osoby {index + 1}</Button>
+      {worker.availability.intervals.map((interval, i) => <fieldset key={interval.id}><legend>Dostępność {i + 1}</legend><IntervalFields path={`${path}.availability.intervals.${i}`} value={interval} onChange={value => onChange({ ...worker, availability: { known: true, intervals: worker.availability.intervals.map(row => row.id === interval.id ? { ...row, ...value } : row) } })} /><Button type="button" onClick={() => onChange({ ...worker, availability: { known: true, intervals: worker.availability.intervals.filter(row => row.id !== interval.id) } })}>Usuń dostępność {i + 1}</Button></fieldset>)}</>}
+    <h4>Umiejętności osoby {index + 1}</h4>{worker.skills.length === 0 && <p>Brak wskazanych umiejętności — kwalifikacje niezweryfikowane.</p>}
+    {worker.skills.map((skill, i) => <div key={skill.id}><InputField id={fieldId(`${path}.skills.${i}.name`)} name={`${path}.skills.${i}.name`} label={`Umiejętność ${i + 1} osoby ${index + 1}`} value={skill.name} onChange={event => onChange({ ...worker, skills: worker.skills.map(row => row.id === skill.id ? { ...row, name: event.target.value } : row) })} /><label htmlFor={fieldId(`${path}.skills.${i}.state`)}>Stan umiejętności {i + 1} osoby {index + 1}</label><select id={fieldId(`${path}.skills.${i}.state`)} value={skill.state} onChange={event => onChange({ ...worker, skills: worker.skills.map(row => row.id === skill.id ? { ...row, state: skillStateSchema.parse(event.target.value) } : row) })}><option value="unknown">Niezweryfikowana</option><option value="confirmed">Potwierdzona</option><option value="absent">Potwierdzony brak</option></select><Button type="button" onClick={() => onChange({ ...worker, skills: worker.skills.filter(row => row.id !== skill.id) })}>Usuń umiejętność {i + 1} osoby {index + 1}</Button></div>)}
+    <Button type="button" onClick={() => onChange({ ...worker, skills: [...worker.skills, { id: crypto.randomUUID(), name: '', state: 'unknown' }] })}>Dodaj umiejętność osoby {index + 1}</Button>
+    <Button type="button" onClick={onRemove}>Usuń osobę {index + 1} i jej zmiany ze szkicu</Button>
+  </fieldset>;
+}

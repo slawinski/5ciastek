@@ -3,6 +3,7 @@ import * as migration_20261125_155445_mvp_one from './20261125_155445_mvp_one';
 import * as migration_20261127_093515_mvp_two_comparisons from './20261127_093515_mvp_two_comparisons';
 import * as migration_20261127_160015_production_plans from './20261127_160015_production_plans';
 import * as migration_20261202_173815_sales_admissions from './20261202_173815_sales_admissions';
+import * as migration_20261203_121312_workforce from './20261203_121312_workforce';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261202_173815_sales_admissions.up,
     down: migration_20261202_173815_sales_admissions.down,
-    name: '20261202_173815_sales_admissions'
+    name: '20261202_173815_sales_admissions',
+  },
+  {
+    up: migration_20261203_121312_workforce.up,
+    down: migration_20261203_121312_workforce.down,
+    name: '20261203_121312_workforce'
   },
 ];

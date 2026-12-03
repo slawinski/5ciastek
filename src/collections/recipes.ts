@@ -21,6 +21,10 @@ export const Users: CollectionConfig = {
     update: ({ req }) => req.user?.role === 'administrator' ? true : req.user ? { id: { equals: req.user.id } } : false,
   },
   hooks: { beforeDelete: [async ({ id, req }) => {
+    for (const collection of ['b2b-order-revisions', 'b2b-order-verifications', 'b2b-order-confirmations'] as const) {
+      const linked = await req.payload.count({ collection, req, overrideAccess: true, where: { actor: { equals: id } } });
+      if (linked.totalDocs) throw new APIError('Konto jest powiązane z historią zamówień B2B. Wymagana procedura retencji.', 403);
+    }
     const workforce = await req.payload.count({ collection: 'workforce-plan-versions', req, overrideAccess: true, where: { actor: { equals: id } } });
     const workforcePublications = await req.payload.count({ collection: 'workforce-publications', req, overrideAccess: true, where: { actor: { equals: id } } });
     if (workforce.totalDocs || workforcePublications.totalDocs) throw new APIError('Konto jest powiązane z historią grafików. Wymagana procedura retencji.', 403);

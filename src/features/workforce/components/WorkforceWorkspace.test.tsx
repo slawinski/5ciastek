@@ -23,6 +23,15 @@ it('uses typed rows for 1->2->5 and retains official data while editing', async 
 it('associates invalid person/time fields and never publishes an unsaved form', () => {
   render(<WorkforceWorkspace initial={{ ok: true, recent, plan: null }} scheduleKey={null} />); fireEvent.click(screen.getByRole('button', { name: 'Zapisz następną wersję szkicu' })); expect(screen.getByRole('alert')).toBeTruthy(); expect(document.activeElement).toBe(screen.getByLabelText('Nazwa grafiku')); expect(mocks.save).not.toHaveBeenCalled();
 });
+it('pins version-labelled recent links to that version rather than the newest draft', () => {
+  render(<WorkforceWorkspace initial={{ ok: true, recent: { page: 1, totalPages: 1, docs: [{ id: 1, scheduleKey: 'G', version: 1, createdAt: publication.createdAt }] }, plan: plan(2, 3) }} scheduleKey="G" />);
+  expect(screen.getByRole('link', { name: 'Grafik G v1' }).getAttribute('href')).toBe('/workforce/G?revision=1');
+});
+it('preserves the pinned revision when paging its read-only history', () => {
+  const saved = plan();
+  render(<WorkforceWorkspace initial={{ ok: true, recent, plan: { ...saved, selected: saved.head, history: { ...saved.history, totalPages: 2 } } }} scheduleKey="G" pinned />);
+  expect(screen.getByRole('link', { name: 'Następna strona historii' }).getAttribute('href')).toBe('/workforce/G?page=2&revision=1');
+});
 it('retains ambiguous save identity and synchronizes a returned newer head', async () => {
   mocks.save.mockRejectedValueOnce(new Error('lost')).mockResolvedValue({ ok: true, result: version(1, 2), plan: plan(2, 3) });
   render(<WorkforceWorkspace initial={{ ok: true, recent, plan: plan() }} scheduleKey="G" />); fireEvent.change(screen.getByLabelText('Nazwa grafiku'), { target: { value: 'Nowy szkic' } });

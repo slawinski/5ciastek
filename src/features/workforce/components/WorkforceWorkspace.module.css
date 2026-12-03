@@ -1,4 +1,7 @@
-.workspace { display: grid; gap: 1.5rem; min-width: 0; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; min-width: 0; }
+.workspace > * { min-width: 0; max-width: 100%; }
+.workspace legend { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.workspace label:has(input[type='checkbox']) { min-height: 2.75rem; display: flex; align-items: center; gap: .5rem; }
 .workspace p { max-width: 75ch; }
 .workspace fieldset { border: var(--border-width) solid var(--color-black); padding: 1rem; margin-block: 1rem; min-width: 0; }
 .workspace legend, .workspace h2, .workspace h3 { font-family: var(--font-mono); font-weight: 700; }

@@ -1,6 +1,6 @@
 # Manual workforce scheduling — implementation and operations
 
-Authority: [WRK](../specs/workforce.md) and [TASK-WRK-001](../projects/workforce.md#task-wrk-001). `/workforce` creates manual schedules; `/workforce/[scheduleKey]` edits the saved head alongside a separately pinned official publication. `?revision=<record-id>` is read-only history; history pagination preserves that selected revision. Labels containing a version point to that version, not implicitly to the newest draft.
+Authority: [WRK](../specs/workforce.md) and [TASK-WRK-001](../projects/workforce.md#task-wrk-001). `/workforce` creates manual schedules; `/workforce?page=N` pages recent revisions so older schedules remain discoverable. `/workforce/[scheduleKey]` edits the saved head alongside a separately pinned official publication. `?revision=<record-id>` is read-only history; history pagination preserves that selected revision. Labels containing a version point to that version, not implicitly to the newest draft.
 
 ## Models and actors
 

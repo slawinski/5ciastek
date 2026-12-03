@@ -47,7 +47,10 @@ export default function WorkforceWorkspace({ initial, scheduleKey, pinned = fals
   const historyHref = (page: number) => plan ? `/workforce/${encodeURIComponent(plan.head.scheduleKey)}?page=${page}${pinned && plan.selected ? `&revision=${plan.selected.id}` : ''}` : '/workforce';
   return <div className={styles.workspace}>
     <p className={styles.notice}>Plan operacyjny, nie obecność, płace ani formalna ewidencja. Zastosowanie prawa, norm, odpoczynku i form współpracy pozostaje niezweryfikowaną bramką rzeczywistego użycia. Reguła płatności przerwy jest jawnym założeniem.</p>
-    <nav aria-label="Grafiki"><Link href="/workforce">Nowy grafik / ostatnie wersje</Link>{initial.recent.docs.map(row => <Link key={row.id} href={`/workforce/${encodeURIComponent(row.scheduleKey)}?revision=${row.id}`}>Grafik {row.scheduleKey} v{row.version}</Link>)}</nav>
+    <nav aria-label="Grafiki"><Link href="/workforce">Nowy grafik / ostatnie wersje</Link>{initial.recent.docs.map(row => <Link key={row.id} href={`/workforce/${encodeURIComponent(row.scheduleKey)}?revision=${row.id}`}>Grafik {row.scheduleKey} v{row.version}</Link>)}
+      {initial.recent.page > 1 && <Link href={`/workforce?page=${initial.recent.page - 1}`}>Poprzednia strona ostatnich wersji</Link>}
+      {initial.recent.page < initial.recent.totalPages && <Link href={`/workforce?page=${initial.recent.page + 1}`}>Następna strona ostatnich wersji</Link>}
+    </nav>
     {notice && <p role="status">{notice}</p>}
     {failure && <div ref={errorRef} tabIndex={-1} role="alert" className={styles.notice}><p>{failure.message}</p><ul>{failure.fields.map((field, index) => <li key={index}>{fieldLabel(field.path)}: {field.message}</li>)}</ul><a href={scheduleKey ? `/workforce/${encodeURIComponent(scheduleKey)}` : '/workforce'}>Otwórz potwierdzony stan (odrzuca lokalne zmiany)</a></div>}
     {plan && <section className={styles.section}><h2>Stan zapisany</h2><p>Szkic: v{plan.head.version}. {plan.official ? `Aktualny opublikowany grafik: v${plan.official.version}.` : 'Brak aktualnego opublikowanego grafiku.'}</p>{plan.current?.kind === 'cancel' && <p>Anulowano wersję #{plan.current.revisionId}: {plan.current.reason}. Autor #{plan.current.actor}, {plan.current.createdAt}.</p>}

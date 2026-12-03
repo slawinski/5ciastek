@@ -32,6 +32,16 @@ it('preserves the pinned revision when paging its read-only history', () => {
   render(<WorkforceWorkspace initial={{ ok: true, recent, plan: { ...saved, selected: saved.head, history: { ...saved.history, totalPages: 2 } } }} scheduleKey="G" pinned />);
   expect(screen.getByRole('link', { name: 'Następna strona historii' }).getAttribute('href')).toBe('/workforce/G?page=2&revision=1');
 });
+it('keeps older schedules discoverable through bounded recent-version pages', () => {
+  for (const page of [1, 2, 3]) {
+    render(<WorkforceWorkspace initial={{ ok: true, recent: { page, totalPages: 3, docs: [] }, plan: null }} scheduleKey={null} />);
+    const previous = screen.queryByRole('link', { name: 'Poprzednia strona ostatnich wersji' });
+    const next = screen.queryByRole('link', { name: 'Następna strona ostatnich wersji' });
+    expect(previous?.getAttribute('href') ?? null).toBe(page > 1 ? `/workforce?page=${page - 1}` : null);
+    expect(next?.getAttribute('href') ?? null).toBe(page < 3 ? `/workforce?page=${page + 1}` : null);
+    cleanup();
+  }
+});
 it('retains ambiguous save identity and synchronizes a returned newer head', async () => {
   mocks.save.mockRejectedValueOnce(new Error('lost')).mockResolvedValue({ ok: true, result: version(1, 2), plan: plan(2, 3) });
   render(<WorkforceWorkspace initial={{ ok: true, recent, plan: plan() }} scheduleKey="G" />); fireEvent.change(screen.getByLabelText('Nazwa grafiku'), { target: { value: 'Nowy szkic' } });

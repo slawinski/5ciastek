@@ -1,0 +1,13 @@
+.workspace { display: grid; gap: 1.5rem; min-width: 0; }
+.workspace p { max-width: 75ch; }
+.workspace fieldset { border: var(--border-width) solid var(--color-black); padding: 1rem; margin-block: 1rem; min-width: 0; }
+.workspace legend, .workspace h2, .workspace h3 { font-family: var(--font-mono); font-weight: 700; }
+.workspace select { display: block; width: 100%; min-height: 2.75rem; background: var(--color-white); color: var(--color-black); border: var(--border-width) solid var(--color-black); font: inherit; padding: .5rem; }
+.workspace label { display: block; font-weight: 700; margin-block: .5rem; overflow-wrap: anywhere; }
+.workspace a { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.workspace nav, .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.workspace button { margin: .25rem; }
+.notice { background: var(--color-yellow); border: var(--border-width) solid var(--color-black); padding: 1rem; box-shadow: var(--shadow-main); }
+.workspace :focus-visible { outline: var(--border-width) solid var(--color-black); outline-offset: 3px; }
+.workspace li { margin-block: .5rem; overflow-wrap: anywhere; }
+.section { border-top: var(--border-width) solid var(--color-black); padding-top: 1rem; }

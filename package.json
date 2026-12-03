@@ -15,6 +15,7 @@
     "test:scenarios:production": "tsx scripts/investment-scenarios-smoke.ts",
     "test:plans:production": "tsx scripts/production-plans-smoke.ts",
     "test:sales:production": "tsx scripts/operational-balances-smoke.ts",
+    "test:workforce:production": "tsx scripts/workforce-smoke.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts",
     "payload": "payload",

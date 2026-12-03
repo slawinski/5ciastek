@@ -78,6 +78,8 @@ export interface Config {
     'plan-approvals': PlanApproval;
     'sales-admission-rows': SalesAdmissionRow;
     'sales-admission-batches': SalesAdmissionBatch;
+    'workforce-plan-versions': WorkforcePlanVersion;
+    'workforce-publications': WorkforcePublication;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -96,6 +98,8 @@ export interface Config {
     'plan-approvals': PlanApprovalsSelect<false> | PlanApprovalsSelect<true>;
     'sales-admission-rows': SalesAdmissionRowsSelect<false> | SalesAdmissionRowsSelect<true>;
     'sales-admission-batches': SalesAdmissionBatchesSelect<false> | SalesAdmissionBatchesSelect<true>;
+    'workforce-plan-versions': WorkforcePlanVersionsSelect<false> | WorkforcePlanVersionsSelect<true>;
+    'workforce-publications': WorkforcePublicationsSelect<false> | WorkforcePublicationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -409,6 +413,50 @@ export interface SalesAdmissionBatch {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "workforce-plan-versions".
+ */
+export interface WorkforcePlanVersion {
+  id: number;
+  scheduleKey: string;
+  actor: number | User;
+  requestKey: string;
+  fingerprint: string;
+  version: number;
+  previousVersion?: (number | null) | WorkforcePlanVersion;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "workforce-publications".
+ */
+export interface WorkforcePublication {
+  id: number;
+  scheduleKey: string;
+  actor: number | User;
+  requestKey: string;
+  fingerprint: string;
+  sequence: number;
+  kind: 'publish' | 'cancel';
+  revision: number | WorkforcePlanVersion;
+  publishedVersion?: (number | null) | WorkforcePlanVersion;
+  previousReceipt?: (number | null) | WorkforcePublication;
+  cancelledPublication?: (number | null) | WorkforcePublication;
+  reason?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -703,6 +751,40 @@ export interface SalesAdmissionBatchesSelect<T extends boolean = true> {
   fingerprint?: T;
   summary?: T;
   body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "workforce-plan-versions_select".
+ */
+export interface WorkforcePlanVersionsSelect<T extends boolean = true> {
+  scheduleKey?: T;
+  actor?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  version?: T;
+  previousVersion?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "workforce-publications_select".
+ */
+export interface WorkforcePublicationsSelect<T extends boolean = true> {
+  scheduleKey?: T;
+  actor?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  sequence?: T;
+  kind?: T;
+  revision?: T;
+  publishedVersion?: T;
+  previousReceipt?: T;
+  cancelledPublication?: T;
+  reason?: T;
   updatedAt?: T;
   createdAt?: T;
 }

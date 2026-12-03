@@ -21,6 +21,9 @@ export const Users: CollectionConfig = {
     update: ({ req }) => req.user?.role === 'administrator' ? true : req.user ? { id: { equals: req.user.id } } : false,
   },
   hooks: { beforeDelete: [async ({ id, req }) => {
+    const workforce = await req.payload.count({ collection: 'workforce-plan-versions', req, overrideAccess: true, where: { actor: { equals: id } } });
+    const workforcePublications = await req.payload.count({ collection: 'workforce-publications', req, overrideAccess: true, where: { actor: { equals: id } } });
+    if (workforce.totalDocs || workforcePublications.totalDocs) throw new APIError('Konto jest powiązane z historią grafików. Wymagana procedura retencji.', 403);
     const sales = await req.payload.count({ collection: 'sales-admission-batches', req, overrideAccess: true, where: { actor: { equals: id } } });
     const salesRows = await req.payload.count({ collection: 'sales-admission-rows', req, overrideAccess: true, where: { actor: { equals: id } } });
     if (sales.totalDocs || salesRows.totalDocs) throw new APIError('Konto jest powiązane z historią przyjęć sprzedaży. Wymagana jest procedura retencji.', 403);

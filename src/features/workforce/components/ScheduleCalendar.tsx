@@ -1,0 +1,20 @@
+'use client';
+import { useState } from 'react';
+import { InputField } from '@/components/InputField';
+import type { ScheduleSnapshot } from '../snapshot';
+import { localDate, formatInstant, calendarRange } from '../time';
+export default function ScheduleCalendar({ body, label }: { body: ScheduleSnapshot; label: string }) {
+  const [zone, setZone] = useState(body.input.zone), [date, setDate] = useState(body.shifts[0] ? localDate(body.shifts[0].startAt, body.input.zone) : new Date().toISOString().slice(0, 10));
+  const [view, setView] = useState<'day' | 'week' | 'month'>('week');
+  let error = '', selected = body.shifts, format = (instant: string) => instant;
+  try { const range = calendarRange(date, view); formatInstant(new Date().toISOString(), zone); format = instant => formatInstant(instant, zone); selected = body.shifts.filter(shift => localDate(shift.startAt, zone) <= range.end && localDate(new Date(Date.parse(shift.endAt) - 1).toISOString(), zone) >= range.start); } catch { error = 'Niepoprawna data lub strefa widoku. Dane zapisane nie zmieniły się.'; }
+  const hours = (value: number | null) => value === null ? 'Niezweryfikowane' : `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(value / 3600)} h`;
+  return <section aria-label={`Kalendarz ${label}`}><h2>{label}</h2><p>Cały grafik — podsumowanie niezależne od filtra kalendarza. To plan, nie obecność ani płace.</p>
+    <p>Planowane przedziały brutto: {hours(body.totals.grossSeconds)}; dostępność planowana bez przerw: {hours(body.totals.netSeconds)}; płatny czas wg zadanych reguł: {hours(body.totals.paidSeconds)}; pokrycie znaną dostępnością: {hours(body.totals.verifiedSeconds)}.</p>
+    <ul>{body.people.map(person => { const worker = body.input.workers.find(row => row.id === person.workerId)!; return <li key={person.workerId}>{worker.label} · {worker.role} · forma: {{ owner: 'właściciel', employment: 'umowa o pracę', contract: 'zlecenie', other: 'inna', unknown: 'niezweryfikowana' }[worker.engagement]} — brutto {hours(person.grossSeconds)}, bez przerw {hours(person.netSeconds)}, płatne {hours(person.paidSeconds)}, potwierdzone pokrycie {hours(person.verifiedSeconds)}{person.outsideAvailabilitySeconds ? `; poza dostępnością ${hours(person.outsideAvailabilitySeconds)}` : ''}. Umiejętności: {worker.skills.length ? worker.skills.map(skill => `${skill.name}: ${skill.state === 'confirmed' ? 'potwierdzona' : skill.state === 'absent' ? 'potwierdzony brak' : 'niezweryfikowana'}`).join(', ') : 'niezweryfikowane'}.</li>; })}</ul>
+    {body.overlaps.map((overlap, index) => <p key={index}>Nakładanie zmian osoby {body.input.workers.find(row => row.id === overlap.workerId)?.label}: {format(overlap.startAt)} – {format(overlap.endAt)}. Nie doliczono podwójnie dostępności.</p>)}
+    <label htmlFor="wrk-calendar-view">Widok kalendarza</label><select id="wrk-calendar-view" value={view} onChange={event => { if (event.target.value === 'day' || event.target.value === 'week' || event.target.value === 'month') setView(event.target.value); }}><option value="day">Dzień</option><option value="week">Tydzień</option><option value="month">Miesiąc</option></select>
+    <InputField id="wrk-calendar-date" name="calendar-date" label="Data kalendarza" type="date" value={date} onChange={event => setDate(event.target.value)} /><InputField id="wrk-calendar-zone" name="calendar-zone" label="Strefa wyświetlania (nie zmienia zapisanych chwil)" value={zone} onChange={event => setZone(event.target.value)} />
+    {error ? <p role="alert">{error}</p> : selected.length === 0 ? <p>Brak zmian przecinających wybrane lokalne daty.</p> : <ul>{selected.map(shift => <li key={shift.id}><strong>{body.input.workers.find(worker => worker.id === shift.workerId)?.label}</strong>: {format(shift.startAt)} → {format(shift.endAt)} {shift.positionLabel && `· ${shift.positionLabel}`}<ul>{shift.breaks.map(pause => <li key={pause.id}>Przerwa {pause.kind}: {format(pause.startAt)} – {format(pause.endAt)}; płatność: {pause.payment === 'paid' ? 'zadana płatna' : pause.payment === 'unpaid' ? 'zadana niepłatna' : 'niezweryfikowana'}.</li>)}</ul></li>)}</ul>}
+  </section>;
+}

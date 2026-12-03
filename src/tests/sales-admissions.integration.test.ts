@@ -86,11 +86,46 @@ test('sales admission commits immutable globally deduplicated rows and recoverab
     assert.deepEqual(await rows(), beforeFailures);
     const recovered = await admitSales(payload, admin, next); assert.deepEqual(await admitSales(payload, admin, next), recovered);
     const racingCommand = { ...command, requestKey: randomUUID(), text: command.text.replace('P,7,', 'P,11,') };
-    const race = await Promise.allSettled([admitSales(payload, admin, racingCommand), admitSales(payload, other, { ...racingCommand, requestKey: randomUUID() })]);
-    assert.ok(race.some(result => result.status === 'fulfilled'));
+    const contenders = [{ actor: admin, command: racingCommand }, { actor: other, command: { ...racingCommand, requestKey: randomUUID() } }];
+    const race = await Promise.allSettled(contenders.map(candidate => admitSales(payload, candidate.actor, candidate.command)));
+    const assertContention = (error: Error) => {
+      assert.ok(error instanceof APIError && error.status === 409);
+      assert.equal(error.message, 'Przyjęcie jest zajęte. Ponów tę samą operację.');
+    };
     assert.equal(race.reduce((sum, result) => sum + (result.status === 'fulfilled' ? result.value.body.summary.accepted : 0), 0), 1);
+    for (const [index, result] of race.entries()) {
+      const candidate = contenders[index];
+      if (result.status === 'rejected') assertContention(result.reason);
+      const recovered = result.status === 'fulfilled' ? result.value : await admitSales(payload, candidate.actor, candidate.command);
+      assert.ok(recovered.body.summary.accepted === 1 || recovered.body.summary.duplicate === 1);
+      assert.deepEqual(recovered.body.summary.total, recovered.body.summary.accepted === 1 ? { quantity: '3', cents: '5400' } : { quantity: '0', cents: '0' });
+      if (result.status === 'rejected') assert.equal(recovered.body.summary.duplicate, 1);
+      const beforeReplay = await rows();
+      assert.deepEqual(await admitSales(payload, candidate.actor, candidate.command), recovered);
+      assert.deepEqual(await rows(), beforeReplay);
+    }
     const afterRace = await admitSales(payload, admin, { ...racingCommand, requestKey: randomUUID() }); assert.equal(afterRace.body.summary.accepted, 0); assert.equal(afterRace.body.summary.duplicate, 1);
     assert.equal((await independent.execute("SELECT count(*) n FROM sales_admission_rows WHERE source='P' AND line_id='11'")).rows[0].n, 1);
+    const sameKeyCommand = { ...command, requestKey: randomUUID(), text: command.text.replace('P,7,', 'P,12,') };
+    const sameKeyRace = await Promise.allSettled([admitSales(payload, admin, sameKeyCommand), admitSales(payload, admin, sameKeyCommand)]);
+    const sameKeyReceipt = await admitSales(payload, admin, sameKeyCommand);
+    for (const result of sameKeyRace) {
+      if (result.status === 'rejected') assertContention(result.reason);
+      else assert.deepEqual(result.value, sameKeyReceipt);
+    }
+    assert.equal((await independent.execute({ sql: 'SELECT count(*) n FROM sales_admission_batches WHERE request_key=?', args: [sameKeyCommand.requestKey] })).rows[0].n, 1);
+    assert.equal((await independent.execute("SELECT count(*) n FROM sales_admission_rows WHERE source='P' AND line_id='12'")).rows[0].n, 1);
+    for (const conflicting of [{ actor: admin, command: { ...sameKeyCommand, text: sameKeyCommand.text.replace(',3,', ',4,') } }, { actor: other, command: sameKeyCommand }]) {
+      const beforeConflict = await rows();
+      const results = await Promise.allSettled([admitSales(payload, admin, sameKeyCommand), admitSales(payload, conflicting.actor, conflicting.command)]);
+      if (results[0].status === 'rejected') assertContention(results[0].reason);
+      else assert.deepEqual(results[0].value, sameKeyReceipt);
+      assert.equal(results[1].status, 'rejected');
+      if (results[1].status === 'rejected') assert.ok(results[1].reason instanceof APIError && results[1].reason.status === 409);
+      await assert.rejects(admitSales(payload, conflicting.actor, conflicting.command), error => error instanceof APIError && error.status === 409 && error.message === 'Klucz ponowienia dotyczy innego autora lub treści.');
+      assert.deepEqual(await admitSales(payload, admin, sameKeyCommand), sameKeyReceipt);
+      assert.deepEqual(await rows(), beforeConflict);
+    }
     const original = await readSalesAdmission(payload, admin, first.id);
     await payload.update({ collection: 'recipes', id: typeof publications[0].recipe === 'number' ? publications[0].recipe : publications[0].recipe.id, user: admin, overrideAccess: false, data: { name: 'Renamed', publishNow: true } });
     assert.deepEqual(await readSalesAdmission(payload, admin, first.id), original);

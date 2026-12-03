@@ -65,3 +65,17 @@ The server-action transport cap is now 8 MiB for JSON escaping; authenticated co
 Use the existing confirmed migration/verified-backup wrapper and the [operating notes](../architecture/mvp-zero.md#operations). Down is destructive and disposable-copy-only; restore a verified stopped-writer backup with matching code for operational rollback. Historical preview-only documentation is preserved as evidence of that earlier boundary, not retroactively called a saved import.
 
 TASK-OPS-001 stays **in-progress**. Corrections, refunds/physical returns, stock movements and complete time-bucket/availability reporting remain future increments. These receipts establish the bounded saved-admission path, not full SAL/STK acceptance or measured business savings. Review/PR/current-head CI are recorded only once actually completed.
+
+## Completed review and concurrency proof — 2026-12-03
+
+Full review of **851272b0e7bbc7d29d587e19d2b4919c8d7aa1f4** completed with 12 local lenses, a separate merge pass and independent validation. No different-provider CLI was available; confidence was not promoted for same-family agreement. Review receipt: `opencode/admission-review/review.json` in the approved temporary directory.
+
+The single actionable finding was **P2 #1, confidence 75**, with testing/adversarial corroboration: the original concurrency test accepted an arbitrary losing rejection and did not race the same request key. It was a proof gap, not a demonstrated runtime admission defect. The caller applied the mechanical test fix after checking the original evidence:
+
+- Every overlapping identity outcome must now be a truthful accepted/duplicate receipt with exact totals, or the exact APIError 409 contention message. A contention loser retries its **original** command and key; identical replay leaves raw rows/receipts unchanged.
+- Concurrent identical same-key calls produce one canonical row and one batch. Resolved calls equal the committed receipt; only documented contention may be retried.
+- Concurrent reuse with changed content or actor rejects, and a deterministic follow-up requires the explicit key-conflict error, no disclosure DTO and unchanged rows. The authorized command still replays its identical receipt.
+
+The expanded real SQLite integration test, lint and typecheck passed after this test-only change. The prior 245 unit/8 integration/build/HTTP receipts remain tied to their sources; no runtime behavior changed for this finding. The final history-link styling inspection remains the next browser check, not an inferred pass.
+
+Report-only coverage limits remain: maximum-row database/browser capacity and chunk boundaries; 20/21-receipt pagination; existing administrator-cookie revocation; maximum escaped/multibyte transport; raw-command versus decoded quoting/mapping-order cases; end-to-end response loss after an actual COMMIT; and additional UI unmount/last-receipt failure variants. Review inspected the relevant guards without establishing a defect. These limits do not establish deployment capacity or actual-data readiness and are retained for follow-up rather than labelled executed.

@@ -1,6 +1,6 @@
 # KoPieC CSVv1 — gross sale-line
 
-Proposed preview contract, not a verified POS export. The administrator uses `/operational-balances`; no transactions are saved. CSV, mappings and results stay in browser memory until cleared, replaced or the page is left. Do not include customer data.
+Proposed gross-sale source contract, not a verified POS export. At `/operational-balances`, preview remains local; the later [admission contract](kopiec-sales-csv-admission-v1.md) adds an explicit “Potwierdź przyjęcie” operation that sends CSV to the server and saves a receipt. Preview, mapping and calculation alone do not transmit or persist sales. Do not include customer data. The earlier preview-only delivery remains qualified in its historical plan/evidence.
 
 UTF-8 (optional leading BOM), comma separator, LF or CRLF. Double-quoted fields support commas, newlines and escaped `""`. Headers may be reordered but must occur exactly once; extra columns are rejected. Blank trailing lines are ignored, blank interior records and malformed quotes/column counts reject the whole file. Limit: 1 MiB UTF-8, 5,000 data records including duplicate/error rows. No truncated totals.
 

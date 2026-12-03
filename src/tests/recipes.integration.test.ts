@@ -188,6 +188,8 @@ test('isolated SQLite publication, authorization, history, export and restore', 
     const recipesBeforeScenarioMigration = (await client.execute('SELECT * FROM recipes ORDER BY id')).rows;
     const publicationsBeforeScenarioMigration = (await client.execute('SELECT * FROM publications ORDER BY id')).rows;
     const { down: downPlans } = await import('@/migrations/20261127_160015_production_plans');
+    const { down: downSales } = await import('@/migrations/20261202_173815_sales_admissions');
+    await downSales({ db, payload, req });
     await downPlans({ db, payload, req });
     await downComparisons({ db, payload, req });
     await downScenarios({ db, payload, req });

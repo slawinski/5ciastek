@@ -76,6 +76,8 @@ export interface Config {
     'scenario-comparisons': ScenarioComparison;
     'plan-revisions': PlanRevision;
     'plan-approvals': PlanApproval;
+    'sales-admission-rows': SalesAdmissionRow;
+    'sales-admission-batches': SalesAdmissionBatch;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -92,6 +94,8 @@ export interface Config {
     'scenario-comparisons': ScenarioComparisonsSelect<false> | ScenarioComparisonsSelect<true>;
     'plan-revisions': PlanRevisionsSelect<false> | PlanRevisionsSelect<true>;
     'plan-approvals': PlanApprovalsSelect<false> | PlanApprovalsSelect<true>;
+    'sales-admission-rows': SalesAdmissionRowsSelect<false> | SalesAdmissionRowsSelect<true>;
+    'sales-admission-batches': SalesAdmissionBatchesSelect<false> | SalesAdmissionBatchesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -346,6 +350,60 @@ export interface PlanApproval {
   approver: number | User;
   requestKey: string;
   fingerprint: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sales-admission-rows".
+ */
+export interface SalesAdmissionRow {
+  id: number;
+  identityKey: string;
+  source: string;
+  lineId: string;
+  actor: number | User;
+  publication: number | Publication;
+  fingerprint: string;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sales-admission-batches".
+ */
+export interface SalesAdmissionBatch {
+  id: number;
+  requestKey: string;
+  actor: number | User;
+  fingerprint: string;
+  summary:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -617,6 +675,34 @@ export interface PlanApprovalsSelect<T extends boolean = true> {
   approver?: T;
   requestKey?: T;
   fingerprint?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sales-admission-rows_select".
+ */
+export interface SalesAdmissionRowsSelect<T extends boolean = true> {
+  identityKey?: T;
+  source?: T;
+  lineId?: T;
+  actor?: T;
+  publication?: T;
+  fingerprint?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sales-admission-batches_select".
+ */
+export interface SalesAdmissionBatchesSelect<T extends boolean = true> {
+  requestKey?: T;
+  actor?: T;
+  fingerprint?: T;
+  summary?: T;
+  body?: T;
   updatedAt?: T;
   createdAt?: T;
 }

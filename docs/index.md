@@ -61,6 +61,8 @@ The administrator-only `/operational-balances` workspace keeps the [CSV preview]
 
 Saved production planning is available at `/production-plans` and `/production-plans/[planKey]`, with pinned read-only history selected by `?revision=<record-id>`. Reuse the `/recipes` login. After a build, `npm run test:plans:production` drives cookie-authenticated plan actions, REST denials and separate-process restored readback against its own synthetic temporary database on loopback port 3197. See [PLN architecture and browser-hold commands](architecture/production-plans.md) and [actual local evidence](verification/production-plans.md); those receipts do not establish independent review or actual-data release approval.
 
+Administrator-only manual B2B intake is at `/b2b-orders` and `/b2b-orders/[orderKey]`, with read-only `?revision=<record-id>&verification=<record-id>` history. Save, verification and confirmation are separate; manual capacity is not a reservation or PLN handoff. After a build, `npm run test:b2b:production` checks cookie actions, REST denials, replay and independent restored readback on disposable targets at loopback port 3194. See [B2B operations/browser hold](architecture/b2b-orders.md) and [source-qualified evidence](verification/b2b-orders.md); actual customer/commercial-data use requires the still-unapproved R9 privacy and operational handover gate.
+
 ### Structure and types
 
 - Use TypeScript with specific interfaces. Do not use `any` or `unknown` for component props or business logic; use appropriate concrete types such as `React.ButtonHTMLAttributes<HTMLButtonElement>`.

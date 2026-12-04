@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": { "node": "^24.22.3 || >=26.13.1" },
-  "overrides": { "@esbuild-kit/core-utils": { "esbuild": "^0.25.12" } },
+  "overrides": { "@esbuild-kit/core-utils": { "esbuild": "^0.25.12" }, "monaco-editor": { "dompurify": "3.5.1" } },
   "scripts": {
     "dev": "next dev --webpack -p 3000",
     "build": "next build --webpack",
@@ -16,6 +16,7 @@
     "test:plans:production": "tsx scripts/production-plans-smoke.ts",
     "test:sales:production": "tsx scripts/operational-balances-smoke.ts",
     "test:workforce:production": "tsx scripts/workforce-smoke.ts",
+    "test:b2b:production": "tsx scripts/b2b-orders-smoke.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts",
     "payload": "payload",

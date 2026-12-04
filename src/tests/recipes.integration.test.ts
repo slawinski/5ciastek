@@ -190,6 +190,8 @@ test('isolated SQLite publication, authorization, history, export and restore', 
     const { down: downPlans } = await import('@/migrations/20261127_160015_production_plans');
     const { down: downSales } = await import('@/migrations/20261202_173815_sales_admissions');
     const { down: downWorkforce } = await import('@/migrations/20261203_121312_workforce');
+    const { down: downB2B } = await import('@/migrations/20261203_200444_b2b_orders');
+    await downB2B({ db, payload, req });
     await downWorkforce({ db, payload, req });
     await downSales({ db, payload, req });
     await downPlans({ db, payload, req });

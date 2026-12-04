@@ -80,6 +80,9 @@ export interface Config {
     'sales-admission-batches': SalesAdmissionBatch;
     'workforce-plan-versions': WorkforcePlanVersion;
     'workforce-publications': WorkforcePublication;
+    'b2b-order-revisions': B2BOrderRevision;
+    'b2b-order-verifications': B2BOrderVerification;
+    'b2b-order-confirmations': B2BOrderConfirmation;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -100,6 +103,9 @@ export interface Config {
     'sales-admission-batches': SalesAdmissionBatchesSelect<false> | SalesAdmissionBatchesSelect<true>;
     'workforce-plan-versions': WorkforcePlanVersionsSelect<false> | WorkforcePlanVersionsSelect<true>;
     'workforce-publications': WorkforcePublicationsSelect<false> | WorkforcePublicationsSelect<true>;
+    'b2b-order-revisions': B2BOrderRevisionsSelect<false> | B2BOrderRevisionsSelect<true>;
+    'b2b-order-verifications': B2BOrderVerificationsSelect<false> | B2BOrderVerificationsSelect<true>;
+    'b2b-order-confirmations': B2BOrderConfirmationsSelect<false> | B2BOrderConfirmationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -457,6 +463,83 @@ export interface WorkforcePublication {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "b2b-order-revisions".
+ */
+export interface B2BOrderRevision {
+  id: number;
+  orderKey: string;
+  actor: number | User;
+  requestKey: string;
+  fingerprint: string;
+  schemaVersion: number;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  version: number;
+  knownIntakeIdentity?: string | null;
+  previousRevision?: (number | null) | B2BOrderRevision;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "b2b-order-verifications".
+ */
+export interface B2BOrderVerification {
+  id: number;
+  orderKey: string;
+  actor: number | User;
+  requestKey: string;
+  fingerprint: string;
+  schemaVersion: number;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sequence: number;
+  revision: number | B2BOrderRevision;
+  previousVerification?: (number | null) | B2BOrderVerification;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "b2b-order-confirmations".
+ */
+export interface B2BOrderConfirmation {
+  id: number;
+  orderKey: string;
+  actor: number | User;
+  requestKey: string;
+  fingerprint: string;
+  schemaVersion: number;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  revision: number | B2BOrderRevision;
+  verification: number | B2BOrderVerification;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -785,6 +868,56 @@ export interface WorkforcePublicationsSelect<T extends boolean = true> {
   previousReceipt?: T;
   cancelledPublication?: T;
   reason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "b2b-order-revisions_select".
+ */
+export interface B2BOrderRevisionsSelect<T extends boolean = true> {
+  orderKey?: T;
+  actor?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  schemaVersion?: T;
+  body?: T;
+  version?: T;
+  knownIntakeIdentity?: T;
+  previousRevision?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "b2b-order-verifications_select".
+ */
+export interface B2BOrderVerificationsSelect<T extends boolean = true> {
+  orderKey?: T;
+  actor?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  schemaVersion?: T;
+  body?: T;
+  sequence?: T;
+  revision?: T;
+  previousVerification?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "b2b-order-confirmations_select".
+ */
+export interface B2BOrderConfirmationsSelect<T extends boolean = true> {
+  orderKey?: T;
+  actor?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  schemaVersion?: T;
+  body?: T;
+  revision?: T;
+  verification?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,0 +1,31 @@
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; min-width: 0; }
+.workspace > *, .workspace fieldset, .workspace details, .workspace form { min-width: 0; max-width: 100%; }
+.workspace { overflow-wrap: anywhere; }
+.workspace legend { max-width: 100%; white-space: normal; font-family: var(--font-mono); font-weight: 700; }
+.workspace h3, .workspace summary { font-family: var(--font-mono); font-weight: 700; }
+.workspace fieldset { border: var(--border-width) solid var(--color-black); padding: 1rem; margin: 1rem 0; }
+.workspace .form { box-shadow: var(--shadow-main); background: var(--color-white); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+.grid > * { min-width: 0; }
+.workspace label { display: block; font-weight: 700; margin-block: .5rem; }
+.workspace input:not([type='checkbox']), .workspace select, .workspace textarea { box-sizing: border-box; width: 100%; min-width: 0; min-height: 2.75rem; }
+.workspace input:not([type='checkbox']) { border-width: var(--border-width); }
+.workspace select, .workspace textarea { display: block; border: var(--border-width) solid var(--color-black); background: var(--color-white); color: var(--color-black); padding: .5rem; font: inherit; }
+.workspace textarea { min-height: 7rem; resize: vertical; }
+.workspace label:has(input[type='checkbox']) { display: flex; gap: .75rem; min-height: 2.75rem; align-items: center; }
+.workspace input[type='checkbox'] { flex-shrink: 0; width: 1.4rem; height: 1.4rem; accent-color: var(--color-black); }
+.workspace summary { cursor: pointer; min-height: 2.75rem; padding-block: .75rem; }
+.workspace a { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: underline; text-underline-offset: .2em; max-width: 100%; }
+.workspace button { min-height: 2.75rem; max-width: 100%; white-space: normal; margin: .25rem; }
+.workspace nav, .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.workspace :focus-visible { outline: var(--border-width) solid var(--color-black); outline-offset: 3px; }
+.workspace :disabled { opacity: .65; cursor: not-allowed; }
+.workspace p { max-width: 80ch; }
+.notice { background: var(--color-yellow); border: var(--border-width) solid var(--color-black); padding: 1rem; box-shadow: var(--shadow-main); }
+.section { border-top: var(--border-width) solid var(--color-black); padding-top: 1rem; }
+.plain { white-space: pre-wrap; overflow-wrap: anywhere; }
+.evidence { margin: .5rem 0; }
+.evidence > div { border-left: var(--border-width) solid var(--color-black); padding-left: .75rem; margin-block: .75rem; min-width: 0; }
+.evidence dt { font-weight: 700; }
+.evidence dd { margin: .25rem 0 0; min-width: 0; }
+@media (--laptop) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

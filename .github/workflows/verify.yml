@@ -31,3 +31,5 @@ jobs:
         run: npm run test:sales:production
       - name: Workforce scheduling HTTP and restored-history smoke
         run: npm run test:workforce:production
+      - name: B2B order HTTP and restored-history smoke
+        run: npm run test:b2b:production

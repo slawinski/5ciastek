@@ -55,7 +55,8 @@ export function evaluateCommercial(raw: RawDraft, source: PublicationEvidence): 
     required(row.sku, [...path, 'sku']); required(row.unit, [...path, 'unit']); required(row.basis, [...path, 'basis']);
     if (row.currency !== 'PLN') issue([...path, 'currency'], 'currency', 'Wymagana jawna waluta PLN.');
     if (parsePrice(row.unitPricePLN) === null) issue([...path, 'unitPricePLN'], 'price', 'Podaj nieujemną cenę PLN, do 2 miejsc po kropce i 24 cyfr.');
-    if (!parseQuantity(row.moq, row.moqUnit)) issue([...path, 'moq'], 'quantity', 'Podaj dodatnie MOQ z dokładnością jednostki.');
+    const moq = parseQuantity(row.moq, row.moqUnit);
+    if (!moq) issue([...path, 'moq'], 'quantity', 'Podaj dodatnie MOQ z dokładnością jednostki.');
     required(row.moqUnit, [...path, 'moqUnit']);
     if (row.aggregation !== 'per-sku-order') issue([...path, 'aggregation'], 'unsupported', 'Wybierz jawne MOQ per-sku-order.');
     if (agreement.rows.filter(other => other.sku === row.sku).length > 1) issue([...path, 'sku'], 'ambiguous-row', 'Niejednoznaczne warunki dla tego SKU.');
@@ -64,7 +65,7 @@ export function evaluateCommercial(raw: RawDraft, source: PublicationEvidence): 
       if (!parseQuantity(row.gramsPerPiece.grams, 'g')) issue([...path, 'gramsPerPiece', 'grams'], 'quantity', 'Podaj dodatnią masę sprzedażową w gramach.');
       required(row.gramsPerPiece.sourceReference, [...path, 'gramsPerPiece', 'sourceReference']); required(row.gramsPerPiece.sourceVersion, [...path, 'gramsPerPiece', 'sourceVersion']);
     }
-    const moq = parseQuantity(row.moq, row.moqUnit), moqFactor = conversion(row.moqUnit, row.unit, row.gramsPerPiece);
+    const moqFactor = conversion(row.moqUnit, row.unit, row.gramsPerPiece);
     if (row.unit && row.moqUnit && !moqFactor) issue([...path, 'moqUnit'], 'conversion', 'Brak źródłowej konwersji jednostki MOQ.');
     if (moq && moqFactor && quantityString(multiply(moq, moqFactor), row.unit) === null) issue([...path, 'moq'], 'inexact-conversion', 'MOQ nie daje dokładnej ilości w jednostce umowy.');
   });

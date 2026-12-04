@@ -13,7 +13,7 @@ import ContractForm from './ContractForm';
 import OrderItemsForm from './OrderItemsForm';
 import CapacityChecksForm from './CapacityChecksForm';
 import OrderEvidence, { CapacityEvidence } from './OrderEvidence';
-import { emptyDraft, Field, issueFieldId, issueLabel } from './controls';
+import { emptyDraft, Field, FieldErrors, issueFieldId, issueLabel } from './controls';
 import styles from './OrderWorkspace.module.css';
 
 type Pending = { kind: 'save'; command: SaveOrderCommand } | { kind: 'verify'; command: VerifyOrderCommand } | { kind: 'confirm'; command: ConfirmOrderCommand };
@@ -23,7 +23,6 @@ const getChecks = (order: OrderDetail | null) => order?.headVerification?.body.c
 const currentDraft = (order: OrderDetail | null) => order ? { ...order.head.body.input, checks: getChecks(order) } : emptyDraft();
 const issuesOf = (issues: { path: PropertyKey[]; message: string }[]): FieldIssue[] => issues.map(issue => ({ path: issue.path.map(p => typeof p === 'number' ? p : String(p)), code: 'structure', message: issue.message.includes('KiB') ? issue.message : 'Sprawdź wartość pola i dozwolony zakres.' }));
 
-// Task-specific intake → verify → decision; preserve the existing KoPieC world.
 export default function OrderWorkspace({ initial, initialMetadata, selection }: Props) {
   const [order, setOrder] = useState(initial.ok ? initial.order : null);
   const [draft, setDraft] = useState(() => currentDraft(initial.ok ? initial.order : null));
@@ -31,6 +30,7 @@ export default function OrderWorkspace({ initial, initialMetadata, selection }: 
   const [publicationOptions, setPublicationOptions] = useState(initialMetadata.ok ? initialMetadata.metadata.options : []);
   const [busy, setBusy] = useState(false), [pending, setPending] = useState<Pending | null>(null);
   const [failure, setFailure] = useState<OrderFailure | null>(null), [issues, setIssues] = useState<FieldIssue[]>([]);
+  const [issueInput, setIssueInput] = useState('');
   const [message, setMessage] = useState(''), [reason, setReason] = useState(''), [acknowledgments, setAcknowledgments] = useState<string[]>([]), [note, setNote] = useState(order?.headVerification?.body.note ?? '');
   const [preview, setPreview] = useState(order?.confirmationPreview ?? null);
   const lock = useRef(false), alive = useRef(true), key = useRef(order?.orderKey ?? selection?.orderKey ?? crypto.randomUUID());
@@ -39,10 +39,20 @@ export default function OrderWorkspace({ initial, initialMetadata, selection }: 
   const dirty = business(draft) !== business(order?.head.body.input ?? emptyDraft());
   const checksDirty = JSON.stringify(draft.checks) !== JSON.stringify(getChecks(order)) || note !== (order?.headVerification?.body.note ?? '');
   const canConfirm = !!order?.headVerification && order.headVerification.body.snapshot.commercial.status === 'passed' && !!preview && !dirty && !checksDirty && !!reason.trim() && preview.requiredAcknowledgments.every(token => acknowledgments.includes(token));
-  const displayIssues = issues.length ? issues : readOnly ? [] : order?.selectedVerification?.body.snapshot.commercial.issues ?? [];
-  const issueDraft = issues.length ? draft : order?.selectedRevision.body.input ?? draft;
+  const validationInput = JSON.stringify([draft, note, reason]);
+  const currentIssues = issueInput === validationInput ? issues : [];
+  const displayIssues = currentIssues.length ? currentIssues : readOnly || dirty ? [] : order?.selectedVerification?.body.snapshot.commercial.issues ?? [];
+  const issueDraft = currentIssues.length ? draft : order?.selectedRevision.body.input ?? draft;
+  const fieldErrors: Record<string, string[]> = {};
+  const linkedIssues = displayIssues.map(issue => {
+    const id = issueFieldId(issue.path, issueDraft);
+    const errors = fieldErrors[id] ??= [];
+    const errorId = `${id}-error-${errors.length + 1}`;
+    errors.push(errorId);
+    return { issue, id, errorId };
+  });
   function reportIssues(next: FieldIssue[]) {
-    setIssues(next);
+    setIssues(next); setIssueInput(validationInput);
     const first = next[0];
     if (first) requestAnimationFrame(() => {
       if (!alive.current) return;
@@ -138,16 +148,15 @@ export default function OrderWorkspace({ initial, initialMetadata, selection }: 
     return `${path}?${query}`;
   }
   if (!initial.ok) return <section role="alert"><h3>{initial.category === 'denied' ? 'Brak dostępu' : initial.category === 'not-found' ? 'Nie znaleziono historii' : 'Nie udało się odczytać zamówień'}</h3><p>{initial.message}</p><Link href="/b2b-orders">Wróć do zamówień B2B</Link></section>;
-  return <div className={styles.workspace} aria-busy={busy}>
+  return <FieldErrors value={fieldErrors}><div className={styles.workspace} aria-busy={busy}>
     <p className={styles.notice}>Przyjęcie → weryfikacja → jawna decyzja. Sam zapis nie jest potwierdzeniem. Rzeczywiste dane klientów i umów wymagają zatwierdzonego dopuszczenia prywatności i wdrożenia (R9).</p>
     <nav aria-label="Zamówienia B2B"><Link href="/b2b-orders">Nowe przyjęcie</Link>{order && <Link href={path}>Aktualne zamówienie {order.orderKey}</Link>}</nav>
     <div role="status" aria-live="polite">{busy ? 'Trwa operacja…' : message}</div>
     {(failure || displayIssues.length > 0) && <section id="b2b-errors" role="alert" tabIndex={-1} className={styles.notice}>
       {failure && <p>{failure.message}</p>}
       {failure?.category === 'conflict' && failure.kind === 'intake-identity' && <Link href={failure.existingOrderHref}>Otwórz istniejące zamówienie</Link>}
-      {displayIssues.length > 0 && <><h3>Sprawdź wskazane pola</h3>{!issues.length && <p>Błędy zapisanej weryfikacji; poprawki wymagają zapisania i ponownej weryfikacji.</p>}<ul>{displayIssues.map((issue, index) => {
-        const id = issueFieldId(issue.path, issueDraft);
-        return <li key={`${id}-${index}`}><a href={`#${id}`} onClick={event => { const target = document.getElementById(id); if (target) { event.preventDefault(); target.closest('details')?.setAttribute('open', ''); target.focus(); } }}>{issueLabel(issue.path)}: {issue.message}</a></li>;
+      {displayIssues.length > 0 && <><h3>Sprawdź wskazane pola</h3>{!currentIssues.length && <p>Błędy zapisanej weryfikacji; poprawki wymagają zapisania i ponownej weryfikacji.</p>}<ul>{linkedIssues.map(({ issue, id, errorId }) => {
+        return <li key={errorId} id={errorId}><a href={`#${id}`} onClick={event => { const target = document.getElementById(id); if (target) { event.preventDefault(); target.closest('details')?.setAttribute('open', ''); target.focus(); } }}>{issueLabel(issue.path)}: {issue.message}</a></li>;
       })}</ul></>}
     </section>}
     {pending && <section className={styles.notice}><h3>Wynik operacji nie jest potwierdzony</h3><p>Zachowano dokładną treść i klucz {pending.command.requestKey}. Edycja oraz nowe operacje są wstrzymane.</p><Button disabled={busy} onClick={() => void execute(pending, true)}>Ponów dokładnie tę operację</Button></section>}
@@ -172,7 +181,7 @@ export default function OrderWorkspace({ initial, initialMetadata, selection }: 
     </>}
     {order && <OrderEvidence order={order} />}
     {!readOnly && <fieldset disabled={blocked} className={styles.form}><legend>7. Jawne potwierdzenie zobowiązania</legend>
-      {preview && <><p>Decyzja dotyczy wersji #{preview.revisionId}, weryfikacji #{preview.verificationId} oraz dokładnych zapisanych warunków powyżej.</p><CapacityEvidence capacity={preview.capacity} /></>}
+      {preview && order && <><p>Decyzja dotyczy wersji #{preview.revisionId}, weryfikacji #{preview.verificationId} oraz dokładnych zapisanych warunków powyżej.</p><CapacityEvidence capacity={preview.capacity} items={order.head.body.input.items} /></>}
       {checksDirty && <p>Sprawdzenia lub notatka zostały zmienione. Zapisz nową weryfikację przed decyzją.</p>}
       <Field label="Uzasadnienie decyzji" path={['decision', 'reason']} multiline max={2000} value={reason} onChange={setReason} />
       {preview?.requiredAcknowledgments.map((token, index) => {
@@ -192,5 +201,5 @@ export default function OrderWorkspace({ initial, initialMetadata, selection }: 
       <ul>{initial.recent.docs.map(row => <li key={row.id}><Link href={`/b2b-orders/${encodeURIComponent(row.orderKey)}?revision=${row.id}`}>Zamówienie {row.orderKey} v{row.version}</Link></li>)}</ul>
       <nav aria-label="Strony ostatnich wersji">{initial.recent.hasPrevPage && <Link href={`${order ? historyHref({ recentPage: initial.recent.page - 1 }) : `/b2b-orders?recentPage=${initial.recent.page - 1}`}`}>Poprzednia strona ostatnich wersji</Link>}{initial.recent.hasNextPage && <Link href={`${order ? historyHref({ recentPage: initial.recent.page + 1 }) : `/b2b-orders?recentPage=${initial.recent.page + 1}`}`}>Następna strona ostatnich wersji</Link>}</nav>
     </section>
-  </div>;
+  </div></FieldErrors>;
 }

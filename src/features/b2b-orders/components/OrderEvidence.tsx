@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { OrderDetail } from '../read';
 import type { CapacityResult } from '../capacity';
+import type { RawItem } from '../schema';
 import styles from './OrderWorkspace.module.css';
 import { issueLabel } from './controls';
 
@@ -19,10 +20,18 @@ function Fields({ value, field }: { value: EvidenceValue; field?: string }): Rea
   if (Array.isArray(value)) return value.length ? <ol>{value.map((item, index) => <li key={index}><Fields value={item} /></li>)}</ol> : <span>Brak</span>;
   return <dl className={styles.evidence}>{Object.entries(value).map(([key, item]) => <div key={key}><dt>{labels[key] ?? key}</dt><dd><Fields value={item} field={key} /></dd></div>)}</dl>;
 }
-export function CapacityEvidence({ capacity }: { capacity: CapacityResult }) {
+function lineReference(lineId: string, items: RawItem[]) {
+  const index = items.findIndex(item => item.id === lineId);
+  return index < 0 ? '—' : `${index + 1} (SKU ${items[index].sku || '—'})`;
+}
+function CapacityChecks({ checks, items }: { checks: CapacityResult['checks']; items: RawItem[] }) {
+  return <ul>{checks.map(check => <li key={check.kind}><strong>{check.kind}: {values[check.state]}</strong> — {check.fullMix ? 'pełny zestaw' : 'bez potwierdzenia pełnego zestawu'}; pozycje: {check.lineIds.map(id => lineReference(id, items)).join(', ') || 'brak wskazanego zakresu'}{check.reasons.map((reason, index) => <p key={index}>{reason}</p>)}</li>)}</ul>;
+}
+export function CapacityEvidence({ capacity, items }: { capacity: CapacityResult; items: RawItem[] }) {
   return <section className={styles.notice}><h3>{capacity.label}</h3><p>Ocena na {capacity.evaluatedAt}. To ręczne źródła, nie rezerwacja ani automatyczna optymalizacja.</p>
-    <ul>{capacity.checks.map(check => <li key={check.kind}><strong>{check.kind}: {values[check.state]}</strong> — {check.fullMix ? 'pełny zestaw' : 'bez potwierdzenia pełnego zestawu'}; pozycje: {check.lineIds.join(', ') || 'brak wskazanego zakresu'}{check.reasons.map((reason, index) => <p key={index}>{reason}</p>)}</li>)}</ul>
-    {capacity.bounds.map(bound => <p key={bound.lineId}>Najwyżej {bound.maximum} {bound.unit} dla pozycji {bound.lineId} ({bound.sources.join(', ')}). {bound.exceeded ? 'Zamówiona ilość przekracza ten zakres.' : 'Granica tylko we wskazanym zakresie.'} Dotychczasowe zobowiązania pozostają bez zmian.</p>)}
+    <CapacityChecks checks={capacity.checks} items={items} />
+    {capacity.bounds.map(bound => <p key={bound.lineId}>Najwyżej {bound.maximum} {values[bound.unit] ?? bound.unit} dla pozycji {lineReference(bound.lineId, items)} ({bound.sources.join(', ')}). {bound.exceeded ? 'Zamówiona ilość przekracza ten zakres.' : 'Granica tylko we wskazanym zakresie.'} Dotychczasowe zobowiązania pozostają bez zmian.</p>)}
+    <details><summary>Techniczne identyfikatory zakresu</summary>{capacity.checks.map(check => <p key={check.kind}>{check.kind}: {check.lineIds.join(', ') || 'brak wskazanego zakresu'}</p>)}{capacity.bounds.map(bound => <p key={bound.lineId}>{bound.lineId}: {bound.maximum} {values[bound.unit] ?? bound.unit} ({bound.sources.join(', ')})</p>)}</details>
   </section>;
 }
 /** Frozen saved evidence is never replaced with current source metadata. */
@@ -35,8 +44,8 @@ export default function OrderEvidence({ order }: { order: OrderDetail }) {
     <p>Obowiązywanie: {input.agreement.validFrom || 'nie podano'} → {input.agreement.validUntil || 'nie podano'} · {values[input.agreement.boundary] ?? 'granice niepodane / nieobsługiwane'} · {values[input.agreement.applicability] ?? 'zastosowanie niepodane / nieobsługiwane'}.</p>
     <ul>{input.items.map(item => {
       const rows = input.agreement.rows.filter(row => row.id === item.contractRowId), row = rows.length === 1 ? rows[0] : null;
-      return <li key={item.id}><strong>Pozycja {item.id}</strong>: zamówiono SKU {item.sku || '—'}, {item.quantity || '—'} {item.unit || '—'} po {item.unitPricePLN || 'nie podano'} {item.currency || 'waluta niepodana'} {values[item.basis] ?? 'podstawa niepodana'}.
-        {row ? <p>Wybrane warunki {row.id}: SKU {row.sku || '—'} · cena {row.unitPricePLN || 'nie podano'} {row.currency || 'waluta niepodana'} {values[row.basis] ?? 'podstawa niepodana'} / {row.unit || 'jednostka niepodana'} · MOQ {row.moq || 'nie podano'} {row.moqUnit || 'jednostka niepodana'} · {values[row.aggregation] ?? 'agregacja niepodana / nieobsługiwana'}.</p> : <p>Brak jednoznacznego przypisania warunków umowy.</p>}
+      return <li key={item.id}><strong>Pozycja {lineReference(item.id, input.items)}</strong>: zamówiono SKU {item.sku || '—'}, {item.quantity || '—'} {values[item.unit] ?? (item.unit || '—')} po {item.unitPricePLN || 'nie podano'} {item.currency || 'waluta niepodana'} {values[item.basis] ?? 'podstawa niepodana'}.
+        {row ? <p>Wybrane warunki {input.agreement.rows.indexOf(row) + 1}: SKU {row.sku || '—'} · cena {row.unitPricePLN || 'nie podano'} {row.currency || 'waluta niepodana'} {values[row.basis] ?? 'podstawa niepodana'} / {values[row.unit] ?? (row.unit || 'jednostka niepodana')} · MOQ {row.moq || 'nie podano'} {values[row.moqUnit] ?? (row.moqUnit || 'jednostka niepodana')} · {values[row.aggregation] ?? 'agregacja niepodana / nieobsługiwana'}.</p> : <p>Brak jednoznacznego przypisania warunków umowy.</p>}
       </li>;
     })}</ul>
     <details open={order.readOnly}><summary>Pełne zapisane dane źródła, klienta, pozycji i umowy</summary><Fields value={revision.body.input} /></details>
@@ -44,8 +53,11 @@ export default function OrderEvidence({ order }: { order: OrderDetail }) {
       {order.readOnly && <ul>{verification.body.snapshot.commercial.issues.map((issue, index) => <li key={index}>{issueLabel(issue.path)}: {issue.message}</li>)}</ul>}
       {verification.body.snapshot.publicationEvidence.status === 'failed' && <p role="alert">Nie udało się odczytać źródła publikacji.</p>}
       <details open={order.readOnly}><summary>Sprawdzenia i zamrożone wartości weryfikacji</summary><p>Notatka: {verification.body.note || 'Nie podano'}</p><Fields value={verification.body.checks} />{verification.body.snapshot.commercial.normalized && <Fields value={verification.body.snapshot.commercial.normalized} />}</details>
-      <CapacityEvidence capacity={verification.body.snapshot.capacity} />
+      <CapacityEvidence capacity={verification.body.snapshot.capacity} items={verification.body.snapshot.input.items} />
     </section>}
-    {confirmation && <section><h3>Potwierdzenie #{confirmation.id}</h3><p>Autor #{confirmation.actor} · {confirmation.createdAt} · wersja #{confirmation.revisionId} · weryfikacja #{confirmation.verificationId}</p><p>Uzasadnienie: {confirmation.body.decision.reason}</p><p>Przyjęte kwalifikacje: {confirmation.body.decision.acknowledgments.join(', ') || 'Brak wymaganych kwalifikacji'}</p><CapacityEvidence capacity={confirmation.body.capacity} /></section>}
+    {confirmation && <section><h3>Potwierdzenie #{confirmation.id}</h3><p>Autor #{confirmation.actor} · {confirmation.createdAt} · wersja #{confirmation.revisionId} · weryfikacja #{confirmation.verificationId}</p><p>Uzasadnienie: {confirmation.body.decision.reason}</p>
+      <section><h4>Przyjęte wymagane kwalifikacje</h4>{confirmation.body.capacity.checks.some(check => check.state !== 'supported' || !check.fullMix) ? <CapacityChecks checks={confirmation.body.capacity.checks.filter(check => check.state !== 'supported' || !check.fullMix)} items={input.items} /> : <p>Brak wymaganych kwalifikacji</p>}</section>
+      <details><summary>Techniczne tokeny potwierdzenia</summary><ul>{confirmation.body.decision.acknowledgments.map((token, index) => <li key={index}>{token}</li>)}</ul></details>
+      <CapacityEvidence capacity={confirmation.body.capacity} items={input.items} /></section>}
   </section>;
 }

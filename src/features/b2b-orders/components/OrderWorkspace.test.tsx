@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { RawDraft } from '../schema';
 import type { OrderDetail, OrderPage } from '../read';
@@ -99,6 +99,115 @@ it('shows persisted independent errors on reopen, with stable field anchors afte
   click('Dodaj pozycję'); const secondId = screen.getByLabelText('SKU pozycji 2').id; click('Usuń pozycję 1');
   expect(screen.getByLabelText('SKU pozycji 1').id).toBe(secondId);
 });
+it('distinguishes price, publication and MOQ errors for each agreement row', () => {
+  const input = b2bFixture();
+  input.agreement.rows.push({ ...input.agreement.rows[0], id: 'R2', sku: 'B' });
+  for (const row of input.agreement.rows) { row.unitPricePLN = ''; row.publicationId = null; row.moq = ''; }
+  mount(verified(detail(input)));
+  for (const n of [1, 2]) {
+    for (const [label, control] of [['Cena PLN', 'Cena umowy PLN'], ['Publikacja umowy', 'Publikacja umowy'], ['MOQ', 'MOQ umowy']]) {
+      const link = screen.getByRole('link', { name: new RegExp(`^${label} ${n}:`) });
+      const field = screen.getByLabelText(`${control} ${n}`);
+      expect(link.getAttribute('href')).toBe(`#${field.id}`);
+      fireEvent.click(link); expect(document.activeElement).toBe(field);
+    }
+  }
+});
+it('associates every displayed field error with the actual input, select and textarea', async () => {
+  const order = detail();
+  const issues = [
+    { path: ['agreement', 'rows', 0, 'unitPricePLN'], code: 'price', message: 'Sprawdź cenę.' },
+    { path: ['agreement', 'rows', 0, 'unitPricePLN'], code: 'currency', message: 'Sprawdź podstawę ceny.' },
+    { path: ['agreement', 'rows', 0, 'publicationId'], code: 'publication', message: 'Wskaż publikację.' },
+    { path: ['source', 'excerpt'], code: 'source', message: 'Sprawdź fragment źródła.' },
+  ];
+  mocks.save.mockResolvedValueOnce({ ok: false, category: 'validation', message: 'Sprawdź pola.', issues });
+  mount(order); click('Zapisz szkic');
+  await waitFor(() => expect(screen.getByText('Sprawdź pola.')).toBeTruthy());
+  const ids: string[] = [];
+  for (const [label, tag, messages] of [
+    ['Cena umowy PLN 1', 'INPUT', ['Sprawdź cenę.', 'Sprawdź podstawę ceny.']],
+    ['Publikacja umowy 1', 'SELECT', ['Wskaż publikację.']],
+    ['Wybrany fragment źródła', 'TEXTAREA', ['Sprawdź fragment źródła.']],
+  ] as const) {
+    const control = screen.getByLabelText(label);
+    expect(control.tagName).toBe(tag);
+    expect(control.getAttribute('aria-invalid')).toBe('true');
+    const descriptions = control.getAttribute('aria-describedby')!.split(' ');
+    expect(descriptions).toHaveLength(messages.length);
+    descriptions.forEach((id, index) => {
+      expect(id).toBe(`${control.id}-error-${index + 1}`);
+      expect(document.getElementById(id)?.textContent).toContain(messages[index]);
+      ids.push(id);
+    });
+    expect(screen.getByRole(tag === 'SELECT' ? 'combobox' : 'textbox', { name: label })).toBe(control);
+  }
+  expect(new Set(ids).size).toBe(ids.length);
+  const excerpt = screen.getByLabelText('Wybrany fragment źródła');
+  expect(excerpt.closest('details')?.open).toBe(false);
+  fireEvent.click(screen.getByRole('link', { name: /Wybrany fragment źródła: Sprawdź fragment/ }));
+  expect(excerpt.closest('details')?.open).toBe(true);
+  expect(document.activeElement).toBe(excerpt);
+  fill('Cena umowy PLN 1', '9');
+  expect(screen.queryByText('Sprawdź cenę.')).toBeNull();
+  expect(screen.getByLabelText('Cena umowy PLN 1').hasAttribute('aria-describedby')).toBe(false);
+  expect(screen.getByLabelText('Cena umowy PLN 1').getAttribute('aria-invalid')).not.toBe('true');
+});
+it('does not reassign saved row errors to a new row after removal', () => {
+  const input = b2bFixture(); input.agreement.rows[0].unitPricePLN = '';
+  mount(verified(detail(input)));
+  const original = screen.getByLabelText('Cena umowy PLN 1');
+  expect(original.getAttribute('aria-invalid')).toBe('true');
+  const description = original.getAttribute('aria-describedby')!;
+  click('Dodaj warunki SKU');
+  const secondId = screen.getByLabelText('Cena umowy PLN 2').id;
+  click('Usuń warunki SKU 1');
+  const remaining = screen.getByLabelText('Cena umowy PLN 1');
+  expect(remaining.id).toBe(secondId);
+  expect(remaining.getAttribute('aria-invalid')).not.toBe('true');
+  expect(document.getElementById(description)).toBeNull();
+  expect(screen.queryByRole('link', { name: /^Cena PLN 1:/ })).toBeNull();
+});
+it('reads confirmed required qualifications from frozen capacity with Polish units and numbered SKU scope', () => {
+  const input = b2bFixture();
+  const lineId = 'c8f19a49-19d1-45b2-8229-49bc65806d13';
+  const rowId = '64c1fa79-1b73-4b6a-9e10-dfb49772b960';
+  input.items[0] = { ...input.items[0], id: lineId, contractRowId: rowId };
+  input.agreement.rows[0].id = rowId;
+  input.checks.WRK = { ...b2bSupportedCheck(), state: 'limited', lineIds: [lineId], residuals: [{ lineId, quantity: '20', unit: 'piece' }] };
+  input.checks.OPT = { ...b2bSupportedCheck(), lineIds: [lineId], fullMix: false };
+  input.checks.STK = { ...b2bSupportedCheck(), lineIds: [lineId] };
+  const order = verified(detail(input));
+  const capacity = order.confirmationPreview!.capacity;
+  const tokens = [...requiredAcknowledgments(capacity), 'f'.repeat(64)];
+  order.confirmation = { id: 3, orderKey: 'O', revisionId: 1, verificationId: 2, actor: 1, createdAt: b2bNow, body: { schemaVersion: 1, revisionDigest: 'a'.repeat(64), verificationDigest: 'b'.repeat(64), decision: { intent: 'confirm', reason: 'Jawna decyzja', acknowledgments: tokens }, capacity } };
+  order.head = { ...order.head, id: 4, body: { ...order.head.body, input: b2bFixture() } };
+  order.readOnly = true; mount(order);
+  expect(screen.getByText('Pozycja 1 (SKU A)', { selector: 'strong' })).toBeTruthy();
+  expect(screen.getByText(/Wybrane warunki 1: SKU A.*sztuki.*MOQ 20 sztuki/)).toBeTruthy();
+  const confirmation = screen.getByRole('heading', { name: 'Potwierdzenie #3' }).closest('section')!;
+  const qualifications = within(confirmation).getByRole('heading', { name: 'Przyjęte wymagane kwalifikacje' }).closest('section')!;
+  expect(qualifications.textContent).toContain('WRK: Ograniczenie');
+  expect(qualifications.textContent).toContain('OPT: Zakres potwierdzony ręcznie');
+  expect(qualifications.textContent).toContain('bez potwierdzenia pełnego zestawu');
+  expect(qualifications.textContent).toContain('pozycje: 1 (SKU A)');
+  expect(qualifications.textContent).not.toContain('STK:');
+  expect(within(confirmation).getByText(/Najwyżej 20 sztuki dla pozycji 1 \(SKU A\)/)).toBeTruthy();
+  for (const token of tokens) expect(confirmation.textContent).toContain(token);
+  const primary = Array.from(confirmation.querySelectorAll('h3, h4, p, li')).filter(node => !node.closest('details')).map(node => node.textContent).join(' ');
+  expect(primary).not.toMatch(/piece|[a-f0-9]{64}/);
+  expect(primary).not.toContain(lineId); expect(primary).not.toContain(rowId);
+  expect(document.body.textContent).toContain(lineId); expect(document.body.textContent).toContain(rowId);
+});
+it('keeps preview scope on saved head items while the operator edits local SKU and rows', () => {
+  const input = b2bFixture();
+  input.checks.WRK = { ...b2bSupportedCheck(), state: 'limited', residuals: [{ lineId: 'L1', quantity: '20', unit: 'piece' }] };
+  mount(verified(detail(input)));
+  const preview = screen.getByRole('group', { name: '7. Jawne potwierdzenie zobowiązania' });
+  fill('SKU pozycji 1', 'B'); click('Dodaj pozycję'); click('Usuń pozycję 1');
+  expect(within(preview).getByText(/Najwyżej 20 sztuki dla pozycji 1 \(SKU A\)/)).toBeTruthy();
+  expect(preview.textContent).not.toContain('SKU B');
+});
 it('retains the selected publication when paging metadata and never rewrites contract fields', async () => {
   render(<OrderWorkspace initial={{ ok: true, order: detail(), recent: page([]) }} initialMetadata={{ ...metadata, metadata: { ...metadata.metadata, hasNextPage: true, totalPages: 2 } }} />);
   mocks.metadata.mockResolvedValueOnce({ ok: true, metadata: { ...metadata.metadata, page: 2, options: [{ id: 2, name: 'Publikacja druga', versionKey: 'P2' }] } });
@@ -141,7 +250,7 @@ it('keeps unsaved business edits separate from explicit current checks', async (
 it('renders a scoped residual 20 without changing requested 30 or inventing capacity', () => {
   const input = b2bFixture(); input.checks.WRK = { ...b2bSupportedCheck(), state: 'limited', residuals: [{ lineId: 'L1', quantity: '20', unit: 'piece' }] }; mount(verified(detail(input)));
   expect(screen.getAllByText(/Wykonalność niezweryfikowana/).length).toBeGreaterThan(0);
-  expect(screen.getAllByText(/Najwyżej 20 piece.*L1/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/Najwyżej 20 sztuki.*pozycji 1 \(SKU A\)/).length).toBeGreaterThan(0);
   expect((screen.getByLabelText('Ilość pozycji 1') as HTMLInputElement).value).toBe('30');
 });
 it('refreshes qualification tokens after known no-append expiry and requires a fresh deliberate intent', async () => {

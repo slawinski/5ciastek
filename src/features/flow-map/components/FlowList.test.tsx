@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { createFlowMapFixture } from '../fixtures';
+import { projectFlowMap } from '../projection';
+import { selectFlowMap } from '../selectors';
+import { FlowList, formatFlowMapQuantity } from './FlowList';
+import { NodeDetails } from './NodeDetails';
+
+afterEach(cleanup);
+it('formats canonical mass exactly down to 0.001 g and never rounds missing facts to zero', () => {
+  expect(formatFlowMapQuantity({ value: '0.001', unit: 'g' })).toBe('0,000001 kg');
+  expect(formatFlowMapQuantity({ value: '19500', unit: 'g' })).toBe('19,5 kg');
+  expect(formatFlowMapQuantity({ value: '12', unit: 'piece' })).toBe('12 szt.');
+});
+it('uses the same scoped quantities, reasons and history in list and details', () => {
+  const fixture = createFlowMapFixture('C', 1);
+  const view = selectFlowMap(projectFlowMap(fixture, { cursor: fixture.events.length, asOf: fixture.interval.end }));
+  const select = vi.fn();
+  const { container } = render(<FlowList view={view} onSelectNode={select} onSelectPath={vi.fn()} />);
+  expect(container.textContent).toContain('SYMULACJA');
+  expect(container.textContent).toContain('19,5 kg');
+  expect(container.textContent).toContain('0,5 kg');
+  expect(container.textContent).toContain('Unikalne osoby: niezweryfikowane');
+  const path = screen.getByRole('button', { name: `Droga partii: ${view.batches[0].label}` });
+  expect(path.tagName).toBe('BUTTON');
+  const node = view.nodes.find(n => n.kind === 'waste')!;
+  const trigger = screen.getByRole<HTMLButtonElement>('button', { name: `Szczegóły: ${node.label}` });
+  fireEvent.click(trigger);
+  expect(select).toHaveBeenCalledWith(node.id, trigger);
+  trigger.focus();
+  const close = vi.fn();
+  render(<NodeDetails view={view} selectedNodeId={node.id} onClose={close} returnFocusTo={trigger} />);
+  const details = screen.getByRole('region', { name: `Szczegóły: ${node.label}` });
+  expect(details.textContent).toContain('0,5 kg');
+  expect(within(details).getByText(/Przyczyna straty/)).toBeTruthy();
+  expect(details.contains(document.activeElement)).toBe(true);
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  expect(close).toHaveBeenCalledOnce();
+  expect(document.activeElement).toBe(trigger);
+});
+it('scopes batch activity rows and path selection without recomputing facts', () => {
+  const fixture = createFlowMapFixture('B', 1);
+  const projection = projectFlowMap(fixture, { cursor: fixture.events.length, asOf: fixture.interval.end });
+  const batch = fixture.batches[1];
+  const view = selectFlowMap(projection, { batchId: batch.id });
+  const selectPath = vi.fn();
+  const { container } = render(<FlowList view={view} onSelectNode={vi.fn()} onSelectPath={selectPath} selectedPathBatchId={batch.id} />);
+  const trigger = screen.getByRole('button', { name: `Droga partii: ${batch.label}` });
+  fireEvent.click(trigger);
+  expect(selectPath).toHaveBeenCalledWith(batch.id, trigger);
+  expect(trigger.getAttribute('aria-pressed')).toBe('true');
+  expect(screen.queryByRole('button', { name: `Droga partii: ${fixture.batches[0].label}` })).toBeNull();
+  expect(container.textContent).toContain(view.scope.label);
+  for (const activity of view.activities) expect(container.textContent).toContain(activity.label);
+  expect(container.textContent).not.toContain(`${fixture.batches[0].label} —`);
+});
+it('distinguishes known zero, missing data and empty filters; retains long escaped labels', () => {
+  const fixture = createFlowMapFixture('D', 1);
+  const projection = projectFlowMap(fixture, { cursor: fixture.events.length, asOf: fixture.interval.end });
+  const view = selectFlowMap(projection);
+  const long = '<img src=x onerror=alert(1)>'.repeat(30);
+  view.nodes[0].label = long;
+  view.nodes[0].quantities = [{ value: '0', unit: 'g' }];
+  view.nodes[0].quantityMissing = true;
+  const { container, rerender } = render(<FlowList view={view} onSelectNode={vi.fn()} />);
+  expect(screen.getByText(long)).toBeTruthy();
+  expect(container.querySelector('img')).toBeNull();
+  expect(container.textContent).toContain('0 kg');
+  expect(container.textContent).toContain('Ilość: niezweryfikowana');
+  expect(container.textContent).toContain('Pozostały czas (estymata)');
+  rerender(<FlowList view={selectFlowMap(projection, { batchId: 'sim:map:absent' })} onSelectNode={vi.fn()} />);
+  expect(screen.getByText('Brak partii w wybranym zakresie. Zmień filtry.')).toBeTruthy();
+  expect(screen.queryByText('Błąd źródła')).toBeNull();
+});

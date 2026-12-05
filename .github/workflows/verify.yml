@@ -33,3 +33,5 @@ jobs:
         run: npm run test:workforce:production
       - name: B2B order HTTP and restored-history smoke
         run: npm run test:b2b:production
+      - name: Synthetic flow map HTTP and protected-baseline isolation smoke
+        run: npm run test:map:production

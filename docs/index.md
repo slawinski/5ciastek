@@ -63,6 +63,8 @@ Saved production planning is available at `/production-plans` and `/production-p
 
 Administrator-only manual B2B intake is at `/b2b-orders` and `/b2b-orders/[orderKey]`, with read-only `?revision=<record-id>&verification=<record-id>` history. Save, verification and confirmation are separate; manual capacity is not a reservation or PLN handoff. After a build, `npm run test:b2b:production` checks cookie actions, REST denials, replay and independent restored readback on disposable targets at loopback port 3194. See [B2B operations/browser hold](architecture/b2b-orders.md) and [source-qualified evidence](verification/b2b-orders.md); actual customer/commercial-data use requires the still-unapproved R9 privacy and operational handover gate.
 
+Public `/flow-map` (“Mapa procesu — demo”) needs no login and uses synthetic fixtures/local JSON only. After a caller-owned build, `npm run test:map:production` checks the HTTP shell/assets and protected-baseline isolation on owned loopback port 3193. See [MAP architecture/browser hold](architecture/flow-map.md) and [source-qualified evidence and pending browser matrix](verification/flow-map.md); this is not a LIVE or persistent REPLAY dashboard.
+
 ### Structure and types
 
 - Use TypeScript with specific interfaces. Do not use `any` or `unknown` for component props or business logic; use appropriate concrete types such as `React.ButtonHTMLAttributes<HTMLButtonElement>`.

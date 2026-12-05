@@ -2,8 +2,9 @@ import type { SavedInput } from '../investment-scenarios/schema';
 import { known, type Qualification } from '../investment-scenarios/values';
 import type { StockResult } from '../stock-inventory/evaluate';
 import type { ProcessResult } from '../process-execution/evaluate';
-import { add, ceil, compare, decimal, divide, money, ratio, subtract, times } from './money';
+import { add, ceil, decimal, divide, money, ratio, subtract, times } from './money';
 import { requiredSales } from './required-sales';
+import { allocatePool } from './allocation';
 
 const costUnits: Record<string, { dimension: string; scale: bigint }> = {
   g: { dimension: 'mass', scale: 1n }, kg: { dimension: 'mass', scale: 1000n },
@@ -50,10 +51,10 @@ export function evaluateEconomics(saved: SavedInput, stock: StockResult, process
       if (row.basis === 'variable') otherVariable = add(otherVariable, amount);
       if (row.basis === 'fixed') fixedCost = add(fixedCost, amount);
     }
-    const allocationSum = row.allocations.reduce((sum, allocation) => add(sum, decimal(allocation.share)), ratio(0n));
-    if (row.method === 'pool' && row.basis !== 'fixed' && compare(allocationSum, decimal('1')) !== 0n) qualify(row.id, 'Nieuzgodniona alokacja wspólnej pracy; znany koszt puli liczony raz.');
+    const allocation = allocatePool(quantity === null ? null : decimal(quantity), amount, row.allocations.map(item => item.share));
+    if (row.method === 'pool' && row.basis !== 'fixed' && !allocation.reconciled) qualify(row.id, 'Nieuzgodniona alokacja wspólnej pracy; znany koszt puli liczony raz.');
     return { id: row.id, expenseId: row.expenseId, category: row.category, basis: row.basis, amount: amount ? money(amount) : null,
-      allocations: row.allocations.map(allocation => ({ productId: allocation.productId, quantity: quantity === null ? null : money(times(decimal(quantity), decimal(allocation.share))), amount: amount ? money(times(amount, decimal(allocation.share))) : null })) };
+      allocations: row.allocations.map((item, index) => ({ productId: item.productId, quantity: allocation.allocations[index].quantity === null ? null : money(allocation.allocations[index].quantity!), amount: allocation.allocations[index].amount === null ? null : money(allocation.allocations[index].amount!) })) };
   });
   const variableCost = add(productCost, otherVariable); const contribution = subtract(revenue, variableCost);
   const contributionComplete = revenueComplete && productComplete && variableComplete;

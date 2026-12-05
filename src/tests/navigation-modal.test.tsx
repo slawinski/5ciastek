@@ -23,6 +23,7 @@ it('moves focus into open navigation and returns it to the trigger on Escape', (
   render(<Header />);
   const trigger = screen.getByRole('button', { name: 'Open menu' });
   fireEvent.click(trigger);
+  expect(screen.getByRole('link', { name: 'Mapa procesu — demo' }).getAttribute('href')).toBe('/flow-map');
   expect(screen.getByRole('link', { name: 'Plany produkcji' }).getAttribute('href')).toBe('/production-plans');
   expect(screen.getByRole('link', { name: 'Sprzedaż CSV' }).getAttribute('href')).toBe('/operational-balances');
   expect(screen.getByRole('link', { name: 'Grafiki pracy' }).getAttribute('href')).toBe('/workforce');

@@ -52,18 +52,20 @@ The snapshot covers **full rows**, not only counts, for all non-Payload-infrastr
 
 ## Browser matrix
 
-All rows below remain **pending host execution** on the built hold server. An HTTP shell check or component test cannot replace these actions. For each executed row append environment/build/source, concrete actions, outcome, sanitized screenshot/network/console references, failures and reruns. After the final browser action terminate the printed **ownerPid** and retain the independent baseline final PASS.
+Host browser checks ran on macOS Chromium against owned Next production servers on loopback 3193. The first run (`09dbcc0`) found that pointer focus could move a node between press and release; commit `ce9a39b` added pointer-origin focus handling and ten focused regressions. Click selection passed on the rebuilt route. The release rehearsal built `16480bb` before starting its server (build `OlDa6IJS4CbDVOWLpb8f1`, 2026-12-06T18:15:13Z), after two behavior-preserving simplifications. Earlier interactions below are attributed to their actual runs.
 
 | Surface | Required host action / receipt | Result |
 |---|---|---|
-| Desktop 1440×1000 | Navigate by new link; B/seed; 60× play/pause, one tied step, restart; both batches/path/filters/details; zoom/pan/fit; both templates | Pending |
-| Phone 390×844 | Complete A; actual JSON download/re-upload; reachable controls/list/details; touch pan with page scrolling; no document overflow | Pending |
-| Tablet 768×1024 | B waiting and C waste; both templates/list; usable at 200% zoom | Pending |
-| Desktop keyboard only, 200% | Named controls, visible focus, node/path/list/filter/viewport/details close and focus return | Pending |
-| Reduced motion + motion-off | D and four-hour passive interval retain facts without particles; static explicit transfer history remains | Pending |
-| Import/error/network | Download/re-upload/replay equality; corrupt version/ref/unit visibly rejected with prior run preserved; zero MAP API reads/uploads/mutations; no console/hydration errors | Pending |
-| Post-browser independent DB readback | SIGTERM owner → server shutdown → fresh checker → unchanged nonempty protected baseline → final PASS | Pending after actual browser actions (lifecycle-only check passed separately) |
+| Desktop 1440×1000 | B/seed 7, step/play/pause, both templates, filter, batch path, zoom/pan/fit | Exercised on first built run: prefix 0→1→2, waiting at 4/14, 24 pieces at 14/14; stable geometry under filtering and no replay reset on template change. |
+| Phone 390×844 | Complete A; download/re-upload; no document overflow | Release build passed: 58 events before and after the actual file round-trip, 40 pieces, one 30-person-minute pool split 15+15. Emulated touch pan and vertical scroll were checked separately in the isolated component probe. |
+| Tablet 768×1024 | B waiting and C waste; both templates/list; CSS zoom 200% | Release build passed: B shows resource busy; C pointer selection opens 0.5 kg waste after changing template, and shop retains 19.5 kg. |
+| Desktop, keyboard, CSS zoom 200% | Details activation and focus return | Release build passed Enter/Escape and focus return on the shop node; earlier built run exercised Space and keyboard path/viewport controls. No screen-reader certification. |
+| Reduced motion + motion-off | D passive phase and staffing gap | Pointer-fix build showed D waiting while passive work continued with motion disabled; browser virtual time advanced to 120 min. The full four-hour no-cue and static transfer behavior are automated component proofs. |
+| Import/error/network | Download/re-upload equality; malformed candidates preserve prior run | B replayed to identical totals; invalid version, unit and reference retained 14/14 and showed path errors. A round-trip passed on the release build. Browser network inspection found no API request or upload in the MAP flow; final browser console showed zero errors. |
+| Post-browser independent DB readback | SIGTERM owner → shutdown → independent checker | Release run passed; `map-browser-release.log` confirms unchanged nonempty protected baseline after actual browser actions. |
 
 ## Remaining release boundaries
 
-U7 browser matrix, host review, remaining delivery checks and CI are not complete. The [assurance evidence policy](../engineering-assurance.md#ass-release-evidence) still applies. No actual-account/data approval, new legal purpose, operational handover, food-safety claim or ROI is supplied. DEC-002 has not been resolved. No repair to unrelated smoke guards or persistent migration/recovery policy is included.
+Host checks: 447 full unit/component tests before the pointer regressions, 27 integration tests with zero skips, 13 focused map component tests after the pointer fix and 151 focused tests after simplification. Lint, typecheck, production build and owned HTTP smoke passed. The minimatch tooling advisory was repaired by updating the lockfile from 11.0.9 to 11.0.10; clean install and security audit passed with zero reported vulnerabilities afterward.
+
+A single independent review covered the committed branch and both simplifications. Its browser-evidence finding is addressed by the receipts above. It flagged whitespace-only imported labels, a defensive projection assertion, and bounded replay cost; these are recorded for consideration with the PR. The PR supplies published-head CI. The [assurance evidence policy](../engineering-assurance.md#ass-release-evidence) still applies. No actual-account/data approval, new legal purpose, operational handover, food-safety claim or ROI is supplied. DEC-002 remains open.

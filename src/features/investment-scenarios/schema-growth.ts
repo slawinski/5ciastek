@@ -5,6 +5,8 @@ import { evidenceSchema, keySchema, known, textSchema, type Evidence } from './v
 import { add, compare, decimal, times, ratio } from '../economics-investment/money';
 
 const date = z.string().date();
+export const MAX_GROWTH_OPERATING_MONTHS = 120;
+export const ENGINE_V3 = 'investment-scenario/3' as const;
 const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const units = ['piece', 'person', 'person-min', 'min', 'day', 'g', 'kg', 'PLN', 'PLN/piece', 'PLN/person-hour', '%', 'ratio'] as const;
 const evidence = <U extends typeof units[number]>(unit: U) => evidenceSchema.refine(row => row.unit === unit, `Wymagana jednostka: ${unit}.`);
@@ -13,7 +15,7 @@ const money = evidence('PLN');
 const pieces = whole('piece');
 const minutes = evidence('min');
 const day = evidence('day');
-const rowList = <T>(schema: z.ZodType<T>, max = 2000) => z.array(schema).max(max);
+const rowList = <T extends z.ZodType>(schema: T, max = 2000) => z.array(schema).max(max);
 const ids = rowList(keySchema, 200);
 const exact = (row: Evidence) => row.status !== 'missing' && /^\d+(?:\.\d+)?$/.test(row.value) ? decimal(row.value) : null;
 const windowFields = { start: clock, end: clock, evidence: day };
@@ -45,6 +47,8 @@ function validateGrowth({ baseline, operational, growth, family }: z.infer<typeo
   };
   const { start, operatingStart, end } = growth.horizon;
   if (start > operatingStart || operatingStart > end) issue(['growth', 'horizon'], 'Nieprawidłowa kolejność okresów.');
+  const monthIndex = (day: string) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7));
+  if (monthIndex(end) - monthIndex(operatingStart) >= MAX_GROWTH_OPERATING_MONTHS) issue(['growth', 'horizon'], 'Horyzont przekracza 120 miesięcy operacyjnych.');
   if (baseline.period.start > baseline.period.end) issue(['baseline', 'period'], 'Nieprawidłowa kolejność okresów.');
   const products = new Set(operational.products.map(row => row.id));
   const lots = new Map(operational.lots.map(row => [row.id, row]));

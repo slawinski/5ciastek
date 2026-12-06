@@ -39,7 +39,7 @@ try {
   for (let attempt = 0; attempt < 60 && !output.includes('Ready in'); attempt++) { assert.equal(running.exitCode, null, output); await setTimeout(500); }
   assert.ok(output.includes('Ready in'), output);
   const manifest: { node: Record<string, { exportedName: string }> } = JSON.parse(await readFile('.next/server/server-reference-manifest.json', 'utf8'));
-  async function invoke(name: string, token: string | null, ...args: (object | string | number | null)[]) {
+  async function invoke(name: string, token: string | null, ...args: (object | string | number | null | undefined)[]) {
     const id = Object.entries(manifest.node).find(([, entry]) => entry.exportedName === name)?.[0]; assert.ok(id, `Built action ${name}`);
     const response = await fetch(`${origin}/investment-scenarios`, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'Next-Action': id, Origin: origin, ...(token ? { Cookie: `payload-token=${token}` } : {}) }, body: JSON.stringify(args) });
     const text = await response.text(); assert.equal(response.status, 200, text);
@@ -63,7 +63,7 @@ try {
   const saved = await action('saveScenarioAction', admin, command); assert.ok(saved.ok, JSON.stringify(saved) + output); assert.ok(saved.revision);
   assert.equal((await action('saveScenarioAction', admin, command)).revision?.id, saved.revision.id);
   const evaluated = await action('runScenarioAction', admin, { revisionId: saved.revision.id, requestKey: randomUUID() });
-  assert.ok(evaluated.ok, JSON.stringify(evaluated)); assert.equal(evaluated.run?.report.economics.operatingRemainder, '56.00'); assert.equal(evaluated.run.report.process.laborMinutes.baker, 30);
+  assert.ok(evaluated.ok, JSON.stringify(evaluated)); assert.equal(evaluated.run?.report.engineVersion, 'investment-scenario/1'); assert.equal(evaluated.run.report.economics.operatingRemainder, '56.00'); assert.equal(evaluated.run.report.process.laborMinutes.baker, 30);
   assert.equal(evaluated.run.report.process.operations.find(row => row.id === 'bake-B')?.waitingMinutes, 15);
   assert.equal(evaluated.run.report.process.operations.find(row => row.id === 'bake-B')?.end, new Date('2026-11-25T06:50:00+01:00').toISOString());
   const reopened = await action('loadWorkspaceAction', admin, 'connected-proof');

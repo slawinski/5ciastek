@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { GrowthCase, ScenarioGrowthInput } from '../investment-scenarios/schema-growth';
+import { MAX_GROWTH_OPERATING_MONTHS, type GrowthCase, type ScenarioGrowthInput } from '../investment-scenarios/schema-growth';
 import { keySchema, textSchema, type Evidence } from '../investment-scenarios/values';
 import type { Rational } from '../recipes/precision';
 import { allocatePool } from './allocation';
@@ -49,9 +49,6 @@ function metric(known: Rational, inputIds: string[], reasons: Reason[] = [], uni
 
 const gap = (inputId: string, reason: string): Reason => ({ inputId, reason });
 const samePeriod = (a: Pick<Period, 'start' | 'end'>, b: Pick<Period, 'start' | 'end'>) => a.start === b.start && a.end === b.end;
-
-/** Technical output bound; no horizon is selected by default. Mirror in save/run validation. */
-export const MAX_GROWTH_OPERATING_MONTHS = 120;
 
 function breakEvenRevenue(basis: GrowthCase['breakEven'], earned: Sale[], fixed: Amount[], variable: Amount[]) {
   const costIds = ids([...fixed, ...variable]);
@@ -104,7 +101,11 @@ function periods({ start, operatingStart, end }: Horizon): Period[] {
   return [...opening, ...months];
 }
 
-function recover(dated: DatedFlow[], hasCapexEvidence: boolean, problems: Reason[]) {
+function recover(dated: DatedFlow[], hasCapexEvidence: boolean, problems: Reason[]): {
+  status: 'unverified' | 'no-capex' | 'recovered' | 'not-recovered'; finalCapexDate: string | null;
+  date: string | null; laterDropDate: string | null; reasons: Reason[];
+  daily: { date: string; inputIds: string[]; knownCashBalance: string; cumulativeCash: string }[];
+} {
   const days = new Map<string, { balance: Rational; ids: string[] }>();
   let finalCapexDate: string | null = null;
   for (const row of dated) {
@@ -327,7 +328,7 @@ function calculateCase(input: GrowthCase, { growth, operational, baseline }: Gro
   };
 }
 
-const rangeMetrics = ['revenue', 'grossMargin', 'contribution', 'operatingResult', 'opex', 'capex', 'receipts', 'paidOpex', 'cashBalance', 'cumulativeCash', 'breakEven'] as const;
+export const rangeMetrics = ['revenue', 'grossMargin', 'contribution', 'operatingResult', 'opex', 'capex', 'receipts', 'paidOpex', 'cashBalance', 'cumulativeCash', 'breakEven'] as const;
 type GrowthMetric = typeof rangeMetrics[number];
 type CaseReport = ReturnType<typeof calculateCase>;
 type BucketReport = CaseReport['months'][number];

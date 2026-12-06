@@ -13,12 +13,37 @@ import { scenarioFixture, sourced } from './fixtures/investment-scenarios';
 import { savedInputSchema } from '@/features/investment-scenarios/schema';
 import { upgradeScenario } from '@/features/investment-scenarios/upgrade';
 import { versionedSavedInputSchema, versionedRunBodySchema, runBodyV2Schema } from '@/features/investment-scenarios/versioned';
-import { prepareComparisonRun, readComparison, saveComparison } from '@/features/investment-scenarios/comparison-service';
-import { projectComparison } from '@/features/investment-scenarios/comparison';
+import { observeComparison, prepareComparisonRun, readComparison, saveComparison } from '@/features/investment-scenarios/comparison-service';
+import { projectComparison, projectGrowthComparison, type PinnedGrowthRun } from '@/features/investment-scenarios/comparison';
+import type { ScenarioGrowthInput } from '@/features/investment-scenarios/schema-growth';
 import { missing } from '@/features/investment-scenarios/reference';
 import { persistedMonthInput } from './fixtures/investment-month';
 import { up as comparisonUp, down as comparisonDown } from '@/migrations/20261127_093515_mvp_two_comparisons';
 import { up as plansUp, down as plansDown } from '@/migrations/20261127_160015_production_plans';
+
+function growthInput(publicationId: number, ingredientId: number): ScenarioGrowthInput {
+  const operational = persistedMonthInput(publicationId, ingredientId);
+  const date = '2027-01-02';
+  const proof = sourced('1', 'day', '2027-01');
+  return { schemaVersion: 3, name: 'Rozwój syntetyczny', operational,
+    family: { kind: 'additional-person', roleId: 'baker', headcount: sourced('1', 'person'), skills: proof, availability: proof, operationIds: ['prep-A'] },
+    baseline: { id: 'bakery', version: 'v1', description: 'Piekarnia', source: 'SYN-BASE', period: { start: '2026-11-01', end: '2026-11-30' } },
+    growth: { horizon: { start: '2026-12-31', operatingStart: '2027-01-01', end: '2027-01-31' }, currency: 'PLN', taxBasis: 'gross',
+      calendar: [{ date, profileDate: '2026-11-25', evidence: proof, openingWip: proof, closingWip: proof, replenishment: proof, outsidePeriodWork: proof,
+        channels: [{ channel: 'sklep', roleId: 'seller', window: { start: '07:00', end: '08:00', evidence: proof }, capacity: sourced('100', 'piece') }] }],
+      cases: (['pessimistic', 'base', 'optimistic'] as const).map((kind, i) => {
+        const quantity = 80 + i * 10;
+        const units = sourced(String(quantity), 'piece');
+        const zero = sourced('0', 'PLN');
+        const rent = sourced('800', 'PLN');
+        return { kind, rationale: `Syntetyczna sprzedaż ${quantity}`, drivers: [{ id: 'units', assumption: units }], labor: [], breakEven: { kind: 'all-fixed', evidence: proof },
+          sales: [{ id: 'sale-A', date, productId: 'A', channel: 'sklep', dueBy: '07:30', units, unitPrice: sourced('20', 'PLN/piece'),
+            allocations: [{ lotId: 'lot-A', units }], unsettled: zero, settlements: [{ id: 'receipt', date, amount: sourced(String(quantity * 20), 'PLN') }] }],
+          costs: [{ id: 'rent', date, category: 'rent', behavior: 'fixed', grossCost: false, amount: rent, unsettled: zero, settlements: [{ id: 'pay-rent', date, amount: rent }] }],
+          cash: [{ id: 'equipment', date: '2026-12-31', kind: 'capex', amount: sourced('12000', 'PLN') }] };
+      }),
+    } };
+}
 
 test('scenario revisions are owned, immutable, idempotent and independently committed', async () => {
   const directory = await mkdtemp(join(tmpdir(), '5ciastek-scenarios-test-'));
@@ -199,7 +224,9 @@ test('scenario revisions are owned, immutable, idempotent and independently comm
     for (let index = 0; index < pairInputs.length; index++) {
       const revision = await saveScenario(payload, admin, { scenarioKey: `comparison-${index}`, expectedRevision: 0, requestKey: randomUUID(), input: pairInputs[index] });
       pairRevisions.push(revision);
-      pairRuns.push(await prepareComparisonRun(payload, admin, { revisionId: revision.id, requestKey: randomUUID() }));
+      const prepared = await prepareComparisonRun(payload, admin, { revisionId: revision.id, requestKey: randomUUID() });
+      assert.equal(prepared.engineVersion, 'investment-scenario/2');
+      pairRuns.push(prepared);
     }
     assert.deepEqual(projectComparison(pairRuns).variants.map(row => row.labor.find(role => role.id === 'baker')?.availableHours), [40, 84]);
     assert.deepEqual(pairRuns.map(row => row.body.output.process.laborMinutes.baker), [30, 45]);
@@ -255,6 +282,142 @@ test('scenario revisions are owned, immutable, idempotent and independently comm
     assert.equal(versionedRunBodySchema.parse(weeklyRun.body).output.engineVersion, 'investment-scenario/2');
     assert.deepEqual((await runScenario(payload, admin, runCommand)).body, run.body, 'v1 retry remains the original receipt after adding v2');
     assert.deepEqual((await readRevision(payload, admin, 'test', first.id)).body, first.body);
+
+    const snapshot = async (growthOnly = false) => {
+      const { rows } = await independent.execute("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name");
+      return Promise.all(rows.filter(row => /^scenario_/.test(String(row.name)) === growthOnly).map(async row => {
+        const name = String(row.name); assert.match(name, /^\w+$/);
+        return [name, (await independent.execute(`SELECT * FROM "${name}" ORDER BY rowid`)).rows];
+      }));
+    };
+    const openingRows = await snapshot(true);
+    const actualRows = await snapshot();
+    const growthA = growthInput(publications[0].id, flour.id);
+    const growthB = structuredClone(growthA);
+    growthB.family = { kind: 'oven', resourceId: 'oven', chamber: 'Komora B', operationIds: ['bake-A'], turnaroundMinutes: sourced('0', 'min') };
+    const bPrice = growthB.growth.cases[1].sales[0].unitPrice;
+    assert.ok(bPrice.status !== 'missing');
+    bPrice.source = 'SYN-QUOTE-B';
+    const growthC = structuredClone(growthA);
+    growthC.family = { kind: 'second-store', channel: 'sklep', roleId: 'seller', transferMinutes: sourced('10', 'min'),
+      transferWindow: { start: '07:00', end: '07:30', evidence: sourced('1', 'day') }, staffedSalesCapacity: missing('piece', 'Brak pomiaru obsługi') };
+    growthC.growth.taxBasis = 'net';
+    for (const row of growthC.growth.cases) { row.costs[0].amount = missing('PLN', 'Brak najmu'); row.costs[0].settlements = []; }
+    const growthCommands = [growthA, growthB, growthC].map((input, i) => ({ scenarioKey: `growth-${i}`, requestKey: randomUUID(), expectedRevision: 0, input }));
+    const unchangedOnFailure = async (operation: () => Promise<object>, error: RegExp) => {
+      const before = await snapshot(true);
+      await assert.rejects(operation, error);
+      assert.deepEqual(await snapshot(true), before);
+    };
+    failures.push(() => { throw new Error('Injected growth revision failure'); });
+    try { await unchangedOnFailure(() => saveScenario(payload, admin, growthCommands[0]), /Injected growth revision/); }
+    finally { failures.pop(); }
+    const growthRuns: PinnedGrowthRun[] = [];
+    for (const command of growthCommands) {
+      const revision = await saveScenario(payload, admin, command);
+      assert.equal(revision.schemaVersion, 3);
+      assert.deepEqual(await saveScenario(payload, admin, command), revision);
+      assert.deepEqual(versionedSavedInputSchema.parse((await readRevision(payload, admin, command.scenarioKey, revision.id)).body).input, command.input);
+      const request = { revisionId: revision.id, requestKey: randomUUID() };
+      if (!growthRuns.length) {
+        runFailures.push(() => { throw new Error('Injected growth run failure'); });
+        try { await unchangedOnFailure(() => prepareComparisonRun(payload, admin, request), /Injected growth run/); }
+        finally { runFailures.pop(); }
+      }
+      const prepared = await prepareComparisonRun(payload, admin, request);
+      assert.equal(prepared.engineVersion, 'investment-scenario/3');
+      assert.equal((await runScenario(payload, admin, request)).id, prepared.runId);
+      assert.deepEqual((await runScenario(payload, admin, { ...request, requestKey: randomUUID() })).body, prepared.body);
+      growthRuns.push(prepared);
+    }
+    const pinGrowth = { requestKey: randomUUID(), comparisonKey: randomUUID(), runIds: growthRuns.map(row => row.runId) };
+    comparisonFailures.push(() => { throw new Error('Injected growth manifest failure'); });
+    try { await unchangedOnFailure(() => saveComparison(payload, admin, pinGrowth), /Injected growth manifest/); }
+    finally { comparisonFailures.pop(); }
+    const growthReader = createClient({ url: process.env.DATABASE_URI });
+    await growthReader.execute('BEGIN'); await growthReader.execute('SELECT id FROM scenario_comparisons');
+    try { await unchangedOnFailure(() => saveComparison(payload, admin, pinGrowth), /SQLITE_BUSY/); }
+    finally { await growthReader.execute('ROLLBACK'); growthReader.close(); }
+    const growthPin = await saveComparison(payload, admin, pinGrowth);
+    assert.equal(growthPin.schemaVersion, 2);
+    assert.equal((await saveComparison(payload, admin, pinGrowth)).id, growthPin.id);
+    await assert.rejects(saveComparison(payload, admin, { ...pinGrowth, runIds: [...pinGrowth.runIds].reverse() }), /ponowienia/);
+    for (const runIds of [[pairRuns[0].runId, growthRuns[0].runId], [growthRuns[0].runId, growthRuns[0].runId]]) {
+      await assert.rejects(saveComparison(payload, admin, { ...pinGrowth, requestKey: randomUUID(), comparisonKey: randomUUID(), runIds }));
+    }
+    const pinnedGrowth = await readComparison(payload, admin, growthPin.comparisonKey);
+    const projection = projectGrowthComparison(pinnedGrowth.runs.filter(row => row.engineVersion === 'investment-scenario/3'));
+    assert.deepEqual(projection.variants.map(row => row.disposition), ['feasible', 'feasible', 'unverified']);
+    assert.equal(projection.feasibleCount, 2);
+    assert.ok(projection.differences.some(row => row.path === 'input.growth.cases[base].sales[sale-A].unitPrice' && row.kind === 'provenance'));
+    const earned = projection.metrics.find(row => row.id === 'base.2027-01.revenue');
+    assert.deepEqual(earned?.values.map(row => row.value), ['1800.00', '1800.00', '1800.00']);
+    assert.equal(earned?.comparable, false);
+    assert.equal(earned?.delta, null);
+    assert.equal(projectGrowthComparison(growthRuns.slice(0, 2)).metrics.find(row => row.id === 'base.2027-01.revenue')?.delta, '0.00');
+    for (const changedBasis of [
+      { ...growthRuns[1].body.output.economics, horizon: { ...growthB.growth.horizon, end: '2027-02-28' } },
+      { ...growthRuns[1].body.output.economics, basis: { ...growthRuns[1].body.output.economics.basis, baseline: { ...growthB.baseline, version: 'v2' } } },
+    ]) {
+      const second = structuredClone(growthRuns[1]); second.body.output.economics = changedBasis;
+      const row = projectGrowthComparison([growthRuns[0], second]).metrics.find(row => row.id === 'base.2027-01.revenue');
+      assert.deepEqual(row?.values.map(value => value.value), ['1800.00', '1800.00']);
+      assert.equal(row?.delta, null);
+    }
+    assert.ok(projection.metrics.find(row => row.id === 'base.2027-01.operatingResult')?.values[2].reasons.length);
+
+    const edited = structuredClone(growthA);
+    edited.growth.cases[1].sales[0].unitPrice = sourced('25', 'PLN/piece');
+    edited.growth.cases[1].sales[0].settlements[0].amount = sourced('2250', 'PLN');
+    await assert.rejects(saveScenario(payload, admin, { ...growthCommands[0], input: edited }), /ponowienia/);
+    const racing = await Promise.allSettled([0, 1].map(() => saveScenario(payload, admin, { ...growthCommands[0], expectedRevision: 1, requestKey: randomUUID(), input: edited })));
+    assert.equal(racing.filter(row => row.status === 'fulfilled').length, 1);
+    assert.equal((await readScenario(payload, admin, growthCommands[0].scenarioKey)).docs.length, 2);
+    const latest = (await readScenario(payload, admin, growthCommands[0].scenarioKey)).docs[0];
+    const editedRun = await prepareComparisonRun(payload, admin, { revisionId: latest.id, requestKey: randomUUID() });
+    await assert.rejects(saveComparison(payload, admin, { requestKey: randomUUID(), comparisonKey: randomUUID(), runIds: [growthRuns[0].runId, editedRun.runId] }));
+    assert.deepEqual(await readComparison(payload, admin, growthPin.comparisonKey), pinnedGrowth);
+
+    const observation: Parameters<typeof observeComparison>[2] = { comparisonKey: growthPin.comparisonKey, runId: growthRuns[0].runId,
+      observation: { caseKind: 'base', metric: 'cashBalance', period: { start: '2027-01-01', end: '2027-01-31' }, basis: { baseline: { id: 'bakery', version: 'v1', period: growthA.baseline.period }, currency: 'PLN', taxBasis: 'gross' },
+        unit: 'PLN', value: '900', source: 'SYN-ACTUAL', measuredAt: '2027-02-01', classification: 'synthetic' } };
+    const beforeObservation = await snapshot(true);
+    const observed = await observeComparison(payload, admin, observation);
+    assert.equal(observed.status, 'compared');
+    assert.deepEqual([observed.forecast, observed.delta, observed.inRange, observed.classification], ['1000.00', '-100.00', true, 'synthetic']);
+    assert.equal((await observeComparison(payload, admin, { ...observation, observation: { ...observation.observation, measuredAt: '2027-01-31' } })).status, 'unverified');
+    await assert.rejects(observeComparison(payload, admin, { ...observation, runId: editedRun.runId }));
+    for (const actor of [other, editor, baker, null]) {
+      await assert.rejects(observeComparison(payload, actor, observation));
+      await assert.rejects(readRevision(payload, actor, growthRuns[0].scenarioKey, growthRuns[0].revisionId));
+      await assert.rejects(prepareComparisonRun(payload, actor, { revisionId: growthRuns[0].revisionId, requestKey: randomUUID() }));
+      await assert.rejects(saveComparison(payload, actor, pinGrowth));
+    }
+    await assert.rejects(payload.create({ collection: 'scenario-comparisons', user: admin, overrideAccess: false, data: { ...pinGrowth, runs: pinGrowth.runIds, schemaVersion: 2, owner: admin.id, fingerprint: growthPin.fingerprint, manifest: growthPin.manifest } }));
+    assert.deepEqual(await snapshot(true), beforeObservation);
+
+    for (const [sql, original, tampered, id] of [
+      ['UPDATE scenario_runs SET engine_version = ? WHERE id = ?', 'investment-scenario/3', 'investment-scenario/2', growthRuns[0].runId],
+      ['UPDATE scenario_runs SET fingerprint = ? WHERE id = ?', growthRuns[0].fingerprint, 'bad', growthRuns[0].runId],
+      ['UPDATE scenario_revisions SET schema_version = ? WHERE id = ?', 3, 2, growthRuns[0].revisionId],
+      ['UPDATE scenario_comparisons SET fingerprint = ? WHERE id = ?', growthPin.fingerprint, 'bad', growthPin.id],
+      ['UPDATE publications SET version_key = ? WHERE id = ?', publications[0].versionKey, 'wrong-frozen-version', publications[0].id],
+    ] as const) {
+      await independent.execute({ sql, args: [tampered, id] });
+      try { await assert.rejects(readComparison(payload, admin, growthPin.comparisonKey), /Niezgodna/); }
+      finally { await independent.execute({ sql, args: [original, id] }); }
+    }
+    const reverse = { sql: 'UPDATE scenario_comparisons_rels SET "order" = 4 - "order" WHERE parent_id = ?', args: [growthPin.id] };
+    await independent.execute(reverse);
+    try { await assert.rejects(readComparison(payload, admin, growthPin.comparisonKey), /Niezgodna/); }
+    finally { await independent.execute(reverse); }
+    assert.deepEqual(await snapshot(), actualRows, 'growth calls do not modify any non-scenario table');
+    const allHistory = await snapshot(true);
+    for (const [table, rows] of openingRows) {
+      const after = allHistory.find(([name]) => name === table)?.[1];
+      assert.ok(Array.isArray(after) && Array.isArray(rows));
+      assert.deepEqual(after.slice(0, rows.length), rows, `existing ${table} rows remain byte-identical`);
+    }
     await payload.update({ collection: 'users', id: admin.id, user: other, overrideAccess: false, data: { email: admin.email, role: 'editor' } });
     await assert.rejects(payload.delete({ collection: 'users', id: admin.id, user: other, overrideAccess: false }), /właściciela/);
     await payload.update({ collection: 'users', id: admin.id, user: other, overrideAccess: false, data: { role: 'administrator' } });
@@ -270,7 +433,8 @@ test('scenario revisions are owned, immutable, idempotent and independently comm
     const expected = { revisions: (await payload.find({ collection: 'scenario-revisions', user: admin, overrideAccess: false, depth: 0, sort: 'id', limit: 0 })).docs,
       runs: (await payload.find({ collection: 'scenario-runs', user: admin, overrideAccess: false, depth: 0, sort: 'id', limit: 0 })).docs,
       comparisons: (await payload.find({ collection: 'scenario-comparisons', user: admin, overrideAccess: false, depth: 0, sort: 'id', limit: 0 })).docs,
-      pinned: await readComparison(payload, admin, comparison.comparisonKey) };
+      pinned: [pinned, pinnedGrowth], replay: [{ command: comparisonCommand, id: comparison.id }, { command: pinGrowth, id: growthPin.id }],
+      growthSave: { command: growthCommands[0], id: growthRuns[0].revisionId }, observation };
     await writeFile(join(directory, 'expected.json'), JSON.stringify(expected));
     await payload.destroy(); destroyed = true;
     await copyFile(join(directory, 'source.db'), join(directory, 'restored.db'));

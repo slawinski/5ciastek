@@ -39,6 +39,7 @@ export function ScenarioComparison({ comparisonKey, revisionId, initial, onDenie
         const result = preloaded ?? await loadComparisonAction(comparisonKey);
         if (request !== generation.current) return;
         if (!result.ok) { fail(result); return; }
+        if (!result.comparison.runs.every(run => run.engineVersion === 'investment-scenario/2')) { fail({ category: 'source', message: 'Widok porównania rozwoju nie jest jeszcze dostępny.' }); return; }
         setRuns(result.comparison.runs); setSavedKey(result.comparison.comparisonKey); setStatus('Odczytano dokładnie zapisane przebiegi.');
       } else {
         const result = await listComparisonOptionsAction();
@@ -59,7 +60,9 @@ export function ScenarioComparison({ comparisonKey, revisionId, initial, onDenie
       const result = await prepareComparisonAction(runCommand.current);
       if (request !== generation.current) return;
       if (!result.ok) { fail(result); return; }
-      setRuns(previous => [...previous.filter(run => run.scenarioKey !== result.run.scenarioKey), result.run]);
+      const run = result.run;
+      if (run.engineVersion !== 'investment-scenario/2') { fail({ category: 'source', message: 'Wybierz zapisany wariant MVP-2.' }); return; }
+      setRuns(previous => [...previous.filter(row => row.scenarioKey !== run.scenarioKey), run]);
       saveCommand.current = null; setSavedKey(null); runCommand.current = null; setStatus('Przebieg potwierdzony i wybrany.');
     } catch { if (request === generation.current) fail({ category: 'persistence', message: 'Nie potwierdzono przebiegu. Ponów przeliczenie z tym samym kluczem.' }); }
     finally { if (request === generation.current) setBusy(false); }

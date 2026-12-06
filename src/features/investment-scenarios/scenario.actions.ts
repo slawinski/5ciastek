@@ -3,9 +3,9 @@ import { headers } from 'next/headers';
 import { getPayload, APIError } from 'payload';
 import { ZodError } from 'zod';
 import config from '@/payload.config';
-import { listScenarios, readScenario, readRevision, readRuns, saveScenario, runScenario, type SaveCommand } from './service';
+import { listScenarios, readScenario, readRevision, readRuns, saveScenario, runScenario, parseRevisionBody, type SaveCommand } from './service';
 import { authorizeOwner } from './access';
-import { versionedSavedInputSchema as savedInputSchema, versionedRunBodySchema as runBodySchema } from './versioned';
+import { versionedRunBodySchema as runBodySchema } from './versioned';
 import { keySchema } from './values';
 import { snapshotSchema } from '../recipes/schema';
 import { validationMessage } from './validation';
@@ -34,16 +34,16 @@ export async function loadWorkspaceAction(scenarioKey: string | null, revisionId
     if (revisionId !== null && !active) throw new APIError('Brak dostępu.', 403);
     const runs = active ? (await readRuns(payload, user, active.id)).docs : [];
     const runBody = runs[0] ? runBodySchema.parse(runs[0].body) : null;
-    return { ok: true as const, scenarios: [...new Map([...list.docs].reverse().map(doc => [doc.scenarioKey, { key: doc.scenarioKey, name: savedInputSchema.parse(doc.body).input.name }])).values()],
+    return { ok: true as const, scenarios: [...new Map([...list.docs].reverse().map(doc => [doc.scenarioKey, { key: doc.scenarioKey, name: parseRevisionBody(doc).input.name }])).values()],
       revisions: revisions.map(revision => ({ id: revision.id, number: revision.revision })),
       publications: publications.docs.map(doc => ({ id: doc.id, versionKey: doc.versionKey, name: snapshotSchema.parse(doc.snapshot).name })),
-      revision: active ? { id: active.id, number: active.revision, fingerprint: active.fingerprint, saved: savedInputSchema.parse(active.body) } : null,
+      revision: active ? { id: active.id, number: active.revision, fingerprint: active.fingerprint, saved: parseRevisionBody(active) } : null,
       run: active && runs[0] && runBody ? { id: runs[0].id, revisionNumber: active.revision, report: runBody.output, input: runBody.input } : null };
   } catch (error) { return failure(error instanceof ZodError || error instanceof Error ? error : new Error('Source failure')); }
 }
 export async function saveScenarioAction(command: SaveCommand) {
   try { const { payload, user } = await session(); const doc = await saveScenario(payload, user, command);
-    return { ok: true as const, revision: { id: doc.id, number: doc.revision, fingerprint: doc.fingerprint, saved: savedInputSchema.parse(doc.body) } };
+    return { ok: true as const, revision: { id: doc.id, number: doc.revision, fingerprint: doc.fingerprint, saved: parseRevisionBody(doc) } };
   } catch (error) { return failure(error instanceof ZodError || error instanceof Error ? error : new Error('Save failure')); }
 }
 export async function runScenarioAction(command: { revisionId: number; requestKey: string }) {

@@ -6,16 +6,18 @@ import { scaleRecipe } from '../recipes/scaling';
 import { quantityText, quantityUnits } from './quantity';
 import { known, type Qualification } from '../investment-scenarios/values';
 
-export function stockAt(lots: Lot[], movements: Movement[], process: ProcessResult, at: string) {
+export function stockAt(lots: Lot[], movements: Movement[], process: ProcessResult, at: string, includeInstant = false) {
   const instant = Date.parse(at);
   const snapshotLots = lots.map(lot => {
     const ready = lot.readyOperationId ? process.operations.find(operation => operation.id === lot.readyOperationId)?.end : lot.availableAt;
     return !ready || Date.parse(ready) > instant || Date.parse(lot.availableAt) > instant ? { ...lot, quantity: lot.quantity ? { ...lot.quantity, value: '0' } : null } : lot;
   });
-  return evaluateStock(snapshotLots, movements.filter(movement => Date.parse(movement.at) < instant && movement.kind !== 'carry'), { ...process, interval: { start: at, end: at } });
+  return evaluateStock(snapshotLots, movements.filter(movement => (includeInstant ? Date.parse(movement.at) <= instant : Date.parse(movement.at) < instant) && movement.kind !== 'carry'), { ...process, interval: { start: at, end: at } });
 }
 
-export function recipeCoverage(saved: SavedInputV2, process: ProcessResult) {
+export type RecipeCoverageGap = { batchId: string; ingredientId: number; status: 'unverified' | 'violated' };
+
+export function recipeCoverage(saved: SavedInputV2, process: ProcessResult, onGap?: (gap: RecipeCoverageGap) => void) {
   const { input } = saved; const movements: Movement[] = []; const qualifications: Qualification[] = [];
   const coverage: { batchId: string; status: 'verified' | 'unverified'; ingredientId: number; required: string; fromWip: string; allocated: string; missing: string; at: string | null }[] = [];
   const requirements = input.batches.map(batch => {
@@ -39,12 +41,25 @@ export function recipeCoverage(saved: SavedInputV2, process: ProcessResult) {
       }
       if (embodied > required) throw new Error('Pokrycie WIP przekracza recepturę partii.');
       let remaining = required - embodied; let allocated = 0n;
+      let inventoryKnown = false;
       if (at) {
         const state = stockAt(input.lots, [...input.movements, ...movements], process, new Date(Date.parse(at) + 1).toISOString());
         const candidates = input.lots.filter(lot => lot.kind === 'material' && lot.itemId === String(ingredient.ingredientId) && lot.quantity?.unit === 'g' && Date.parse(lot.availableAt) <= Date.parse(at))
           .sort((a, b) => (a.expiresAt ? Date.parse(a.expiresAt) : Infinity) - (b.expiresAt ? Date.parse(b.expiresAt) : Infinity) || a.id.localeCompare(b.id));
+        const sourcedLots = new Set<string>();
+        if (onGap) {
+          const matching = input.lots.filter(lot => lot.kind === 'material' && lot.itemId === String(ingredient.ingredientId));
+          const unknownMovements = new Set(state.unmet.map(row => row.movementId));
+          for (const lot of matching) {
+            const movementsKnown = input.movements.every(move => Date.parse(move.at) > Date.parse(at) || (move.lotId !== lot.id && move.targetLotId !== lot.id) ||
+              (move.evidence.status !== 'missing' && !unknownMovements.has(move.id)));
+            if (movementsKnown && lot.quantity?.unit === 'g' && lot.evidence.status !== 'missing' && lot.admitted !== null && lot.expiresAt && lot.admissionSource) sourcedLots.add(lot.id);
+          }
+          inventoryKnown = matching.length > 0 && matching.every(lot => sourcedLots.has(lot.id));
+        }
         for (const lot of candidates) {
           if (remaining === 0n) break;
+          if (onGap && !sourcedLots.has(lot.id)) continue;
           const available = quantityUnits(state.lots.find(row => row.id === lot.id)?.saleable ?? '0');
           const amount = remaining < available ? remaining : available;
           if (amount <= 0n) continue;
@@ -56,13 +71,14 @@ export function recipeCoverage(saved: SavedInputV2, process: ProcessResult) {
       const status = complete && remaining === 0n ? 'verified' : 'unverified';
       coverage.push({ batchId: batch.id, status, ingredientId: ingredient.ingredientId, required: quantityText(required), fromWip: quantityText(embodied), allocated: quantityText(allocated), missing: quantityText(remaining), at });
       if (status === 'unverified') qualifications.push({ domain: 'materials', identity: batch.id, reason: `Niepotwierdzone pokrycie składnika ${ingredient.ingredientId}; brak ${quantityText(remaining)} g lub źródła WIP/czasu.` });
+      if (status === 'unverified') onGap?.({ batchId: batch.id, ingredientId: ingredient.ingredientId, status: complete && inventoryKnown ? 'violated' : 'unverified' });
     }
   }
   return { movements, qualifications, coverage, recipeRequirements: requirements.map(({ batch, publication, scaled }) => ({ batchId: batch.id, productId: batch.productId, publicationId: publication.publicationId, versionKey: publication.versionKey, scaled })) };
 }
 
-export function evaluateWeeklyStock(saved: SavedInputV2, process: ProcessResult) {
-  const { input } = saved; const allocated = recipeCoverage(saved, process);
+export function evaluateWeeklyStock(saved: SavedInputV2, process: ProcessResult, onGap?: (gap: RecipeCoverageGap) => void) {
+  const { input } = saved; const allocated = recipeCoverage(saved, process, onGap);
   const unsupported = new Set(allocated.coverage.filter(row => row.status !== 'verified').map(row => row.batchId));
   const lots = input.lots.map(lot => lot.batchId && unsupported.has(lot.batchId) ? { ...lot, admitted: false } : lot);
   const movements = [...input.movements.filter(movement => movement.kind !== 'carry'), ...allocated.movements];

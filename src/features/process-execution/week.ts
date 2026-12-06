@@ -4,14 +4,19 @@ import { add, compare, decimal, fixed, ratio } from '../economics-investment/mon
 import { convertQuantity } from '../stock-inventory/quantity';
 import type { ProcessResult, ScheduledOperation } from './evaluate';
 
-export function evaluateWeek(input: ScenarioV2Input) {
+export type WeekConstraint = Qualification & { status: 'unverified' | 'violated' };
+
+export function evaluateWeek(input: ScenarioV2Input, onConstraint?: (constraint: WeekConstraint) => void) {
   const { interval, resources } = input;
   const result: ProcessResult & {
     laborExposure: Record<string, { before: number; inside: number; after: number }>;
     closingWip: { operationId: string; batchId: string; start: string; plannedEnd: string }[];
     windowChecks: { windowId: string; operationId: string; status: 'checked' | 'violated' | 'unverified'; waitingMinutes: number | null; excessMinutes: number | null; source: string | null }[];
   } = { interval, operations: [], reservations: [], laborMinutes: {}, availablePersonMinutes: {}, qualifications: [], laborExposure: {}, closingWip: [], windowChecks: [] };
-  const qualify = (domain: Qualification['domain'], identity: string, reason: string) => result.qualifications.push({ domain, identity, reason });
+  const qualify = (domain: Qualification['domain'], identity: string, reason: string, status: WeekConstraint['status'] | null = 'unverified') => {
+    result.qualifications.push({ domain, identity, reason });
+    if (status) onConstraint?.({ domain, identity, reason, status });
+  };
   const resourceMap = new Map(resources.map(resource => [resource.id, resource]));
   const openingOperationIds = new Set(input.openingWip.map(wip => wip.operationId));
   const pending = [...input.operations].sort((a, b) => Number(openingOperationIds.has(b.id)) - Number(openingOperationIds.has(a.id)) || a.priority - b.priority || a.id.localeCompare(b.id));
@@ -34,7 +39,7 @@ export function evaluateWeek(input: ScenarioV2Input) {
       try { if (resource && amount !== null) quantity = convertQuantity(amount, demand.unit, resource.unit, demand.conversion); } catch { /* Report the unavailable dimension below. */ }
       const capacity = resource ? known(resource.capacity) : null;
       if (!resource || quantity === null || minutes === null || capacity === null) qualify(domain, operation.id, `Brak czasu, pojemności lub konwersji: ${demand.resourceId}.`);
-      else if (compare(quantity, decimal(capacity)) > 0n) qualify(domain, operation.id, `Wsad lub obsada przekracza pojemność: ${resource.name}.`);
+      else if (compare(quantity, decimal(capacity)) > 0n) qualify(domain, operation.id, `Wsad lub obsada przekracza pojemność: ${resource.name}.`, 'violated');
       return { resource, quantity, minutes, offset: Number(demand.offsetMinutes), capacity };
     });
     const validDemands = demands.every(demand => demand.resource && demand.quantity !== null && demand.minutes !== null && demand.capacity !== null && compare(demand.quantity, decimal(demand.capacity)) <= 0n);
@@ -57,16 +62,16 @@ export function evaluateWeek(input: ScenarioV2Input) {
       };
       const fits = (start: number) => validDemands && demands.every(demand => demandFits(start, demand));
       const start = opening ? requested : [...candidates].sort((a, b) => a - b).find(candidate => candidate < Date.parse(interval.end) && fits(candidate));
-      if (start === undefined) qualify(demands.some(demand => demand.resource?.kind === 'role') ? 'people' : 'machines', operation.id, 'Brak wspólnego przedziału dostępności.');
+      if (start === undefined) qualify(demands.some(demand => demand.resource?.kind === 'role') ? 'people' : 'machines', operation.id, 'Brak wspólnego przedziału dostępności.', validDemands ? 'violated' : null);
       else {
         const end = start + Number(duration) * 60000;
         if (opening) for (const demand of demands.filter(demand => !demandFits(start, demand))) qualify(demand.resource?.kind === 'role' ? 'people' : 'machines', operation.id, `Historia WIP zachowana; dostępność lub pojemność rezerwacji ${demand.resource?.id ?? 'nieznanego zasobu'} niezweryfikowana.`);
         Object.assign(row, { start: new Date(start).toISOString(), end: new Date(end).toISOString(), elapsedMinutes: Number(duration), waitingMinutes: (start - requested) / 60000, deadlineMissed: end > Date.parse(operation.readyBy),
           minutesInside: Math.max(0, Math.min(end, Date.parse(interval.end)) - Math.max(start, Date.parse(interval.start))) / 60000,
           minutesBefore: Math.max(0, Math.min(end, Date.parse(interval.start)) - start) / 60000 });
-        if (earliest > requested) { row.waitingFor.push('poprzednik'); qualify('technology', operation.id, 'Żądany start poprzedza gotowość poprzednika.'); }
+        if (earliest > requested) { row.waitingFor.push('poprzednik'); qualify('technology', operation.id, 'Żądany start poprzedza gotowość poprzednika.', null); }
         if (start > earliest) row.waitingFor.push(...demands.flatMap(demand => demand.resource ? [demand.resource.id] : []));
-        if (phase?.end && end > Date.parse(phase.end)) qualify('technology', operation.id, 'Czynność wykracza poza etap pasywny.');
+        if (phase?.end && end > Date.parse(phase.end)) qualify('technology', operation.id, 'Czynność wykracza poza etap pasywny.', 'violated');
         if (end > Date.parse(interval.end)) result.closingWip.push({ operationId: operation.id, batchId: operation.batchId, start: row.start!, plannedEnd: row.end! });
         for (const demand of demands) {
           if (!demand.resource || demand.quantity === null || demand.minutes === null) continue;
@@ -90,7 +95,7 @@ export function evaluateWeek(input: ScenarioV2Input) {
             const excess = wait === null || upper === null ? null : Math.max(0, wait - Number(upper), Number(window.useFromMinutes) - wait);
             const status = excess === null ? 'unverified' : excess > 0 ? 'violated' : 'checked';
             result.windowChecks.push({ windowId: window.id, operationId: operation.id, status, waitingMinutes: wait, excessMinutes: excess, source });
-            if (status !== 'checked') qualify('technology', operation.id, status === 'violated' ? `Naruszenie okna o ${excess} min; źródło: ${source}.` : 'Brak źródłowego okna.');
+            if (status !== 'checked') qualify('technology', operation.id, status === 'violated' ? `Naruszenie okna o ${excess} min; źródło: ${source}.` : 'Brak źródłowego okna.', status);
           }
         }
       }

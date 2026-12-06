@@ -107,3 +107,13 @@ it('allocates one labor pool and normalizes exact ingredient/energy dimensions',
   input.finance.costs = [];
   expect(evaluateEconomics({ input, publications: [] }, stock, process).operatingRemainder).toBeNull();
 });
+
+it('retains the known cost once for an unreconciled labor pool after helper extraction', () => {
+  const input = scenarioFixture();
+  input.finance.costs = [{ ...input.finance.costs[0], id: 'labor', basis: 'variable', method: 'pool', quantity: sourced('30', 'person-min'), rate: sourced('60', 'PLN/person-hour'), allocations: [] }];
+  const process = evaluateProcess(input.operations, input.resources, input.interval); const stock = evaluateStock(input.lots, input.movements, process);
+  const result = evaluateEconomics({ input, publications: [] }, stock, process);
+  expect(result.costs).toMatchObject([{ amount: '30.00', allocations: [] }]);
+  expect(result.variableCost).toBe('254.00');
+  expect(result.qualifications).toContainEqual({ domain: 'finance', identity: 'labor', reason: 'Nieuzgodniona alokacja wspólnej pracy; znany koszt puli liczony raz.' });
+});

@@ -17,6 +17,7 @@
     "test:sales:production": "tsx scripts/operational-balances-smoke.ts",
     "test:workforce:production": "tsx scripts/workforce-smoke.ts",
     "test:b2b:production": "tsx scripts/b2b-orders-smoke.ts",
+    "test:map:production": "tsx scripts/flow-map-smoke.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts",
     "payload": "payload",

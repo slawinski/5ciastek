@@ -45,6 +45,14 @@ export function FlowMap({ view, geometry, selectedNodeId, onSelectNode, selected
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState<FlowMapViewport>({ x: 16, y: 16, zoom: 1 });
   const drag = useRef<{ pointerId: number; x: number; y: number; touch: boolean } | null>(null);
+  const pointerFocus = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    const clearPointerFocus = () => { pointerFocus.current = null; };
+    // Releases outside the node and cancelled touch scrolls must not suppress later keyboard focus.
+    const events = ['pointerup', 'pointercancel', 'mouseup', 'keydown', 'blur'] as const;
+    events.forEach(event => window.addEventListener(event, clearPointerFocus));
+    return () => events.forEach(event => window.removeEventListener(event, clearPointerFocus));
+  }, []);
   const size = () => ({ width: viewportRef.current?.clientWidth || 800, height: viewportRef.current?.clientHeight || 480 });
   useEffect(() => {
     const element = viewportRef.current;
@@ -118,7 +126,12 @@ export function FlowMap({ view, geometry, selectedNodeId, onSelectNode, selected
           return <button key={placed.id} type="button" data-node-id={placed.id} className={`${styles.nodeButton} ${dim ? styles.dim : ''}`}
             style={{ left: placed.rect.x, top: placed.rect.y, width: placed.rect.width, height: placed.rect.height }}
             aria-label={`Szczegóły: ${node.label}`} aria-pressed={selectedNodeId === node.id}
-            onFocus={() => revealNode(node.id)} onClick={e => onSelectNode(node.id, e.currentTarget)}>
+            onPointerDown={e => { if (e.button === 0) pointerFocus.current = e.currentTarget; }}
+            // Touch compatibility mouse events can focus after pointerup has cleared the guard.
+            onMouseDown={e => { if (e.button === 0) pointerFocus.current = e.currentTarget; }}
+            onBlur={e => { if (pointerFocus.current === e.currentTarget) pointerFocus.current = null; }}
+            onFocus={e => { if (pointerFocus.current !== e.currentTarget) revealNode(node.id); }}
+            onClick={e => onSelectNode(node.id, e.currentTarget)}>
             <span className={styles.nodeLabel} style={{ width: placed.labelArea.width, height: placed.labelArea.height }}>{node.label}</span>
             <span className={styles.nodeStatus}>{statusLabels[node.status]}</span>
             <span className={styles.nodeQuantity}>{nodeQuantityLabel(node)}</span>

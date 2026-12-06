@@ -10,6 +10,75 @@ import { FlowMap } from './FlowMap';
 import { TransferOverlay } from './TransferOverlay';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+it.each(['mouse', 'touch', 'pen'])('keeps the transform stable during %s pointer focus and selects Sklep once, while keyboard focus still reveals it', pointerType => {
+  const fixture = createFlowMapFixture('C', 7);
+  const geometry = geometryModule.computeFlowMapGeometry(fixture.topology, 1, 'rows-v1');
+  const view = selectFlowMap(projectFlowMap(fixture, { cursor: fixture.events.length, asOf: fixture.interval.end }));
+  const factsBefore = JSON.stringify({ view, geometry });
+  const select = vi.fn();
+  render(<FlowMap view={view} geometry={geometry} onSelectNode={select} />);
+  const button = screen.getByRole('button', { name: 'Szczegóły: Sklep' });
+  const transform = screen.getByTestId('flow-map-transform');
+  const before = transform.style.transform;
+  const down = new Event('pointerdown', { bubbles: true, cancelable: true });
+  Object.assign(down, { pointerId: 1, button: 0, pointerType });
+  expect(fireEvent(button, down)).toBe(true);
+  act(() => button.focus());
+  expect(document.activeElement).toBe(button);
+  expect(transform.style.transform).toBe(before);
+  fireEvent.pointerUp(button);
+  fireEvent.click(button);
+  expect(select).toHaveBeenCalledExactlyOnceWith(view.nodes.find(node => node.label === 'Sklep')?.id, button);
+  expect(transform.style.transform).toBe(before);
+  act(() => button.blur());
+  fireEvent.keyDown(document.body, { key: 'Tab' });
+  act(() => button.focus());
+  expect(transform.style.transform).not.toBe(before);
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(JSON.stringify({ view, geometry })).toBe(factsBefore);
+});
+
+it.each(['pointerup', 'pointercancel', 'mouseup', 'keydown', 'blur', 'node blur'])('clears pointer-focus suppression on %s so later keyboard focus reveals Sklep', eventType => {
+  const fixture = createFlowMapFixture('C', 7);
+  const geometry = geometryModule.computeFlowMapGeometry(fixture.topology, 1, 'rows-v1');
+  const view = selectFlowMap(projectFlowMap(fixture, { cursor: 0, asOf: fixture.interval.start }));
+  const select = vi.fn();
+  render(<FlowMap view={view} geometry={geometry} onSelectNode={select} />);
+  const button = screen.getByRole('button', { name: 'Szczegóły: Sklep' });
+  const transform = screen.getByTestId('flow-map-transform');
+  const before = transform.style.transform;
+  const down = new Event('pointerdown', { bubbles: true, cancelable: true });
+  Object.assign(down, { pointerId: 1, button: 0, pointerType: 'touch' });
+  expect(fireEvent(button, down)).toBe(true);
+  if (eventType === 'node blur') fireEvent.blur(button);
+  else fireEvent(window, new Event(eventType));
+  act(() => button.focus());
+  expect(transform.style.transform).not.toBe(before);
+  expect(document.activeElement).toBe(button);
+  expect(select).not.toHaveBeenCalled();
+  expect(screen.getByTestId('flow-map-viewport').style.touchAction).toBe('pan-y');
+});
+
+it('keeps delayed touch compatibility mouse focus stable after pointer release', () => {
+  const fixture = createFlowMapFixture('C', 7);
+  const geometry = geometryModule.computeFlowMapGeometry(fixture.topology, 1, 'rows-v1');
+  const view = selectFlowMap(projectFlowMap(fixture, { cursor: 0, asOf: fixture.interval.start }));
+  const select = vi.fn();
+  render(<FlowMap view={view} geometry={geometry} onSelectNode={select} />);
+  const button = screen.getByRole('button', { name: 'Szczegóły: Sklep' });
+  const transform = screen.getByTestId('flow-map-transform');
+  const before = transform.style.transform;
+  fireEvent.pointerUp(button);
+  expect(fireEvent.mouseDown(button, { button: 0 })).toBe(true);
+  act(() => button.focus());
+  expect(transform.style.transform).toBe(before);
+  fireEvent.mouseUp(button);
+  fireEvent.click(button);
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(transform.style.transform).toBe(before);
+});
+
 it('does not render the diagram or compute geometry during particle frames or expiry', () => {
   vi.useFakeTimers();
   const fixture = createFlowMapFixture('C', 1);

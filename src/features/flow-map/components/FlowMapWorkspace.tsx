@@ -81,11 +81,7 @@ export function FlowMapWorkspace() {
     if (downloadUrl.current !== null) URL.revokeObjectURL(downloadUrl.current);
     downloadUrl.current = null;
   };
-  useEffect(() => () => {
-    readGeneration.current++;
-    if (revokeTimer.current !== null) clearTimeout(revokeTimer.current);
-    if (downloadUrl.current !== null) URL.revokeObjectURL(downloadUrl.current);
-  }, []);
+  useEffect(() => () => { readGeneration.current++; revokeDownload(); }, []);
   const invalidateRead = () => { readGeneration.current++; setImporting(false); };
   const install = (next: ValidatedFlowMapFixture) => {
     actor.send({ type: 'LOAD', fixture: next, lastSourceReadAt: new Date().toISOString() });

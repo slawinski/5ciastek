@@ -32,7 +32,7 @@ export function selectFlowMap(projection: FlowMapProjection, filters: FlowMapFil
     const occupancy = reservations.filter(r => runs.has(r.activityRunId));
     const nodeResources = projection.resources.filter(r => occupancy.some(o => o.resourceId === r.id) || rows.some(a => a.demands.some(d => d.resourceId === r.id)));
     const activeRows = rows.filter(a => a.startedAt !== null && a.completedAt === null);
-    const activeBatchIds = [...new Set(rows.filter(a => a.startedAt !== null && a.completedAt === null).map(a => a.batchId))];
+    const activeBatchIds = [...new Set(activeRows.map(a => a.batchId))];
     return { ...node, scope, source: projection.provenance.source, asOf: projection.asOf, status: summarizeStatus(rows.map(a => a.status)), activeBatchIds,
       quantities: sumQuantities(stock), quantityMissing: stock.some(b => b.quantity === null), balances: stock, activities: rows,
       workerCount: !activeRows.length || activeRows.some(a => a.workerCount === null) ? null : activeRows.reduce((sum, a) => sum + (a.workerCount ?? 0), 0),

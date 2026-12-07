@@ -27,7 +27,8 @@ try {
   const migrations = await readMigrationFiles({ payload });
   const qlt = migrations.find(migration => migration.name === '20261207_133919_quality_journal');
   assert.ok(qlt);
-  await payload.db.migrate({ migrations: migrations.slice(0, migrations.indexOf(qlt)) });
+  const qltIndex = migrations.indexOf(qlt);
+  await payload.db.migrate({ migrations: migrations.slice(0, qltIndex) });
   assert.equal((await client.execute("SELECT name FROM sqlite_master WHERE name = 'quality_journal'")).rows.length, 0);
   const createUser = (name: string, role: 'baker' | 'administrator') => payload.create({ collection: 'users',
     data: { email: `${name}@example.invalid`, role, password } });
@@ -44,10 +45,12 @@ try {
     client.execute('SELECT * FROM users ORDER BY id'),
   ]).then(results => results.map(({ rows }) => rows));
   const before = await baseline();
-  await payload.db.migrate({ migrations });
+  await payload.db.migrate({ migrations: migrations.slice(0, qltIndex + 1) });
   assert.deepEqual(await baseline(), before);
   assert.equal((await client.execute('SELECT COUNT(*) AS n FROM quality_journal')).rows[0].n, 0);
   assert.deepEqual((await client.execute('PRAGMA foreign_key_check')).rows, []);
+  // The comparison proves the QLT migration in isolation. Boot the app on the current schema.
+  if (qltIndex + 1 < migrations.length) await payload.db.migrate({ migrations });
   console.log(`QLT_SMOKE_GRANTS ${JSON.stringify({ operator: operator.id, viewer: viewer.id })}`);
 } finally {
   client.close();

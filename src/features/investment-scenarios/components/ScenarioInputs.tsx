@@ -8,7 +8,7 @@ import styles from './ScenarioWorkspace.module.css';
 
 export type FormValue = string | number | boolean | null | FormValue[] | { [key: string]: FormValue };
 export type PublicationOption = { id: number; name: string; versionKey: string };
-const labels: Record<string, string> = {
+export const scenarioInputLabels: Record<string, string> = {
   calendar: 'Daty produkcji i sprzedaży', productionProfile: 'Data wzorca produkcji (lub brak)', salesProfile: 'Data wzorca sprzedaży (lub brak)', openingLots: 'Stan otwarcia miesiąca', preparations: 'Odtworzenie zapasu i przygotowanie', materialCost: 'Koszt materiału', laborRate: 'Stawka pracy', readyAt: 'Gotowość przygotowania z offsetem', coveredMovementIds: 'Ruchy już pokryte kosztem', fixedCosts: 'Stałe koszty miesiąca', cashEntries: 'Uzgodnienie gotówki', includedExpenseIds: 'Wydatki zawarte w płatności', ownerIncome: 'Rezerwa dochodu netto właściciela', ownerEconomicValue: 'Wartość ekonomiczna pracy właściciela',
   batches: 'Partie produkcyjne', batchId: 'Partia produkcyjna', openingWip: 'WIP otwarcia', operationId: 'Operacja', startedAt: 'Historyczny start z offsetem', priorLabor: 'Wcześniejsza praca (osobominuty)', priorCost: 'Wcześniejszy koszt przygotowania', coverage: 'Składniki zawarte w WIP', windows: 'Źródłowe okna przejścia', predecessorId: 'Poprzednik będący podstawą okna', useFromMinutes: 'Użycie od (min od gotowości)', useUntilMinutes: 'Użycie do (min od gotowości)', month: 'Kalendarz i uzgodnienie miesiąca', investment: 'Nakład początkowy', equipment: 'Wyposażenie', premises: 'Przygotowanie lokalu', deposit: 'Kaucja', initialStock: 'Zapas początkowy',
   name: 'Nazwa', period: 'Okres (wspólny identyfikator)', interval: 'Badany przedział', start: 'Początek z offsetem', end: 'Koniec z offsetem', zone: 'Strefa czasowa',
@@ -22,6 +22,7 @@ const labels: Record<string, string> = {
   lotId: 'Partia źródłowa', targetLotId: 'Partia docelowa (transfer)', at: 'Chwila ruchu z offsetem', costs: 'Pozycje kosztowe', expenseId: 'Tożsamość wydatku (bez podwójnego kosztu)', category: 'Kategoria kosztu', basis: 'Podstawa wyniku', method: 'Metoda kosztu', ingredientId: 'Historyczny składnik', rate: 'Stawka', taxBasis: 'Podstawa brutto / netto', allocations: 'Alokacja jednej puli', share: 'Udział (suma 1)', requiredSales: 'Warunkowo wymagana sprzedaż', budget: 'Budżet okresu z celem właściciela', mix: 'Miks sprzedanych sztuk', soldPieces: 'Sztuki w pakiecie miksu', cashReceipts: 'Wpływy pieniężne', cashPayments: 'Wydatki pieniężne', ownerCharges: 'Obciążenia właściciela', ownerValue: 'Ekonomiczna wartość pracy właściciela', bottleneckMinutes: 'Minuty wskazanego wąskiego gardła',
   conversion: 'Jawna konwersja jednostek', from: 'Podstawa źródłowa', to: 'Ilość docelowa dla podstawy',
 };
+const labels = scenarioInputLabels;
 const enums: Record<string, [string, string][]> = {
   taxBasis: [['gross', 'Brutto'], ['net', 'Netto']],
   unit: [['piece', 'szt.'], ['g', 'g'], ['kg', 'kg'], ['person', 'osoby'], ['min', 'min'], ['PLN', 'PLN'], ['PLN/piece', 'PLN/szt.'], ['%', '%']],
@@ -72,7 +73,7 @@ function ValueEditor({ value, onChange, path, label, publications, revealPath }:
       <div className={styles.fields}>{Object.entries(value).filter(([field]) => field !== 'status').map(([field, item]) => <ValueEditor key={field} value={item} onChange={next => onChange({ ...value, [field]: next })} path={`${path}.${field}`} label={labels[field] ?? field} publications={publications} revealPath={revealPath} />)}</div>
       {value.status !== 'missing' && !('observationRef' in value) && <Button type="button" onClick={() => onChange({ ...value, observationRef: '' })}>Wskaż oryginalny pomiar</Button>}
     </fieldset>;
-     return <details id={`input-${path}`} open={open} onToggle={event => setExpanded(event.currentTarget.open)} className={styles.group}><summary>{label}</summary>{open && <><div className={styles.fields}>{Object.entries(value).filter(([field]) => field !== 'schemaVersion' && !(value.schemaVersion === 2 && ['month', 'investment'].includes(field)) && (field !== 'targetLotId' || value.kind === 'transfer')).map(([field, item]) => <ValueEditor key={field} value={item} onChange={next => {
+     return <details id={`input-${path}`} open={open} onToggle={event => setExpanded(event.currentTarget.open)} className={styles.group}><summary>{label}</summary>{open && <><div className={styles.fields}>{Object.entries(value).filter(([field]) => field !== 'schemaVersion' && !(value.schemaVersion === 2 && ['month', 'investment'].includes(field)) && !(path.startsWith('input.operational') && ['finance', 'unitCost', 'price', 'cost'].includes(field)) && (field !== 'targetLotId' || value.kind === 'transfer')).map(([field, item]) => <ValueEditor key={field} value={item} onChange={next => {
       const updated = { ...value, [field]: next };
       if (field === 'kind' && 'lotId' in value) delete updated.targetLotId;
       onChange(updated);

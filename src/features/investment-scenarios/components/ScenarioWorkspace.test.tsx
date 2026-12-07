@@ -2,10 +2,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import ScenarioWorkspace from './ScenarioWorkspace';
-import { scenarioFixture } from '../reference';
+import { scenarioFixture, weeklyFixture } from '../reference';
 import { evaluateScenario } from '../evaluate';
 import { freezeRecipe } from '@/features/recipes/publication';
 import { ScenarioInputs } from './ScenarioInputs';
+import { newGrowthDraft } from './ScenarioGrowthInputs';
+import { evaluateScenarioGrowth } from '../evaluate-growth';
+import { reportGrowthSchema } from '../versioned';
 
 const actions = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn(), run: vi.fn() }));
 vi.mock('../scenario.actions', () => ({ loadWorkspaceAction: actions.load, saveScenarioAction: actions.save, runScenarioAction: actions.run }));
@@ -65,6 +68,52 @@ it('supports adding a third product in the same editor', async () => {
   await screen.findByRole('heading', { name: 'Raport · wersja 1 · przebieg 1' });
   fireEvent.click(screen.getByRole('button', { name: 'Dodaj: produkty i publikacje', hidden: true }));
   expect(screen.getByText('Produkty i publikacje 3')).toBeTruthy();
+});
+
+it('starts an explicit growth draft alongside opening creation', async () => {
+  actions.load.mockResolvedValueOnce({ ...data, revision: null, run: null });
+  render(<ScenarioWorkspace scenarioKey={null} />);
+  expect(await screen.findByRole('button', { name: 'Utwórz wariant odniesienia' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Nowy wariant rozwoju' }));
+  expect(screen.getByLabelText('Rodzina wariantu')).toBeTruthy();
+  expect(screen.getByText('Pesymistyczny')).toBeTruthy();
+  expect(screen.getByText('Bazowy')).toBeTruthy();
+  expect(screen.getByText('Optymistyczny')).toBeTruthy();
+  expect(screen.queryByText('Nakład początkowy')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Zapisz nową wersję' }));
+  expect(document.activeElement).toBe(screen.getAllByRole('alert').find(node => node.textContent?.includes('Nie zapisano nowej wersji.')));
+  const name = screen.getByLabelText('Nazwa wariantu rozwoju');
+  expect(name.getAttribute('aria-invalid')).toBe('true');
+  expect(document.getElementById(name.getAttribute('aria-describedby')!)?.textContent).toContain('pole jest puste');
+});
+
+it('copies a confirmed operational week into a separate growth draft without opening estimates', async () => {
+  const week = weeklyFixture();
+  actions.load.mockResolvedValueOnce({ ...data, run: null, revision: { ...data.revision, saved: { ...saved, input: week } } });
+  render(<ScenarioWorkspace scenarioKey="test" />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Nowy wariant rozwoju z zapisanego tygodnia' }));
+  expect(screen.queryByText(/Potwierdzona wersja/)).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Tydzień, partie i WIP' })).toBeTruthy();
+  expect(screen.queryByText('Kalendarz i uzgodnienie miesiąca')).toBeNull();
+});
+
+it('keeps the frozen growth name and report on a conflicting edit', async () => {
+  const draft = newGrowthDraft(weeklyFixture());
+  draft.name = 'Zapisany wzrost';
+  draft.baseline = { id: 'baza', version: '1', description: 'Piekarnia', source: 'Źródło testowe', period: { start: '2026-11-01', end: '2026-11-30' } };
+  draft.growth.horizon = { start: '2027-01-01', operatingStart: '2027-01-01', end: '2027-01-31' };
+  draft.growth.cases.forEach(row => { row.rationale = 'Jawne założenia'; });
+  const frozen = { ...saved, input: draft };
+  actions.load.mockResolvedValueOnce({ ...data, revision: { ...data.revision, saved: frozen }, run: { ...data.run, input: frozen, report: reportGrowthSchema.parse(evaluateScenarioGrowth(frozen)) } });
+  actions.save.mockResolvedValueOnce({ ok: false, category: 'conflict', message: 'Konflikt wersji.', fields: [] });
+  render(<ScenarioWorkspace scenarioKey="test" />);
+  await screen.findByRole('heading', { name: 'Zapisany wzrost · Dodatkowa osoba' });
+  fireEvent.change(screen.getByLabelText('Nazwa wariantu rozwoju'), { target: { value: 'Nowy szkic' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Zapisz nową wersję' }));
+  await screen.findByText('Konflikt wersji.');
+  expect(screen.getByRole('heading', { name: 'Zapisany wzrost · Dodatkowa osoba' })).toBeTruthy();
+  expect(screen.getByText('Wynik dawnych wejść — formularz zawiera niezapisane zmiany. Silnik: investment-scenario/3.')).toBeTruthy();
+  expect(screen.getByDisplayValue('Nowy szkic')).toBeTruthy();
 });
 
 it('updates the revision selector after confirmation without relabeling an earlier report', async () => {

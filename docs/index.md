@@ -67,6 +67,8 @@ Administrator-only manual B2B intake is at `/b2b-orders` and `/b2b-orders/[order
 
 Public `/flow-map` (“Mapa procesu — demo”) needs no login and uses synthetic fixtures/local JSON only. After a caller-owned build, `npm run test:map:production` checks the HTTP shell/assets and protected-baseline isolation on owned loopback port 3193. See [MAP architecture/browser hold](architecture/flow-map.md) and [source-qualified evidence and pending browser matrix](verification/flow-map.md); this is not a LIVE or persistent REPLAY dashboard.
 
+Manual FER dossiers are at `/fermentation-observations`, with exact read-only `?revision=<revision-id>` history on batch pages and images served only to authorized sessions. After a build, `npm run test:fermentation:production` verifies the built cookie-authenticated flow, replay and private-photo restore on disposable targets. See [FER operations/browser hold](architecture/fermentation-observations.md) and [actual verification](verification/fermentation-observations.md); neither approves real-data use.
+
 ### Structure and types
 
 - Use TypeScript with specific interfaces. Do not use `any` or `unknown` for component props or business logic; use appropriate concrete types such as `React.ButtonHTMLAttributes<HTMLButtonElement>`.

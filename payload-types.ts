@@ -84,6 +84,8 @@ export interface Config {
     'b2b-order-verifications': B2BOrderVerification;
     'b2b-order-confirmations': B2BOrderConfirmation;
     'demand-recommendations': DemandRecommendation;
+    'fermentation-observations': FermentationObservation;
+    'fermentation-photos': FermentationPhoto;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -108,6 +110,8 @@ export interface Config {
     'b2b-order-verifications': B2BOrderVerificationsSelect<false> | B2BOrderVerificationsSelect<true>;
     'b2b-order-confirmations': B2BOrderConfirmationsSelect<false> | B2BOrderConfirmationsSelect<true>;
     'demand-recommendations': DemandRecommendationsSelect<false> | DemandRecommendationsSelect<true>;
+    'fermentation-observations': FermentationObservationsSelect<false> | FermentationObservationsSelect<true>;
+    'fermentation-photos': FermentationPhotosSelect<false> | FermentationPhotosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -567,6 +571,48 @@ export interface DemandRecommendation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fermentation-observations".
+ */
+export interface FermentationObservation {
+  id: number;
+  batchId: string;
+  revisionId: string;
+  revision: number;
+  actor: number | User;
+  publication: number | Publication;
+  requestKey: string;
+  fingerprint: string;
+  schemaVersion: number;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fermentation-photos".
+ */
+export interface FermentationPhoto {
+  id: number;
+  batchId: string;
+  photoId: string;
+  introducedBy: number | FermentationObservation;
+  digest: string;
+  width: number;
+  height: number;
+  jpegBase64: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -961,6 +1007,38 @@ export interface DemandRecommendationsSelect<T extends boolean = true> {
   sourceRevision?: T;
   schemaVersion?: T;
   body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fermentation-observations_select".
+ */
+export interface FermentationObservationsSelect<T extends boolean = true> {
+  batchId?: T;
+  revisionId?: T;
+  revision?: T;
+  actor?: T;
+  publication?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  schemaVersion?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fermentation-photos_select".
+ */
+export interface FermentationPhotosSelect<T extends boolean = true> {
+  batchId?: T;
+  photoId?: T;
+  introducedBy?: T;
+  digest?: T;
+  width?: T;
+  height?: T;
+  jpegBase64?: T;
   updatedAt?: T;
   createdAt?: T;
 }

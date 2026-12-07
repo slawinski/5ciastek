@@ -37,3 +37,5 @@ jobs:
         run: npm run test:b2b:production
       - name: Synthetic flow map HTTP and protected-baseline isolation smoke
         run: npm run test:map:production
+      - name: Fermentation observations HTTP, private photo and restore smoke
+        run: npm run test:fermentation:production

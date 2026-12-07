@@ -19,6 +19,7 @@
     "test:workforce:production": "tsx scripts/workforce-smoke.ts",
     "test:b2b:production": "tsx scripts/b2b-orders-smoke.ts",
     "test:map:production": "tsx scripts/flow-map-smoke.ts",
+    "test:fermentation:production": "tsx scripts/fermentation-observations-smoke.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts",
     "payload": "payload",
@@ -38,6 +39,7 @@
     "lucide-react": "^0.544.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "0.35.6",
     "vite-tsconfig-paths": "^5.1.4",
     "xstate": "^5.24.0",
     "zod": "^4.1.13"

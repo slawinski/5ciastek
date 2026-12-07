@@ -1,11 +1,17 @@
 import { APIError, type CollectionConfig } from 'payload';
 import { observationAppend, observationDenied, observationRead } from '@/features/fermentation-observations/access';
+import { maxPhotoBase64Length, maxPhotoSide, storedPhotoBytes } from '@/features/fermentation-observations/photo';
 import { storedRevisionSchema, type StoredRevision } from '@/features/fermentation-observations/schema';
 
 const deny = () => false;
 const immutable = () => { throw new APIError('Historia fermentacji jest niezmienna.', 403); };
 const hidden = { lockDocuments: false, admin: { hidden: true } } as const;
 const batch = { name: 'batchId', type: 'text', required: true } as const;
+
+export function introducedPhoto(row: StoredRevision) {
+  const fact = row.kind === 'correct' ? row.after : row.fact;
+  return fact.kind === 'photo' ? fact.photoId : undefined;
+}
 
 /** Index columns are authorization metadata; reject disagreement with the body. */
 export function matchingRevision(row: { batchId: string; revisionId: string; actor: unknown; revision: number;
@@ -51,19 +57,34 @@ export const FermentationObservations: CollectionConfig = {
 
 export const FermentationPhotos: CollectionConfig = {
   slug: 'fermentation-photos', ...hidden,
-  // No photo reader or writer until U3 can validate and associate normalized bytes.
-  access: { admin: deny, read: deny, create: deny, update: deny, delete: deny },
-  hooks: { beforeOperation: [({ operation, args }) => {
-    if (operation === 'read' || operation === 'readDistinct') throw observationDenied();
-    if (operation === 'create' || operation === 'update' || operation === 'delete') immutable();
-    return args;
-  }], beforeChange: [immutable], beforeDelete: [immutable] },
+  access: { admin: deny, read: observationRead, create: observationAppend, update: deny, delete: deny },
+  hooks: {
+    beforeOperation: [({ operation, args, req }) => {
+      if ((operation === 'read' || operation === 'readDistinct') && !observationRead({ req })) throw observationDenied();
+      if (operation === 'update' || operation === 'delete' || (operation === 'create' && !observationAppend({ req }))) immutable();
+      return args;
+    }],
+    beforeChange: [async ({ operation, data, req }) => {
+      if (operation !== 'create' || !observationAppend({ req })) immutable();
+      const { introducedBy, photoId, batchId } = data;
+      if (typeof introducedBy !== 'number' || typeof photoId !== 'string' || !storedPhotoBytes(data)) {
+        throw new APIError('Niepoprawny zapis zdjęcia.', 400);
+      }
+      const row = await req.payload.findByID({ collection: 'fermentation-observations', id: introducedBy, req,
+        depth: 0, overrideAccess: false, disableErrors: true });
+      const body = storedRevisionSchema.safeParse(row?.body);
+      if (!row || !body.success || !matchingRevision(row, body.data) || row.actor !== req.user?.id
+        || row.batchId !== batchId || introducedPhoto(body.data) !== photoId) throw new APIError('Niepoprawny zapis zdjęcia.', 400);
+      return data;
+    }],
+    beforeDelete: [immutable],
+  },
   fields: [batch,
     { name: 'photoId', type: 'text', required: true, unique: true },
     { name: 'introducedBy', type: 'relationship', relationTo: 'fermentation-observations', required: true, unique: true },
     { name: 'digest', type: 'text', required: true, maxLength: 64 },
-    { name: 'width', type: 'number', required: true, min: 1, max: 1600 },
-    { name: 'height', type: 'number', required: true, min: 1, max: 1600 },
-    { name: 'jpegBase64', type: 'textarea', required: true, maxLength: 4 * Math.ceil(512 * 1024 / 3) },
+    { name: 'width', type: 'number', required: true, min: 1, max: maxPhotoSide },
+    { name: 'height', type: 'number', required: true, min: 1, max: maxPhotoSide },
+    { name: 'jpegBase64', type: 'textarea', required: true, maxLength: maxPhotoBase64Length },
   ],
 };

@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { APIError, createLocalReq, getPayload } from 'payload';
 import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
+import sharp from 'sharp';
 import { down, up } from '@/migrations/20261207_111857_fermentation_observations';
 
 const occurredAt = { local: '2026-12-07T08:00:00', zone: 'Europe/Warsaw', offset: '+01:00' };
@@ -24,8 +25,9 @@ test('isolated FER storage, access and migrations', async t => {
     const payload = await getPayload({ config: (await import('@/payload.config')).default });
     const client = createClient({ url: process.env.DATABASE_URI });
     try {
+      const password = randomBytes(24).toString('hex');
       const createUser = (role: 'administrator' | 'baker' | 'editor') => payload.create({ collection: 'users', data: {
-        role, email: `${randomUUID()}@example.invalid`, password: randomBytes(24).toString('hex'),
+        role, email: `${randomUUID()}@example.invalid`, password,
       } });
       const admin = await createUser('administrator');
       const baker = await createUser('baker');
@@ -34,7 +36,7 @@ test('isolated FER storage, access and migrations', async t => {
       const recipe = await payload.create({ collection: 'recipes', ...editorial, data: { name: 'Razowy v1', audience: 'bakers', yield: 5,
         description: 'Syntetyczny wypiek', process: [{ instruction: 'Wypiek' }], ingredients: [{ ingredient: flour.id, mass: '500' }], publishNow: true } });
       const [v1] = (await payload.find({ collection: 'publications', ...editorial, depth: 0 })).docs;
-      const { saveObservation, readObservation, listObservations } = await import('@/features/fermentation-observations/service');
+      const { saveObservation, readObservation, listObservations, saveObservationPhoto } = await import('@/features/fermentation-observations/service');
       const command = { kind: 'create', requestKey: randomUUID(), publicationId: v1.id, context: { kind: 'context', occurredAt, source,
         hydration: { value: '80.00', unit: '%', basis: 'masa mąki', source } } } as const;
       const first = await saveObservation(payload, baker, { command });
@@ -202,6 +204,120 @@ test('isolated FER storage, access and migrations', async t => {
             assert.equal((await readObservation(payload, baker, batchId, { revisionId: first.revisionId })).head.revision, 1);
           }
         } finally { await update(head); }
+      });
+
+      await t.test('photo commit, digest replay, historic GET and generic access denials', async () => {
+        const { GET } = await import('@/app/(app)/fermentation-observations/[batchKey]/photos/[photoId]/route');
+        const photos = 'fermentation-photos' as const;
+        const original = await readObservation(payload, baker, batchId);
+        const image = (background: string) => sharp({ create: { width: 40, height: 20, channels: 3, background } });
+        const jpeg = await image('#d7a464').withMetadata({ orientation: 6 }).jpeg().toBuffer();
+        const samePixels = await image('#d7a464').withMetadata({ orientation: 6, density: 144 }).jpeg().toBuffer();
+        const png = await image('#926032').png().toBuffer();
+        const fact = { kind: 'photo', ...tagged, resultId: original.results[0].id } as const;
+        const input = { batchId, file: new File([jpeg], 'private-filename.png', { type: 'image/png' }),
+          command: { kind: 'append', requestKey: randomUUID(), expectedRevision: original.head.revision, fact } } as const;
+        const counts = async () => (await client.execute('SELECT (SELECT COUNT(*) FROM fermentation_observations) AS revisions, (SELECT COUNT(*) FROM fermentation_photos) AS photos')).rows[0];
+        const before = await counts();
+        const audience = (value: string) => client.execute({ sql: 'UPDATE publications SET audience = ? WHERE id = ?', args: [value, v1.id] });
+        for (const actor of [other, admin, editor, null]) {
+          await assert.rejects(saveObservationPhoto(payload, actor, { ...input, file: new File(['invalid'], 'invalid.jpg') }), status(actor === other ? 404 : 403));
+        }
+        for (const file of [new File(['invalid'], 'invalid.jpg'), new File([Buffer.alloc(6 * 1024 * 1024 + 1)], 'big.png')]) {
+          await assert.rejects(saveObservationPhoto(payload, baker, { ...input, file }), status(400));
+        }
+        const suppliedId = { ...input, command: { ...input.command, fact: { ...fact, photoId: randomUUID() } } };
+        await assert.rejects(saveObservationPhoto(payload, baker, suppliedId), status(400));
+        await assert.rejects(saveObservation(payload, baker, { batchId, command: suppliedId.command }), status(400));
+        assert.deepEqual(await counts(), before);
+
+        class FileWithRevocation extends File {
+          override async arrayBuffer() {
+            await audience('editors');
+            return super.arrayBuffer();
+          }
+        }
+        try {
+          await assert.rejects(saveObservationPhoto(payload, baker, { ...input, file: new FileWithRevocation([jpeg], 'crumb.jpg') }), status(404));
+        } finally { await audience('bakers'); }
+        assert.deepEqual(await counts(), before);
+
+        const hooks = payload.collections[photos].config.hooks!.afterChange ??= [];
+        let photoInserted = false;
+        hooks.push(() => { photoInserted = true; throw new Error('injected after photo INSERT'); });
+        try { await assert.rejects(saveObservationPhoto(payload, baker, input), status(503)); } finally { hooks.pop(); }
+        assert.equal(photoInserted, true);
+        assert.deepEqual(await counts(), before);
+        assert.equal(Object.keys(payload.db.sessions ?? {}).length, 0);
+
+        const saved = await saveObservationPhoto(payload, baker, input);
+        const pinned = await readObservation(payload, baker, batchId, { revisionId: saved.revisionId });
+        const oldId = pinned.results[0].photo?.fact.photoId;
+        assert.ok(oldId);
+        assert.equal((await readObservation(payload, baker, batchId, { revisionId: original.head.revisionId })).results[0].photo, undefined);
+        assert.deepEqual(await saveObservationPhoto(payload, baker, { ...input, file: new File([jpeg], 'renamed.jpg') }), saved);
+        assert.notDeepEqual(jpeg, samePixels);
+        const { normalizePhoto } = await import('@/features/fermentation-observations/photo');
+        assert.deepEqual(await normalizePhoto(jpeg), await normalizePhoto(samePixels));
+        await assert.rejects(saveObservationPhoto(payload, baker, { ...input, file: new File([samePixels], 'changed.jpg') }), status(409));
+        const correction = await saveObservationPhoto(payload, baker, { batchId, file: new File([png], 'replacement.png'),
+          command: { kind: 'correct', requestKey: randomUUID(), expectedRevision: saved.revision, factId: saved.factId, reason: 'Właściwe zdjęcie', after: fact } });
+        assert.deepEqual(await saveObservationPhoto(payload, baker, input), saved);
+        const dossier = await readObservation(payload, baker, batchId);
+        const newId = dossier.results[0].photo?.fact.photoId;
+        assert.ok(newId && newId !== oldId);
+        assert.equal(dossier.head.revisionId, correction.revisionId);
+        assert.equal((await counts()).photos, 2);
+
+        const cookies = await Promise.all([baker, admin, other, editor].map(async user => {
+          const login = await payload.login({ collection: 'users', data: { email: user.email, password } });
+          assert.ok(login.token);
+          return `payload-token=${login.token}`;
+        }));
+        const get = (cookie?: string, photoId = oldId, batchKey = batchId) => GET(new Request(`http://localhost/fermentation-observations/${batchKey}/photos/${photoId}`,
+          { headers: cookie ? { cookie } : {} }), { params: Promise.resolve({ batchKey, photoId }) });
+        const read = async (cookie: string, photoId: string) => {
+          const response = await get(cookie, photoId);
+          assert.equal(response.status, 200);
+          assert.equal(response.headers.get('cache-control'), 'private, no-store');
+          assert.equal(response.headers.get('content-type'), 'image/jpeg');
+          assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+          assert.equal(response.headers.get('cross-origin-resource-policy'), 'same-origin');
+          const stored = (await client.execute({ sql: 'SELECT id, jpeg_base64 FROM fermentation_photos WHERE photo_id = ?', args: [photoId] })).rows[0];
+          const bytes = Buffer.from(await response.arrayBuffer());
+          assert.equal(bytes.toString('base64'), stored.jpeg_base64);
+          for (const overrideAccess of [false, true]) await assert.rejects(payload.findByID({ collection: photos,
+            id: Number(stored.id), ...editorial, overrideAccess }), status(403));
+          assert.ok(!JSON.stringify(dossier).includes(bytes.toString('base64')));
+          return sharp(bytes).metadata();
+        };
+        const oldImage = await read(cookies[0], oldId);
+        assert.equal(oldImage.exif, undefined);
+        assert.deepEqual([oldImage.width, oldImage.height], [20, 40]);
+        const replacement = await read(cookies[1], newId);
+        assert.deepEqual([replacement.width, replacement.height], [40, 20]);
+
+        const deny = async (pending: Promise<Response>) => {
+          const response = await pending;
+          assert.equal(response.status, 404);
+          assert.equal(response.headers.get('cache-control'), 'private, no-store');
+          assert.equal(response.headers.get('content-type'), null);
+          assert.equal(await response.text(), '');
+        };
+        for (const cookie of [undefined, cookies[2], cookies[3]]) await deny(get(cookie));
+        await deny(get(cookies[0], randomUUID()));
+        const sibling = await saveObservation(payload, baker, { command: { ...command, requestKey: randomUUID() } });
+        await deny(get(cookies[0], oldId, sibling.batchId));
+        await audience('editors');
+        try {
+          await deny(get(cookies[0]));
+          await assert.rejects(saveObservationPhoto(payload, baker, input), status(404));
+        } finally { await audience('bakers'); }
+
+        // Simulate separately authorized photo retention: no routine CRUD can erase this row.
+        await client.execute({ sql: 'DELETE FROM fermentation_photos WHERE photo_id = ?', args: [oldId] });
+        await deny(get(cookies[0]));
+        assert.equal((await readObservation(payload, baker, batchId, { revisionId: saved.revisionId })).results[0].photo?.fact.photoId, oldId);
       });
 
       await t.test('registered additive migration and rollback preserve populated legacy schema and rows', async () => {

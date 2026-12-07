@@ -49,6 +49,7 @@ function facts(time: typeof timeInput | typeof storedTime, number: typeof decima
     z.strictObject({ kind: z.literal('acidity'), value: number, method: text.optional(), unit: text.optional() }),
   ]);
   const volume = z.strictObject({ value: positive, unit: text });
+  const photo = z.strictObject({ kind: z.literal('photo'), ...provenance, resultId: id, photoId: id });
   const append = [
     z.strictObject({ kind: z.literal('stage'), ...provenance, stageKind: z.enum(['bulk', 'proof', 'retard']), start: time.optional() }),
     z.strictObject({ kind: z.literal('stage-end'), ...provenance, stageId: id }),
@@ -67,9 +68,9 @@ function facts(time: typeof timeInput | typeof storedTime, number: typeof decima
         z.strictObject({ kind: z.literal('scale'), value: text, definition: text.optional() }),
       ]),
     }),
-    z.strictObject({ kind: z.literal('photo'), ...provenance, resultId: id, photoId: id }),
+    photo,
   ] as const;
-  return { context, append: z.union(append), any: z.union([context, ...append]) };
+  return { context, photo, append: z.union(append), any: z.union([context, ...append]) };
 }
 
 const input = facts(timeInput, decimalInput, massInput);
@@ -82,6 +83,12 @@ export const commandSchema = z.discriminatedUnion('kind', [
 ]);
 export type AppendFactInput = z.input<typeof input.append>;
 export type ObservationCommandInput = z.input<typeof commandSchema>;
+const photoInput = input.photo.omit({ photoId: true });
+export const photoCommandSchema = z.discriminatedUnion('kind', [
+  commandSchema.options[1].extend({ fact: photoInput }),
+  commandSchema.options[2].extend({ after: photoInput }),
+]);
+export type PhotoCommandInput = z.input<typeof photoCommandSchema>;
 export type Fact = z.infer<typeof stored.any>;
 
 const publicationExtractSchema = z.strictObject({

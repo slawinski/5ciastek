@@ -22,6 +22,7 @@
     "test:fermentation:production": "tsx scripts/fermentation-observations-smoke.ts",
     "test:owner-dashboard:production": "tsx scripts/owner-dashboard-smoke.ts",
     "test:quality-journal:production": "tsx scripts/quality-journal-smoke.ts",
+    "demo:constraint-scheduler": "tsx scripts/constraint-scheduler-demo.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts",
     "payload": "payload",

@@ -71,6 +71,8 @@ Manual FER dossiers are at `/fermentation-observations`, with exact read-only `?
 
 The read-only `/owner-dashboard` shows a selected synthetic day and permitted same-page evidence, with planned oven use separate from observations. It uses the `/recipes` login but requires a confirmed disposable sandbox and server-assigned synthetic grant. After a build, run `npm run test:owner-dashboard:production`; see [AST verification and browser hold](verification/owner-dashboard.md) for proof and limits.
 
+The synthetic `/quality-journal` demonstrates one fictional device, its readings and faults, and separate operator records. It uses the `/recipes` login and is available only in the confirmed disposable sandbox with server-assigned grants. After a build, run `npm run test:quality-journal:production`; see [QLT verification and browser hold](verification/quality-journal.md) for the executed checks and pending browser review.
+
 ### Structure and types
 
 - Use TypeScript with specific interfaces. Do not use `any` or `unknown` for component props or business logic; use appropriate concrete types such as `React.ButtonHTMLAttributes<HTMLButtonElement>`.

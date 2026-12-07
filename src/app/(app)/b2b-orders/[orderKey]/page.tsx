@@ -1,4 +1,5 @@
 import { PageLayout } from '@/components/PageLayout';
+import { requireAppSession } from '@/features/auth/session.server';
 import OrderWorkspace from '@/features/b2b-orders/components/OrderWorkspace';
 import { loadOrderAction, loadOrderMetadataAction } from '@/features/b2b-orders/order.actions';
 
@@ -13,4 +14,3 @@ export default async function OrderPage({ params, searchParams }: {
   const metadata = initial.ok && !initial.order?.readOnly ? await loadOrderMetadataAction() : { ok: true as const, metadata: { options: [], page: 1, totalDocs: 0, totalPages: 0, hasNextPage: false, hasPrevPage: false, emptyMessage: 'Publikacje nie są potrzebne do odczytu historii.' } };
   return <PageLayout title="Zamówienie B2B i historia"><OrderWorkspace key={`${orderKey}-${JSON.stringify(query)}`} initial={initial} initialMetadata={metadata} selection={selection} /></PageLayout>;
 }
-import { requireAppSession } from '@/features/auth/session.server';

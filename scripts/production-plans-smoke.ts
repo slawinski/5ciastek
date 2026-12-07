@@ -113,7 +113,7 @@ try {
     const beforeReads = await counts();
     for (let index = 0; index < 3; index++) {
       assert.ok((await action('loadPlanWorkspaceAction', baker, command.planKey)).ok);
-      const page = await fetch(`${origin}/production-plans/${command.planKey}?revision=${saved.revision.id}`, { headers: { Cookie: `payload-token=${baker}` }, redirect: 'manual' });
+      const page: Response = await fetch(`${origin}/production-plans/${command.planKey}?revision=${saved.revision.id}`, { headers: { Cookie: `payload-token=${baker}` }, redirect: 'manual' });
       assert.equal(page.status, 200);
       assert.ok(!(await page.text()).includes('NEXT_REDIRECT;'), 'Signed-in pinned plan page must not redirect');
     }

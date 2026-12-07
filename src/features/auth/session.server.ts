@@ -12,8 +12,7 @@ export const readAppSession = cache(async () => {
   return user?.collection === 'users' ? user : null;
 });
 
-export async function requireAppSession(pathname: string, searchParams?: AppSearchParams) {
+export async function requireAppSession(pathname: string, searchParams?: AppSearchParams): Promise<void> {
   const user = await readAppSession();
   if (!user) redirect(loginHref(pathname, searchParams));
-  return user;
 }

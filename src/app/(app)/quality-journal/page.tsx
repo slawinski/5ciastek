@@ -1,3 +1,4 @@
+import { requireAppSession } from '@/features/auth/session.server';
 import QualityJournal from '@/features/quality-journal/components/QualityJournal';
 import { loadQualityJournalAction } from '@/features/quality-journal/journal.actions';
 
@@ -10,4 +11,3 @@ export default async function QualityJournalPage({ searchParams }: { searchParam
   const initial = await loadQualityJournalAction(typeof step === 'string' ? step : undefined);
   return <QualityJournal initial={initial} />;
 }
-import { requireAppSession } from '@/features/auth/session.server';

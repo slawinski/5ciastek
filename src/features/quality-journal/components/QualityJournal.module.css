@@ -1,0 +1,66 @@
+.workspace {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.banner,
+.panel {
+  margin: 0;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  border: var(--border-width) solid var(--color-black);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-black);
+  min-width: 0;
+}
+
+.banner { background: var(--color-yellow); }
+.panel { background: var(--color-white); }
+.panel h3 { margin-top: 0; }
+.panel p { margin-block: 0.5rem; }
+
+.records {
+  display: grid;
+  gap: 0.75rem;
+  padding-inline-start: 1.5rem;
+}
+
+.records > li { padding-block-start: 0.5rem; border-block-start: 2px solid var(--color-black); }
+.records > li > h4 { margin: 0; }
+.records a + a { margin-inline-start: 0.75rem; }
+.records :target { background: var(--color-grey-soft); }
+
+.controls {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+fieldset.controls {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 2px solid var(--color-black);
+}
+
+.controls label { display: grid; gap: 0.375rem; min-width: 0; font-weight: 700; }
+.controls select {
+  min-height: 2.75rem;
+  width: 100%;
+  padding: 0.25rem;
+  border: 2px solid var(--color-black);
+  color: var(--color-black);
+  background: var(--color-white);
+  font: inherit;
+}
+
+.workspace button { min-height: 2.75rem; white-space: normal; }
+.workspace a { color: inherit; text-decoration: underline; }
+.workspace :is(a, button, select):focus-visible,
+.status:focus { outline: 3px solid var(--color-black); outline-offset: 3px; }
+.status:not(:empty) { padding: 0.5rem; background: var(--color-yellow); }
+.status:empty { margin: 0; }
+
+@media (--tablet) {
+  form.controls { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  fieldset.controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

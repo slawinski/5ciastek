@@ -86,6 +86,7 @@ export interface Config {
     'demand-recommendations': DemandRecommendation;
     'fermentation-observations': FermentationObservation;
     'fermentation-photos': FermentationPhoto;
+    'quality-journal': QualityJournal;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -112,6 +113,7 @@ export interface Config {
     'demand-recommendations': DemandRecommendationsSelect<false> | DemandRecommendationsSelect<true>;
     'fermentation-observations': FermentationObservationsSelect<false> | FermentationObservationsSelect<true>;
     'fermentation-photos': FermentationPhotosSelect<false> | FermentationPhotosSelect<true>;
+    'quality-journal': QualityJournalSelect<false> | QualityJournalSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -613,6 +615,31 @@ export interface FermentationPhoto {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quality-journal".
+ */
+export interface QualityJournal {
+  id: number;
+  fixtureRevision: string;
+  deviceId: string;
+  sequence: number;
+  actor: number | User;
+  requestKey: string;
+  fingerprint: string;
+  acknowledgmentFor?: string | null;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1039,6 +1066,22 @@ export interface FermentationPhotosSelect<T extends boolean = true> {
   width?: T;
   height?: T;
   jpegBase64?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quality-journal_select".
+ */
+export interface QualityJournalSelect<T extends boolean = true> {
+  fixtureRevision?: T;
+  deviceId?: T;
+  sequence?: T;
+  actor?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  acknowledgmentFor?: T;
+  body?: T;
   updatedAt?: T;
   createdAt?: T;
 }

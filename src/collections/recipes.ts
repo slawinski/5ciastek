@@ -21,6 +21,8 @@ export const Users: CollectionConfig = {
     update: ({ req }) => req.user?.role === 'administrator' ? true : req.user ? { id: { equals: req.user.id } } : false,
   },
   hooks: { beforeDelete: [async ({ id, req }) => {
+    const observations = await req.payload.count({ collection: 'fermentation-observations', req, overrideAccess: true, where: { actor: { equals: id } } });
+    if (observations.totalDocs) throw new APIError('Konto jest powiązane z historią fermentacji. Wymagana procedura retencji.', 403);
     const demand = await req.payload.count({ collection: 'demand-recommendations', req, overrideAccess: true, where: { actor: { equals: id } } });
     if (demand.totalDocs) throw new APIError('Konto jest powiązane z historią rekomendacji. Wymagana procedura retencji.', 403);
     for (const collection of ['b2b-order-revisions', 'b2b-order-verifications', 'b2b-order-confirmations'] as const) {

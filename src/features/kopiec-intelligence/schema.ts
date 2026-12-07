@@ -18,6 +18,14 @@ export const evidenceSchema = z.strictObject({
   limits: line(1000),
 });
 
+// Old records remain readable; reject credentials only at the capture boundary.
+export const captureEvidenceSchema = evidenceSchema.refine(({ url }) => {
+  if (!url) return true;
+  // WHATWG URL normalizes away empty userinfo (e.g. https://@host).
+  const authority = url.replace(/[\t\n\r]/g, '').replace(/^https?:[/\\]+/i, '').split(/[/\\?#]/, 1)[0];
+  return !authority.includes('@');
+}, { path: ['url'] });
+
 const reason = line(500);
 const review = z.strictObject({ action: z.enum(['approve', 'reject']), reason });
 const withdrawal = z.strictObject({ action: z.literal('withdraw'), reason: reason.optional() });

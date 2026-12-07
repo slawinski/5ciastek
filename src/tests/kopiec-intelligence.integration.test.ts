@@ -36,7 +36,10 @@ test('private evidence and decision persistence with clean and upgrade migration
   });
   assert.equal(migrated.status, 0, migrated.stdout + migrated.stderr);
   const clean = createClient({ url: process.env.DATABASE_URI });
-  try { assert.equal((await clean.execute('SELECT * FROM kopiec_intelligence')).rows.length, 0); }
+  try {
+    assert.equal((await clean.execute('SELECT * FROM kopiec_intelligence')).rows.length, 0);
+    assert.equal((await clean.execute('PRAGMA foreign_key_list(kopiec_intelligence)')).rows[0]?.on_delete, 'RESTRICT');
+  }
   finally { clean.close(); }
   process.env.DATABASE_URI = pathToFileURL(join(directory, 'upgrade.db')).href;
   const payload = await getPayload({ config: (await import('@/payload.config')).default });
@@ -81,8 +84,44 @@ test('private evidence and decision persistence with clean and upgrade migration
       await payload.db.migrate({ migrations });
       assert.deepEqual(await baseline(), before);
       assert.deepEqual((await client.execute('PRAGMA foreign_key_check')).rows, []);
+      assert.equal((await client.execute('PRAGMA foreign_key_list(kopiec_intelligence)')).rows[0]?.on_delete, 'RESTRICT');
       assert.deepEqual(await readRevision(payload, owner, scenarioKey, revision.id), revision);
       assert.deepEqual((await readRuns(payload, owner, revision.id)).docs, [run]);
+    });
+
+    await t.test('rejects new URL userinfo without making stored references unreadable', async () => {
+      const url = 'https://user:example@example.invalid/oven';
+      for (const invalid of [url, 'https://@example.invalid/oven', 'http://user@example.invalid']) {
+        await assert.rejects(captureEvidence(payload, owner, { ...evidence, url: invalid }), ZodError);
+      }
+      const valid = await captureEvidence(payload, owner, { ...evidence, url: 'https://example.invalid/oven/@reference' });
+      assert.equal(valid.content?.url, 'https://example.invalid/oven/@reference');
+      const legacy = await client.execute({
+        sql: "INSERT INTO kopiec_intelligence (owner_id, key, kind, body) VALUES (?, 'legacy', 'evidence', ?) RETURNING id",
+        args: [owner.id, JSON.stringify({ ...evidence, url })],
+      });
+      assert.equal((await listEvidence(payload, owner)).find(row => row.id === legacy.rows[0].id)?.content?.url, url);
+    });
+
+    await t.test('retains all owned records without granting another account read access', async () => {
+      const linked = await createUser('administrator');
+      const retained = await captureEvidence(payload, linked, evidence);
+      await reviewEvidence(payload, linked, { evidenceId: retained.id, action: 'withdraw' });
+      const remove = (user: typeof linked | undefined) => payload.delete({
+        collection: 'users', id: linked.id, user, overrideAccess: user === undefined,
+      });
+      const retention = (error: unknown) => status(403)(error) && (error as Error).message.includes('Kopiec Intelligence');
+      await assert.rejects(remove(linked), retention);
+      await payload.update({ collection: 'users', id: linked.id, data: { role: 'baker' } });
+      await assert.rejects(remove(owner), retention);
+      await assert.rejects(remove(undefined), retention);
+      await assert.rejects(payload.delete({ collection: 'users', id: linked.id, user: baker, overrideAccess: false }),
+        error => status(403)(error) && !(error as Error).message.includes('Kopiec Intelligence'));
+      assert.equal((await client.execute({ sql: 'SELECT id FROM kopiec_intelligence WHERE owner_id = ?', args: [linked.id] })).rows.length, 2);
+      await client.execute('PRAGMA foreign_keys = ON');
+      await assert.rejects(client.execute({ sql: 'DELETE FROM users WHERE id = ?', args: [linked.id] }), /FOREIGN KEY constraint failed/);
+      const unlinked = await createUser('baker');
+      assert.equal((await payload.delete({ collection: 'users', id: unlinked.id, user: owner, overrideAccess: false })).id, unlinked.id);
     });
 
     const first = await captureEvidence(payload, owner, evidence);
@@ -191,6 +230,32 @@ test('private evidence and decision persistence with clean and upgrade migration
       assert.equal(after.id, first.id);
       assert.equal(after.content, null);
       assert.deepEqual(after.history.map(({ action }) => action), ['approve', 'withdraw']);
+    });
+
+    await t.test('withdrawal cannot commit between citation validation and draft insert', { timeout: 10000 }, async () => {
+      const question = 'Kocioł';
+      const source = await captureEvidence(payload, owner, { ...evidence, title: question });
+      await reviewEvidence(payload, owner, { evidenceId: source.id, action: 'approve', reason: 'Próba' });
+      const withdraw = () => reviewEvidence(payload, owner, { evidenceId: source.id, action: 'withdraw' });
+      const command = { requestKey: randomUUID(), draft: { question, citationIds: [source.id], hypothesis: 'Próba', measurementPlan: 'Pomiar' } };
+      const beforeInsert = latch();
+      const resume = latch();
+      const hooks = payload.collections['kopiec-intelligence'].config.hooks!.beforeChange!;
+      hooks.push(async ({ data }) => {
+        if (data.key === `draft:${command.requestKey}`) { beforeInsert.release(); await resume.ready; }
+        return data;
+      });
+      const save = storeDraft(payload, owner, command);
+      try {
+        await Promise.race([beforeInsert.ready, save.then(() => assert.fail('Draft did not pause before insert'))]);
+        await assert.rejects(withdraw(), status(409));
+      } finally {
+        resume.release(); hooks.pop();
+        await save;
+      }
+      assert.equal((await withdraw()).status, 'withdrawn');
+      assert.deepEqual((await reopenAnalysisDraft(payload, owner, (await save).id)).citations, [{ id: source.id, status: 'unavailable' }]);
+      await assert.rejects(storeDraft(payload, owner, { ...command, requestKey: randomUUID() }), status(409));
     });
 
     await t.test('generic operations cannot read, append or mutate the collection', async () => {

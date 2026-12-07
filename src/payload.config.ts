@@ -1,4 +1,5 @@
 import { buildConfig } from 'payload';
+import type { SQLiteAdapter } from '@payloadcms/db-sqlite';
 import { durableSQLiteAdapter } from './db/sqlite';
 import { Users, Ingredients, Recipes, Publications } from './collections/recipes';
 import { ScenarioRevisions, ScenarioRuns } from './collections/investment-scenarios';
@@ -21,6 +22,16 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
   admin: { user: 'users', importMap: { baseDir: process.cwd() } },
   graphQL: { disable: true },
-  db: durableSQLiteAdapter({ client: { url: process.env.DATABASE_URI }, transactionOptions: {}, push: process.env.NODE_ENV === 'test' ? false : undefined }),
+  db: durableSQLiteAdapter({
+    client: { url: process.env.DATABASE_URI }, transactionOptions: {}, push: process.env.NODE_ENV === 'test' ? false : undefined,
+    beforeSchemaInit: [args => {
+      // Payload passes the adapter here, but omits it from the SQLite hook type.
+      const { adapter, schema } = args as typeof args & { adapter: SQLiteAdapter };
+      const owner = adapter.rawTables.kopiec_intelligence.columns.owner.reference;
+      if (!owner) throw new Error('Missing Kopiec Intelligence owner foreign key.');
+      owner.onDelete = 'restrict';
+      return schema;
+    }],
+  }),
   collections: [Users, Ingredients, Recipes, Publications, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations, FermentationObservations, FermentationPhotos, QualityJournal, KopiecIntelligence],
 });

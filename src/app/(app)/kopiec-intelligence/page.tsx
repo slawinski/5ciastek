@@ -16,7 +16,7 @@ export default async function KopiecIntelligencePage({ searchParams }: { searchP
     runId: typeof run === 'string' && /^\d+$/.test(run) ? Number(run) : null,
   });
   return <PageLayout title="Kopiec Intelligence">
-    {access.ok ? <IntelligenceWorkspace key={pin.success ? JSON.stringify(pin.data) : String(hasPin)} pin={pin.data} invalidPin={hasPin && !pin.success} />
+    {access.ok ? <IntelligenceWorkspace key={JSON.stringify([access.data, pin.data, hasPin])} binding={access.data} pin={pin.data} invalidPin={hasPin && !pin.success} />
       : access.category === 'denied' ? <p>Brak dostępu. <Link href="/recipes" prefetch={false}>Zaloguj się kontem właściciela w katalogu receptur</Link>.</p>
         : <p role="alert">Nie można teraz sprawdzić dostępu. Odśwież stronę, aby ponowić próbę.</p>}
   </PageLayout>;

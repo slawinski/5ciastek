@@ -2,15 +2,15 @@ import { type MigrateUpArgs, type MigrateDownArgs, sql } from '@payloadcms/db-sq
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE TABLE \`kopiec_intelligence\` (
-   	\`id\` integer PRIMARY KEY NOT NULL,
-   	\`owner_id\` integer NOT NULL,
-   	\`key\` text NOT NULL,
-   	\`kind\` text NOT NULL,
-   	\`evidence_id\` numeric,
-   	\`body\` text NOT NULL,
-   	\`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
-   	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
-   	FOREIGN KEY (\`owner_id\`) REFERENCES \`users\`(\`id\`) ON UPDATE no action ON DELETE set null
+    \`id\` integer PRIMARY KEY NOT NULL,
+    \`owner_id\` integer NOT NULL,
+    \`key\` text NOT NULL,
+    \`kind\` text NOT NULL,
+    \`evidence_id\` numeric,
+    \`body\` text NOT NULL,
+    \`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+    \`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+    FOREIGN KEY (\`owner_id\`) REFERENCES \`users\`(\`id\`) ON UPDATE no action ON DELETE restrict
   );
   `);
   await db.run(sql`CREATE INDEX \`kopiec_intelligence_owner_idx\` ON \`kopiec_intelligence\` (\`owner_id\`);`);

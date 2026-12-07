@@ -85,6 +85,7 @@
 }
 
 .sidebar-header {
+  flex-shrink: 0;
   padding: 16px 24px;
   border-bottom: var(--border-width) solid var(--color-black);
   background-color: var(--color-black); /* Changed to Crust Black */
@@ -152,6 +153,7 @@
   flex-direction: column;
   background-color: var(--color-white);
   flex: 1;
+  overflow-y: auto;
 }
 
 .navLink {

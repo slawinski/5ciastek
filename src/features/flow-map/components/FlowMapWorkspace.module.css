@@ -1,5 +1,5 @@
 .page { min-width: 0; }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; min-width: 0; padding-bottom: var(--shadow-offset); }
+.workspace { container: flow-map / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; min-width: 0; padding-bottom: var(--shadow-offset); }
 .workspace > * { min-width: 0; }
 .intro { margin: 0; max-width: 75ch; }
 .controls { display: grid; grid-template-columns: minmax(0, 1fr); border: var(--border-width) solid var(--color-black); box-shadow: var(--shadow-main); }
@@ -25,7 +25,7 @@
 .filters { min-width: 0; margin: 0; padding: 1rem; border: var(--border-width) solid var(--color-black); }
 .filters legend { max-width: 100%; white-space: normal; font-weight: 900; padding-inline: .5rem; }
 .workspace :is(button, input, select):focus-visible, .error:focus { outline: var(--border-width) solid var(--color-black); outline-offset: 4px; }
-@media (--tablet) {
+@container flow-map (min-width: 56rem) {
   .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .playback { border-top: 0; border-left: var(--border-width) solid var(--color-black); }
 }

@@ -55,6 +55,8 @@ MVP-2 adds versioned week/month/outlay inputs and pinned history at `/investment
 
 ## Engineering guidance
 
+The investment workspace also supports growth variants and pinned growth comparisons. See [growth verification and limits](verification/investment-growth.md) for the sourced cash, feasibility, and history evidence.
+
 Manual workforce planning is at `/workforce` and `/workforce/[scheduleKey]`, with read-only `?revision=<record-id>` history. Administrator-only save/publication/cancellation is separate from attendance and payroll. `npm run test:workforce:production` verifies built role/session/REST paths and independent restored history/replay. [Architecture](architecture/workforce.md) and [source-qualified evidence](verification/workforce.md) retain actual-worker privacy/legal release gates.
 
 The administrator-only `/operational-balances` workspace keeps the [CSV preview](formats/kopiec-sales-csv-v1.md) local until explicit [admission confirmation](formats/kopiec-sales-csv-admission-v1.md). Confirmation saves immutable receipt/history with global duplicate/conflict checks; it is not a stock report. `npm run test:sales:production` exercises page/action/REST access, admission/replay and separate-process restored readback on disposable targets. Historical [preview evidence](verification/operational-balances-preview.md) is not retroactively a saved-import claim; [admission evidence](verification/operational-balances-admission.md) records the later bounded increment.

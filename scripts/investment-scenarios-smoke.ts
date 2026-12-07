@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { scenarioFixture } from '../src/features/investment-scenarios/reference';
 import { versionedSavedInputSchema, versionedRunBodySchema, runBodyV2Schema } from '../src/features/investment-scenarios/versioned';
 import { persistedMonthInput } from '../src/tests/fixtures/investment-month';
+import { growthVariants } from '../src/tests/fixtures/investment-growth';
 import { missing } from '../src/features/investment-scenarios/reference';
 import type * as comparisonActions from '../src/features/investment-scenarios/comparison.actions';
 import type { z } from 'zod';
@@ -200,13 +201,58 @@ try {
   assert.deepEqual(await comparisonAction('loadComparisonAction', admin, comparison.comparisonKey), pinned);
   assert.deepEqual(await Promise.all(operationalPaths.map(path => success(`${path}?depth=0&limit=0&sort=id`, admin))), operationalBefore);
   assert.deepEqual((await action('loadWorkspaceAction', admin, 'connected-proof', saved.revision.id)).run, reopened.run, 'MVP-1 history is unchanged');
+  const growthRuns = [];
+  const variants = growthVariants(publications[0], flour.id);
+  for (const [index, input] of variants.entries()) {
+    const scenarioKey = `growth-proof-${index}`;
+    const savedGrowth = await action('saveScenarioAction', admin, { scenarioKey, input, expectedRevision: 0, requestKey: randomUUID() });
+    assert.ok(savedGrowth.ok && savedGrowth.revision, JSON.stringify(savedGrowth.fields));
+    const revisionId = savedGrowth.revision.id;
+    assert.equal((await action('loadWorkspaceAction', admin, scenarioKey, revisionId)).revision?.fingerprint, savedGrowth.revision.fingerprint);
+    const prepared = await comparisonAction('prepareComparisonAction', admin, { revisionId, requestKey: randomUUID() });
+    assert.ok(prepared.ok, JSON.stringify(prepared));
+    assert.equal(prepared.run.engineVersion, 'investment-scenario/3');
+    assert.equal(prepared.run.body.output.feasibility.status, index < 2 ? 'feasible' : 'unverified');
+    growthRuns.push(prepared.run);
+  }
+  const growthCommand = { comparisonKey: randomUUID(), requestKey: randomUUID(), runIds: growthRuns.map(row => row.runId) };
+  const growthPin = await comparisonAction('saveComparisonAction', admin, growthCommand);
+  assert.ok(growthPin.ok, JSON.stringify(growthPin));
+  const growthPinned = await comparisonAction('loadComparisonAction', admin, growthPin.comparisonKey);
+  assert.ok(growthPinned.ok);
+  assert.equal(growthPinned.comparison.manifest.schemaVersion, 2);
+  assert.deepEqual(growthPinned.comparison.runs.map(row => row.runId), growthCommand.runIds);
+  const oven = growthRuns[1];
+  assert.equal(oven.engineVersion, 'investment-scenario/3');
+  for (const [index, row] of oven.body.output.economics.cases.entries()) {
+    assert.equal(row.recovery.status, 'not-recovered', JSON.stringify(row.recovery.reasons));
+    assert.deepEqual(row.months.map(month => month.cashBalance.value), Array(3).fill(`${1000 + index * 1000}.00`));
+    assert.deepEqual(row.months.map(month => month.breakEven?.value), Array(3).fill('8000.00'));
+    assert.equal(row.months[2].cumulativeCash.value, `${-9000 + index * 3000}.00`);
+  }
+  const januaryBase = oven.body.output.economics.cases[1].months[0];
+  assert.equal(januaryBase.support?.denominators.batches.unit, 'batch');
+  assert.equal(januaryBase.ratios.perBatch.value, '500.00');
+  assert.equal(januaryBase.ownerNet.value, '6500.00');
+  assert.equal(januaryBase.ownerNetTarget, 'met');
+  assert.equal(oven.body.output.economics.cases[1].months[1].ownerNet.value, null);
+  const revision = await action('saveScenarioAction', admin, { scenarioKey: 'growth-proof-1', input: { ...variants[1], name: 'SYN — Zmieniony piec' }, expectedRevision: 1, requestKey: randomUUID() });
+  assert.ok(revision.ok);
+  assert.deepEqual(await comparisonAction('loadComparisonAction', admin, growthPin.comparisonKey), growthPinned);
+  assert.deepEqual(await comparisonAction('loadComparisonAction', admin, comparison.comparisonKey), pinned);
+  for (const token of [null, editor, baker, other]) {
+    const denied = await comparisonAction('loadComparisonAction', token, growthPin.comparisonKey);
+    assert.ok(!denied.ok && denied.category === 'denied');
+  }
+  assert.deepEqual(await Promise.all(operationalPaths.map(path => success(`${path}?depth=0&limit=0&sort=id`, admin))), operationalBefore);
+  console.log('PASS: built growth revisions, pinned v3 comparison, preserved opening comparison, owner denial and unchanged operational records.');
   const comparisonUrl = `${origin}/investment-scenarios/comparisons/${comparison.comparisonKey}`;
   assert.equal((await fetch(`${origin}/investment-scenarios/connected-proof`)).status, 200);
   console.log('PASS: built v1/v2 save/reopen/recompute, qualified 120000/2000=60, missing-rent comparison, pinned reads/retries, action/REST isolation and forged-write refusal.');
   if (browser) {
-    console.log(`BROWSER_READY ${origin} ${directory}\nCOMPARISON_URL ${comparisonUrl}`);
-    if (process.env.SMOKE_PASSWORD) console.log(`LOCAL_SYNTHETIC_LOGIN administrator@example.invalid ${process.env.SMOKE_PASSWORD}`);
-    else console.log('No caller SMOKE_PASSWORD supplied; generated credentials are not printed. Restart with an explicit synthetic SMOKE_PASSWORD for browser login.');
+    const credential = join(directory, 'browser-credential');
+    await writeFile(credential, JSON.stringify({ email: 'administrator@example.invalid', password }), { mode: 0o600 });
+    console.log(`BROWSER_READY ${origin} ${directory} ownerPid=${process.pid}\nCOMPARISON_URL ${comparisonUrl}\nGROWTH_URL ${origin}/investment-scenarios/comparisons/${growthPin.comparisonKey}\nCREDENTIAL_FILE ${credential}`);
     await new Promise<void>(resolve => { process.once('SIGTERM', resolve); process.once('SIGINT', resolve); });
   }
 } finally {

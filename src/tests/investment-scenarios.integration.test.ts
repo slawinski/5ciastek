@@ -295,6 +295,9 @@ test('scenario revisions are owned, immutable, idempotent and independently comm
     const growthA = growthInput(publications[0].id, flour.id);
     const growthB = structuredClone(growthA);
     growthB.family = { kind: 'oven', resourceId: 'oven', chamber: 'Komora B', operationIds: ['bake-A'], turnaroundMinutes: sourced('0', 'min') };
+    growthB.growth.cases[1].periodEvidence = [{ period: { start: '2027-01-01', end: '2027-01-31' },
+      denominators: { batches: sourced('2', 'batch', '2027-01'), personMinutes: missing('person-min'), bottleneckMinutes: missing('min') },
+      owner: { charges: missing('PLN'), net: missing('PLN'), economicValue: missing('PLN') }, laborTime: [], preparationCosts: [] }];
     const bPrice = growthB.growth.cases[1].sales[0].unitPrice;
     assert.ok(bPrice.status !== 'missing');
     bPrice.source = 'SYN-QUOTE-B';
@@ -349,6 +352,8 @@ test('scenario revisions are owned, immutable, idempotent and independently comm
     const projection = projectGrowthComparison(pinnedGrowth.runs.filter(row => row.engineVersion === 'investment-scenario/3'));
     assert.deepEqual(projection.variants.map(row => row.disposition), ['feasible', 'feasible', 'unverified']);
     assert.equal(projection.feasibleCount, 2);
+    assert.equal(growthRuns[1].body.output.economics.cases[1].months[0].ratios.perBatch.value, '900.00');
+    assert.deepEqual(growthRuns[1].body.output.economics.cases[1].months[0].support?.denominators, growthB.growth.cases[1].periodEvidence?.[0].denominators);
     assert.ok(projection.differences.some(row => row.path === 'input.growth.cases[base].sales[sale-A].unitPrice' && row.kind === 'provenance'));
     const earned = projection.metrics.find(row => row.id === 'base.2027-01.revenue');
     assert.deepEqual(earned?.values.map(row => row.value), ['1800.00', '1800.00', '1800.00']);

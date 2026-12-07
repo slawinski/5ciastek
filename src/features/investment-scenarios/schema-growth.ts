@@ -8,7 +8,7 @@ const date = z.string().date();
 export const MAX_GROWTH_OPERATING_MONTHS = 120;
 export const ENGINE_V3 = 'investment-scenario/3' as const;
 const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
-const units = ['piece', 'person', 'person-min', 'min', 'day', 'g', 'kg', 'PLN', 'PLN/piece', 'PLN/person-hour', '%', 'ratio'] as const;
+const units = ['piece', 'person', 'person-min', 'min', 'day', 'g', 'kg', 'PLN', 'PLN/piece', 'PLN/person-hour', '%', 'ratio', 'batch'] as const;
 const evidence = <U extends typeof units[number]>(unit: U) => evidenceSchema.refine(row => row.unit === unit, `Wymagana jednostka: ${unit}.`);
 const whole = (unit: 'piece' | 'person') => evidence(unit).refine(row => row.status === 'missing' || /^\d+$/.test(row.value), 'Wymagana liczba całkowita.');
 const money = evidence('PLN');
@@ -82,6 +82,15 @@ function validateGrowth({ baseline, operational, growth, family }: z.infer<typeo
   growth.cases.forEach((row, i) => {
     const path = ['growth', 'cases', i];
     unique(row.drivers.map(driver => driver.id), [...path, 'drivers']);
+    unique((row.periodEvidence ?? []).map(item => item.period.start), [...path, 'periodEvidence']);
+    row.periodEvidence?.forEach((item, j) => {
+      const field = [...path, 'periodEvidence', j];
+      if (item.period.start > item.period.end || !operatingDate(item.period.start) || !operatingDate(item.period.end) || item.period.start.slice(0, 7) !== item.period.end.slice(0, 7)) issue([...field, 'period'], 'Dowody muszą dotyczyć jednego okresu operacyjnego w horyzoncie.');
+      unique(item.laborTime.map(line => line.costId), [...field, 'laborTime']);
+      item.laborTime.forEach(line => { if (!row.costs.some(cost => cost.id === line.costId && cost.category === 'labor' && cost.date >= item.period.start && cost.date <= item.period.end)) issue([...field, 'laborTime'], 'Dowód czasu wymaga pozycji kosztu pracy w tym okresie.'); });
+      unique(item.preparationCosts.map(line => line.expenseId), [...field, 'preparationCosts']);
+      unique(item.preparationCosts.map(line => line.costId), [...field, 'preparationCosts']);
+    });
     const accruals = [...row.sales, ...row.costs];
     unique([...accruals, ...row.cash, ...accruals.flatMap(line => line.settlements)].map(line => line.id), path);
     row.sales.forEach((sale, j) => {
@@ -155,9 +164,17 @@ const cashSchema = z.strictObject({ id: keySchema, date: date.nullable(), amount
 const laborSchema = z.strictObject({ roleId: keySchema, costId: keySchema, basis: z.enum(['roster', 'allocated-time']),
   allocations: rowList(z.strictObject({ productId: keySchema, share: evidence('ratio') }), 200),
 });
+export const growthPeriodInputSchema = z.strictObject({
+  period: z.strictObject({ start: date, end: date }),
+  denominators: z.strictObject({ batches: evidence('batch'), personMinutes: evidence('person-min'), bottleneckMinutes: minutes }),
+  owner: z.strictObject({ economicValue: money, charges: money, net: money }),
+  laborTime: rowList(z.strictObject({ costId: keySchema, personMinutes: evidence('person-min'), hourlyRate: evidence('PLN/person-hour') }), 200),
+  preparationCosts: rowList(z.strictObject({ expenseId: keySchema, costId: keySchema }), 200),
+});
 const caseSchema = z.strictObject({ kind: caseKind, rationale: textSchema,
   drivers: rowList(z.strictObject({ id: keySchema, assumption: evidenceSchema.refine(row => units.some(unit => unit === row.unit), 'Nieobsługiwana jednostka założenia.') }), 200),
   sales: rowList(saleSchema), costs: rowList(costSchema), cash: rowList(cashSchema), labor: rowList(laborSchema, 200),
+  periodEvidence: rowList(growthPeriodInputSchema, MAX_GROWTH_OPERATING_MONTHS).optional(),
   breakEven: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('all-fixed'), evidence: day }),
     z.strictObject({ kind: z.literal('constant-ratio'), mix: rowList(z.strictObject({ productId: keySchema, channel: keySchema, share: evidence('ratio') }), 200), evidence: day }),

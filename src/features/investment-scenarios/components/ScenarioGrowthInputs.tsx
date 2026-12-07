@@ -6,6 +6,7 @@ import { missing } from '../reference';
 import type { ScenarioV2Input } from '../schema-v2';
 import type { FormValue, PublicationOption } from './ScenarioInputs';
 import { ScenarioWeekInputs } from './ScenarioWeekInputs';
+import { ScenarioMonthInputs } from './ScenarioMonthInputs';
 import styles from './ScenarioWorkspace.module.css';
 
 export const growthFamilies = {
@@ -60,6 +61,9 @@ const newRows: Record<string, (parentPath: string) => FormValue> = {
   cash: () => ({ id: crypto.randomUUID(), kind: 'capex', date: null, amount: missing('PLN') }),
   settlements: () => ({ id: crypto.randomUUID(), date: null, amount: missing('PLN') }),
   labor: () => ({ roleId: '', costId: '', basis: 'roster', allocations: [] }),
+  periodEvidence: () => ({ period: { start: '', end: '' }, denominators: { batches: missing('batch'), personMinutes: missing('person-min'), bottleneckMinutes: missing('min') }, owner: { economicValue: missing('PLN'), charges: missing('PLN'), net: missing('PLN') }, laborTime: [], preparationCosts: [] }),
+  laborTime: () => ({ costId: '', personMinutes: missing('person-min'), hourlyRate: missing('PLN/person-hour') }),
+  preparationCosts: () => ({ expenseId: '', costId: '' }),
   mix: () => ({ productId: '', channel: '', share: missing('ratio') }),
   allocations: (path): FormValue => path.includes('.labor.') ? { productId: '', share: missing('ratio') } : { lotId: '', units: missing('piece') },
 };
@@ -77,6 +81,9 @@ export const growthLabels: Record<string, string> = {
   closingWip: 'Produkcja w toku na zamknięciu', replenishment: 'Odtworzenie zapasu', outsidePeriodWork: 'Praca poza okresem', channels: 'Kanały obsługi', window: 'Okno obsługi', capacity: 'Zdolność obsługi', carry: 'Przeniesienie partii',
   rationale: 'Uzasadnienie założeń przypadku', drivers: 'Założenia różniące przypadki', assumption: 'Wartość założenia', sales: 'Sprzedaż (przychód należny)',
   costs: 'Koszty poniesione (OPEX)', cash: 'Nakłady i inne przepływy gotówki', labor: 'Podstawa i alokacja pracy', breakEven: 'Podstawa progu rentowności',
+  periodEvidence: 'Dowody dla okresu', denominators: 'Mianowniki wskaźników', batches: 'Liczba partii', personMinutes: 'Osobominuty', bottleneckMinutes: 'Minuty ograniczenia',
+  owner: 'Niezależne dane właściciela', economicValue: 'Wartość pracy właściciela', charges: 'Podatki i składki właściciela', net: 'Dochód netto właściciela',
+  laborTime: 'Źródłowy czas i stawki', hourlyRate: 'Stawka za osobogodzinę', preparationCosts: 'Powiązania kosztów odtworzenia', expenseId: 'Identyfikator wydatku z oceny miesiąca',
   kind: 'Rodzaj', grossCost: 'Uwzględnij w koszcie marży brutto', category: 'Kategoria kosztu', behavior: 'Charakter kosztu', reversesId: 'Identyfikator korygowanej pozycji',
   settlements: 'Rozliczenia (daty płatności)', unsettled: 'Pozostało do rozliczenia', amount: 'Kwota', productId: 'Identyfikator produktu', units: 'Liczba sztuk', unitPrice: 'Cena jednostkowa',
   dueBy: 'Godzina wymagana (lub brak)', allocations: 'Przydziały', lotId: 'Identyfikator partii', costId: 'Identyfikator kosztu pracy', basis: 'Podstawa kosztu', share: 'Udział (suma 1)', mix: 'Miks sprzedaży',
@@ -135,7 +142,8 @@ function GrowthField({ path, value, onChange, errors, revealPath, label }: {
     })}</div>
     {isEvidence && value.status !== 'missing' && !('observationRef' in value) && <Button type="button" onClick={() => onChange({ ...value, observationRef: '' })}>Wskaż oryginalny pomiar</Button>}
     {isEvidence && 'observationRef' in value && <Button type="button" onClick={() => { const next = { ...value }; delete next.observationRef; onChange(next); }}>Usuń identyfikator pomiaru</Button>}
-    {'channels' in value && !('carry' in value) && <Button type="button" onClick={() => onChange({ ...value, carry: [] })}>Dodaj przeniesienie partii</Button>}</>;
+    {'channels' in value && !('carry' in value) && <Button type="button" onClick={() => onChange({ ...value, carry: [] })}>Dodaj przeniesienie partii</Button>}
+    {'rationale' in value && !('periodEvidence' in value) && <Button type="button" onClick={() => onChange({ ...value, periodEvidence: [] })}>Wskaż dowody dla okresu</Button>}</>;
     return isEvidence ? <fieldset id={id} tabIndex={-1} {...invalid}><legend>{title}</legend>{content}</fieldset> :
       <details className={styles.group} open={revealPath === path || revealPath.startsWith(`${path}.`) || undefined}><summary id={id} {...invalid}>{title}</summary>{content}</details>;
   }
@@ -166,6 +174,7 @@ export function ScenarioGrowthInputs({ value, onChange, publications, revealPath
     {field('baseline', value.baseline, baseline => onChange({ ...value, baseline }))}
     <p>Wzorzec operacyjny: {value.operational.name}. Sprawdź jego daty, publikacje i źródła przed obliczeniem.</p>
     <ScenarioWeekInputs growth value={value.operational} onChange={operational => onChange({ ...value, operational })} publications={publications} revealPath={revealPath} />
+    {value.operational.openingWip.length > 0 && <ScenarioMonthInputs value={value.operational} onChange={operational => onChange({ ...value, operational })} publications={publications} revealPath={revealPath} path="input.operational.month" />}
     <section><h3>Horyzont i warunki rozwoju</h3><p>Podaj daty lokalne i źródła. Nie kopiujemy automatycznie tygodnia na miesiąc. Aby uzgodnić brak kosztu lub nakładu, podaj jawne zero ze źródłem.</p>
       {field('growth.horizon', value.growth.horizon, horizon => onChange({ ...value, growth: { ...value.growth, horizon } }))}
       {field('growth.taxBasis', value.growth.taxBasis, taxBasis => onChange({ ...value, growth: { ...value.growth, taxBasis } }))}

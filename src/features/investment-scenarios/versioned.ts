@@ -4,7 +4,7 @@ import { reportSchema, runBodySchema } from './report-schema';
 import { scenarioV2Schema, savedInputV2Schema, type SavedInputV2 } from './schema-v2';
 import { monthReportSchema } from '../economics-investment/month';
 import { investmentReportSchema } from '../economics-investment/investment';
-import { scenarioGrowthSchema, savedGrowthInputSchema, MAX_GROWTH_OPERATING_MONTHS, ENGINE_V3 } from './schema-growth';
+import { scenarioGrowthSchema, savedGrowthInputSchema, growthPeriodInputSchema, MAX_GROWTH_OPERATING_MONTHS, ENGINE_V3 } from './schema-growth';
 import type { evaluateScenarioGrowth } from './evaluate-growth';
 import { rangeMetrics } from '../economics-investment/growth';
 
@@ -40,7 +40,12 @@ const metric = z.discriminatedUnion('status', [
   z.strictObject({ ...metricFields, status: z.literal('unverified'), exact: z.null(), value: z.null() }),
 ]);
 const period = z.strictObject({ key: z.string(), start: date, end: date, partial: z.boolean() });
-const bucket = z.strictObject({ period, support: z.null(),
+const growthSupport = growthPeriodInputSchema.omit({ preparationCosts: true }).extend({
+  caseKind: scenarioGrowthSchema.shape.growth.shape.cases.element.shape.kind,
+  baselineId: z.string(), baselineVersion: z.string(), taxBasis: z.enum(['gross', 'net']),
+  workingCapital: z.strictObject({ report: monthReportSchema.pick({ period: true, repeatability: true, boundaryStock: true, ledger: true }), preparationCosts: growthPeriodInputSchema.shape.preparationCosts }).optional(),
+});
+const bucket = z.strictObject({ period, support: growthSupport.nullable(),
   breakEven: z.union([metric, z.strictObject({ ...metricFields, status: z.enum(['unverified', 'no-finite-solution']), knownSubtotal: z.null(), exact: z.null(), value: z.null() })]).nullable(),
   repeatability: z.strictObject({ ...evidence, status: qualification }).nullable(),
   revenue: metric, grossCost: metric, grossMargin: metric, variableCost: metric, fixedCost: metric, contribution: metric, operatingResult: metric, opex: metric,

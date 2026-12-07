@@ -39,3 +39,5 @@ jobs:
         run: npm run test:map:production
       - name: Fermentation observations HTTP, private photo and restore smoke
         run: npm run test:fermentation:production
+      - name: Synthetic owner dashboard HTTP and response isolation smoke
+        run: npm run test:owner-dashboard:production

@@ -15,6 +15,7 @@
     "test:scenarios:production": "tsx scripts/investment-scenarios-smoke.ts",
     "test:plans:production": "tsx scripts/production-plans-smoke.ts",
     "test:sales:production": "tsx scripts/operational-balances-smoke.ts",
+    "test:demand:production": "tsx scripts/demand-history-smoke.ts",
     "test:workforce:production": "tsx scripts/workforce-smoke.ts",
     "test:b2b:production": "tsx scripts/b2b-orders-smoke.ts",
     "test:map:production": "tsx scripts/flow-map-smoke.ts",

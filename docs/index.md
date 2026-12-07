@@ -69,6 +69,8 @@ Public `/flow-map` (“Mapa procesu — demo”) needs no login and uses synthet
 
 Manual FER dossiers are at `/fermentation-observations`, with exact read-only `?revision=<revision-id>` history on batch pages and images served only to authorized sessions. After a build, `npm run test:fermentation:production` verifies the built cookie-authenticated flow, replay and private-photo restore on disposable targets. See [FER operations/browser hold](architecture/fermentation-observations.md) and [actual verification](verification/fermentation-observations.md); neither approves real-data use.
 
+The read-only `/owner-dashboard` shows a selected synthetic day and permitted same-page evidence, with planned oven use separate from observations. It uses the `/recipes` login but requires a confirmed disposable sandbox and server-assigned synthetic grant. After a build, run `npm run test:owner-dashboard:production`; see [AST verification and browser hold](verification/owner-dashboard.md) for proof and limits.
+
 ### Structure and types
 
 - Use TypeScript with specific interfaces. Do not use `any` or `unknown` for component props or business logic; use appropriate concrete types such as `React.ButtonHTMLAttributes<HTMLButtonElement>`.

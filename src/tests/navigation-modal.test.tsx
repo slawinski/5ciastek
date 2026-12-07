@@ -29,6 +29,7 @@ it('moves focus into open navigation and returns it to the trigger on Escape', (
   expect(screen.getByRole('link', { name: 'Historia sprzedaży i dostępności' }).getAttribute('href')).toBe('/demand-history');
   expect(screen.getByRole('link', { name: 'Grafiki pracy' }).getAttribute('href')).toBe('/workforce');
   expect(screen.getByRole('link', { name: 'Zamówienia B2B' }).getAttribute('href')).toBe('/b2b-orders');
+  expect(screen.getByRole('link', { name: 'Panel właściciela' }).getAttribute('href')).toBe('/owner-dashboard');
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close menu' }));
   expect(trigger.getAttribute('aria-expanded')).toBe('true');
   fireEvent.keyDown(document, { key: 'Escape' });

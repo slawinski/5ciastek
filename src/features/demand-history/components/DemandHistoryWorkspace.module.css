@@ -1,0 +1,28 @@
+.workspace { display: grid; gap: 1.5rem; min-width: 0; overflow-wrap: anywhere; }
+.workspace p { max-width: 75ch; }
+.workspace a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; }
+.panel, .notice { min-width: 0; padding: 1rem; border: var(--border-width) solid var(--color-black); box-shadow: var(--shadow-main); }
+.panel { background: var(--color-white); }
+.panel h2 { font-family: var(--font-mono); margin: 0 0 .75rem; }
+.workspace > .notice { max-width: none; margin: 0; }
+.notice { background: var(--color-yellow); }
+.filters, .facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.workspace input, .zone select { width: 100%; min-width: 0; min-height: 2.75rem; }
+.zone label, .facts dt { display: block; font-weight: 700; }
+.zone select { font: inherit; color: var(--color-black); background: var(--color-white); border: var(--border-width) solid var(--color-black); padding: .5rem; }
+.facts dd { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-start: 1rem; }
+.actions button { min-height: 2.75rem; }
+.actions .secondary { background: var(--color-white); }
+.tableScroll { overflow: auto; max-height: 36rem; border: var(--border-width) solid var(--color-black); }
+.tableScroll table { width: 100%; border-collapse: collapse; }
+.tableScroll caption, .tableScroll th, .tableScroll td { padding: .75rem; text-align: left; }
+.tableScroll th, .tableScroll td { border-bottom: var(--border-width) solid var(--color-black); vertical-align: top; min-width: 7rem; }
+.tableScroll thead { background: var(--color-grey-soft); }
+.tableScroll details { min-width: 12rem; }
+.tableScroll summary { min-height: 2.75rem; padding-block: .5rem; cursor: pointer; }
+.tableScroll ul { padding-inline-start: 1.25rem; }
+.workspace :focus-visible, .notice:focus { outline: var(--border-width) solid var(--color-black); outline-offset: 3px; }
+.tableScroll :focus-visible { outline-offset: 0; }
+@media (--tablet) { .filters, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .workspace button { transition: none; } }

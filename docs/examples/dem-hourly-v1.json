@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "dem-hourly/v1",
+  "sourceId": "synthetic-hourly-sales",
+  "sourceVersion": "example-1",
+  "locationId": "fictional-bakery",
+  "zone": "Europe/Warsaw",
+  "rows": [
+    {
+      "sku": "A",
+      "recordId": "demo-09",
+      "hourStart": "2026-12-07T09:00:00+01:00",
+      "soldPieces": 20,
+      "stockoutMinutes": 0,
+      "wastePieces": null,
+      "features": {
+        "promotion": { "rawValue": false, "sourceRef": "demo-promotion/schedule-1", "firstKnownAt": "2026-12-06T16:00:00Z" },
+        "localEvent": { "rawValue": 0, "sourceRef": "demo-events/count-1", "firstKnownAt": null }
+      }
+    },
+    {
+      "sku": "A",
+      "recordId": "demo-10",
+      "hourStart": "2026-12-07T10:00:00+01:00",
+      "soldPieces": 0,
+      "stockoutMinutes": 60,
+      "wastePieces": 2,
+      "features": {
+        "weather": { "rawValue": null, "sourceRef": "demo-weather/report-1", "firstKnownAt": null }
+      }
+    },
+    {
+      "sku": "A",
+      "recordId": "demo-11",
+      "hourStart": "2026-12-07T11:00:00+01:00",
+      "soldPieces": null,
+      "stockoutMinutes": 60,
+      "wastePieces": null,
+      "features": {}
+    }
+  ]
+}

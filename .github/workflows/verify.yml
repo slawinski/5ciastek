@@ -29,6 +29,8 @@ jobs:
         run: npm run test:scenarios:production
       - name: Sales CSV preview page and action HTTP smoke
         run: npm run test:sales:production
+      - name: Hourly demand history page and session HTTP smoke
+        run: npm run test:demand:production
       - name: Workforce scheduling HTTP and restored-history smoke
         run: npm run test:workforce:production
       - name: B2B order HTTP and restored-history smoke

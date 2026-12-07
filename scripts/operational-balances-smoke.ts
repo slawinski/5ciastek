@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { createClient } from '@libsql/client';
 import { COLUMNS } from '../src/features/operational-balances/csv';
+import { assertAppSignIn } from './assert-app-sign-in';
 
 const directory = await mkdtemp(join(tmpdir(), '5ciastek-sales-smoke-'));
 const target = `file:${join(directory, 'preview.db')}`, password = randomBytes(32).toString('hex');
@@ -33,8 +34,11 @@ try {
       tokens.set(role, token);
     }
     const cookie: Record<string, string> = token ? { Cookie: `payload-token=${token}` } : {};
-    const page = await fetch(`${origin}/operational-balances`, { headers: cookie });
-    const html = await page.text(); assert.equal(page.status, 200);
+    const page = await fetch(`${origin}/operational-balances`, { headers: cookie, redirect: 'manual' });
+    const html = await page.text();
+    const needsSignIn = role === null || role === 'invalid';
+    if (needsSignIn) assertAppSignIn(page, html, origin, '/operational-balances');
+    else assert.equal(page.status, 200);
     const response: Response = await fetch(`${origin}/operational-balances`, { method: 'POST', headers: { ...cookie, Origin: origin, 'Next-Action': actionId, 'Content-Type': 'text/plain;charset=UTF-8' }, body: '[]' });
     const flight = await response.text(); assert.equal(response.status, 200);
     const chunk = flight.split('\n').find(line => line.startsWith('1:')); assert.ok(chunk);
@@ -46,7 +50,8 @@ try {
       assert.equal(result.publications[0].name, 'Chleb CSV'); publicationId = result.publications[0].id; assert.ok(html.includes('Podgląd jest lokalny do potwierdzenia'));
     } else {
       assert.equal(result.ok, false); assert.equal(result.category, 'denied');
-      assert.ok(!html.includes('Chleb CSV')); assert.ok(!flight.includes('Chleb CSV')); assert.ok(html.includes('wymaga konta administratora'));
+      assert.ok(!html.includes('Chleb CSV')); assert.ok(!flight.includes('Chleb CSV'));
+      if (!needsSignIn) assert.ok(html.includes('wymaga konta administratora'));
     }
   }
   console.log('PASS: built sales-preview page/action administrator-only metadata, role/session denials and minimal DTO');
@@ -72,7 +77,12 @@ try {
     for (const [name, args] of [['admitSalesAction', [command]], ['readSalesAdmissionAction', [first.receipt.id]], ['listSalesAdmissionsAction', [1]]] as const) {
       const denied = await action(name, token, [...args]); assert.equal(denied.ok, false); assert.equal(denied.category, 'denied'); assert.ok(!JSON.stringify(denied).includes('HTTP'));
     }
-    const deniedPage = await (await fetch(`${origin}/operational-balances/${first.receipt.id}`, { headers: token ? { Cookie: `payload-token=${token}` } : {} })).text(); assert.ok(!deniedPage.includes('HTTP')); assert.ok(!deniedPage.includes('5400'));
+    const path = `/operational-balances/${first.receipt.id}`;
+    const page = await fetch(`${origin}${path}`, { headers: token ? { Cookie: `payload-token=${token}` } : {}, redirect: 'manual' });
+    const deniedPage = await page.text();
+    if (!token || token === 'invalid-token') assertAppSignIn(page, deniedPage, origin, path);
+    else assert.equal(page.status, 200);
+    assert.ok(!deniedPage.includes('HTTP')); assert.ok(!deniedPage.includes('5400'));
     for (const collection of ['sales-admission-rows', 'sales-admission-batches']) {
       const response = await fetch(`${origin}/api/${collection}?depth=5`, { headers: token ? { Authorization: `JWT ${token}` } : {} }); assert.equal(response.status, 403);
     }

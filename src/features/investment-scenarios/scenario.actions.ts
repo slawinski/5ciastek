@@ -19,7 +19,7 @@ function failure(error: Error | ZodError | APIError) {
   const status = 'status' in error && typeof error.status === 'number' ? error.status : 500;
   console.error('scenario-command', { category: error.name, status });
   if (error instanceof ZodError) return { ok: false as const, category: 'validation', message: 'Popraw wskazane dane.', fields: error.issues.map(issue => ({ path: issue.path.join('.'), message: validationMessage(issue) })) };
-  return { ok: false as const, category: status === 403 || status === 404 ? 'denied' : status === 409 ? 'conflict' : 'persistence', message: status === 403 || status === 404 ? 'Brak dostępu. Zaloguj się kontem właściciela.' : status === 409 ? 'Konflikt wersji lub klucza ponowienia. Otwórz najnowszą wersję.' : 'Nie potwierdzono odczytu lub zapisu. Zachowaj dane i ponów operację.', fields: [] };
+  return { ok: false as const, category: status === 403 || status === 404 ? 'denied' : status === 409 ? 'conflict' : 'persistence', message: status === 403 || status === 404 ? 'Brak dostępu do scenariuszy inwestycyjnych lub wybranego wariantu.' : status === 409 ? 'Konflikt wersji lub klucza ponowienia. Otwórz najnowszą wersję.' : 'Nie potwierdzono odczytu lub zapisu. Zachowaj dane i ponów operację.', fields: [] };
 }
 export async function loadWorkspaceAction(scenarioKey: string | null, revisionId: number | null = null) {
   try {

@@ -4,7 +4,7 @@ Behavioral authority: [PLN](../specs/production-plans.md), scoped by [TASK-PLN-0
 
 ## Workspace and frozen data
 
-- `/production-plans` creates a draft from specifically selected authorized recipe publications. Login remains at `/recipes`.
+- `/production-plans` creates a draft from specifically selected authorized recipe publications after shared sign-in.
 - `/production-plans/[planKey]` reopens the saved head alongside the **separate** current approved revision.
 - `?revision=<saved-record-id>` opens immutable, read-only history. The ID is not the displayed version number; it is always qualified by the plan identity. Unknown history is an error, never an implicit selection of the newest draft.
 - Every saved item retains its stable item ID, publication ID/version key, original snapshot, positive integral quantity, optional SKU, explicit local deadline/offset/IANA zone and canonical UTC instant. Missing SKU stays absent.
@@ -54,7 +54,7 @@ During unavailability, do not treat an unconfirmed command as approval. Preserve
 
 Run the normal lint/type/unit/integration/build/security commands and existing recipe/scenario production smokes, then `npm run test:plans:production`. The PLN smoke owns a newly allocated OS-temporary synthetic database and loopback port **3197**, drives cookie-authenticated built actions plus REST denials, stops the server, restores to a separate target and reads back in a new process. It removes only its owned temporary directory. Its fixture helper refuses other target namespaces; no real users or live database are seeded.
 
-For interactive browser work, after a build run `PLANS_BROWSER=1 npm run test:plans:production` with an explicitly supplied disposable `SMOKE_PASSWORD` of at least 32 characters in the environment. It prints `BROWSER_READY`, not credentials. Login with the synthetic `administrator@example.invalid` or `baker@example.invalid` account at `/recipes`. SIGTERM/SIGINT to the smoke's owning Node process ends the hold, captures the final confirmed state (including deliberate browser edits), and completes stopped-server restore/readback before cleanup. Do not kill unrelated application processes.
+For interactive browser work, after a build run `PLANS_BROWSER=1 npm run test:plans:production` with an explicitly supplied disposable `SMOKE_PASSWORD` of at least 32 characters in the environment. It prints `BROWSER_READY`, not credentials. Open the printed workspace URL and sign in with the synthetic `administrator@example.invalid` or `baker@example.invalid` account when prompted. SIGTERM/SIGINT to the smoke's owning Node process ends the hold, captures the final confirmed state (including deliberate browser edits), and completes stopped-server restore/readback before cleanup. Do not kill unrelated application processes.
 
 ## Assurance and real-use gate
 

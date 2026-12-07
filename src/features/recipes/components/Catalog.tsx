@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { PageLayout } from '@/components/PageLayout';
 import { InputField } from '@/components/InputField';
 import Button from '@/components/Button';
+import { loginHref } from '@/features/auth/navigation';
 import { snapshotSchema } from '../schema';
 import { scaleRecipe } from '../scaling';
 import styles from './Catalog.module.css';
@@ -20,13 +21,11 @@ const number = (value: string, unit: 'g' | 'kg' = 'g') => formatters[unit].forma
 
 export default function Catalog() {
   const [publications, setPublications] = useState<Publication[]>([]);
-  const [state, setState] = useState<'loading' | 'ready' | 'error' | 'login'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'error' | 'expired' | 'denied'>('loading');
   const [selected, setSelected] = useState<number | null>(null);
   const [search, setSearch] = useState('');
   const [target, setTarget] = useState(10);
   const [unit, setUnit] = useState<Unit>('g');
-  const [loginError, setLoginError] = useState('');
-  const [loggingIn, setLoggingIn] = useState(false);
   const generation = useRef(0);
   const activeRequest = useRef<AbortController | null>(null);
   const beginRequest = useCallback(() => {
@@ -42,7 +41,12 @@ export default function Catalog() {
     try {
       const response = await fetch('/api/publications?limit=0&depth=0&sort=-createdAt', { cache: 'no-store', signal: request.signal });
       if (!request.isCurrent()) return;
-      if (response.status === 401 || response.status === 403) { setState('login'); return; }
+      if (response.status === 401 || response.status === 403) {
+        setPublications([]);
+        setSelected(null);
+        setState(response.status === 401 ? 'expired' : 'denied');
+        return;
+      }
       if (!response.ok) throw new Error('Błąd pobrania');
       const body = await response.json();
       if (!request.isCurrent()) return;
@@ -56,20 +60,6 @@ export default function Catalog() {
     void load();
     return () => { generation.current++; activeRequest.current?.abort(); };
   }, [load]);
-  async function login(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const request = beginRequest();
-    setLoggingIn(true); setLoginError('');
-    const form = new FormData(event.currentTarget);
-    try {
-      const response = await fetch('/api/users/login', { method: 'POST', signal: request.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: form.get('email'), password: form.get('password') }) });
-      if (!request.isCurrent()) return;
-      if (!response.ok) throw new Error();
-      setLoggingIn(false);
-      await load();
-    } catch { if (request.isCurrent()) setLoginError('Logowanie nie powiodło się. Sprawdź dane i spróbuj ponownie.'); }
-    finally { if (request.isCurrent()) setLoggingIn(false); }
-  }
   const latest = new Map<number, Publication>();
   for (const publication of publications) if (!latest.has(publication.recipe) || latest.get(publication.recipe)!.version < publication.version) latest.set(publication.recipe, publication);
   const matching = [...latest.values()].filter(doc => doc.snapshot.name.toLocaleLowerCase('pl').includes(search.toLocaleLowerCase('pl')));
@@ -78,13 +68,8 @@ export default function Catalog() {
   return <PageLayout title="Receptury">
     {state === 'loading' && <p role="status">Pobieranie opublikowanych receptur…</p>}
     {state === 'error' && <section role="alert"><h2>Nie udało się pobrać receptur</h2><p>Nie potwierdzono aktualnych danych.</p><Button onClick={() => void load()}>Spróbuj ponownie</Button></section>}
-    {state === 'login' && <form className={styles.panel} onSubmit={login}>
-      <h2>Zaloguj się do katalogu</h2><p>Katalog jest dostępny dla uprawnionych użytkowników.</p>
-      <InputField id="recipe-email" name="email" type="email" label="E-mail" required autoComplete="username" />
-      <InputField id="recipe-password" name="password" type="password" label="Hasło" required autoComplete="current-password" />
-      {loginError && <p role="alert">{loginError}</p>}
-      <Button type="submit" disabled={loggingIn}>{loggingIn ? 'Logowanie…' : 'Zaloguj się'}</Button>
-    </form>}
+    {state === 'expired' && <section role="alert"><h2>Sesja wygasła</h2><a href={loginHref('/recipes')}>Zaloguj się ponownie</a></section>}
+    {state === 'denied' && <p role="alert">Brak dostępu do katalogu receptur.</p>}
     {state === 'ready' && <div className={styles.grid}>
       <section className={styles.panel} aria-label="Katalog publikacji">
         <InputField id="recipe-search" name="search" label="Szukaj po nazwie" value={search} onChange={event => setSearch(event.target.value)} type="search" />

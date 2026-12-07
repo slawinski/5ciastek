@@ -12,7 +12,8 @@ export const scenarioMachine = createMachine({
     running: { on: { RESULT: 'result', FAILED: 'saved' } },
     result: { on: { EDIT: 'changed', RUN: 'running' } },
     changed: { on: { SAVE: 'saving', EDIT: 'changed' } },
-    loggingOut: { on: { LOAD: {}, DENIED: {}, LOGOUT: {}, LOGGED_OUT: 'denied', LOGOUT_FAILED: 'error' } },
+    loggingOut: { on: { LOAD: {}, DENIED: {}, LOGOUT: {}, LOGGED_OUT: 'signedOut', LOGOUT_FAILED: 'error' } },
+    signedOut: { type: 'final' },
     error: { on: { LOAD: 'loading' } }, denied: { on: { LOAD: 'loading' } },
   },
 });

@@ -298,7 +298,6 @@ export default function QualityJournal({ initial }: { initial: Read }) {
     </section>}
     {!options && notice?.area === 'write' && read.ok && <p ref={statusRef} className={styles.status} role="status" tabIndex={-1}>{notice.text}</p>}
     {!read.ok && <p ref={statusRef} className={styles.status} role="alert" tabIndex={-1}>{read.message}</p>}
-    {!read.ok && (read.code === 'denied' ? <Link prefetch={false} href="/recipes">Przejdź do logowania w recepturach</Link>
-      : <Link prefetch={false} href="/quality-journal">Otwórz dziennik ponownie</Link>)}
+    {!read.ok && read.code !== 'denied' && <Link prefetch={false} href="/quality-journal">Otwórz dziennik ponownie</Link>}
   </PageLayout>;
 }

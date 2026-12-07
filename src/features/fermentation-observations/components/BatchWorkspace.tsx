@@ -194,7 +194,6 @@ export default function BatchWorkspace({ initial }: { initial: Workspace }) {
   const canWrite = workspace.ok && workspace.canWrite && (workspace.kind === 'batch' ? !workspace.pinned : workspace.publications.length > 0);
   return <PageLayout title="Obserwacje fermentacji" className={styles.workspace}>
     {!workspace.ok ? <section className={styles.panel}><p role="alert">{workspace.message}</p>
-      {workspace.code === 'denied' && <Link href="/recipes" prefetch={false}>Przejdź do logowania w recepturach</Link>}
       <Link href={root} prefetch={false}>Lista partii</Link></section>
     : workspace.kind === 'list' ? <section className={styles.panel}>
       <h3>Zapisane partie</h3>

@@ -73,7 +73,7 @@ export default function OwnerDashboard({ result }: { result: DashboardRead }) {
       <p>To przykład demonstracyjny, nie rzeczywiste wyniki piekarni.</p>
     </div>
     {!result.ok && <div className={styles.card}>
-      {result.category === 'denied' && <><p role="alert">Brak dostępu do panelu demonstracyjnego.</p><a href="/recipes">Katalog i logowanie</a></>}
+      {result.category === 'denied' && <p role="alert">Brak dostępu do panelu demonstracyjnego.</p>}
       {result.category === 'auth' && <><p role="alert">Nie można teraz sprawdzić uprawnień.</p><a href="/owner-dashboard">Ponów odczyt</a></>}
       {result.category === 'invalid-date' && <><p role="alert">Wybierz jedną poprawną datę.</p><DayForm /></>}
     </div>}

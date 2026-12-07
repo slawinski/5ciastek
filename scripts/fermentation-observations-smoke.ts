@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { assertAppSignIn } from './assert-app-sign-in';
 import { createClient } from '@libsql/client';
 import sharp from 'sharp';
 import type * as actions from '../src/features/fermentation-observations/observation.actions';
@@ -162,7 +163,7 @@ async function main() {
     const outcome = await save(session, input, bytes);
     assert.ok(outcome.ok); return outcome.receipt;
   };
-  const page = async (path: string, session?: string, mode: 'html' | 'flight' | 'prefetch' = 'html') => {
+  const page = async (path: string, session?: string, mode: 'html' | 'flight' | 'prefetch' = 'html', needsSignIn = false) => {
     const init = { headers: { ...cookie(session), ...(mode === 'html' ? {} : { RSC: '1' }),
       ...(mode === 'prefetch' ? { 'Next-Router-Prefetch': '1' } : {}) } };
     let response = await http(path, init);
@@ -171,13 +172,20 @@ async function main() {
       const location = new URL(response.headers.get('location') ?? '', origin);
       assert.ok(location.origin === origin && !location.username && !location.password && !location.hash);
       const request = new URL(path, origin);
-      assert.equal(location.pathname, request.pathname);
-      const params = new URLSearchParams(location.search);
-      assert.ok(params.has('_rsc')); // The key may be empty for a full Flight request.
-      params.delete('_rsc');
-      assert.equal(params.toString(), request.searchParams.toString());
-      await response.body?.cancel();
-      response = await http(location.pathname + location.search, init);
+      if (location.pathname === request.pathname) {
+        const params = new URLSearchParams(location.search);
+        assert.ok(params.has('_rsc')); // The key may be empty for a full Flight request.
+        params.delete('_rsc');
+        assert.equal(params.toString(), request.searchParams.toString());
+        await response.body?.cancel();
+        response = await http(location.pathname + location.search, init);
+      }
+    }
+    // Prefetch may stop at the shell without evaluating the page guard.
+    if (needsSignIn && (mode !== 'prefetch' || response.status === 307)) {
+      const body = await response.text();
+      assertAppSignIn(response, body, origin, path);
+      return body;
     }
     assert.equal(response.status, 200);
     if (path.startsWith(route)) assert.match(response.headers.get('cache-control') ?? '', /private.*no-store/);
@@ -197,7 +205,7 @@ async function main() {
   const [v1] = (await getPublications()).docs;
   const legacy = async () => {
     const calculator = await page('/');
-    const demo = await page('/bake-history');
+    const demo = await page('/bake-history', actors.owner.session);
     for (const [html, label] of [[calculator, 'id="temperature"'], [demo, 'Overnight Cold Proof']]) {
       assert.ok(html.includes(label) && !html.includes(marker));
     }
@@ -331,7 +339,7 @@ async function main() {
       for (const revisionId of [undefined, photoReceipt.revisionId]) assert.ok(!(await load(session, { batchId, revisionId })).ok);
       assert.ok(!(await save(session, photoCommand, image)).ok);
       for (const path of [route, detail, pinnedPath]) for (const mode of ['html', 'flight', 'prefetch'] as const) {
-        const body = await page(path, session, mode);
+        const body = await page(path, session, mode, !session || session === 'payload-token=invalid');
         noLeak(body); assert.ok(!body.includes(`${route}/${batchId}`) || path !== route);
       }
       const photo = await http(imagePath, { headers: cookie(session) });

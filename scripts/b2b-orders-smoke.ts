@@ -163,7 +163,7 @@ try {
     await stop(); fixture('capture'); fixture('check', { DATABASE_URI: `file:${join(directory, 'restored.db')}` });
     await start();
     const credential = join(directory, 'browser-credential');
-    await writeFile(credential, JSON.stringify({ email: 'administrator@example.invalid', password, login: `${origin}/recipes`, editable: `${origin}/b2b-orders/${editable.result.orderKey}`, blank: `${origin}/b2b-orders` }), { mode: 0o600 });
+    await writeFile(credential, JSON.stringify({ email: 'administrator@example.invalid', password, login: `${origin}/login`, editable: `${origin}/b2b-orders/${editable.result.orderKey}`, blank: `${origin}/b2b-orders` }), { mode: 0o600 });
     console.log(`BROWSER_READY ${origin}/b2b-orders credential=${credential} ownerPid=${process.pid}`);
     await new Promise<void>(resolve => { process.once('SIGTERM', resolve); process.once('SIGINT', resolve); });
   }

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { PageLayout } from '@/components/PageLayout';
 import { requireAppSession } from '@/features/auth/session.server';
 import { checkDemandAccess } from '@/features/demand-history/access';
@@ -15,7 +14,6 @@ export default async function DemandHistoryPage({ searchParams }: { searchParams
   const access = await checkDemandAccess();
   if (!access.ok) return <PageLayout title="Historia sprzedaży i dostępności">
       <p role="alert">{access.message}</p>
-      <p><Link href="/recipes">Katalog i logowanie</Link></p>
       {access.category === 'auth' && <p><a href="/demand-history">Ponów sprawdzenie uprawnień</a></p>}
   </PageLayout>;
 

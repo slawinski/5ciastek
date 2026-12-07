@@ -4,7 +4,7 @@ Scope: [TASK-B2B-001](../projects/b2b-orders.md#task-b2b-001), governed by [B2B]
 
 ## Input and lifecycle boundaries
 
-The administrator uses `/b2b-orders` and `/b2b-orders/[orderKey]`, reusing the `/recipes` login. Form, email and manual-source intake use typed fields; an email excerpt is manually transcribed, minimized and rendered as escaped text. There is no mailbox connection, AI extraction or HTML execution.
+The administrator uses `/b2b-orders` and `/b2b-orders/[orderKey]` with the shared application session. Form, email and manual-source intake use typed fields; an email excerpt is manually transcribed, minimized and rendered as escaped text. There is no mailbox connection, AI extraction or HTML execution.
 
 - Saving accepts bounded incomplete commercial fields; verification, not save, validates customer/contact, delivery instructions, agreement and requested lines. Blank price/MOQ is not zero or a recipe-derived default.
 - Supported agreement interpretations are explicitly selected **closed validity bounds at the delivery deadline** and **per-SKU/order MOQ**. Other/missing interpretations block commercial verification. Requested SKU, quantity and unit price remain separate from the selected contract row; publication mapping is explicit, never inferred from optional recipe code.

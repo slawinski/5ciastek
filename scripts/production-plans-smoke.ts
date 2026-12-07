@@ -111,7 +111,12 @@ try {
   try {
     const counts = async () => (await client.execute('SELECT (SELECT count(*) FROM plan_revisions) revisions, (SELECT count(*) FROM plan_approvals) approvals')).rows;
     const beforeReads = await counts();
-    for (let index = 0; index < 3; index++) { assert.ok((await action('loadPlanWorkspaceAction', baker, command.planKey)).ok); await fetch(`${origin}/production-plans/${command.planKey}?revision=${saved.revision.id}`); }
+    for (let index = 0; index < 3; index++) {
+      assert.ok((await action('loadPlanWorkspaceAction', baker, command.planKey)).ok);
+      const page = await fetch(`${origin}/production-plans/${command.planKey}?revision=${saved.revision.id}`, { headers: { Cookie: `payload-token=${baker}` }, redirect: 'manual' });
+      assert.equal(page.status, 200);
+      assert.ok(!(await page.text()).includes('NEXT_REDIRECT;'), 'Signed-in pinned plan page must not redirect');
+    }
     assert.deepEqual(await counts(), beforeReads); assert.equal(beforeReads[0].revisions, 2); assert.equal(beforeReads[0].approvals, 2);
     for (const quantity of [0, -1, 1.5]) { const invalid = await action('savePlanAction', baker, { ...command, requestKey: randomUUID(), expectedVersion: 2, items: [{ ...command.items[0], quantity }] }); assert.ok(!invalid.ok); assert.equal(invalid.category, 'validation'); }
     for (const token of [null, 'invalid-token', expired, editor, other]) {

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { PageLayout } from '@/components/PageLayout';
+import { requireAppSession } from '@/features/auth/session.server';
 import { loadSalesMetadataAction } from '@/features/operational-balances/metadata.actions';
 import SalesCsvPreview from '@/features/operational-balances/components/SalesCsvPreview';
 import { listSalesAdmissionsAction } from '@/features/operational-balances/admission.actions';
@@ -7,7 +8,9 @@ import { formatPLN } from '@/features/operational-balances/analyze';
 import styles from '@/features/operational-balances/components/SalesCsvPreview.module.css';
 
 export default async function OperationalBalancesPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  const page = Number((await searchParams).page ?? 1);
+  const query = await searchParams;
+  await requireAppSession('/operational-balances', query);
+  const page = Number(query.page ?? 1);
   const [result, saved] = await Promise.all([loadSalesMetadataAction(), listSalesAdmissionsAction(page)]);
   return <PageLayout title="Sprzedaż CSV — podgląd i przyjęcia">
     {result.ok ? <SalesCsvPreview publications={result.publications} /> : <section role="alert"><p>{result.message}</p><Link href="/recipes">Katalog i logowanie</Link><p><a href="/operational-balances">Ponów odczyt publikacji</a></p></section>}

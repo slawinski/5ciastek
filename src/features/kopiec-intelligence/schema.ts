@@ -27,10 +27,14 @@ export const reviewEvidenceSchema = z.discriminatedUnion('action', [
   withdrawal.extend({ evidenceId: recordIdSchema }),
 ]);
 
-export const draftSchema = z.strictObject({
+export const MAX_CITATIONS = 20;
+export const runPinSchema = z.strictObject({ scenarioKey: line(120), revisionId: recordIdSchema, runId: recordIdSchema });
+export const analysisSchema = z.strictObject({
   question: line(1000),
-  citationIds: z.array(recordIdSchema).max(20).refine(ids => new Set(ids).size === ids.length),
-  runPin: z.strictObject({ scenarioKey: line(120), revisionId: recordIdSchema, runId: recordIdSchema }).optional(),
+  runPin: runPinSchema.optional(),
+});
+export const draftSchema = analysisSchema.extend({
+  citationIds: z.array(recordIdSchema).max(MAX_CITATIONS).refine(ids => new Set(ids).size === ids.length),
   hypothesis: line(2000),
   measurementPlan: line(2000),
 });
@@ -39,3 +43,5 @@ export const storeDraftSchema = z.strictObject({ requestKey: z.string().uuid(), 
 export type EvidenceContent = z.input<typeof evidenceSchema>;
 export type ReviewEvidenceCommand = z.input<typeof reviewEvidenceSchema>;
 export type StoreDraftCommand = z.input<typeof storeDraftSchema>;
+export type AnalysisCommand = z.input<typeof analysisSchema>;
+export type RunPin = z.infer<typeof runPinSchema>;

@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto';
 import { APIError, type Payload, type PayloadRequest, type Where } from 'payload';
 import type { KopiecIntelligence } from '../../../payload-types';
 import { authorizeOwner, intelligenceContext } from './access';
+import { rankCitations, reviewPinnedRun, type AvailableCitation, type Citation } from './analysis';
 import {
-  draftSchema, evidenceSchema, lifecycleSchema, recordIdSchema, reviewEvidenceSchema, storeDraftSchema,
-  type EvidenceContent, type ReviewEvidenceCommand, type StoreDraftCommand,
+  analysisSchema, draftSchema, evidenceSchema, lifecycleSchema, recordIdSchema, reviewEvidenceSchema, storeDraftSchema,
+  type AnalysisCommand, type EvidenceContent, type ReviewEvidenceCommand, type StoreDraftCommand,
 } from './schema';
 
 type Actor = PayloadRequest['user'];
@@ -71,6 +72,20 @@ async function evidenceById(rows: OwnedRows, id: number) {
   return evidence;
 }
 
+async function eligibleCitations(rows: OwnedRows, ids?: number[]): Promise<AvailableCitation[]> {
+  if (ids?.length === 0) return [];
+  return (await evidenceViews(rows, ids)).flatMap(({ id, status, content }) =>
+    status === 'approved' && content ? [{ id, status: 'available', content }] : []);
+}
+
+export async function analyzeDecision(payload: Payload, actor: Actor, input: AnalysisCommand) {
+  const rows = ownedRows(payload, actor);
+  const { question, runPin } = analysisSchema.parse(input);
+  const run = await reviewPinnedRun(payload, actor, runPin);
+  const citations = rankCitations(question, await eligibleCitations(rows));
+  return { question, evidenceStatus: citations.length ? 'matches' as const : 'no-matches' as const, citations, run };
+}
+
 export async function captureEvidence(payload: Payload, actor: Actor, input: EvidenceContent) {
   const rows = ownedRows(payload, actor);
   const content = evidenceSchema.parse(input);
@@ -110,15 +125,19 @@ export async function storeDraft(payload: Payload, actor: Actor, input: StoreDra
   const key = `draft:${requestKey.toLowerCase()}`;
   let row = await rows.byKey(key);
   if (!row) {
-    if (draft.citationIds.length && (await evidenceViews(rows, draft.citationIds)).filter(item => item.status === 'approved').length !== draft.citationIds.length) throw notFound();
-    row = await rows.append('draft', key, draft);
+    if ((await reviewPinnedRun(payload, actor, draft.runPin)).status === 'unavailable') throw notFound();
+    const citationIds = rankCitations(draft.question, await eligibleCitations(rows)).map(({ id }) => id);
+    if (citationIds.length !== draft.citationIds.length || citationIds.some((id, i) => id !== draft.citationIds[i])) {
+      throw new APIError('Cytowania się zmieniły. Uruchom analizę ponownie przed zapisem.', 409);
+    }
+    row = await rows.append('draft', key, { ...draft, citationIds });
   }
   const result = draftView(row);
   if (JSON.stringify(result.content) !== JSON.stringify(draft)) throw conflict();
   return result;
 }
 
-// These persistence reads return reference IDs only. U2 resolves current rights on reopen.
+// Persistence reads return reference IDs only; use reopenAnalysisDraft for the review.
 export async function readDraft(payload: Payload, actor: Actor, id: number) {
   const rows = ownedRows(payload, actor);
   const [row] = await rows.find({ id: { equals: recordIdSchema.parse(id) }, kind: { equals: 'draft' } });
@@ -128,4 +147,12 @@ export async function readDraft(payload: Payload, actor: Actor, id: number) {
 
 export async function listDrafts(payload: Payload, actor: Actor) {
   return (await ownedRows(payload, actor).find({ kind: { equals: 'draft' } })).map(draftView);
+}
+
+export async function reopenAnalysisDraft(payload: Payload, actor: Actor, id: number) {
+  const draft = await readDraft(payload, actor, id);
+  const run = await reviewPinnedRun(payload, actor, draft.content.runPin);
+  const available = await eligibleCitations(ownedRows(payload, actor), draft.content.citationIds);
+  const citations = draft.content.citationIds.map<Citation>(id => available.find(citation => citation.id === id) ?? { id, status: 'unavailable' });
+  return { ...draft, citations, run };
 }

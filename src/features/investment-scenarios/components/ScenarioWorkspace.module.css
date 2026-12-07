@@ -25,5 +25,17 @@
 .differences > li { border-bottom: var(--border-width) solid var(--color-black); padding: 1rem 0; overflow-wrap: anywhere; }
 .differences code { display: block; }
 .differences dd { margin: .5rem 0 1rem; }
-@media (--laptop) { .comparisonGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.workspace :is(section, article, form, details, dl, label) { min-width: 0; overflow-wrap: anywhere; }
+.workspace summary { min-height: 44px; }
+.workspace fieldset fieldset { padding: .5rem; }
+.workspace :is(input, select) { min-width: 0; max-width: 100%; }
+.workspace input[aria-invalid], .workspace select[aria-invalid] { border-style: dashed; }
+.workspace :is([role="alert"], [tabindex="-1"]):focus { outline: var(--border-width) solid var(--color-black); outline-offset: 4px; }
+.metricCard { border-bottom: var(--border-width) solid var(--color-black); padding: .75rem 0; }
+.metricList, .sourceList { display: grid; gap: .75rem; }
+.metricList > div { background: var(--color-grey-soft); padding: .75rem; }
+.metricList dt, .sourceList dt { font-weight: 700; }
+.metricList dd, .sourceList dd { margin: 0; }
+.sourceList ol { padding-inline-start: 1.25rem; }
+@media (--laptop) { .comparisonGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .comparisonValues { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); } }
 @media (--laptop) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .report { padding: 2rem; } }

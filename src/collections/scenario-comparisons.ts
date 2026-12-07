@@ -10,7 +10,7 @@ export const ScenarioComparisons: CollectionConfig = {
   hooks: { beforeChange: [async ({ data, operation, req }) => {
     if (operation !== 'create' || await trustedAppend({ req, data }) !== true) throw new APIError('Porównanie jest niezmienne.', 403);
     const manifest = comparisonManifestSchema.parse(data.manifest);
-    if (data.schemaVersion !== 1) throw new APIError('Niepoprawna wersja porównania.', 400);
+    if (data.schemaVersion !== manifest.schemaVersion) throw new APIError('Niepoprawna wersja porównania.', 400);
     const runs = await Promise.all(manifest.selections.map(row => readPinnedRun(req.payload, { req, user: req.user, overrideAccess: false, depth: 0 }, row.runId)));
     assertManifestIdentity(manifest, runs, data.fingerprint, data.runs);
     return data;

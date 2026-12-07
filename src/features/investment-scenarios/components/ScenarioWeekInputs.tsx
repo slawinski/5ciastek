@@ -6,7 +6,7 @@ import { ScenarioInputs, type FormValue, type PublicationOption } from './Scenar
 import { ScenarioMonthInputs } from './ScenarioMonthInputs';
 import { ScenarioInvestmentInputs } from './ScenarioInvestmentInputs';
 
-export function ScenarioWeekInputs({ value, onChange, publications, revealPath }: { value: FormValue; onChange: (value: FormValue) => void; publications: PublicationOption[]; revealPath: string }) {
+export function ScenarioWeekInputs({ value, onChange, publications, revealPath, growth = false }: { value: FormValue; onChange: (value: FormValue) => void; publications: PublicationOption[]; revealPath: string; growth?: boolean }) {
   const [selected, setSelected] = useState('');
   const parsed = scenarioV2Schema.safeParse(value);
   function addBatch() {
@@ -27,8 +27,8 @@ export function ScenarioWeekInputs({ value, onChange, publications, revealPath }
     {parsed.success && <label htmlFor="batch-template">Partia wzorcowa<select id="batch-template" value={selected || parsed.data.batches[0].id} onChange={event => setSelected(event.target.value)}>{parsed.data.batches.map(batch => <option key={batch.id} value={batch.id}>{batch.productId} · {batch.id}</option>)}</select></label>}
     <Button type="button" disabled={!parsed.success} onClick={addBatch}>Dodaj kolejną partię produktu</Button>
     {!parsed.success && <p>Popraw bieżące wejścia przed skopiowaniem partii. Źródłowe pola pozostają edytowalne poniżej.</p>}
-     <ScenarioInputs value={value} onChange={onChange} publications={publications} revealPath={revealPath} />
-     <ScenarioMonthInputs value={value} onChange={onChange} publications={publications} revealPath={revealPath} />
-     <ScenarioInvestmentInputs value={value} onChange={onChange} publications={publications} revealPath={revealPath} />
+     <ScenarioInputs value={value} onChange={onChange} publications={publications} revealPath={revealPath} path={growth ? 'input.operational' : 'input'} label={growth ? 'Parametry tygodnia' : undefined} />
+     {!growth && <><ScenarioMonthInputs value={value} onChange={onChange} publications={publications} revealPath={revealPath} />
+     <ScenarioInvestmentInputs value={value} onChange={onChange} publications={publications} revealPath={revealPath} /></>}
   </section>;
 }

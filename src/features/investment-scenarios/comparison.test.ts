@@ -55,6 +55,14 @@ it('requires at least two distinct scenario identities and exact v2 run identiti
   expect(comparisonManifestSchema.safeParse({ schemaVersion: 1, selections: [selections[0]] }).success).toBe(false);
   expect(comparisonManifestSchema.safeParse({ schemaVersion: 1, selections: [selections[0], { ...selections[1], scenarioKey: selections[0].scenarioKey }] }).success).toBe(false);
 });
+it('round-trips an ordered manifest v2 and rejects mixed engines or duplicate IDs', () => {
+  const selections = [variant(2, 84), variant(1, 40)].map(({ body: _body, ...identity }) => ({ ...identity, engineVersion: 'investment-scenario/3' }));
+  const manifest = { schemaVersion: 2, selections };
+  expect(comparisonManifestSchema.parse(JSON.parse(JSON.stringify(manifest)))).toEqual(manifest);
+  expect(comparisonManifestSchema.safeParse({ ...manifest, schemaVersion: 1 }).success).toBe(false);
+  expect(comparisonManifestSchema.safeParse({ ...manifest, selections: [selections[0], { ...selections[1], engineVersion: 'investment-scenario/2' }] }).success).toBe(false);
+  expect(comparisonManifestSchema.safeParse({ ...manifest, selections: [selections[0], { ...selections[1], runId: selections[0].runId }] }).success).toBe(false);
+});
 it('shows identity additions/removals and rejects non-PLN financial input', () => {
   const a = variant(1, 40); const b = variant(2, 84);
   b.body.input.input.resources.push({ ...b.body.input.input.resources[2], id: 'new-oven' });

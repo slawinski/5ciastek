@@ -145,6 +145,7 @@ export default function DemandHistoryWorkspace() {
   }
 
   return <div className={styles.workspace}>
+    <nav aria-label="Historia sprzedaży i rekomendacje"><Link href="/demand-history?historia=1" prefetch={false}>Rekomendacje dzienne i historia wersji</Link></nav>
     <p className={styles.notice}><strong>Odczyt lokalny.</strong> Plik i wynik pozostają w pamięci przeglądarki. Sprzedaż nie jest miarą popytu, także w godzinach bez potwierdzonej niedostępności. Utracona sprzedaż pozostaje nieznana.</p>
     <section className={styles.panel} aria-labelledby="demand-filters">
       <h2 id="demand-filters">Plik i zakres</h2>

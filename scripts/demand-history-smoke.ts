@@ -1,15 +1,22 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
+import type { DemandRevision, DemandOriginalBody, DemandCorrectionBody } from '../src/features/demand-history/recommendation.service';
 
 const manifest: { node: Record<string, { exportedName: string }> } = JSON.parse(await readFile('.next/server/server-reference-manifest.json', 'utf8'));
-const actionId = Object.entries(manifest.node).find(([, entry]) => entry.exportedName === 'authorizeDemandProcessingAction')?.[0];
-assert.ok(actionId, 'Build the current source before running the DEM smoke.');
+function actionId(name: string) {
+  const id = Object.entries(manifest.node).find(([, entry]) => entry.exportedName === name)?.[0];
+  assert.ok(id, `Build the current source before running the DEM smoke: missing ${name}.`);
+  return id;
+}
+const authorizeId = actionId('authorizeDemandProcessingAction');
+const saveId = actionId('saveDemandBaselineAction');
+const correctId = actionId('correctDemandRecommendationAction');
 
 // Reuse the existing disposable-account seeder, which accepts only this temporary target shape.
 const directory = await mkdtemp(join(tmpdir(), '5ciastek-production-smoke-'));
@@ -19,10 +26,29 @@ const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'production', DATABAS
   CONFIRM_DATABASE_URI: target, PAYLOAD_SECRET: randomBytes(32).toString('hex'), SMOKE_PASSWORD: password };
 const origin = 'http://127.0.0.1:3192';
 const route = '/demand-history';
-const markers = ['synthetic-hourly-sales', 'fictional-bakery', 'demo-promotion/schedule-1'];
+const markers = ['synthetic-hourly-sales', 'fictional-bakery', 'demo-promotion/schedule-1', 'smoke-raw-feature-not-persisted'];
 const assertNoSource = (text: string) => {
   for (const marker of markers) assert.ok(!text.includes(marker), `Bundled or leaked fixture marker: ${marker}`);
 };
+const dayMs = 86_400_000;
+const date = (days: number, now: number) => new Date(now + days * dayMs).toISOString().slice(0, 10);
+const now = Date.now();
+const targetDate = date(2, now);
+const dates = [-19, -12, -5].map(days => date(days, now));
+const sku = 'DEM-SMOKE';
+const header = { schemaVersion: 'dem-hourly/v1', sourceId: 'smoke-baseline-pos', sourceVersion: 'initial-synthetic', locationId: 'smoke-location', zone: 'UTC' };
+const hours = (day: string, total: number, waste = 0) => Array.from({ length: 24 }, (_, hour) => ({
+  sku, hourStart: `${day}T${String(hour).padStart(2, '0')}:00:00+00:00`, recordId: `${day}-${hour}`,
+  soldPieces: hour === 0 ? total : 0, stockoutMinutes: 0, wastePieces: hour === 0 ? waste : 0,
+  features: { promotion: { rawValue: 'smoke-raw-feature-not-persisted', sourceRef: 'synthetic', firstKnownAt: null } },
+}));
+const baselineSource = JSON.stringify({ ...header, rows: dates.flatMap((day, index) => hours(day, [24, 30, 36][index])) });
+const selection = {
+  sku, targetDate, startDate: dates[0], endDate: dates[2], locationId: header.locationId, zone: header.zone,
+  comparableDates: dates.map(day => ({ date: day, verdict: 'comparable', basis: 'syntetyczne warunki', sourceRef: 'próba DEM' })),
+  batches: ['06', '09'].map(hour => ({ pieces: 15, timeType: 'ready', localTime: `${targetDate}T${hour}:00:00+00:00` })),
+};
+type Result<T> = { ok: true; result: T } | { ok: false; category: string };
 let server: ChildProcess | undefined;
 
 function run(args: string[]) {
@@ -58,25 +84,35 @@ try {
     assert.ok(result.token, `No token for ${role}`);
     return result.token;
   }
-  async function verdict(token?: string) {
+  async function action<T>(id: string, body: string | FormData, token?: string) {
     const response = await request(route, { method: 'POST', headers: { ...cookie(token), Origin: origin,
-      'Next-Action': actionId!, 'Content-Type': 'text/plain;charset=UTF-8' }, body: '[]' });
+      'Next-Action': id, ...(typeof body === 'string' ? { 'Content-Type': 'text/plain;charset=UTF-8' } : {}) }, body });
     assert.equal(response.status, 200, 'DEM action HTTP');
     const flight = await response.text();
     assertNoSource(flight);
     const chunk = flight.split('\n').find(line => line.startsWith('1:'));
     assert.ok(chunk, 'Missing server action result');
-    return JSON.parse(chunk.slice(2));
+    return JSON.parse(chunk.slice(2)) as T;
   }
-  async function page(token?: string) {
-    const response = await request(route, { headers: cookie(token) });
+  const verdict = (token?: string) => action<{ ok: boolean; category?: string }>(authorizeId, '[]', token);
+  const save = (requestKey: string, token?: string) => {
+    // Installed Flight encodes a FormData argument as part 1, with its fields prefixed `_1_`.
+    const body = new FormData();
+    body.set('_1_source', new File([baselineSource], 'synthetic.json', { type: 'application/json' }));
+    body.set('_1_command', JSON.stringify({ requestKey, selection }));
+    body.set('0', '["$K1"]');
+    return action<Result<DemandRevision<DemandOriginalBody>>>(saveId, body, token);
+  };
+  async function page(token?: string, query = '') {
+    const response = await request(`${route}${query}`, { headers: cookie(token) });
     assert.equal(response.status, 200, 'DEM page HTTP');
     const html = await response.text();
     assertNoSource(html);
-    return html;
+    return html.replaceAll('<!-- -->', '');
   }
 
-  for (const token of [undefined, 'invalid-token', await login('editor'), await login('baker')]) {
+  const editor = await login('editor');
+  for (const token of [undefined, 'invalid-token', editor, await login('baker')]) {
     const html = await page(token);
     assert.ok(html.includes('wymaga konta administratora'));
     assert.ok(html.includes('href="/recipes"'));
@@ -90,20 +126,63 @@ try {
   }
   assert.deepEqual(await verdict(admin), { ok: true });
 
+  assert.match(await page(admin, '?historia=1'), /Brak zapisanych rekomendacji/);
+  const saveKey = randomUUID();
+  assert.deepEqual(await save(saveKey, editor), { ok: false, category: 'denied', message: 'Historia rekomendacji wymaga konta administratora.' });
+  const original = await save(saveKey, admin);
+  assert.ok(original.ok, `Multipart administrator save must commit: ${JSON.stringify(original)}`);
+  const { id, recommendationKey, body } = original.result;
+  assert.equal(body.baseline.quantity, 30);
+  assert.deepEqual(body.baseline.spread, { kind: 'empirical', min: 24, max: 36, sampleCount: 3 });
+  assert.deepEqual(await save(saveKey, admin), original, 'Identical save retry should replay');
+  const pin = `?rekomendacja=${recommendationKey}`;
+  assert.match(await page(admin, '?historia=1'), /DEM-SMOKE/);
+  const originalPage = await page(admin, pin);
+  for (const value of ['Zapisany oryginał', 'Propozycja: 30 szt.', 'Niepotwierdzona propozycja', '06:00:00', '09:00:00', 'Dopisz korektę']) {
+    assert.ok(originalPage.includes(value), `Original view missing ${value}`);
+  }
+  assert.ok(!(await page(editor, pin)).includes('Zapisany oryginał'));
+  const command = { requestKey: randomUUID(), recommendationKey, originalId: id, expectedHeadId: id, quantity: 34, reason: 'lokalne wydarzenie' };
+  const correct = (input: typeof command, token?: string) => action<Result<DemandRevision<DemandCorrectionBody>>>(correctId, JSON.stringify([input]), token);
+  const denied = await correct(command, editor);
+  assert.ok(!denied.ok && denied.category === 'denied');
+  const corrected = await correct(command, admin);
+  assert.ok(corrected.ok, 'Administrator correction must commit');
+  assert.equal(corrected.result.body.quantity, 34);
+  assert.equal(corrected.result.actorId, original.result.actorId);
+  assert.ok(Number.isFinite(Date.parse(corrected.result.createdAt)));
+  assert.deepEqual(await correct(command, admin), corrected);
+  const pinned = `${pin}&korekta=${corrected.result.id}`;
+  const pinnedPage = await page(admin, pinned);
+  for (const value of ['Propozycja: 30 szt.', 'Wybrana korekta: 34 szt.', 'lokalne wydarzenie', 'Porównanie z późniejszą obserwacją']) {
+    assert.ok(pinnedPage.includes(value), `Pinned view missing ${value}`);
+  }
+  assert.match(await page(admin, `${pin}&korekta=${id}`), /Nie znaleziono rekomendacji lub wersji/);
+
   // Replay the old session cookie after logout, not just an anonymous request.
   const logout = await request('/api/users/logout', { method: 'POST', headers: cookie(admin) });
   assert.equal(logout.status, 200, 'Disposable logout failed');
   assert.equal((await verdict(admin)).category, 'denied');
   assert.ok(!(await page(admin)).includes('id="demand-file"'));
+  assert.ok(!(await page(admin, pinned)).includes('lokalne wydarzenie'));
+  const revokedSave = await save(randomUUID(), admin);
+  assert.ok(!revokedSave.ok && revokedSave.category === 'denied');
+  const revokedCorrection = await correct({ ...command, requestKey: randomUUID(), expectedHeadId: corrected.result.id, quantity: 99 }, admin);
+  assert.ok(!revokedCorrection.ok && revokedCorrection.category === 'denied');
+  const fresh = await login('administrator');
+  assert.match(await page(fresh, pinned), /Aktualna wersja: 2/);
 
   for (const asset of await readdir('.next/static', { recursive: true })) {
     if (/\.(?:js|json|map)$/.test(asset)) assertNoSource(await readFile(join('.next/static', asset), 'utf8'));
   }
-  console.log('PASS: DEM built page and no-argument action enforce the current session; logged-out token denied and synthetic source absent from page, action and static assets.');
+  console.log('PASS: DEM built audit authorization, multipart save and retry, pinned read, correction and retry, role and revoked-session denials; raw fixture is not exposed.');
   if (process.env.DEMAND_BROWSER === '1') {
     const credential = join(directory, 'browser-credential');
     await writeFile(credential, JSON.stringify({ email: 'administrator@example.invalid', password }), { mode: 0o600 });
+    await writeFile(join(directory, 'history.json'), baselineSource);
+    await writeFile(join(directory, 'observation.json'), JSON.stringify({ ...header, sourceVersion: 'later-synthetic', rows: hours(targetDate, 31, 3) }));
     console.log(`BROWSER_READY ${origin}${route} ownerPid=${process.pid} credential=${credential}`);
+    console.log(`Synthetic inputs: SKU=${sku} history=${dates.join(',')} target=${targetDate} pinned=${origin}${route}${pinned}`);
     await new Promise<void>(resolve => { process.once('SIGINT', resolve); process.once('SIGTERM', resolve); });
   }
 } finally {

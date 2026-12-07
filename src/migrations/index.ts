@@ -5,6 +5,7 @@ import * as migration_20261127_160015_production_plans from './20261127_160015_p
 import * as migration_20261202_173815_sales_admissions from './20261202_173815_sales_admissions';
 import * as migration_20261203_121312_workforce from './20261203_121312_workforce';
 import * as migration_20261203_200444_b2b_orders from './20261203_200444_b2b_orders';
+import * as migration_20261207_102018_demand_recommendations from './20261207_102018_demand_recommendations';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261203_200444_b2b_orders.up,
     down: migration_20261203_200444_b2b_orders.down,
-    name: '20261203_200444_b2b_orders'
+    name: '20261203_200444_b2b_orders',
+  },
+  {
+    up: migration_20261207_102018_demand_recommendations.up,
+    down: migration_20261207_102018_demand_recommendations.down,
+    name: '20261207_102018_demand_recommendations'
   },
 ];

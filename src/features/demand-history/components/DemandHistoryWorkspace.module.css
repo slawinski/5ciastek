@@ -14,6 +14,12 @@
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-start: 1rem; }
 .actions button { min-height: 2.75rem; }
 .actions .secondary { background: var(--color-white); }
+.group { min-inline-size: 0; border: var(--border-width) solid var(--color-black); margin: .75rem 0; padding: .75rem; }
+.group legend { max-width: 100%; font-weight: 700; }
+.check { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; cursor: pointer; }
+.workspace .check input { flex: 0 0 auto; width: 1.25rem; min-height: 0; height: 1.25rem; }
+.expander summary { min-height: 2.75rem; padding-block: .5rem; cursor: pointer; }
+.expander li { margin-block: .5rem; }
 .tableScroll { overflow: auto; max-height: 36rem; border: var(--border-width) solid var(--color-black); }
 .tableScroll table { width: 100%; border-collapse: collapse; }
 .tableScroll caption, .tableScroll th, .tableScroll td { padding: .75rem; text-align: left; }

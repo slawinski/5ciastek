@@ -59,3 +59,46 @@ Owner [AST](../specs/owner-assistant.md). [Common evidence](README.md#common-evi
 | release-gate | [AST-REQ-005](../specs/owner-assistant.md#ast-req-005), [AST-REQ-006](../specs/owner-assistant.md#ast-req-006) | Te same bramki dostępu i przekazania danych do AI co przy pytaniach | release |
 
 **State:** not-started. **Decision gates:** brak nowej; brzmienie rozszerzonych pytań wybierane w planie. **Readiness:** potrzebne wspólne wyniki i zatwierdzenia, kontrakt znany. **Proof:** wariant osoby i miesiarki jest wykonalny, niezweryfikowany drugi sklep nie liczy się do 2; CAPEX/OPEX, przepływy pieniężne, próg rentowności, niepewność i 3 przypadki pozostają zachowane. Cytaty prowadzą do sprawdzalnych funkcji, bez modyfikacji danych. Dowody: brak.
+
+### TASK-AST-006
+
+**Cel/przepływ:** Kopczyk — właściciel ręcznie dodaje uprawnione źródło, ocenia twierdzenie, wyszukuje zatwierdzone źródła i zapisuje szkic z hipotezą i planem pomiaru. Opcjonalnie otwiera przegląd z dokładnego zapisanego przebiegu. **Coverage:** [AST-REQ-010–014](../specs/owner-assistant.md#ast-req-010) / [AST-AC-009](../specs/owner-assistant.md#ast-ac-009), [AST-AC-010](../specs/owner-assistant.md#ast-ac-010). Bez pozyskiwania dokumentów, dostawcy AI, rejestracji wykonania lub automatycznego działania.
+
+| Type | Target | Scope / condition | Phase |
+|---|---|---|---|
+| contract-input | [SCN-REQ-001](../specs/scenarios-comparison.md#scn-req-001), [ECO-REQ-002](../specs/economics-investment.md#eco-req-002) | Tożsamość wersji i przebiegu oraz kwalifikacje zwrotu; bez tych wejść działa przegląd samych źródeł | demonstration |
+| release-gate | [TASK-ASS-002](engineering-assurance.md#task-ass-002), [TASK-ASS-005](engineering-assurance.md#task-ass-005) | Dostęp właściciela, prawa do treści, retencja/usuwanie i obsługa kopii przed rzeczywistym użyciem | release |
+
+**State:** in-progress. **Decision gates:** istniejąca polityka dostępu i ochrony danych; brak decyzji o dostawcy w tym zakresie. **Readiness:** lokalna weryfikacja na danych syntetycznych. **Proof:** przetestować cykl źródła, nowszy przebieg bez podmiany, 60 miesięcy i brak czynszu, ponowne otwarcie po wycofaniu i izolację kont. [Polecenia i dowody](../architecture/kopiec-intelligence.md); przegląd przeglądarkowy i wydanie pozostają otwarte.
+
+### TASK-AST-007
+
+**Cel/przepływ:** dokończyć fazę 1: uprawniony właściciel pozyskuje tekst, PDF lub dozwolony publiczny artykuł i otrzymuje propozycję ekstrakcji do ręcznej oceny. **Coverage:** [AST-REQ-005–006](../specs/owner-assistant.md#ast-req-005), [AST-REQ-010–012](../specs/owner-assistant.md#ast-req-010). Wejścia: zgoda na pozyskanie i ujawnienie, wybrany rzeczywisty dostawca, limit kosztu oraz przykłady z weryfikowalnymi lokalizatorami.
+
+| Type | Target | Scope / condition | Phase |
+|---|---|---|---|
+| implementation-prerequisite | [TASK-AST-006](#task-ast-006) | Przyjęcie propozycji do prywatnej oceny, bez automatycznego zatwierdzenia | demonstration |
+| release-gate | [TASK-ASS-005](engineering-assurance.md#task-ass-005), [TASK-ASS-008](engineering-assurance.md#task-ass-008) | Prawa do treści i zgoda na ujawnienie, redakcja, warunki dostawcy i retencja przed połączeniem | release |
+
+**State:** not-started. **Decision gates / Readiness:** nie wybrano ani nie zatwierdzono dostawcy i zakresu ujawnienia. **Proof:** każde wejście ma sprawdzalny ślad praw i pochodzenia; niedozwolone wejście nie jest pobierane ani wysyłane. Zaobserwowane dozwolone wywołanie rzeczywistego dostawcy mieści się w limicie kosztu; błędny format lub nieistniejąca strona/sekcja nie trafia do oceny jako poprawna ekstrakcja. Dowody: brak.
+
+### TASK-AST-008
+
+**Cel/przepływ:** fazy 2–3: rozszerzyć przegląd o uprawnione kanały aktualizacji, nagrania/transkrypcje, materiały multimodalne i kontekst naukowy. Zachować śledzalność i ujawniać sprzeczne oraz nieaktualne źródła. **Coverage:** [AST-REQ-004–006](../specs/owner-assistant.md#ast-req-004), [AST-REQ-011–012](../specs/owner-assistant.md#ast-req-011).
+
+| Type | Target | Scope / condition | Phase |
+|---|---|---|---|
+| implementation-prerequisite | [TASK-AST-007](#task-ast-007) | Weryfikowalne pozyskiwanie i ekstrakcja przed rozszerzeniem zakresu | demonstration |
+
+**State:** not-started. **Decision gates / Readiness:** dobór źródeł i zestawu oceny wymaga potwierdzenia tożsamości, praw i zakresu. **Proof:** ocena wyszukiwania na zestawie z oczekiwanymi trafieniami i brakiem odpowiedzi; wskazanie strony lub czasu nagrania; sprzeczność i zastąpienie lub wycofanie źródła nie powodują cichej podmiany historycznej podstawy. Dowody: brak.
+
+### TASK-AST-009
+
+**Cel/przepływ:** fazy 4–6: odczytać niezależnie zweryfikowane reguły i symulacje, zaproponować scenariusz do decyzji człowieka, porównać hipotezę z lokalnym pomiarem, skalibrować założenia, a następnie ograniczyć aktywne wyszukiwanie do zatwierdzonych tematów i źródeł. **Coverage:** [AST-REQ-003–009](../specs/owner-assistant.md#ast-req-003), [AST-REQ-013–014](../specs/owner-assistant.md#ast-req-013).
+
+| Type | Target | Scope / condition | Phase |
+|---|---|---|---|
+| implementation-prerequisite | [TASK-AST-006](#task-ast-006) | Punktem odniesienia jest zapisany szkic z planem pomiaru, nie domysł modelu | demonstration |
+| contract-input | [SCN-REQ-001](../specs/scenarios-comparison.md#scn-req-001), [ECO-REQ-002](../specs/economics-investment.md#eco-req-002) | Sprawdzalne wyniki z wersją, podstawą i ograniczeniami | start |
+
+**State:** not-started. **Decision gates / Readiness:** potrzebne zaakceptowane adaptery, porównywalne wyniki rzeczywiste i jawny zakres aktywnego wyszukiwania. **Proof:** zapisany plan wskazuje porównywalny okres i miarę; obserwacja ma własne źródło i jest odróżniona od symulacji. Brak obserwacji nie daje oceny trafności, a dane syntetyczne nie zasilają oceny firmy. Kalibracja śledzi zmiany założeń; sugestie i odkrycia nie wykonują operacji. Dowody: brak.

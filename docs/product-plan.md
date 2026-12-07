@@ -32,6 +32,10 @@ Pierwsza demonstracja może dać użyteczny wynik częściowy. Jeśli nie zweryf
 
 Odległości fizyczne, kongestia, dopasowanie lokalu, projekt budowlany, szczegółowe finansowanie i rozruch miesiąc po miesiącu oraz sezonowość nie należą do tej początkowej oceny. Rysunek asortymentu i wyposażenia jest materiałem odniesienia, nie zatwierdzeniem wydajności ani obowiązkiem wypiekania każdej kategorii codziennie.
 
+## Kopczyk — fundament Kopiec Intelligence
+
+[Przegląd decyzji](projects/owner-assistant.md#task-ast-006) pomaga właścicielowi porównać własne założenie z ręcznie dodanymi, ocenionymi źródłami i z wynikiem konkretnego zapisanego przebiegu. Właściciel zapisuje hipotezę i plan pomiaru we własnej piekarni. To lokalny fundament fazy 1, użyteczny bez AI. Pozyskiwanie dokumentów i ekstrakcja przez dostawcę oraz nauka z rzeczywistych wyników dochodzą [w późniejszych zadaniach AST](projects/owner-assistant.md#task-ast-007). Jest to opcjonalna zdolność produktu, nie warunek ani dowód osiągnięcia kamienia milowego firmy.
+
 ## Independent-projects
 
 Nie ma obowiązkowych dużych wydań MVP-3/MVP-4, które trzeba ukończyć kolejno w całości. Wszystkie zdolności pozostają zaplanowane; niezależne przyrosty wybiera się według dostępnych danych i wartości biznesowej.

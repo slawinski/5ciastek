@@ -46,8 +46,9 @@ export function checkSchedulerWitness(model: SchedulerModel, candidate: Schedule
   const witness: CheckedSchedulerWitness = { score: { tardinessMinutes: 0, extraPersonMinutes: 0 }, personMinutes: 0,
     operations: [], setups: [], reservations: [] };
   const assigned: (CheckedLabor & { operationIds: string[] })[] = [];
+  const hoursByWorker = new Map(model.workers.map(worker => [worker.id, workerHours(worker)]));
 
-  function readLabor(slots: SchedulerOperation['labor'], placement: Placement, operationIds: string[], hours: Map<string, Interval[]>) {
+  function readLabor(slots: SchedulerOperation['labor'], placement: Placement, operationIds: string[]) {
     if (slots.length !== placement.workerIds.length) return null;
     const labor: CheckedLabor[] = [];
     for (const [slot, demand] of slots.entries()) {
@@ -58,7 +59,7 @@ export function checkSchedulerWitness(model: SchedulerModel, candidate: Schedule
       if (!worker || !worker.skills.some(row => {
         checkpoint();
         return row.id === demand.skill && row.state === 'confirmed';
-      }) || !covers(hours.get(workerId)!, start, end)) return null;
+      }) || !covers(hoursByWorker.get(workerId)!, start, end)) return null;
       const segment = { workerId, skill: demand.skill, slot, start, end };
       labor.push(segment);
       assigned.push({ ...segment, operationIds });
@@ -71,7 +72,6 @@ export function checkSchedulerWitness(model: SchedulerModel, candidate: Schedule
     return labor;
   }
 
-  const hours = new Map(model.workers.map(worker => [worker.id, workerHours(worker)]));
   const loads: { id: string; start: number; end: number; temperatureC: number }[] = [];
   const cold: { id: string; start: number; end: number; amount: number }[] = [];
   const totals = new Map<string, number>();
@@ -85,7 +85,7 @@ export function checkSchedulerWitness(model: SchedulerModel, candidate: Schedule
       return reject('start_domain', ids, { interval });
     }
     ends.set(operation.id, end);
-    const labor = readLabor(operation.labor, input, ids, hours);
+    const labor = readLabor(operation.labor, input, ids);
     if (!labor) return reject('labor_slot', ids, { interval });
     witness.operations.push({ operationId: operation.id, itemId: operation.itemId, kind: operation.kind, source: operation.source, start, end, labor });
     if (operation.oven) {
@@ -152,7 +152,7 @@ export function checkSchedulerWitness(model: SchedulerModel, candidate: Schedule
     if (!Number.isInteger(start) || start < before.end || end > after.start || !covers(model.oven.availability, start, end)) {
       return reject('setup_interval', ids, { resourceId, interval });
     }
-    const labor = readLabor(transition.labor, setup, ids, hours);
+    const labor = readLabor(transition.labor, setup, ids);
     if (!labor) return reject('setup_labor', ids, { resourceId, interval });
     witness.setups.push({ beforeId: before.id, afterId: after.id, fromC: transition.fromC, toC: transition.toC, resourceId, source: transition.source, start, end, labor });
   }

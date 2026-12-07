@@ -86,7 +86,6 @@ export function solveScheduler(compilation: SchedulerCompilation, options: { max
   function acceptCandidate() {
     checkTime();
     const check = checkSchedulerWitness(model, { operations: [...placed.values()], setups }, checkTime);
-    // A check that finishes at/after the cutoff never promotes this candidate.
     checkTime();
     if (check.kind === 'rejected') {
       disagreement = check.issue;

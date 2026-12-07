@@ -10,7 +10,9 @@ const due = (at: string) => ({ ...point(at), zone, instant: instant(at) });
 const starts = (first: string, last = first): [ReturnType<typeof point>, ReturnType<typeof point>] => [point(first), point(last)];
 const shift = (id: string, workerId: string, start: string, end: string) => ({ id, workerId, ...elapsedRange(start, end), breaks: [] });
 const labor = (duration: number) => [{ skill: 'baker', offset: 0, duration }];
-const publications = [{ id: 301, versionKey: 'bread:1' }, { id: 302, versionKey: 'rolls:1' }];
+const breadPublication = { id: 301, versionKey: 'bread:1' };
+const rollsPublication = { id: 302, versionKey: 'rolls:1' };
+const publications = [breadPublication, rollsPublication];
 const noWait = { kind: 'not_applicable' } as const;
 const worker = (id: string, state: 'confirmed' | 'absent') => ({ id, skills: [{ id: 'baker', state }],
   availability: { known: true, intervals: [localRange('07T20:30', '07T20:35'), localRange('08T06:00', '08T08:00'), localRange('08T08:30', '08T09:00')] },
@@ -22,8 +24,8 @@ function makeFixture(id: SchedulerFixtureId, revision: 1 | 2): SchedulerFixture 
   const planPin = (version: 1 | 2) => ({ planKey: 'synthetic-plan', id: 100 + version, version });
   const workforcePin = (version: 1 | 2) => ({ scheduleKey: overlap ? `synthetic-workforce-${id}` : 'synthetic-workforce', id: (overlap ? overlapWorkforceBases[id] : 200) + version, version });
   const plan = (version: 1 | 2): SchedulerFixture['planHistory'][number] => ({ ...planPin(version), body: { schemaVersion: 1, items: [
-    { id: 'bread', publicationId: 301, versionKey: 'bread:1', quantity: 24, deadline: due(version === 1 ? '08T07:00' : '08T07:10') },
-    { id: 'rolls', publicationId: 302, versionKey: 'rolls:1', quantity: 12, deadline: due('08T07:00') },
+    { id: 'bread', publicationId: breadPublication.id, versionKey: breadPublication.versionKey, quantity: 24, deadline: due(version === 1 ? '08T07:00' : '08T07:10') },
+    { id: 'rolls', publicationId: rollsPublication.id, versionKey: rollsPublication.versionKey, quantity: 12, deadline: due('08T07:00') },
   ] } });
   const workforce = (version: 1 | 2): SchedulerFixture['workforceHistory'][number] => ({ ...workforcePin(version), body: { schemaVersion: 1, input: { zone,
     workers: [worker('baker-a', 'confirmed'), ...(version === 2 ? [worker('baker-b', id === 'unqualified-overlap' ? 'absent' : 'confirmed')] : [])],

@@ -25,7 +25,6 @@ const shift = z.strictObject({ id, workerId: id, startAt: instantSchema, endAt: 
 const planRevision = planPin.extend({ body: z.strictObject({ schemaVersion: z.literal(1), items: z.array(planItem) }) });
 const workforceRevision = workforcePin.extend({ body: z.strictObject({ schemaVersion: z.literal(1), input: z.strictObject({ zone, workers: z.array(worker) }), shifts: z.array(shift) }) });
 
-// Every entry is one worker slot; a worker cannot fill overlapping slots, even across skills.
 const labor = z.strictObject({ skill: id, offset: minutes, duration: positive });
 const operation = z.strictObject({ id: id.refine(value => !value.includes('/')), itemId: id,
   kind: z.enum(['active', 'passive', 'auxiliary']), duration: minutes.nullable(),
@@ -242,7 +241,8 @@ function compile(fixture: z.infer<typeof fixtureSchema>): SchedulerCompilation {
     if (row.waitWindow.kind === 'missing') qualify('wait_window', { operationId: row.id }, process.source, 'limited_coverage');
     expandedIds.set(row.id, row.bake ? row.bake.loads.map((_, index) => `${row.id}/${index + 1}`) : [row.id]);
   }
-  const bakes = process.operations.flatMap(row => (row.bake?.loads ?? []).map(() => ({ id: row.id, temperature: row.bake!.temperatureC })));
+  const bakes = process.operations.flatMap(({ id, bake }) =>
+    bake ? bake.loads.map(() => ({ id, temperature: bake.temperatureC })) : []);
   const requiredDirections = new Map<string, { fromC: number; toC: number }>();
   for (const [i, from] of bakes.entries()) for (const [j, to] of bakes.entries()) {
     if (i === j || ancestors(from.id).has(to.id)) continue;
@@ -250,10 +250,16 @@ function compile(fixture: z.infer<typeof fixtureSchema>): SchedulerCompilation {
     if (bakes.some(between => ancestors(to.id).has(between.id) && ancestors(between.id).has(from.id))) continue;
     requiredDirections.set(direction(from.temperature, to.temperature), { fromC: from.temperature, toC: to.temperature });
   }
-  for (const row of process.transitions) validateLabor(row.labor, row.duration, direction(row.fromC, row.toC));
-  const transitions = process.transitions.filter(row => requiredDirections.has(direction(row.fromC, row.toC)));
+  const suppliedDirections = new Set<string>();
+  const transitions: typeof process.transitions = [];
+  for (const row of process.transitions) {
+    const key = direction(row.fromC, row.toC);
+    validateLabor(row.labor, row.duration, key);
+    suppliedDirections.add(key);
+    if (requiredDirections.has(key)) transitions.push(row);
+  }
   for (const [key, pair] of requiredDirections) {
-    if (!transitions.some(row => direction(row.fromC, row.toC) === key)) qualify('oven_transition', { resourceId: process.oven.id, ...pair });
+    if (!suppliedDirections.has(key)) qualify('oven_transition', { resourceId: process.oven.id, ...pair });
   }
   // Reserve at most one possible setup slot per consecutive oven pair, never one per matrix row.
   const setupSlots = transitions.some(row => row.duration > 0) || transitions.length < requiredDirections.size ? bakes.length - 1 : 0;

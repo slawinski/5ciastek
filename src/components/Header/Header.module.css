@@ -2,6 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 16px 24px;
   background-color: var(--color-white);
   border-bottom: var(--border-width) solid var(--color-black);
@@ -10,7 +12,7 @@
   z-index: 100;
 }
 
-@media (min-width: 1024px) { /* --laptop */
+@media (--laptop) {
   .header {
     display: none;
   }
@@ -19,6 +21,39 @@
 .title {
   margin: 0;
   font-size: 1.5rem;
+}
+
+.authControls {
+  font-size: 0.875rem;
+}
+
+.authControls p {
+  margin: 8px 0 0;
+  max-width: 18ch;
+}
+
+.authLink {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.authButton {
+  padding: 8px 12px;
+  font-size: inherit;
+}
+
+.desktopAuth {
+  display: none;
+}
+
+@media (--laptop) {
+  .desktopAuth {
+    display: block;
+    padding: 12px 24px;
+    border-bottom: var(--border-width) solid var(--color-black);
+  }
 }
 
 .centered-link-content {
@@ -85,6 +120,7 @@
 }
 
 .sidebar-header {
+  flex-shrink: 0;
   padding: 16px 24px;
   border-bottom: var(--border-width) solid var(--color-black);
   background-color: var(--color-black); /* Changed to Crust Black */
@@ -152,6 +188,7 @@
   flex-direction: column;
   background-color: var(--color-white);
   flex: 1;
+  overflow-y: auto;
 }
 
 .navLink {

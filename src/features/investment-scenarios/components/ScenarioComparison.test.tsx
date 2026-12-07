@@ -84,9 +84,10 @@ it('clears the pinned growth data on an expired-session denial and discards a la
   await screen.findByText('Sesja wygasła.');
   expect(screen.queryByText('Wykonalne technologicznie: 2 z 2.')).toBeNull();
   expect(screen.queryByLabelText('Źródło obserwacji')).toBeNull();
+  expect(screen.queryByRole('link', { name: /zaloguj/i })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Ponów odczyt porównania' }));
   await submitObservation();
-  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i usuń dane z widoku' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i ukryj dane' }));
   await act(async () => finish(compared));
   expect(screen.queryByText(/Obserwacja syntetyczna/)).toBeNull();
   expect(screen.queryByLabelText('Źródło obserwacji')).toBeNull();
@@ -123,9 +124,11 @@ it('clears a pinned comparison on logout and ignores its late read', async () =>
   actions.load.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}')));
   render(<ScenarioComparison comparisonKey="pinned" />);
-  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i usuń dane z widoku' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i ukryj dane' }));
+  expect(fetch).toHaveBeenCalledWith('/api/users/logout', { method: 'POST', redirect: 'error' });
   await act(async () => finish({ ok: true, comparison: { comparisonKey: 'pinned', runs: [run(1), run(2)] } }));
-  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Brak dostępu.'));
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Wylogowano.'));
+  expect(screen.queryByRole('button', { name: 'Ponów odczyt porównania' })).toBeNull();
   expect(screen.queryByRole('heading', { name: /Różnice wejść/ })).toBeNull();
 });
 it('does not select an unconfirmed run and keeps its request identity for retry', async () => {
@@ -151,7 +154,7 @@ it('workspace logout clears both selected variants and ignores a late comparison
   fireEvent.click(screen.getByRole('button', { name: 'Przelicz i dodaj do porównania' }));
   await screen.findByText(/Wybrano: variant-2/);
   fireEvent.click(screen.getByRole('button', { name: 'Zapisz niezmienne porównanie' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i usuń dane z widoku' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i ukryj dane' }));
   expect(screen.queryByRole('region', { name: 'Porównania zapisanych wariantów' })).toBeNull();
   await act(async () => finish({ ok: true, comparisonKey: 'late-save' }));
   expect(screen.queryByRole('link', { name: 'Otwórz zapisane porównanie' })).toBeNull();

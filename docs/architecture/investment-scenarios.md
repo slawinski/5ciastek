@@ -4,7 +4,7 @@ Scope and behavior belong to [TASK-INV-001–005](../projects/investment-scenari
 
 ## Application and domain boundaries
 
-The existing Next/Payload application gains `/investment-scenarios` and `/investment-scenarios/[scenarioKey]`. Thin, dynamic server pages perform authenticated initial reads. The client workspace uses the existing login at `/recipes`, shared components/tokens and an XState lifecycle. Commands remain independently authenticated server functions; rendering a page grants no write authority.
+The Next/Payload application serves `/investment-scenarios` and `/investment-scenarios/[scenarioKey]`. Thin, dynamic server pages require a session before initial reads. Shared sign-in at `/login` returns users to the requested workspace; a signed-in user without access sees a denial. The client workspace uses shared components/tokens and an XState lifecycle. Commands remain independently authenticated server functions; rendering a page grants no write authority.
 
 `investment-scenarios/service.ts` owns persistence, publication authorization and immutable revision/run identity. `evaluate.ts` composes three pure owners:
 

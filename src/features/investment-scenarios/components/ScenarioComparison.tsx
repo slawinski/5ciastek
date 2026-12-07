@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Button from '@/components/Button';
+import { logout } from '@/features/auth/logout';
 import { loadComparisonAction, listComparisonOptionsAction, prepareComparisonAction, saveComparisonAction, observeComparisonAction } from '../comparison.actions';
 import { projectComparison, projectGrowthComparison, type ComparisonRun, type PinnedRun, type PinnedGrowthRun } from '../comparison';
 import { growthObservationSchema, rangeMetrics } from '../../economics-investment/growth';
@@ -100,15 +101,18 @@ export function ScenarioComparison({ comparisonKey, revisionId, initial, onDenie
     } catch { if (request === generation.current) fail({ category: 'source', message: 'Nie potwierdzono porównania z obserwacją.' }); }
     finally { if (request === generation.current) setBusy(false); }
   }
-  async function logout() {
+  async function signOut() {
     if (logoutPending.current) return;
     logoutPending.current = true; clear(); setDenied(true); setError(''); setStatus('Wylogowywanie…');
     try {
-      const response = await fetch('/api/users/logout', { method: 'POST' });
-      if (!response.ok) throw new Error('Unconfirmed logout');
-      clear(); setStatus('Brak dostępu.');
-    } catch { clear(); setStatus('Brak dostępu.'); setError('Dane usunięto z widoku, ale serwer nie potwierdził wylogowania. Ponów w panelu konta.'); }
-    finally { logoutPending.current = false; setBusy(false); }
+      await logout();
+      setStatus('Wylogowano.');
+    } catch {
+      logoutPending.current = false;
+      setStatus('Nie potwierdzono operacji.');
+      setError('Dane ukryto, ale serwer nie potwierdził wylogowania. Sprawdź połączenie i ponów wylogowanie w nagłówku aplikacji.');
+      setBusy(false);
+    }
   }
   const growth = comparisonKey ? runs[0]?.engineVersion === ENGINE_V3 : inputVersion === 3;
   const growthRuns = runs.filter(row => row.engineVersion === ENGINE_V3);
@@ -117,7 +121,7 @@ export function ScenarioComparison({ comparisonKey, revisionId, initial, onDenie
     <h2>{growth ? 'Porównanie wariantów rozwoju' : 'Porównanie wariantów MVP-2'}</h2>
     <p role={comparisonKey ? 'status' : undefined} aria-live="polite">{status}</p>
     {error && <p role="alert" tabIndex={-1} ref={errorSummary}>{error}</p>}
-    {denied ? <p><Link href="/recipes">Zaloguj się kontem właściciela</Link></p> : <>
+    {!denied && <>
       {!comparisonKey && <>
         <p>Każdy wybór tworzy potwierdzony przebieg wspólnego silnika. Braki danych nie wykluczają wariantu. Kolejność wyboru zostaje zapisana; pierwszy wariant jest podstawą różnic.</p>
         <label className={styles.selectLabel} htmlFor="comparison-revision">Zapisana wersja do porównania<select id="comparison-revision" disabled={busy} value={selectedRevision} onChange={event => { setSelectedRevision(Number(event.target.value)); runCommand.current = null; }}>{!options.revisions.length && <option value={0}>{growth ? 'Brak zapisanych wersji rozwoju' : 'Brak zapisanych wersji MVP-2'}</option>}{options.revisions.map(row => <option key={row.id} value={row.id}>{row.name} · wersja {row.number} · {row.scenarioKey}</option>)}</select></label>
@@ -130,7 +134,7 @@ export function ScenarioComparison({ comparisonKey, revisionId, initial, onDenie
       {savedKey && <p><Link href={`/investment-scenarios/comparisons/${savedKey}`}>Otwórz zapisane porównanie</Link> · To niezmienny wybór, nie najnowsze wersje wariantów.</p>}
       {runs.length >= 2 && (growth && growthRuns.length === runs.length ? <><GrowthProjection runs={growthRuns} />{comparisonKey && <GrowthObservationForm runs={growthRuns} busy={busy} result={observation} onSubmit={observe} onEdit={() => setObservation(null)} />}</> : !growth && openingRuns.length === runs.length ? <ComparisonProjection runs={openingRuns} /> : null)}
     </>}
-    {comparisonKey && <><Button disabled={busy || logoutPending.current} onClick={() => void load()}>Ponów odczyt porównania</Button><Button onClick={() => void logout()}>Wyloguj i usuń dane z widoku</Button></>}
+    {comparisonKey && !logoutPending.current && <><Button disabled={busy} onClick={() => void load()}>Ponów odczyt porównania</Button><Button onClick={() => void signOut()}>Wyloguj i ukryj dane</Button></>}
   </section>;
 }
 function ComparisonProjection({ runs }: { runs: PinnedRun[] }) {

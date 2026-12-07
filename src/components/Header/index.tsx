@@ -2,27 +2,26 @@
 import Button from "@/components/Button";
 import Link from 'next/link';
 import { useState, useRef, useEffect } from "react";
+import { logout } from '@/features/auth/logout';
+import { loginHref } from '@/features/auth/navigation';
 import {
   Home,
   Menu,
   X,
   Route,
   ClipboardClock,
-  User,
   Croissant,
   Droplets,
 } from "lucide-react";
 import styles from "./Header.module.css";
 
-const SHOW_PROFILE_MENU = false; // Feature flag to hide the profile icon and menu
-
-export default function Header() {
+export default function Header({ signedIn = false }: { signedIn?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const asideRef = useRef<HTMLElement>(null); // Create a ref for the aside element
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const sidebarClassName = `${styles.sidebar} ${
     isOpen ? styles["sidebar-open"] : ""
@@ -67,23 +66,28 @@ export default function Header() {
     };
   }, [isOpen]); // Re-run effect if isOpen changes
 
-  // Effect to handle clicks outside the profile menu
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        profileMenuRef.current &&
-        !profileMenuRef.current.contains(event.target as Node) &&
-        isProfileMenuOpen
-      ) {
-        setIsProfileMenuOpen(false);
-      }
+  async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setLogoutFailed(false);
+    try {
+      await logout();
+    } catch {
+      setLogoutFailed(true);
+      setSigningOut(false);
     }
+  }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isProfileMenuOpen]); // Re-run effect if isProfileMenuOpen changes
+  const authControls = <div className={styles.authControls}>
+    {signedIn ? (
+      <Button type="button" className={styles.authButton} disabled={signingOut} onClick={signOut}>
+        {signingOut ? 'Wylogowywanie…' : 'Wyloguj się'}
+      </Button>
+    ) : (
+      <Link href={loginHref()} className={styles.authLink}>Zaloguj się</Link>
+    )}
+    {logoutFailed && <p role="alert">Nie udało się wylogować. Spróbuj ponownie.</p>}
+  </div>;
 
   return (
     <>
@@ -103,37 +107,7 @@ export default function Header() {
             <Croissant /> 5ciastek
           </Link>
         </h1>
-        {SHOW_PROFILE_MENU && (
-          <div
-            className={styles["profile-menu-container"]}
-            ref={profileMenuRef}
-          >
-            <Button
-              onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-              className={styles["icon-button"]}
-              aria-label="Toggle profile menu"
-            >
-              <User size={24} />
-            </Button>
-            {isProfileMenuOpen && (
-              <div className={styles["profile-dropdown"]}>
-                <Link
-                  href="/profile"
-                  className={styles["dropdown-item"]}
-                  onClick={() => setIsProfileMenuOpen(false)}
-                >
-                  Profile
-                </Link>
-                <Button
-                  className={styles["dropdown-item"]}
-                  onClick={() => setIsProfileMenuOpen(false)}
-                >
-                  Logout
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
+        {authControls}
       </header>
 
       <aside id="main-navigation" ref={asideRef} className={sidebarClassName}>
@@ -154,6 +128,7 @@ export default function Header() {
           </Button>
         </div>
 
+        <div className={styles.desktopAuth}>{authControls}</div>
         <nav className={styles.nav}>
           <Link href="/flow-map" onClick={() => setIsOpen(false)} className={styles.navLink}><Route size={20} /><span>Mapa procesu — demo</span></Link>
           <Link href="/b2b-orders" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Zamówienia B2B</span></Link>

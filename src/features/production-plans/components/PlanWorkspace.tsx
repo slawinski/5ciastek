@@ -103,7 +103,7 @@ export default function PlanWorkspace({ planKey = null, revisionId = null }: { p
     <p>Zapisz ilości i terminy, następnie zatwierdź konkretną wersję. Zatwierdzenie nie potwierdza wykonalności, nie tworzy wykonania, grafiku ani zakupu.</p>
     <nav aria-label="Plany produkcji" className={styles.links}><Link href="/production-plans" onClick={event => { if (planKey === null && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); void load(); } }}>Nowy plan</Link>{workspace?.plans.map(row => <Link key={row.planKey} href={`/production-plans/${encodeURIComponent(row.planKey)}`}>Plan {row.planKey} · v{row.version}</Link>)}</nav>
     {loading && <p role="status">Pobieranie planów i publikacji…</p>}
-    {failure && <section role="alert" className={styles.error}><p>{failure.message}</p>{failure.fields.map(field => <p key={field.path} id={`error-${field.path}`}>{field.path}: {field.message}</p>)}<Button onClick={() => void load()} disabled={busy}>Otwórz aktualny stan (odrzuca lokalne zmiany)</Button>{failure.category === 'denied' && <p><Link href="/recipes">Zaloguj się w katalogu receptur</Link></p>}</section>}
+    {failure && <section role="alert" className={styles.error}><p>{failure.message}</p>{failure.fields.map(field => <p key={field.path} id={`error-${field.path}`}>{field.path}: {field.message}</p>)}<Button onClick={() => void load()} disabled={busy}>Otwórz aktualny stan (odrzuca lokalne zmiany)</Button></section>}
     {notice && <p role="status" className={styles.notice}>{notice}</p>}
     {workspace && !loading && <>
       <section className={styles.approved} data-testid="current-approval" aria-label="Aktualna zatwierdzona wersja"><h3>Aktualna zatwierdzona wersja</h3>

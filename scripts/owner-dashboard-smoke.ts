@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { assertAppSignIn } from './assert-app-sign-in';
 
 const host = '127.0.0.1';
 const port = 3191;
@@ -84,20 +85,28 @@ async function login(name: string) {
   return session;
 }
 
-async function page(mode: Mode, session?: string, query = '') {
+async function page(mode: Mode, session?: string, query = '', needsSignIn = false) {
   const init = { headers: { ...cookie(session), ...(mode === 'html' ? {} : { RSC: '1' }),
     ...(mode === 'prefetch' ? { 'Next-Router-Prefetch': '1' } : {}) } };
   let response = await request(route + query, init);
   if (mode !== 'html' && response.status === 307) {
     // Next normalizes the Flight cache key. Follow only the same owned route/query.
     const location = new URL(response.headers.get('location') ?? '', origin);
-    assert.ok(location.origin === origin && location.pathname === route && !location.username && !location.password && !location.hash);
-    const parameters = new URLSearchParams(location.search);
-    assert.ok(parameters.has('_rsc'));
-    parameters.delete('_rsc');
-    assert.equal(parameters.toString(), new URLSearchParams(query).toString());
-    await response.body?.cancel();
-    response = await request(location.pathname + location.search, init);
+    assert.ok(location.origin === origin && !location.username && !location.password && !location.hash);
+    if (location.pathname === route) {
+      const parameters = new URLSearchParams(location.search);
+      assert.ok(parameters.has('_rsc'));
+      parameters.delete('_rsc');
+      assert.equal(parameters.toString(), new URLSearchParams(query).toString());
+      await response.body?.cancel();
+      response = await request(location.pathname + location.search, init);
+    }
+  }
+  // Prefetch may stop at the shell without evaluating the page guard.
+  if (needsSignIn && (mode !== 'prefetch' || response.status === 307)) {
+    const body = await response.text();
+    assertAppSignIn(response, body, origin, route + query);
+    return body;
   }
   assert.equal(response.status, 200, `${mode} HTTP`);
   assert.ok(response.headers.get('content-type')?.includes(mode === 'html' ? 'text/html' : 'text/x-component'), `${mode} content type`);
@@ -111,11 +120,11 @@ function includes(body: string, phrases: string[]) {
 function excludes(body: string, phrases: string[]) {
   for (const [index, phrase] of phrases.entries()) assert.ok(!body.includes(phrase), `Unexpected disclosure at marker #${index + 1}`);
 }
-async function denied(session?: string, query = '') {
+async function denied(session?: string, query = '', needsSignIn = false) {
   for (const mode of modes) {
-    const body = await page(mode, session, query);
+    const body = await page(mode, session, query, needsSignIn);
     // Prefetch may contain only the shell; HTML and navigational Flight must contain the denial.
-    if (mode !== 'prefetch') includes(body, ['Brak dostępu do panelu demonstracyjnego.']);
+    if (!needsSignIn && mode !== 'prefetch') includes(body, ['Brak dostępu do panelu demonstracyjnego.']);
     excludes(body, [...salesMarkers, ...restrictedMarkers, ...otherMarkers, 'owner-dashboard-date']);
   }
 }
@@ -154,8 +163,8 @@ async function main() {
 
   phase = 'authorized launch and anonymous/baker/unmapped denials';
   await start(grantedEnv);
-  await denied();
-  await denied('payload-token=invalid');
+  await denied(undefined, '', true);
+  await denied('payload-token=invalid', '', true);
   await denied(await login('baker'));
   await denied(await login('unmapped'));
   const full = await login('full');
@@ -200,7 +209,7 @@ async function main() {
   const logout = await request('/api/users/logout', { method: 'POST', headers: cookie(full) });
   assert.equal(logout.status, 200);
   await logout.body?.cancel();
-  await denied(full, sameDay);
+  await denied(full, sameDay, true);
   const api = await request(`/api${route}`, { headers: cookie(restricted) });
   assert.equal(api.status, 404);
   excludes(await api.text(), [...salesMarkers, ...restrictedMarkers, ...otherMarkers]);

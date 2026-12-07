@@ -13,7 +13,7 @@ Owner [OPT](../specs/optimization.md), constraints [PRC](../specs/process-execut
 | optional-adapter | [DEM-REQ-009](../specs/demand.md#dem-req-009), [B2B-REQ-007](../specs/b2b-orders.md#b2b-req-007), [WRK-REQ-024](../specs/workforce.md#wrk-req-024) | Wybrane rozszerzenia | demonstration |
 | release-gate | [TASK-ASS-006](engineering-assurance.md#task-ass-006) | Weryfikacja na rzeczywistym dniu przed deklaracją wykonalności operacyjnej | release |
 
-**State:** not-started. **Decision gates:** cel, priorytety i wagi są jawne w ograniczonym planie zadania i danych; wyniki feasible/infeasible/unresolved/proven optimum są już określone, nie stanowią nowej DEC. **Readiness:** wybrać funkcję celu i wejścia źródłowe, nie wymyślać dopuszczalnych nadgodzin ani globalnego optimum. **Proof:** konflikt równoczesnego zapotrzebowania na umiejętności; 24 przy pojemności 20 wymaga podziału, 240→180° uwzględnia przezbrojenie 15 min, nocne zajęcie przez 10 h nie oznacza 600 osobominut pracy. Brak pojemności lub okien pozostawia zakres niezweryfikowany; przerwane szukanie daje unresolved, nie infeasible/optimal. Dowody: brak.
+**State:** in-progress. **Decision gates:** cel i limity wyszukiwania wybrano dla demonstracji syntetycznej; nie ustanawiają ogólnej polityki OPT. **Readiness:** potwierdzono uprawniony odczyt przypiętych wersji PLN i WRK na izolowanej bazie syntetycznej; kwalifikacja rzeczywistego dnia i wydanie nadal wymagają odrębnych dowodów. **Proof:** [próby offline](../verification/constraint-scheduler.md) obejmują konflikty i ograniczenia solvera; [demonstracja połączona](../verification/connected-scheduler.md) potwierdza wpływ oddzielnej zmiany wersji PLN i WRK, powrót do poprzednich wersji oraz odmowę bez wyniku solvera.
 
 ### TASK-OPT-002
 

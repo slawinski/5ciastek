@@ -148,8 +148,19 @@ async function main() {
   const alarmId = 'sim:qlt:alarm:v1-connection';
   const ack = { kind: 'acknowledgment', stepId: 'connection', alarmId, requestKey: 'smoke-ack', expectedHead: 0 } as const;
   async function denied(session?: string) {
-    const html = await page(route, session);
-    assert.ok(html.includes('Brak dostępu do dziennika urządzenia.') && !html.includes('sim:qlt:'));
+    if (session) {
+      const html = await page(route, session);
+      assert.ok(html.includes('Brak dostępu do dziennika urządzenia.') && !html.includes('sim:qlt:'));
+      assert.ok(!html.includes('Przejdź do logowania') && !html.includes('Zaloguj się'));
+    } else {
+      const response = await http(route);
+      const html = await response.text();
+      assert.ok(!html.includes('sim:qlt:'));
+      const location = response.status === 307 ? response.headers.get('location')
+        : /NEXT_REDIRECT;(?:replace|push);([^"\\]+);307;/.exec(html)?.[1];
+      assert.ok(location, 'Expected application sign-in redirect');
+      assert.equal(new URL(location, origin).href, `${origin}/login?${new URLSearchParams({ returnTo: route })}`);
+    }
     assert.equal(await action('loadQualityJournalAction', session).then(result => result.ok ? 'success' : result.code), 'denied');
     assert.equal(await action('saveQualityJournalAction', session, ack).then(result => result.ok ? 'success' : result.code), 'denied');
   }
@@ -158,8 +169,9 @@ async function main() {
   const { target, env } = await seed();
   phase = 'unbound denial with a valid synthetic operator cookie';
   await start({ ...env, CONFIRM_DATABASE_URI: '', QUALITY_JOURNAL_GRANTS: '' });
-  await denied(await login('operator'));
-  assert.ok((await page('/recipes')).includes('Pobieranie opublikowanych receptur'));
+  const unboundOperator = await login('operator');
+  await denied(unboundOperator);
+  assert.ok((await page('/recipes', unboundOperator)).includes('Pobieranie opublikowanych receptur'));
   await stop();
 
   phase = 'bound anonymous, ungranted, viewer and operator setup';
@@ -176,7 +188,7 @@ async function main() {
   assert.equal(review.options, null);
   const viewerSave = await action('saveQualityJournalAction', viewer, ack);
   assert.ok(!viewerSave.ok && viewerSave.code === 'denied');
-  assert.ok((await page('/recipes')).includes('Pobieranie opublikowanych receptur'));
+  assert.ok((await page('/recipes', operator)).includes('Pobieranie opublikowanych receptur'));
 
   phase = 'operator connection fault, acknowledgment and corrective action';
   const before = await load(operator);

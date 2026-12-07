@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { StrictMode, type PropsWithChildren } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Catalog from './Catalog';
 import { freezeRecipe } from '../publication';
 
-vi.mock('@/components/PageLayout', () => ({ PageLayout: ({ children }: PropsWithChildren) => <main>{children}</main> }));
+vi.mock('@/components/PageLayout', () => ({ PageLayout: ({ children, containerClassName }: PropsWithChildren<{ containerClassName: string }>) => <main className={containerClassName}>{children}</main> }));
 
 interface PendingRequest {
   url: string;
@@ -23,20 +23,46 @@ function requests() {
 }
 const publication = (id: number, name: string) => ({ id, recipe: id, version: 1, snapshot: freezeRecipe({ name, standalone: true, yield: 1, description: name, process: [{ instruction: 'Test' }], ingredients: [{ mass: '1', ingredient: { id: 1, name: 'Mąka', kind: 'flour', flourType: 'A' } }] }) });
 const json = (data: object, status = 200) => new Response(JSON.stringify(data), { status });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); window.history.replaceState(null, ''); vi.unstubAllGlobals(); });
 
-it.each(['401', '403', 'network rejection', 'malformed JSON', 'stale success'])('ignores an old %s completion after successful login and catalog selection', async completion => {
+it('denies a forbidden catalog read without offering credentials or showing publications', async () => {
+  const pending = requests();
+  render(<Catalog />);
+  await act(async () => pending[0].resolve(json({ docs: [publication(1, 'Private bread')] }, 403)));
+  expect(screen.getByRole('alert').textContent).toContain('Brak dostępu do katalogu receptur');
+  expect(screen.queryByLabelText('Hasło')).toBeNull();
+  expect(screen.queryByRole('link', { name: /zaloguj/i })).toBeNull();
+  expect(screen.queryByRole('region', { name: 'Katalog publikacji' })).toBeNull();
+  expect(screen.queryByText(/Private bread/)).toBeNull();
+});
+
+it('offers shared sign-in with a return to Recipes when the session expires', async () => {
+  const pending = requests();
+  const view = render(<Catalog />);
+  await act(async () => pending[0].resolve(json({}, 401)));
+  expect(screen.getByRole('alert').textContent).toContain('Sesja wygasła');
+  expect(screen.getByRole('link', { name: 'Zaloguj się ponownie' }).getAttribute('href')).toBe('/login?returnTo=%2Frecipes');
+  expect(screen.queryByLabelText('Hasło')).toBeNull();
+  expect(screen.queryByRole('region', { name: 'Katalog publikacji' })).toBeNull();
+
+  // Shared sign-in replaces the document; the returned catalog reads with the new session.
+  view.unmount();
+  render(<Catalog />);
+  await act(async () => pending[1].resolve(json({ docs: [] })));
+  expect(screen.getByRole('status').textContent).toBe('Brak pasujących opublikowanych receptur.');
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it.each(['401', '403', 'network rejection', 'malformed JSON', 'stale success'])('ignores an old %s completion after a transport retry and catalog selection', async completion => {
   const pending = requests();
   render(<StrictMode><Catalog /></StrictMode>);
   expect(pending).toHaveLength(2);
-  await act(async () => pending[1].resolve(json({}, 403)));
-  fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'baker@example.invalid' } });
-  fireEvent.change(screen.getByLabelText('Hasło'), { target: { value: 'synthetic-password' } });
-  fireEvent.submit(screen.getByRole('button', { name: 'Zaloguj się' }).closest('form')!);
-  expect(pending[2].url).toBe('/api/users/login');
-  await act(async () => pending[2].resolve(json({})));
-  expect(pending).toHaveLength(4);
-  await act(async () => pending[3].resolve(json({ docs: [publication(2, 'Fresh bread')] })));
+  await act(async () => pending[1].reject(new Error('Connection lost')));
+  expect(screen.getByRole('alert').textContent).toContain('Nie udało się pobrać receptur');
+  fireEvent.click(screen.getByRole('button', { name: 'Spróbuj ponownie' }));
+  expect(pending).toHaveLength(3);
+  expect(pending[2].url).toBe(pending[1].url);
+  await act(async () => pending[2].resolve(json({ docs: [publication(2, 'Fresh bread')] })));
   fireEvent.click(screen.getByRole('button', { name: 'Fresh bread · v1' }));
   expect(screen.getByRole('article', { name: 'Szczegóły receptury' })).toBeTruthy();
   await act(async () => {
@@ -45,15 +71,46 @@ it.each(['401', '403', 'network rejection', 'malformed JSON', 'stale success'])(
     else if (completion === 'stale success') pending[0].resolve(json({ docs: [publication(1, 'Old bread')] }));
     else pending[0].resolve(json({}, Number(completion)));
   });
-  expect(screen.getByRole('region', { name: 'Katalog publikacji' })).toBeTruthy();
+  expect(screen.queryByRole('region', { name: 'Katalog publikacji' })).toBeNull();
   expect(screen.getByRole('article', { name: 'Szczegóły receptury' }).textContent).toContain('Fresh bread');
   expect(screen.queryByRole('alert')).toBeNull();
-  expect(screen.queryByText('Zaloguj się do katalogu')).toBeNull();
+  expect(screen.queryByRole('link', { name: /zaloguj/i })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Old bread · v1' })).toBeNull();
   expect(pending[0].signal?.aborted).toBe(true);
 });
 
-it('aborts and invalidates pending body parsing and login on effect cleanup', async () => {
+it('weighs a filtered recipe and restores the list in one Back step after a version switch', async () => {
+  const pending = requests();
+  render(<Catalog />);
+  const newest = { ...publication(3, 'Chleb pszenny'), recipe: 1, version: 2 };
+  const older = { ...publication(1, 'Chleb pszenny'), recipe: 1 };
+  await act(async () => pending[0].resolve(json({ docs: [newest, older, publication(2, 'Bułki')] })));
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'chleb' } });
+  const opener = screen.getByRole('button', { name: 'Chleb pszenny · v2' });
+  expect(screen.queryByRole('button', { name: /Bułki/ })).toBeNull();
+  const scroller = screen.getByRole('main');
+  scroller.scrollTop = 320;
+  fireEvent.click(opener, { detail: 0 });
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Chleb pszenny' }));
+  expect(scroller.scrollTop).toBe(0);
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '15 szt.' }));
+  const table = screen.getByRole('table', { name: 'Składniki do odważenia' });
+  expect(screen.getByRole('status').textContent).toContain('15 szt. · 0,015 kg ciasta');
+  expect(within(table).getByRole('cell', { name: '15 g' })).toBeTruthy();
+  fireEvent.click(screen.getByText('Wersja i opis receptury'));
+  fireEvent.change(screen.getByRole('combobox', { name: 'Opublikowana wersja' }), { target: { value: '1' } });
+  expect(screen.getByRole('heading', { name: 'Chleb pszenny' }).getAttribute('aria-describedby')).toBe('active-recipe-version');
+  expect(screen.getByText('v1', { selector: 'strong' })).toBeTruthy();
+  expect(pending).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Wróć do katalogu' }));
+  await waitFor(() => expect(screen.getByRole('searchbox')).toBeTruthy());
+  expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('chleb');
+  expect(document.activeElement).toBe(opener);
+  expect(scroller.scrollTop).toBe(320);
+});
+
+it('aborts and invalidates pending body parsing on effect cleanup', async () => {
   const pending = requests();
   const mounted = render(<Catalog />);
   let finishBody!: (body: object) => void;
@@ -66,42 +123,23 @@ it('aborts and invalidates pending body parsing and login on effect cleanup', as
   expect(pending[0].signal?.aborted).toBe(true);
   await act(async () => finishBody({ docs: [publication(1, 'Obsolete')] }));
   expect(screen.queryByRole('main')).toBeNull();
-
-  const loginView = render(<Catalog />);
-  await act(async () => pending[1].resolve(json({}, 403)));
-  fireEvent.submit(screen.getByRole('button', { name: 'Zaloguj się' }).closest('form')!);
-  loginView.unmount();
-  expect(pending[2].signal?.aborted).toBe(true);
-  await act(async () => pending[2].resolve(json({})));
-  expect(pending).toHaveLength(3); // An obsolete login must not start a new load.
 });
 
-it('ignores a superseded response body even when fetch finished before the next request', async () => {
+it('ignores body parsing from a previous catalog visit after a new visit loads', async () => {
   const pending = requests();
-  render(<Catalog />);
-  await act(async () => pending[0].resolve(json({}, 403)));
-  const form = screen.getByRole('button', { name: 'Zaloguj się' }).closest('form')!;
-  fireEvent.submit(form);
+  const view = render(<Catalog />);
   let finishBody!: (body: object) => void;
   const body = new Promise<object>(resolve => { finishBody = resolve; });
   const response = json({});
   vi.spyOn(response, 'json').mockReturnValue(body);
-  // A second submit queued before React commits the loading state supersedes
-  // the already-received response while its JSON body is still pending.
-  await act(async () => {
-    pending[1].resolve(json({}));
-    await Promise.resolve();
-    pending[2].resolve(response);
-    await Promise.resolve();
-    expect(response.json).toHaveBeenCalledOnce();
-    fireEvent.submit(form);
-  });
-  expect(pending[3].url).toBe('/api/users/login');
-  await act(async () => pending[3].resolve(json({})));
-  await act(async () => pending[4].resolve(json({ docs: [publication(2, 'Fresh bread')] })));
+  await act(async () => pending[0].resolve(response));
+  expect(response.json).toHaveBeenCalledOnce();
+  view.unmount();
+  render(<Catalog />);
+  await act(async () => pending[1].resolve(json({ docs: [publication(2, 'Fresh bread')] })));
   fireEvent.click(screen.getByRole('button', { name: 'Fresh bread · v1' }));
   await act(async () => finishBody({ docs: [publication(1, 'Obsolete body')] }));
   expect(screen.getByRole('article', { name: 'Szczegóły receptury' }).textContent).toContain('Fresh bread');
   expect(screen.queryByRole('button', { name: 'Obsolete body · v1' })).toBeNull();
-  expect(pending[2].signal?.aborted).toBe(true);
+  expect(pending[0].signal?.aborted).toBe(true);
 });

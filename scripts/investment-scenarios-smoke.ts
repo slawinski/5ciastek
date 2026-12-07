@@ -247,7 +247,9 @@ try {
   assert.deepEqual(await Promise.all(operationalPaths.map(path => success(`${path}?depth=0&limit=0&sort=id`, admin))), operationalBefore);
   console.log('PASS: built growth revisions, pinned v3 comparison, preserved opening comparison, owner denial and unchanged operational records.');
   const comparisonUrl = `${origin}/investment-scenarios/comparisons/${comparison.comparisonKey}`;
-  assert.equal((await fetch(`${origin}/investment-scenarios/connected-proof`)).status, 200);
+  const scenarioPage = await fetch(`${origin}/investment-scenarios/connected-proof`, { headers: { Cookie: `payload-token=${admin}` }, redirect: 'manual' });
+  assert.equal(scenarioPage.status, 200);
+  assert.ok(!(await scenarioPage.text()).includes('NEXT_REDIRECT;'), 'Signed-in scenario page must not redirect');
   console.log('PASS: built v1/v2 save/reopen/recompute, qualified 120000/2000=60, missing-rent comparison, pinned reads/retries, action/REST isolation and forged-write refusal.');
   if (browser) {
     const credential = join(directory, 'browser-credential');

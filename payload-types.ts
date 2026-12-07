@@ -87,6 +87,7 @@ export interface Config {
     'fermentation-observations': FermentationObservation;
     'fermentation-photos': FermentationPhoto;
     'quality-journal': QualityJournal;
+    'kopiec-intelligence': KopiecIntelligence;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -114,6 +115,7 @@ export interface Config {
     'fermentation-observations': FermentationObservationsSelect<false> | FermentationObservationsSelect<true>;
     'fermentation-photos': FermentationPhotosSelect<false> | FermentationPhotosSelect<true>;
     'quality-journal': QualityJournalSelect<false> | QualityJournalSelect<true>;
+    'kopiec-intelligence': KopiecIntelligenceSelect<false> | KopiecIntelligenceSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -640,6 +642,28 @@ export interface QualityJournal {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kopiec-intelligence".
+ */
+export interface KopiecIntelligence {
+  id: number;
+  owner: number | User;
+  key: string;
+  kind: 'evidence' | 'lifecycle' | 'draft';
+  evidenceId?: number | null;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1081,6 +1105,19 @@ export interface QualityJournalSelect<T extends boolean = true> {
   requestKey?: T;
   fingerprint?: T;
   acknowledgmentFor?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "kopiec-intelligence_select".
+ */
+export interface KopiecIntelligenceSelect<T extends boolean = true> {
+  owner?: T;
+  key?: T;
+  kind?: T;
+  evidenceId?: T;
   body?: T;
   updatedAt?: T;
   createdAt?: T;

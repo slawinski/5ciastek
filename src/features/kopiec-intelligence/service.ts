@@ -1,0 +1,131 @@
+import { createHash } from 'node:crypto';
+import { APIError, type Payload, type PayloadRequest, type Where } from 'payload';
+import type { KopiecIntelligence } from '../../../payload-types';
+import { authorizeOwner, intelligenceContext } from './access';
+import {
+  draftSchema, evidenceSchema, lifecycleSchema, recordIdSchema, reviewEvidenceSchema, storeDraftSchema,
+  type EvidenceContent, type ReviewEvidenceCommand, type StoreDraftCommand,
+} from './schema';
+
+type Actor = PayloadRequest['user'];
+type Row = KopiecIntelligence;
+type EvidenceStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn';
+const notFound = () => new APIError('Zapis jest niedostępny.', 404);
+const conflict = () => new APIError('Zapis został już rozpatrzony lub klucz ponowienia dotyczy innej treści.', 409);
+
+function ownedRows(payload: Payload, actor: Actor) {
+  const user = authorizeOwner(actor);
+  const options = { collection: 'kopiec-intelligence', user, context: intelligenceContext(), overrideAccess: false, depth: 0 } as const;
+  async function find(where: Where) {
+    return (await payload.find({ ...options, where, sort: 'id', pagination: false, limit: 0 })).docs;
+  }
+  async function byKey(key: string) {
+    return (await payload.find({ ...options, where: { key: { equals: key } }, pagination: false, limit: 1 })).docs[0];
+  }
+  async function append(kind: Row['kind'], key: string, body: Row['body'], evidenceId?: number) {
+    try {
+      // A single atomic insert, with the owner/key constraint arbitrating duplicate writers.
+      return await payload.create({ ...options, disableTransaction: true, data: { owner: user.id, kind, key, body, evidenceId } });
+    } catch (error) {
+      if (error instanceof APIError && error.status === 403) throw error;
+      const existing = await byKey(key);
+      if (existing) return existing;
+      // Storage errors may include SQL parameters containing private text.
+      throw new APIError('Nie udało się zapisać danych Kopiec Intelligence.', 500);
+    }
+  }
+  return { find, byKey, append };
+}
+
+type OwnedRows = ReturnType<typeof ownedRows>;
+type LifecycleEvent = ReturnType<typeof eventView>;
+function eventView(row: Row) {
+  return { ...lifecycleSchema.parse(row.body), id: row.id, actorId: typeof row.owner === 'number' ? row.owner : row.owner.id, at: row.createdAt };
+}
+
+function evidenceView(row: Row, history: LifecycleEvent[]) {
+  const review = history.find(event => event.action !== 'withdraw');
+  const status: EvidenceStatus = history.some(event => event.action === 'withdraw') ? 'withdrawn'
+    : review?.action === 'approve' ? 'approved' : review?.action === 'reject' ? 'rejected' : 'pending';
+  return { id: row.id, createdAt: row.createdAt, status, history, content: status === 'withdrawn' ? null : evidenceSchema.parse(row.body) };
+}
+
+async function evidenceViews(rows: OwnedRows, ids?: number[]) {
+  const matching = await rows.find({ or: [
+    { kind: { equals: 'evidence' }, ...(ids ? { id: { in: ids } } : {}) },
+    { kind: { equals: 'lifecycle' }, ...(ids ? { evidenceId: { in: ids } } : {}) },
+  ] });
+  const history = new Map<number, LifecycleEvent[]>();
+  for (const row of matching) {
+    if (row.kind !== 'lifecycle' || row.evidenceId == null) continue;
+    const events = history.get(row.evidenceId) ?? [];
+    events.push(eventView(row));
+    history.set(row.evidenceId, events);
+  }
+  return matching.flatMap(row => row.kind === 'evidence' ? [evidenceView(row, history.get(row.id) ?? [])] : []);
+}
+
+async function evidenceById(rows: OwnedRows, id: number) {
+  const [evidence] = await evidenceViews(rows, [id]);
+  if (!evidence) throw notFound();
+  return evidence;
+}
+
+export async function captureEvidence(payload: Payload, actor: Actor, input: EvidenceContent) {
+  const rows = ownedRows(payload, actor);
+  const content = evidenceSchema.parse(input);
+  // The parsed schema's fixed field order makes the digest independent of input key order.
+  const digest = createHash('sha256').update(JSON.stringify(content)).digest('hex');
+  const key = `evidence:v1:${digest}`;
+  const row = await rows.byKey(key) ?? await rows.append('evidence', key, content);
+  return evidenceById(rows, row.id);
+}
+
+export async function reviewEvidence(payload: Payload, actor: Actor, input: ReviewEvidenceCommand) {
+  const rows = ownedRows(payload, actor);
+  const { evidenceId, ...body } = reviewEvidenceSchema.parse(input);
+  const current = await evidenceById(rows, evidenceId);
+  const withdrawal = body.action === 'withdraw';
+  if (!withdrawal && current.status === 'withdrawn') throw conflict();
+  const key = `${withdrawal ? 'withdraw' : 'review'}:${evidenceId}`;
+  const event = await rows.byKey(key) ?? await rows.append('lifecycle', key, body, evidenceId);
+  const saved = lifecycleSchema.parse(event.body);
+  if (!withdrawal && (saved.action !== body.action || saved.reason !== body.reason)) throw conflict();
+  // Separate keys let withdrawal append even if approval wins its write race.
+  return evidenceById(rows, evidenceId);
+}
+
+export async function listEvidence(payload: Payload, actor: Actor, filter: { status?: EvidenceStatus } = {}) {
+  const evidence = await evidenceViews(ownedRows(payload, actor));
+  return filter.status ? evidence.filter(row => row.status === filter.status) : evidence;
+}
+
+function draftView(row: Row) {
+  return { id: row.id, createdAt: row.createdAt, content: draftSchema.parse(row.body) };
+}
+
+export async function storeDraft(payload: Payload, actor: Actor, input: StoreDraftCommand) {
+  const rows = ownedRows(payload, actor);
+  const { requestKey, draft } = storeDraftSchema.parse(input);
+  const key = `draft:${requestKey.toLowerCase()}`;
+  let row = await rows.byKey(key);
+  if (!row) {
+    if (draft.citationIds.length && (await evidenceViews(rows, draft.citationIds)).filter(item => item.status === 'approved').length !== draft.citationIds.length) throw notFound();
+    row = await rows.append('draft', key, draft);
+  }
+  const result = draftView(row);
+  if (JSON.stringify(result.content) !== JSON.stringify(draft)) throw conflict();
+  return result;
+}
+
+// These persistence reads return reference IDs only. U2 resolves current rights on reopen.
+export async function readDraft(payload: Payload, actor: Actor, id: number) {
+  const rows = ownedRows(payload, actor);
+  const [row] = await rows.find({ id: { equals: recordIdSchema.parse(id) }, kind: { equals: 'draft' } });
+  if (!row) throw notFound();
+  return draftView(row);
+}
+
+export async function listDrafts(payload: Payload, actor: Actor) {
+  return (await ownedRows(payload, actor).find({ kind: { equals: 'draft' } })).map(draftView);
+}

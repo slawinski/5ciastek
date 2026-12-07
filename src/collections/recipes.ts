@@ -38,6 +38,9 @@ export const Users: CollectionConfig = {
     const plans = await req.payload.count({ collection: 'plan-revisions', req, overrideAccess: true, where: { or: [{ creator: { equals: id } }, { author: { equals: id } }] } });
     const approvals = await req.payload.count({ collection: 'plan-approvals', req, overrideAccess: true, where: { approver: { equals: id } } });
     if (plans.totalDocs || approvals.totalDocs) throw new APIError('Konto jest powiązane z historią planów. Wymagana jest procedura retencji.', 403);
+    // Retention check only; do not grant the delete requester access to private rows.
+    const intelligence = await req.payload.db.count({ collection: 'kopiec-intelligence', req, where: { owner: { equals: id } } });
+    if (intelligence.totalDocs) throw new APIError('Konto jest powiązane z zapisami Kopiec Intelligence. Wymagana jest procedura retencji.', 403);
     if (!req.user || req.user.id === id) return;
     // Runs per document for single and bulk deletes; roles alone cannot identify
     // owners, since an owner may subsequently have been assigned another role.

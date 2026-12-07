@@ -6,6 +6,8 @@ Właściciel przegląda dzienne wyniki i zadaje pytania o sprzedaż, odpady i re
 
 Wspólna logika kosztów, inwestycji, wzrostu i porównania wariantów należy do ECO/SCN. Późniejszy zakres zachowuje scenariusze: dodatkowa osoba, zmiana, miesiarka, retarder, piec, drugi sklep i zwiększenie B2B; CAPEX/OPEX, cash flow, próg rentowności, niepewność oraz wariant pesymistyczny/bazowy/optymistyczny. AST pyta o nie i prezentuje ich źródła, nie buduje drugiego rachunku. Szerszy cash flow działającej firmy nie staje się warunkiem podstawowej oceny przed otwarciem.
 
+Kopiec Intelligence w Kopczyku to osobny lokalny fundament fazy 1: administrator jako właściciel wpisuje notatkę lub uprawniony fragment, ocenia twierdzenie i zestawia je z hipotetycznym wynikiem. Sam wybiera następny krok. Nie wymaga dostawcy AI, pozyskiwania dokumentów ani pełnego pulpitu; nie potwierdza osiągnięcia kamienia milowego firmy.
+
 ## Inputs-and-outputs
 
 Dashboard pobiera sprzedaż w sztukach/PLN, straty w jednostkach i PLN, czas stockout, marżę kontrybucyjną PLN z podstawą ECO, roboczogodziny/nadgodziny WRK i wykorzystanie urządzeń OPT/EVT. Każdy wynik ma datę/zakres/strefę, moment aktualności, źródło, podstawę i ograniczenia. Brakujące dane nie oznaczają zera. Odpowiedź ma treść, cytowane dane, zakres dat i założenia oraz sprawdzalny wynik funkcji/obliczenia. Wyniki planowane, rzeczywiste i hipotetyczne pozostają rozróżnialne.
@@ -45,6 +47,21 @@ Przy pytaniu o rozwój system musi korzystać z zapisanych wariantów [SCN-REQ-0
 ### AST-REQ-009
 Osoba oceniająca przyrost musi otrzymać rzeczywiście zmierzone godziny odzyskane przez właściciela w miesiącu względem porównywalnej pracy bez asystenta, koszty utrzymania AI, koszt zapytania i ocenę poprawności odpowiedzi. Trafność scenariuszy musi odwoływać się do późniejszych wyników i założeń SCN/ECO; brak danych porównawczych nie może być przedstawiony jako udowodniona oszczędność lub trafność.
 
+### AST-REQ-010
+System musi zapisać prywatną notatkę lub uprawniony fragment (do 8000 znaków) z tytułem, miejscem w źródle, zakresem, deklaracją prawa do zapisu, twierdzeniem i ograniczeniami. Opcjonalny URL HTTP(S) jest wyłącznie referencją, bez pobierania. Identyczne ponowienie zwraca istniejący zapis; korekta treści wymaga nowego źródła.
+
+### AST-REQ-011
+Właściciel musi móc zatwierdzić lub odrzucić oczekujące twierdzenie z uzasadnieniem oraz wycofać źródło z dowolnego stanu. Historia zachowuje działanie, konto, czas i uzasadnienie bez automatycznej kopii treści. Wycofanie ma pierwszeństwo i ponowienie nie przywraca źródła. Treść prezentuje się jako zwykły tekst.
+
+### AST-REQ-012
+Na jawny temat lub pytanie system musi wskazać wyłącznie aktualne zatwierdzone źródła właściciela według deterministycznego dopasowania słów. Pokazuje twierdzenie, miejsce i ograniczenia każdego dopasowania, także gdy twierdzenia konkurują. Przy braku dopasowań wstrzymuje wniosek. Dopasowanie nie stanowi weryfikacji prawdy ani przenoszalności.
+
+### AST-REQ-013
+Jeżeli właściciel przypnie zapisany przebieg, system musi zweryfikować jego tożsamość w dokładnej wersji SCN, również przy ponownym otwarciu szkicu. Prezentuje kwalifikowany wynik prostego zwrotu ECO, okres, podstawę i przyczyny braków, z oznaczeniem wyniku hipotetycznego. Brak lub brak obsługi wyniku pozostaje jawny; system nie podstawia najnowszego przebiegu.
+
+### AST-REQ-014
+System musi zachować prywatny szkic z pytaniem, aktualnymi identyfikatorami cytowań, opcjonalnym przypięciem i wpisaną przez właściciela hipotezą oraz planem pomiaru. Nie kopiuje treści źródeł do pól szkicu i odmawia nowego zapisu z nieaktualną listą cytowań. Ponowne otwarcie sprawdza aktualny dostęp i zastępuje wycofane cytowanie wyłącznie znacznikiem niedostępności. Zapis nie zmienia scenariusza ani danych operacyjnych.
+
 ## Acceptance-criteria
 
 ### AST-AC-001
@@ -71,6 +88,12 @@ Dotyczy [AST-REQ-008](#ast-req-008). SCN/ECO dostarczają dwa wykonalne warianty
 ### AST-AC-008
 Dotyczy [AST-REQ-009](#ast-req-009). Porównywalne czynności zajmowały 12 h/miesiąc, a z asystentem 8 h, przy koszcie utrzymania 120 PLN/miesiąc. Raport pokazuje zaobserwowane 4 h i 120 PLN, metodę porównania oraz koszt pojedynczego zapytania z rzeczywistych danych. Bez pomiaru 12 h pokazuje brak potwierdzonej oszczędności. Prognozy rozwoju bez późniejszego wyniku nie dostają oceny „trafne”.
 
+### AST-AC-009
+Dotyczy [AST-REQ-005](#ast-req-005), [AST-REQ-010](#ast-req-010), [AST-REQ-011](#ast-req-011), [AST-REQ-012](#ast-req-012), [AST-REQ-014](#ast-req-014). Syntetyczny fragment o wydajności pieca pojawia się po zatwierdzeniu z pierwotnym miejscem i ograniczeniem, ale nie przed zatwierdzeniem, po odrzuceniu ani po wycofaniu. Identyczne ponowienie nie tworzy duplikatu. Szkic zapisany przed wycofaniem po otwarciu pokazuje znacznik bez treści; nowy zapis ze starą listą jest odrzucony. Drugie konto nie odkrywa źródła ani nie otwiera szkicu.
+
+### AST-AC-010
+Dotyczy [AST-REQ-003](#ast-req-003), [AST-REQ-013](#ast-req-013), [AST-REQ-014](#ast-req-014). Przypięty przebieg referencyjny MVP-2 pokazuje prosty zwrot 60 miesięcy (120 000 PLN / 2 000 PLN/miesiąc). Przebieg bez czynszu wskazuje brak i nie pokazuje liczby miesięcy. Zapis i odczyt szkicu nie zmieniają przebiegu ani wersji, a nowszy przebieg ich nie zastępuje.
+
 ## Dependencies-and-decisions
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
@@ -80,6 +103,7 @@ Dotyczy [AST-REQ-009](#ast-req-009). Porównywalne czynności zajmowały 12 h/mi
 | optional-adapter | [DEM-REQ-006](demand.md#dem-req-006), [OPT-REQ-007](optimization.md#opt-req-007), [B2B-REQ-009](b2b-orders.md#b2b-req-009) | Pełniejszy asystent konsumuje dostępne prognozy, obciążenia i wyniki B2B; brak nie blokuje bazowego dashboardu | demonstration |
 | implementation-prerequisite | SCN-REQ-001, ECO-REQ-002 | Tylko rzeczywiste porównanie rozwoju/cash flow, nie odpowiedzi o istniejącej sprzedaży | demonstration |
 | release-gate | [assurance](../engineering-assurance.md#artefakty-przed-implementacją), AST-REQ-005/006 | Uprawnienia, minimalizacja/redakcja i ocena przekazania danych do dostawcy AI przed rzeczywistym ujawnieniem | release |
+| contract-input | [SCN-REQ-001](scenarios-comparison.md#scn-req-001), [ECO-REQ-002](economics-investment.md#eco-req-002) | Zweryfikowany dokładny przebieg i jego kwalifikacje tylko dla przeglądu z przypięciem | demonstration |
 
 Właściciel wybiera dokładne trzy pytania i definicję oczekiwanej odpowiedzi. Plan zadania określa kryterium poprawności odpowiedzi i porównywalny pomiar odzyskanego czasu. Zgodnie z [klasyfikacją wyborów i warunków użycia](../decisions.md#request-classification) są to wybory planowania i warunki oceny efektów, nie nowe globalne decyzje blokujące produkt. Przed rzeczywistym przekazaniem danych do AI wymagają zatwierdzenia zakres danych, klasy redakcji, dostawca, warunki przetwarzania i retencja według istniejącej polityki.
 

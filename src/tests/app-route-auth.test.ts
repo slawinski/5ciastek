@@ -16,6 +16,7 @@ const guardedPages = [
   'investment-scenarios/page.tsx',
   'investment-scenarios/[scenarioKey]/page.tsx',
   'investment-scenarios/comparisons/[comparisonKey]/page.tsx',
+  'kopiec-intelligence/page.tsx',
   'operational-balances/page.tsx',
   'operational-balances/[batchId]/page.tsx',
   'owner-dashboard/page.tsx',

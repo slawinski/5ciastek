@@ -68,6 +68,7 @@ const protectedPaths = [
   '/fermentation-observations/smoke-batch?revision=2&audit=3',
   '/investment-scenarios',
   '/investment-scenarios/smoke-scenario',
+  '/kopiec-intelligence?scenario=smoke-scenario&revision=1&run=1',
   comparison,
   '/operational-balances?page=2',
   '/operational-balances/1',

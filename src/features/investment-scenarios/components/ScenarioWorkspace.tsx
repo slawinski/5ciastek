@@ -27,7 +27,7 @@ export default function ScenarioWorkspace({ scenarioKey, initial }: { scenarioKe
   const [state, send] = useMachine(scenarioMachine);
   const [draft, setDraft] = useState<FormValue>(null);
   const [revision, setRevision] = useState<WorkspaceData['revision']>(null);
-  const [run, setRun] = useState<WorkspaceData['run']>(null);
+  const [run, setRun] = useState<(NonNullable<WorkspaceData['run']> & { revisionId: number }) | null>(null);
   const [publications, setPublications] = useState<PublicationOption[]>([]);
   const [scenarios, setScenarios] = useState<WorkspaceData['scenarios']>([]);
   const [revisions, setRevisions] = useState<WorkspaceData['revisions']>([]);
@@ -55,7 +55,8 @@ export default function ScenarioWorkspace({ scenarioKey, initial }: { scenarioKe
       const data = preloaded ?? await loadWorkspaceAction(revisionId === null ? scenarioKey : key.current, revisionId);
       if (generation.current !== request) return;
       if (!data.ok) { fail(data); return; }
-      setPublications(data.publications); setScenarios(data.scenarios); setRevisions(data.revisions ?? []); setRevision(data.revision); setRun(data.run);
+      setPublications(data.publications); setScenarios(data.scenarios); setRevisions(data.revisions ?? []); setRevision(data.revision);
+      setRun(data.run && data.revision ? { ...data.run, revisionId: data.revision.id } : null);
       saveKey.current = null; runKey.current = null;
       setDraft(data.revision ? structuredClone(data.revision.saved.input) : null);
       setComparisonMode(data.revision?.saved.input.schemaVersion === 3 ? 3 : 2);
@@ -99,7 +100,7 @@ export default function ScenarioWorkspace({ scenarioKey, initial }: { scenarioKe
       const result = await runScenarioAction({ revisionId: revision.id, requestKey: runKey.current });
       if (request !== generation.current) return;
       if (!result.ok) { fail(result); return; }
-      setRun({ ...result.run, revisionNumber: revision.number }); send({ type: 'RESULT' });
+      setRun({ ...result.run, revisionId: revision.id, revisionNumber: revision.number }); send({ type: 'RESULT' });
     } catch { if (request === generation.current) fail({ category: 'persistence', message: 'Nie potwierdzono przebiegu. Ponów operację.', fields: [] }); }
   }
   function focusField(path: string) {
@@ -145,7 +146,10 @@ export default function ScenarioWorkspace({ scenarioKey, initial }: { scenarioKe
         {revision && <p>Potwierdzona wersja {revision.number} · <Link href={`/investment-scenarios/${encodeURIComponent(key.current)}`}>Otwórz zapisany wariant</Link> · podpis <code className={styles.fingerprint}>{revision.fingerprint}</code></p>}
          <form id="scenario-inputs" onSubmit={event => { event.preventDefault(); void save(); }}><fieldset disabled={busy}><legend>Źródłowe parametry</legend>{growth ? <ScenarioGrowthInputs value={growth} onChange={edit} publications={publications} revealPath={revealPath} errors={fields} /> : typeof draft === 'object' && !Array.isArray(draft) && draft.schemaVersion === 2 ? <ScenarioWeekInputs value={draft} onChange={edit} publications={publications} revealPath={revealPath} /> : <ScenarioInputs value={draft} onChange={edit} publications={publications} revealPath={revealPath} />}</fieldset></form>
       </>}
-       {run && (run.report.engineVersion === ENGINE_V3 ? run.input.input.schemaVersion === 3 && <ScenarioGrowthReport report={run.report} input={run.input as SavedGrowthInput} runId={run.id} revisionNumber={run.revisionNumber} unsaved={unsaved} changed={priorRun} /> : <ScenarioReport report={run.report} input={run.input} runId={run.id} revisionNumber={run.revisionNumber} unsaved={unsaved} changed={priorRun} />)}
+        {run && (run.report.engineVersion === ENGINE_V3 ? run.input.input.schemaVersion === 3 && <ScenarioGrowthReport report={run.report} input={run.input as SavedGrowthInput} runId={run.id} revisionNumber={run.revisionNumber} unsaved={unsaved} changed={priorRun} /> : <ScenarioReport report={run.report} input={run.input} runId={run.id} revisionNumber={run.revisionNumber} unsaved={unsaved} changed={priorRun} />)}
+        {run && <p><Link prefetch={false} href={`/kopiec-intelligence?${new URLSearchParams({ scenario: key.current, revision: String(run.revisionId), run: String(run.id) })}`}>
+          Sprawdź założenie w Kopiec Intelligence · wersja {run.revisionNumber}, przebieg {run.id}
+        </Link></p>}
        <label className={styles.selectLabel} htmlFor="comparison-mode">Tryb porównania<select id="comparison-mode" value={comparisonMode} onChange={event => setComparisonMode(event.target.value === '3' ? 3 : 2)}><option value="2">Otwarcie (MVP-2)</option><option value="3">Rozwój piekarni</option></select></label>
        <ScenarioComparison key={comparisonMode} inputVersion={comparisonMode} revisionId={revision?.saved.input.schemaVersion === comparisonMode ? revision.id : undefined} onDenied={comparisonDenied} />
       <Button onClick={() => void signOut()}>Wyloguj i ukryj dane</Button>

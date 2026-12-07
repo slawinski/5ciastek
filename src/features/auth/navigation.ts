@@ -4,6 +4,7 @@ const appPaths = new Set([
   '/', '/hydration', '/flow-map', '/recipes', '/profile', '/bake-a-long', '/bake-history',
   '/b2b-orders', '/demand-history', '/fermentation-observations', '/operational-balances',
   '/owner-dashboard', '/production-plans', '/quality-journal', '/workforce', '/investment-scenarios',
+  '/kopiec-intelligence',
 ]);
 const detailPath = /^\/(?:b2b-orders|fermentation-observations|operational-balances|production-plans|workforce|investment-scenarios(?:\/comparisons)?)\/[\w-]+$/;
 

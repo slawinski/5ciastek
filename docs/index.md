@@ -20,6 +20,7 @@ Capability specs own business/UI behavior; project task sections are the sole de
 | Shared execution, stock and costs | [PRC](specs/process-execution.md), [STK](specs/stock-inventory.md), [ECO](specs/economics-investment.md) | One owner per shared rule, consumed by actual and hypothetical flows |
 | Workforce | [Compatibility guide](workforce-planning.md), [WRK-REQ-001](specs/workforce.md#wrk-req-001) | Planned availability, individual attendance and anonymous person-minutes are distinct; PLN owns the saved production plan |
 | Map presentation | [MAP](specs/flow-map-demo.md) | Layout does not change production results; one renderer and alternative list |
+| Decision evidence | [AST](specs/owner-assistant.md#ast-req-010), [TASK-AST-006](projects/owner-assistant.md#task-ast-006) | Kopczyk foundation: private reviewed sources and exact hypothetical run, with a plan for local measurement |
 | Sales balance / cost allocation | [SAL-REQ-003](specs/sales-returns.md#sal-req-003), [STK-REQ-002](specs/stock-inventory.md#stk-req-002), [ECO-REQ-001](specs/economics-investment.md#eco-req-001) | Physical returns differ from refunds; shared labor needs explicit allocation before exact costing |
 
 Derived references (the linked canonical spec remains the behavioral authority):
@@ -72,6 +73,8 @@ Public `/flow-map` (“Mapa procesu — demo”) needs no login and uses synthet
 Manual FER dossiers are at `/fermentation-observations`, with exact read-only `?revision=<revision-id>` history on batch pages and images served only to authorized sessions. After a build, `npm run test:fermentation:production` verifies the built cookie-authenticated flow, replay and private-photo restore on disposable targets. See [FER operations/browser hold](architecture/fermentation-observations.md) and [actual verification](verification/fermentation-observations.md); neither approves real-data use.
 
 The read-only `/owner-dashboard` shows a selected synthetic day and permitted same-page evidence, with planned oven use separate from observations. A signed-in user still needs a confirmed disposable sandbox and server-assigned synthetic grant. After a build, run `npm run test:owner-dashboard:production`; see [AST verification and browser hold](verification/owner-dashboard.md) for proof and limits.
+
+`/kopiec-intelligence` uses the shared sign-in and requires an administrator account. Start there for an evidence-only review or launch from a saved scenario report to pin that run. See [Kopiec Intelligence architecture and reproduction](architecture/kopiec-intelligence.md) for disposable verification and actual-data gates.
 
 The synthetic `/quality-journal` demonstrates one fictional device, its readings and faults, and separate operator records. It is available only in the confirmed disposable sandbox with server-assigned grants. After a build, run `npm run test:quality-journal:production`; see [QLT verification and browser hold](verification/quality-journal.md) for the executed checks and pending browser review.
 

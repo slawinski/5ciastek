@@ -1,0 +1,86 @@
+import { useMemo, useState, type Ref } from 'react';
+import Button from '@/components/Button';
+import { scaleRecipe } from '../scaling';
+import type { Publication } from './Catalog';
+import styles from './Catalog.module.css';
+
+type Unit = 'g' | 'kg' | '%';
+const formatters = {
+  g: new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 }),
+  kg: new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 6 }),
+};
+const number = (value: string, unit: 'g' | 'kg' = 'g') => formatters[unit].format(Number(value) / (unit === 'kg' ? 1000 : 1));
+
+interface Props {
+  publication: Publication;
+  versions: Publication[];
+  headingRef: Ref<HTMLHeadingElement>;
+  onVersionChange: (id: number) => void;
+  onBack: () => void;
+}
+
+export default function RecipeWorkbench({ publication, versions, headingRef, onVersionChange, onBack }: Props) {
+  const [target, setTarget] = useState(10);
+  const [unit, setUnit] = useState<Unit>('g');
+  const { snapshot, version } = publication;
+  const result = useMemo(() => scaleRecipe(snapshot, target), [snapshot, target]);
+  const weightUnit = unit === 'g' ? 'g' : 'kg';
+
+  return <article className={styles.workbench} aria-label="Szczegóły receptury">
+    <button type="button" className={styles.back} onClick={onBack}><span aria-hidden="true">← </span>Wróć do katalogu</button>
+    <div className={styles.panel}>
+      <header className={styles.recipeHeader}>
+        <h3 ref={headingRef} tabIndex={-1} aria-describedby="active-recipe-version">{snapshot.name}</h3>
+        <p id="active-recipe-version">Opublikowana wersja <strong>v{version}</strong></p>
+      </header>
+      <fieldset className={styles.fieldset}>
+        <legend>Docelowa liczba sztuk</legend>
+        <div className={styles.controls}>{[10, 15, 20, 30].map(count =>
+          <Button key={count} type="button" aria-pressed={target === count} onClick={() => setTarget(count)}>{count} szt.</Button>)}
+        </div>
+      </fieldset>
+      <div className={styles.result} role="status" aria-atomic="true">
+        <strong>{target} szt. · {number(result.totalGrams, 'kg')} kg ciasta</strong>
+        <span>Porcja ciasta: {number(result.portionGrams)} g</span>
+      </div>
+      <section className={styles.weighing} aria-labelledby="recipe-weighing">
+        <h4 id="recipe-weighing">Składniki do odważenia</h4>
+        <fieldset className={styles.fieldset}>
+          <legend>Jednostka i widok</legend>
+          <div className={styles.controls}>{(['g', 'kg', '%'] as const).map(value =>
+            <Button key={value} type="button" aria-pressed={unit === value} onClick={() => setUnit(value)}>{value === '%' ? '% piekarskie' : value}</Button>)}
+          </div>
+        </fieldset>
+        <div className={styles.tableScroll}>
+        <table className={styles.table} aria-labelledby="recipe-weighing">
+          <thead><tr><th scope="col">Surowiec</th><th scope="col">Masa dla {target} szt.</th>{unit === '%' && <th scope="col">%</th>}<th scope="col">Baza (g)</th></tr></thead>
+          <tbody>{result.ingredients.map((row, index) => <tr key={`${row.ingredientId}-${index}`}>
+            <th scope="row">{row.name}</th>
+            <td><strong>{number(row.grams, weightUnit)} {weightUnit}</strong></td>
+            {unit === '%' && <td>{row.percent === null ? 'Brak danych' : `${row.percent}%`}</td>}
+            <td>{number(row.mass)}</td>
+          </tr>)}</tbody>
+        </table>
+        </div>
+      </section>
+      {result.missing.length > 0 && <section className={styles.notice} role="status"><h4>Niepełne dane kompozycji</h4><ul>{result.missing.map(item => <li key={item}>{item}</li>)}</ul><p>Procenty, mąka łącznie i hydracja nie są potwierdzone. Znane masy do odważenia pozostają widoczne.</p></section>}
+      {unit === '%' && result.flourGrams && <section className={styles.notice}><h4>Mąka łącznie: {number(result.flourGrams, 'kg')} kg</h4><p>Hydracja: {result.hydration}%</p><ul>{result.flours.map(flour => <li key={flour.name}>{flour.name}: {flour.percent}% · {number(flour.grams, 'kg')} kg</li>)}</ul><p>Podział analityczny obejmuje mąkę w zakwasie. Nie jest dodatkową listą ważenia.</p></section>}
+      <div className={styles.secondary}>
+        <details>
+          <summary>Proces</summary>
+          <ol>{snapshot.process.map((step, index) => <li key={index}>{step.instruction}</li>)}</ol>
+        </details>
+        <details>
+          <summary>Wersja i opis receptury</summary>
+          <label htmlFor="recipe-version">Opublikowana wersja</label>
+          <select id="recipe-version" value={publication.id} onChange={event => onVersionChange(Number(event.target.value))}>
+            {versions.map(doc => <option key={doc.id} value={doc.id}>v{doc.version}</option>)}
+          </select>
+          <p>{snapshot.description}</p>
+          <p>Baza: {snapshot.yield} szt. · {number(snapshot.totalGrams)} g ciasta</p>
+        </details>
+      </div>
+      <p className={styles.note}>Przeliczenie nie zapisuje receptury, planu ani partii.</p>
+    </div>
+  </article>;
+}

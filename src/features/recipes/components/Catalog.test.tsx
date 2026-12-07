@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { StrictMode, type PropsWithChildren } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Catalog from './Catalog';
 import { freezeRecipe } from '../publication';
 
-vi.mock('@/components/PageLayout', () => ({ PageLayout: ({ children }: PropsWithChildren) => <main>{children}</main> }));
+vi.mock('@/components/PageLayout', () => ({ PageLayout: ({ children, containerClassName }: PropsWithChildren<{ containerClassName: string }>) => <main className={containerClassName}>{children}</main> }));
 
 interface PendingRequest {
   url: string;
@@ -23,7 +23,7 @@ function requests() {
 }
 const publication = (id: number, name: string) => ({ id, recipe: id, version: 1, snapshot: freezeRecipe({ name, standalone: true, yield: 1, description: name, process: [{ instruction: 'Test' }], ingredients: [{ mass: '1', ingredient: { id: 1, name: 'Mąka', kind: 'flour', flourType: 'A' } }] }) });
 const json = (data: object, status = 200) => new Response(JSON.stringify(data), { status });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); window.history.replaceState(null, ''); vi.unstubAllGlobals(); });
 
 it('denies a forbidden catalog read without offering credentials or showing publications', async () => {
   const pending = requests();
@@ -71,12 +71,43 @@ it.each(['401', '403', 'network rejection', 'malformed JSON', 'stale success'])(
     else if (completion === 'stale success') pending[0].resolve(json({ docs: [publication(1, 'Old bread')] }));
     else pending[0].resolve(json({}, Number(completion)));
   });
-  expect(screen.getByRole('region', { name: 'Katalog publikacji' })).toBeTruthy();
+  expect(screen.queryByRole('region', { name: 'Katalog publikacji' })).toBeNull();
   expect(screen.getByRole('article', { name: 'Szczegóły receptury' }).textContent).toContain('Fresh bread');
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.queryByRole('link', { name: /zaloguj/i })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Old bread · v1' })).toBeNull();
   expect(pending[0].signal?.aborted).toBe(true);
+});
+
+it('weighs a filtered recipe and restores the list in one Back step after a version switch', async () => {
+  const pending = requests();
+  render(<Catalog />);
+  const newest = { ...publication(3, 'Chleb pszenny'), recipe: 1, version: 2 };
+  const older = { ...publication(1, 'Chleb pszenny'), recipe: 1 };
+  await act(async () => pending[0].resolve(json({ docs: [newest, older, publication(2, 'Bułki')] })));
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'chleb' } });
+  const opener = screen.getByRole('button', { name: 'Chleb pszenny · v2' });
+  expect(screen.queryByRole('button', { name: /Bułki/ })).toBeNull();
+  const scroller = screen.getByRole('main');
+  scroller.scrollTop = 320;
+  fireEvent.click(opener, { detail: 0 });
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Chleb pszenny' }));
+  expect(scroller.scrollTop).toBe(0);
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '15 szt.' }));
+  const table = screen.getByRole('table', { name: 'Składniki do odważenia' });
+  expect(screen.getByRole('status').textContent).toContain('15 szt. · 0,015 kg ciasta');
+  expect(within(table).getByRole('cell', { name: '15 g' })).toBeTruthy();
+  fireEvent.click(screen.getByText('Wersja i opis receptury'));
+  fireEvent.change(screen.getByRole('combobox', { name: 'Opublikowana wersja' }), { target: { value: '1' } });
+  expect(screen.getByRole('heading', { name: 'Chleb pszenny' }).getAttribute('aria-describedby')).toBe('active-recipe-version');
+  expect(screen.getByText('v1', { selector: 'strong' })).toBeTruthy();
+  expect(pending).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Wróć do katalogu' }));
+  await waitFor(() => expect(screen.getByRole('searchbox')).toBeTruthy());
+  expect(screen.getByRole<HTMLInputElement>('searchbox').value).toBe('chleb');
+  expect(document.activeElement).toBe(opener);
+  expect(scroller.scrollTop).toBe(320);
 });
 
 it('aborts and invalidates pending body parsing on effect cleanup', async () => {

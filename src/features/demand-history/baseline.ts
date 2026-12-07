@@ -27,7 +27,7 @@ const targetFeaturesSchema = z.strictObject({
   weekday: targetFeature, season: targetFeature, holiday: targetFeature,
   weather: targetFeature, promotion: targetFeature, localEvent: targetFeature,
 });
-const batchSchema = z.strictObject({
+export const batchSchema = z.strictObject({
   pieces: z.int().positive(),
   timeType: z.enum(['bake', 'ready']),
   localTime: offsetDateTime.refine(value => /^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/.test(value)),
@@ -37,7 +37,7 @@ export type BatchInput = z.input<typeof batchSchema>;
 export type BatchProposal = { kind: 'unspecified' } | { kind: 'zero-quantity' }
   | { kind: 'unconfirmed'; batches: BatchInput[] };
 
-const selectionSchema = z.strictObject({
+export const baselineSelectionSchema = z.strictObject({
   sku: identifierSchema, zone: zoneSchema, locationId: identifierSchema,
   targetDate: civilDateSchema, startDate: civilDateSchema, endDate: civilDateSchema,
   comparableDates: z.array(dateBasisSchema).max(MAX_SELECTION_DAYS),
@@ -45,7 +45,7 @@ const selectionSchema = z.strictObject({
   batches: batchesSchema,
 });
 
-export type BaselineSelection = z.input<typeof selectionSchema>;
+export type BaselineSelection = z.input<typeof baselineSelectionSchema>;
 type DateBasis = z.output<typeof dateBasisSchema>;
 type DayReason = 'different-weekday' | 'different-day-length' | 'day-not-closed' | 'incomplete-hours'
   | 'stockout' | 'not-selected' | 'material-mismatch' | 'material-unknown';
@@ -155,7 +155,7 @@ export function validateBatchProposal(
 
 /** Pure calculation from parseHourlySource output and an explicit, caller-owned cutoff. */
 export function buildDemandBaseline(snapshot: HourlySource, input: BaselineSelection, cutoffMs: number): DemandBaseline {
-  const parsed = selectionSchema.safeParse(input);
+  const parsed = baselineSelectionSchema.safeParse(input);
   if (!parsed.success) throw new BaselineSelectionError('Wybierz poprawny zakres i podaj podstawę porównania dat.');
   const { comparableDates, targetFeatures, batches, ...scope } = parsed.data;
   const { zone, locationId, sku, targetDate, startDate, endDate } = scope;

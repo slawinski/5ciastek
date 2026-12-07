@@ -83,6 +83,7 @@ export interface Config {
     'b2b-order-revisions': B2BOrderRevision;
     'b2b-order-verifications': B2BOrderVerification;
     'b2b-order-confirmations': B2BOrderConfirmation;
+    'demand-recommendations': DemandRecommendation;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -106,6 +107,7 @@ export interface Config {
     'b2b-order-revisions': B2BOrderRevisionsSelect<false> | B2BOrderRevisionsSelect<true>;
     'b2b-order-verifications': B2BOrderVerificationsSelect<false> | B2BOrderVerificationsSelect<true>;
     'b2b-order-confirmations': B2BOrderConfirmationsSelect<false> | B2BOrderConfirmationsSelect<true>;
+    'demand-recommendations': DemandRecommendationsSelect<false> | DemandRecommendationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -540,6 +542,31 @@ export interface B2BOrderConfirmation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "demand-recommendations".
+ */
+export interface DemandRecommendation {
+  id: number;
+  recommendationKey: string;
+  revision: number;
+  actor: number | User;
+  requestKey: string;
+  fingerprint: string;
+  sourceRevision?: string | null;
+  schemaVersion: number;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -918,6 +945,22 @@ export interface B2BOrderConfirmationsSelect<T extends boolean = true> {
   body?: T;
   revision?: T;
   verification?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "demand-recommendations_select".
+ */
+export interface DemandRecommendationsSelect<T extends boolean = true> {
+  recommendationKey?: T;
+  revision?: T;
+  actor?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  sourceRevision?: T;
+  schemaVersion?: T;
+  body?: T;
   updatedAt?: T;
   createdAt?: T;
 }

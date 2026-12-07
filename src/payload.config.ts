@@ -7,6 +7,7 @@ import { PlanRevisions, PlanApprovals } from './collections/production-plans';
 import { SalesAdmissionRows, SalesAdmissionBatches } from './collections/sales-admissions';
 import { WorkforceVersions, WorkforcePublications } from './collections/workforce';
 import { B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations } from './collections/b2b-orders';
+import { DemandRecommendations } from './collections/demand-recommendations';
 
 if (!process.env.PAYLOAD_SECRET || process.env.PAYLOAD_SECRET.length < 32) {
   throw new Error('PAYLOAD_SECRET must contain at least 32 characters.');
@@ -18,5 +19,5 @@ export default buildConfig({
   admin: { user: 'users', importMap: { baseDir: process.cwd() } },
   graphQL: { disable: true },
   db: durableSQLiteAdapter({ client: { url: process.env.DATABASE_URI }, transactionOptions: {}, push: process.env.NODE_ENV === 'test' ? false : undefined }),
-  collections: [Users, Ingredients, Recipes, Publications, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations],
+  collections: [Users, Ingredients, Recipes, Publications, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations],
 });

@@ -23,6 +23,7 @@
     "test:owner-dashboard:production": "tsx scripts/owner-dashboard-smoke.ts",
     "test:quality-journal:production": "tsx scripts/quality-journal-smoke.ts",
     "demo:constraint-scheduler": "tsx scripts/constraint-scheduler-demo.ts",
+    "demo:connected-scheduler": "tsx scripts/connected-scheduler-demo.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts",
     "payload": "payload",

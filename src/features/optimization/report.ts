@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { formatInstant } from '../workforce/time';
 import { compileSchedulerModel, schedulerBounds, type SchedulerFixture } from './model';
 import { solveScheduler, type SchedulerSolveResult } from './solve';
+import type { ConnectedRead } from './connected';
 
 const digest = (value: object) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 type Status = Extract<SchedulerSolveResult, { status: string }>['status'] |
@@ -19,6 +20,22 @@ const labels: Record<Status, string> = {
 
 /** Local receipt for bundled data; no identities from unselected revision bodies. */
 export function reportSchedulerFixture(fixture: SchedulerFixture) {
+  return reportScheduler(fixture, 'Wyłącznie syntetyczny przypadek offline i zadany podział na wsady. To nie jest zatwierdzenie planu ani dowód wykonalności rzeczywistej produkcji.');
+}
+
+export function reportConnectedScheduler(read: ConnectedRead) {
+  if (!read.ok) return read;
+  const { fixture, lifecycle } = read;
+  return { ok: true as const, receipt: {
+    ...reportScheduler(fixture, 'Wyłącznie syntetyczne dane SQLite i zadany podział na wsady. Propozycja nie zatwierdza planu, nie dowodzi rzeczywistej wykonalności ani nie rejestruje pracy lub zajęcia zasobów.'),
+    connected: { schemaVersion: 1 as const, kind: 'synthetic_sqlite' as const, lifecycle,
+      items: fixture.planHistory[0].body.items.map(({ id, publicationId, versionKey, quantity, deadline }) =>
+        ({ id, publicationId, versionKey, quantity, deadline })),
+    },
+  } };
+}
+
+function reportScheduler(fixture: SchedulerFixture, qualification: string) {
   const compiled = compileSchedulerModel(fixture);
   const result = solveScheduler(compiled);
   const model = compiled.kind === 'ready' ? compiled.model : undefined;
@@ -60,7 +77,7 @@ export function reportSchedulerFixture(fixture: SchedulerFixture) {
     status, label: `${labels[status]}${coverage.kind === 'known_subset' ? ' — tylko w zakresie znanych ograniczeń' : ''}.`,
     proof: status === 'proven_optimum' ? 'optimality' : status === 'infeasible' ? 'infeasibility' : 'none',
     coverage,
-    qualification: 'Wyłącznie syntetyczny przypadek offline i zadany podział na wsady. To nie jest zatwierdzenie planu ani dowód wykonalności rzeczywistej produkcji.',
+    qualification,
     ...(search && { search }),
     ...(proposal && { proposal: { ...proposal, operations: proposal.operations.map(withLabor), setups: proposal.setups.map(withLabor),
       reservations: proposal.reservations.map(timed) } }),

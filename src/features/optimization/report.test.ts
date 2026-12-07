@@ -1,9 +1,18 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { getSchedulerFixture } from './fixtures';
-import { reportSchedulerFixture } from './report';
+import { reportConnectedScheduler, reportSchedulerFixture } from './report';
 import * as checker from './witness';
+import * as solver from './solve';
 
 afterEach(() => vi.restoreAllMocks());
+
+it('does not invoke the solver or return a receipt after either source or authentication fails', () => {
+  const solve = vi.spyOn(solver, 'solveScheduler');
+  for (const code of ['authentication', 'plan_source', 'workforce_source'] as const) {
+    expect(reportConnectedScheduler({ ok: false, code })).toEqual({ ok: false, code });
+  }
+  expect(solve).not.toHaveBeenCalled();
+});
 
 it('keeps input and objective identity across changed outcomes and excludes timing from result identity', () => {
   const fixture = getSchedulerFixture('extra-block')!;

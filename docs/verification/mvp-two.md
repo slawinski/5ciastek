@@ -57,7 +57,7 @@ No `release:validate` script exists. Final simplify/review, any feedback resolut
 
 ## Caller browser checks — pending observed outputs
 
-After building, run the architecture document's [browser hold command](../architecture/investment-scenarios.md#verification-commands) with `SCENARIO_BROWSER=1` and an **explicit disposable synthetic** `SMOKE_PASSWORD`. Wait for `BROWSER_READY` on `http://127.0.0.1:3198`; use `/recipes` login with `administrator@example.invalid`, then the printed `COMPARISON_URL`. The local credential line must not enter shared artifacts. SIGINT/SIGTERM stops the hold/server and removes its database. No browser session was opened here.
+After building, run the architecture document's [browser hold command](../architecture/investment-scenarios.md#verification-commands) with `SCENARIO_BROWSER=1` and an **explicit disposable synthetic** `SMOKE_PASSWORD`. Wait for `BROWSER_READY` on `http://127.0.0.1:3198`; open the printed `COMPARISON_URL` and sign in when prompted with `administrator@example.invalid`. The local credential line must not enter shared artifacts. SIGINT/SIGTERM stops the hold/server and removes its database. No browser session was opened here.
 
 For each row attach source SHA, browser/version, viewport/zoom/motion settings, observed result and sanitized screenshot/log path; leave failures visible. Follow [ui-design/ui-accessibility](../design-system.md#ui-accessibility), not a documentation mockup.
 

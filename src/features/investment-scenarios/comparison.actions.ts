@@ -15,7 +15,7 @@ async function session() {
 function failure(error: Error | ZodError) {
   const status = 'status' in error && typeof error.status === 'number' ? error.status : 500;
   if (error instanceof ZodError) return { ok: false as const, category: 'validation', message: 'Niepoprawne dane. Porównuj różne zapisane warianty tego samego trybu.' };
-  if (status === 403 || status === 404) return { ok: false as const, category: 'denied', message: 'Brak dostępu. Zaloguj się kontem właściciela.' };
+  if (status === 403 || status === 404) return { ok: false as const, category: 'denied', message: 'Brak dostępu do porównania.' };
   if (status === 409) return { ok: false as const, category: 'conflict', message: 'Konflikt treści lub klucza ponowienia porównania.' };
   return { ok: false as const, category: 'persistence', message: 'Nie potwierdzono operacji. Zachowano wybór; ponów z tym samym kluczem.' };
 }

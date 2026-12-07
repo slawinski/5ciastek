@@ -11,7 +11,7 @@ it('requires confirmed save before running and retains changed state on a failed
   expect(actor.getSnapshot().value).toBe('result');
   actor.send({ type: 'EDIT' }); expect(actor.getSnapshot().value).toBe('changed');
   actor.send({ type: 'LOGOUT' }); actor.send({ type: 'RESULT' }); expect(actor.getSnapshot().value).toBe('loggingOut');
-  actor.send({ type: 'LOGGED_OUT' }); expect(actor.getSnapshot().value).toBe('denied');
+  actor.send({ type: 'LOGGED_OUT' }); expect(actor.getSnapshot().value).toBe('signedOut');
 });
 
 it('blocks reload and late command events until logout settles', () => {

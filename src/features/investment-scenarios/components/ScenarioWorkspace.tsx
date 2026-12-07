@@ -4,6 +4,7 @@ import { useMachine } from '@xstate/react';
 import Link from 'next/link';
 import { PageLayout } from '@/components/PageLayout';
 import Button from '@/components/Button';
+import { logout } from '@/features/auth/logout';
 import { scenarioMachine } from '../scenarioMachine';
 import { loadWorkspaceAction, saveScenarioAction, runScenarioAction } from '../scenario.actions';
 import { scenarioFixture, weeklyFixture } from '../reference';
@@ -21,7 +22,7 @@ import styles from './ScenarioWorkspace.module.css';
 import { validationMessage } from '../validation';
 
 type WorkspaceData = Extract<Awaited<ReturnType<typeof loadWorkspaceAction>>, { ok: true }>;
-const messages: Record<string, string> = { loading: 'Pobieranie danych…', empty: 'Brak zapisanej wersji.', draft: 'Nowy wariant — niezapisany.', changed: 'Niezapisane zmiany. Raport nadal dotyczy poprzedniej wersji.', saving: 'Zapisywanie — oczekiwanie na potwierdzenie…', saved: 'Wersja zapisana. Możesz uruchomić ocenę.', running: 'Obliczanie i zapisywanie przebiegu…', result: 'Przebieg zapisany.', loggingOut: 'Wylogowywanie — oczekiwanie na potwierdzenie…', denied: 'Brak dostępu.', error: 'Nie potwierdzono odczytu danych.' };
+const messages: Record<string, string> = { loading: 'Pobieranie danych…', empty: 'Brak zapisanej wersji.', draft: 'Nowy wariant — niezapisany.', changed: 'Niezapisane zmiany. Raport nadal dotyczy poprzedniej wersji.', saving: 'Zapisywanie — oczekiwanie na potwierdzenie…', saved: 'Wersja zapisana. Możesz uruchomić ocenę.', running: 'Obliczanie i zapisywanie przebiegu…', result: 'Przebieg zapisany.', loggingOut: 'Wylogowywanie — oczekiwanie na potwierdzenie…', signedOut: 'Wylogowano.', denied: 'Brak dostępu.', error: 'Nie potwierdzono odczytu danych.' };
 export default function ScenarioWorkspace({ scenarioKey, initial }: { scenarioKey: string | null; initial?: Awaited<ReturnType<typeof loadWorkspaceAction>> }) {
   const [state, send] = useMachine(scenarioMachine);
   const [draft, setDraft] = useState<FormValue>(null);
@@ -114,17 +115,17 @@ export default function ScenarioWorkspace({ scenarioKey, initial }: { scenarioKe
     target.scrollIntoView?.({ block: 'center' }); target.focus();
     });
   }
-  async function logout() {
+  async function signOut() {
     if (logoutPending.current) return;
     logoutPending.current = true;
-    clear(); send({ type: 'LOGOUT' }); setError('');
+    clear(); send({ type: 'LOGOUT' }); setError(''); setFields([]);
     try {
-      const response = await fetch('/api/users/logout', { method: 'POST' });
-      if (!response.ok) throw new Error('Unconfirmed logout');
-      clear(); send({ type: 'LOGGED_OUT' });
+      await logout();
+      send({ type: 'LOGGED_OUT' });
     } catch {
-      clear(); setError('Dane usunięto z widoku, ale serwer nie potwierdził wylogowania. Sprawdź połączenie i ponów wylogowanie w panelu konta.'); send({ type: 'LOGOUT_FAILED' });
-    } finally { logoutPending.current = false; }
+      logoutPending.current = false;
+      setError('Dane ukryto, ale serwer nie potwierdził wylogowania. Sprawdź połączenie i ponów wylogowanie w nagłówku aplikacji.'); send({ type: 'LOGOUT_FAILED' });
+    }
   }
   const growth = draft && typeof draft === 'object' && !Array.isArray(draft) && draft.schemaVersion === 3 ? draft as ScenarioGrowthInput : null;
   const unsaved = ['changed', 'draft', 'saving'].includes(current);
@@ -133,8 +134,8 @@ export default function ScenarioWorkspace({ scenarioKey, initial }: { scenarioKe
     <p>{growth ? 'Hipotetyczny wariant działającej piekarni. Ocena dotyczy podanego harmonogramu i źródeł, nie potwierdza popytu.' : 'Hipotetyczny wariant przed najmem i zakupem wyposażenia. Wynik dnia nie potwierdza popytu, miesięcznego dochodu ani zwrotu.'}</p>
     <p role="status" aria-live="polite">{messages[current]}</p>
     {error && <section role="alert" tabIndex={-1} ref={errorSummary}><p>{error}</p>{fields.length > 0 && <ul>{fields.map((field, index) => <li key={index}><a href={`#input-${field.path}`} onClick={event => { event.preventDefault(); focusField(field.path); }}>{growth ? field.path.split('.').slice(1).map(part => growthLabels[part] ?? (/^\d+$/.test(part) ? Number(part) + 1 : part)).join(' / ') : field.path}: {field.message}</a></li>)}</ul>}</section>}
-    {['denied', 'error'].includes(current) && <><p><Link href="/recipes">Zaloguj się w katalogu receptur</Link>, następnie <Link href="/investment-scenarios">wróć do scenariuszy</Link>.</p><Button onClick={() => void load()}>Ponów odczyt</Button></>}
-    {!['denied', 'loading', 'loggingOut', 'error'].includes(current) && <>
+    {['denied', 'error'].includes(current) && <Button onClick={() => void load()}>Ponów odczyt</Button>}
+    {!['denied', 'loading', 'loggingOut', 'signedOut', 'error'].includes(current) && <>
       <nav aria-label="Zapisane warianty"><h3>Zapisane warianty</h3>{!scenarios.length && <p>Nie zapisano jeszcze żadnego wariantu.</p>}<ul>{scenarios.map(scenario => <li key={scenario.key}><Link href={`/investment-scenarios/${encodeURIComponent(scenario.key)}`}>{scenario.name}</Link></li>)}</ul></nav>
        {!draft && <section><h3>Nowy wariant</h3><p>Szablon A20/B12 zawiera wyraźnie oznaczone założenia syntetyczne. Zastąp je własnymi źródłami i wybierz właściwe publikacje.</p><div className={styles.commands}><Button disabled={publications.length === 0} onClick={() => edit(scenarioFixture(publications[0].id, (publications[1] ?? publications[0]).id) as FormValue)}>Utwórz wariant odniesienia</Button><Button disabled={publications.length === 0} onClick={() => edit(weeklyFixture(publications[0].id, (publications[1] ?? publications[0]).id))}>Utwórz syntetyczny tydzień MVP-2</Button><Button disabled={publications.length === 0} onClick={() => createGrowth()}>Nowy wariant rozwoju</Button></div>{!publications.length && <p>Brak dostępnych publikacji. Najpierw opublikuj recepturę w panelu redakcyjnym.</p>}</section>}
       {draft && <><div className={styles.commands}><Button disabled={busy || !['draft', 'changed'].includes(current)} onClick={() => void save()}>Zapisz nową wersję</Button><Button disabled={busy || !['saved', 'result'].includes(current)} onClick={() => void evaluate()}>Uruchom zapisaną wersję {revision?.number}</Button><Button disabled={busy} onClick={cloneVariant}>Utwórz odrębny wariant z bieżących wejść</Button></div>
@@ -147,7 +148,7 @@ export default function ScenarioWorkspace({ scenarioKey, initial }: { scenarioKe
        {run && (run.report.engineVersion === ENGINE_V3 ? run.input.input.schemaVersion === 3 && <ScenarioGrowthReport report={run.report} input={run.input as SavedGrowthInput} runId={run.id} revisionNumber={run.revisionNumber} unsaved={unsaved} changed={priorRun} /> : <ScenarioReport report={run.report} input={run.input} runId={run.id} revisionNumber={run.revisionNumber} unsaved={unsaved} changed={priorRun} />)}
        <label className={styles.selectLabel} htmlFor="comparison-mode">Tryb porównania<select id="comparison-mode" value={comparisonMode} onChange={event => setComparisonMode(event.target.value === '3' ? 3 : 2)}><option value="2">Otwarcie (MVP-2)</option><option value="3">Rozwój piekarni</option></select></label>
        <ScenarioComparison key={comparisonMode} inputVersion={comparisonMode} revisionId={revision?.saved.input.schemaVersion === comparisonMode ? revision.id : undefined} onDenied={comparisonDenied} />
-      <Button onClick={() => void logout()}>Wyloguj i usuń dane z widoku</Button>
+      <Button onClick={() => void signOut()}>Wyloguj i ukryj dane</Button>
     </>}
   </div></PageLayout>;
 }

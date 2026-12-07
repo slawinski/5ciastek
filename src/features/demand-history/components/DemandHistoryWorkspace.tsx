@@ -11,7 +11,7 @@ import styles from './DemandHistoryWorkspace.module.css';
 
 const initialSelection: HourlySelection = { sku: '', startDate: '', endDate: '', zone: 'Europe/Warsaw' };
 type Run = { phase: 'idle' | 'authorizing' | 'reading' }
-  | { phase: 'error'; message: string; denied?: boolean }
+  | { phase: 'error'; message: string }
   | { phase: 'done'; series: HourlySeries };
 
 const qualification = {
@@ -116,14 +116,14 @@ export default function DemandHistoryWorkspace() {
     if (!file) { setRun({ phase: 'error', message: 'Wybierz plik JSON przed przygotowaniem szeregu.' }); return; }
     const attempt = ++generation.current;
     const current = () => generation.current === attempt;
-    const fail = (message: string, denied = false) => {
-      if (current()) setRun({ phase: 'error', message, denied });
+    const fail = (message: string) => {
+      if (current()) setRun({ phase: 'error', message });
     };
     setRun({ phase: 'authorizing' });
     try {
       const access = await authorizeDemandProcessingAction();
       if (!current()) return;
-      if (!access.ok) { fail(access.message, access.category === 'denied'); return; }
+      if (!access.ok) { fail(access.message); return; }
     } catch {
       fail('Nie udało się sprawdzić uprawnień. Sprawdź połączenie i spróbuj ponownie.');
       return;
@@ -170,7 +170,6 @@ export default function DemandHistoryWorkspace() {
       {pending && <p role="status">{run.phase === 'authorizing' ? 'Sprawdzanie uprawnień…' : 'Odczytywanie pliku lokalnego…'}</p>}
       {run.phase === 'error' && <>
         <p role="alert" tabIndex={-1} ref={errorRef} className={styles.notice}>{run.message}</p>
-        {run.denied && <Link href="/recipes">Katalog i logowanie</Link>}
       </>}
     </section>
     {run.phase === 'done' && <HourlyAudit series={run.series} />}

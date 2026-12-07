@@ -1,6 +1,6 @@
 # FER batch observations: operation and recovery
 
-[TASK-FER-001](../projects/fermentation.md#task-fer-001) owns delivery; the [FER specification](../specs/fermentation.md) owns behavior. Use the existing `/recipes` login, then `/fermentation-observations`. A batch opens at `/fermentation-observations/[batchKey]`; `?revision=<revision-id>` opens that exact, read-only version. This is a manual dossier, not an EVT stream, a prediction, or a release decision. The separate calculator and mock bake history are not evidence sources.
+[TASK-FER-001](../projects/fermentation.md#task-fer-001) owns delivery; the [FER specification](../specs/fermentation.md) owns behavior. Open `/fermentation-observations` directly; shared sign-in returns you to the workspace if you don't yet have a session. A batch opens at `/fermentation-observations/[batchKey]`; `?revision=<revision-id>` opens that exact, read-only version. This is a manual dossier, not an EVT stream, a prediction, or a release decision. The separate calculator and mock bake history are not evidence sources.
 
 ## Access and confirmation
 

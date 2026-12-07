@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { PageLayout } from '@/components/PageLayout';
+import { requireAppSession } from '@/features/auth/session.server';
 import { checkDemandAccess } from '@/features/demand-history/access';
 import DemandHistoryWorkspace from '@/features/demand-history/components/DemandHistoryWorkspace';
 import DemandBaselinePanel from '@/features/demand-history/components/DemandBaselinePanel';
@@ -9,14 +9,15 @@ type DemandQuery = { historia?: string | string[]; rekomendacja?: string | strin
   strona?: string | string[]; przelicz?: string | string[] };
 
 export default async function DemandHistoryPage({ searchParams }: { searchParams: Promise<DemandQuery> }) {
+  const query = await searchParams;
+  await requireAppSession('/demand-history', query);
   const access = await checkDemandAccess();
   if (!access.ok) return <PageLayout title="Historia sprzedaży i dostępności">
       <p role="alert">{access.message}</p>
-      <p><Link href="/recipes">Katalog i logowanie</Link></p>
       {access.category === 'auth' && <p><a href="/demand-history">Ponów sprawdzenie uprawnień</a></p>}
   </PageLayout>;
 
-  const { historia, rekomendacja, korekta, strona, przelicz } = await searchParams;
+  const { historia, rekomendacja, korekta, strona, przelicz } = query;
   if (historia === undefined && rekomendacja === undefined) {
     return <PageLayout title="Historia sprzedaży i dostępności"><DemandHistoryWorkspace /></PageLayout>;
   }

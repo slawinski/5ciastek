@@ -110,12 +110,27 @@ try {
     assertNoSource(html);
     return html.replaceAll('<!-- -->', '');
   }
+  async function expectSignIn(token?: string, query = '') {
+    const path = `${route}${query}`;
+    const response = await request(path, { headers: cookie(token) });
+    const html = await response.text();
+    assertNoSource(html);
+    assert.ok(!html.includes('id="demand-file"'));
+    const location = response.status === 307 ? response.headers.get('location')
+      : /NEXT_REDIRECT;(?:replace|push);([^"\\]+);307;/.exec(html)?.[1];
+    assert.ok(location, 'Expected application sign-in redirect');
+    assert.equal(new URL(location, origin).href, `${origin}/login?${new URLSearchParams({ returnTo: path })}`);
+  }
 
   const editor = await login('editor');
-  for (const token of [undefined, 'invalid-token', editor, await login('baker')]) {
+  for (const token of [undefined, 'invalid-token']) {
+    await expectSignIn(token);
+    assert.equal((await verdict(token)).category, 'denied');
+  }
+  for (const token of [editor, await login('baker')]) {
     const html = await page(token);
     assert.ok(html.includes('wymaga konta administratora'));
-    assert.ok(html.includes('href="/recipes"'));
+    assert.ok(!html.includes('Katalog i logowanie') && !html.includes('Zaloguj się'));
     assert.ok(!html.includes('id="demand-file"') && !html.includes('Przygotuj szereg'));
     assert.equal((await verdict(token)).category, 'denied');
   }
@@ -163,8 +178,7 @@ try {
   const logout = await request('/api/users/logout', { method: 'POST', headers: cookie(admin) });
   assert.equal(logout.status, 200, 'Disposable logout failed');
   assert.equal((await verdict(admin)).category, 'denied');
-  assert.ok(!(await page(admin)).includes('id="demand-file"'));
-  assert.ok(!(await page(admin, pinned)).includes('lokalne wydarzenie'));
+  await expectSignIn(admin, pinned);
   const revokedSave = await save(randomUUID(), admin);
   assert.ok(!revokedSave.ok && revokedSave.category === 'denied');
   const revokedCorrection = await correct({ ...command, requestKey: randomUUID(), expectedHeadId: corrected.result.id, quantity: 99 }, admin);

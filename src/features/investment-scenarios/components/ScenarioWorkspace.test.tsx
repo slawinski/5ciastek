@@ -136,7 +136,7 @@ it('clears protected data on logout even while a run response is pending', async
   render(<ScenarioWorkspace scenarioKey="test" />);
   await screen.findByRole('heading', { name: 'Raport · wersja 1 · przebieg 1' });
   fireEvent.click(screen.getByRole('button', { name: 'Uruchom zapisaną wersję 1' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i usuń dane z widoku' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i ukryj dane' }));
   expect(screen.queryByRole('article', { name: 'Raport zapisanego przebiegu' })).toBeNull();
   await act(async () => finish(result));
   expect(screen.queryByRole('article', { name: 'Raport zapisanego przebiegu' })).toBeNull();
@@ -167,7 +167,8 @@ it('blocks retry during logout and ignores a late history response after logout 
   const view = render(<ScenarioWorkspace scenarioKey="old" />);
   view.rerender(<ScenarioWorkspace scenarioKey="test" />);
   await screen.findByRole('heading', { name: 'Raport · wersja 1 · przebieg 1' });
-  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i usuń dane z widoku' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i ukryj dane' }));
+  expect(fetch).toHaveBeenCalledWith('/api/users/logout', { method: 'POST', redirect: 'error' });
   expect(screen.getByRole('status').textContent).toBe('Wylogowywanie — oczekiwanie na potwierdzenie…');
   const retry = screen.queryByRole('button', { name: 'Ponów odczyt' });
   if (retry) fireEvent.click(retry);
@@ -175,7 +176,8 @@ it('blocks retry during logout and ignores a late history response after logout 
   expect(actions.load).toHaveBeenCalledTimes(2);
   await act(async () => finishLogout(new Response('{}')));
   await act(async () => finishLoad(data));
-  expect(screen.getByRole('status').textContent).toBe('Brak dostępu.');
+  expect(screen.getByRole('status').textContent).toBe('Wylogowano.');
+  expect(screen.queryByRole('button', { name: 'Ponów odczyt' })).toBeNull();
   expect(screen.queryByRole('article', { name: 'Raport zapisanego przebiegu' })).toBeNull();
   expect(screen.queryAllByLabelText('Nazwa')).toHaveLength(0);
   expect(screen.queryByRole('navigation', { name: 'Zapisane warianty' })).toBeNull();
@@ -186,7 +188,7 @@ it('keeps data cleared on unconfirmed logout and permits read recovery after it 
   vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((_, reject) => { rejectLogout = reject; })));
   render(<ScenarioWorkspace scenarioKey="test" />);
   await screen.findByRole('heading', { name: 'Raport · wersja 1 · przebieg 1' });
-  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i usuń dane z widoku' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Wyloguj i ukryj dane' }));
   expect(screen.queryByRole('button', { name: 'Ponów odczyt' })).toBeNull();
   await act(async () => rejectLogout(new Error('Connection lost')));
   await screen.findByText(/serwer nie potwierdził wylogowania/);

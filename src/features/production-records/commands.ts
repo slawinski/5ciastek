@@ -1,7 +1,8 @@
 import { scaleRecipe } from '../recipes/scaling';
 import type { Snapshot } from '../recipes/schema';
 import { ActivityConflict, RecorderSourceError, applyActivityGroup, type BatchCard } from './projection';
-import { RECORDER_VERSION, committedGroupSchema, recorderCommandSchema, type CommittedGroup, type RecorderCommand, type StoredEvent } from './schema';
+import { RECORDER_VERSION, committedGroupSchema, recorderCommandSchema, recorderEventCount,
+  type CommittedGroup, type RecorderCommand, type StoredEvent } from './schema';
 
 export type RecorderCommandContext = {
   siteId: string;
@@ -14,7 +15,7 @@ export type RecorderCommandContext = {
   publication?: { id: string; versionKey: string; snapshot: Snapshot };
 };
 
-export type PreparedCommand = { status: 'prepared'; group: CommittedGroup }
+type PreparedCommand = { status: 'prepared'; group: CommittedGroup }
   | { status: 'invalid'; reason: string }
   | { status: 'conflict'; reason: string };
 
@@ -53,7 +54,7 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
     return { status: 'conflict', reason: 'Brak wymaganej wersji partii.' };
   }
 
-  const size = kind === 'transition_phase' ? 2 : 1;
+  const size = recorderEventCount(kind);
   if (eventIds.length !== size || new Set(eventIds).size !== size) throw new RecorderSourceError('Niewłaściwe identyfikatory zdarzeń.');
   const envelope = (index: number): Omit<StoredEvent, 'type' | 'payload'> => ({ schemaVersion: RECORDER_VERSION,
     eventId: eventIds[index], commandId, siteId, batchId, actorId, source: 'manual', sequence: firstSequence + index, occurredAt, recordedAt });

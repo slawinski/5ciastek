@@ -1,0 +1,73 @@
+.workspace {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  background: var(--color-white);
+  border: var(--border-width) solid var(--color-black);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-black);
+  min-width: 0;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+}
+
+.heading p, .panel p { margin-block: 0.5rem; }
+.panel h3 { margin-top: 0; }
+
+.badge {
+  margin: 0;
+  width: fit-content;
+  padding: 0.375rem 0.625rem;
+  background: var(--color-yellow);
+  border: var(--border-width) solid var(--color-black);
+  font: 700 0.875rem var(--font-mono);
+  text-transform: uppercase;
+}
+
+.form, .rows, .facts { display: grid; gap: 0.75rem; min-width: 0; }
+.form { margin: 0; padding: 0; border: 0; }
+.form label, .field { display: grid; gap: 0.375rem; align-content: start; }
+.form label { font-weight: 700; }
+.form small { font-weight: 400; }
+.legend { padding: 0; margin-block-end: 0.75rem; }
+.form :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.625rem;
+  border: var(--border-width) solid var(--color-black);
+  color: var(--color-black);
+  background: var(--color-white);
+  font: inherit;
+}
+.form :disabled:not(button) { background: var(--color-grey-soft); }
+
+.links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.workspace a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; text-decoration: underline; }
+.workspace button { min-height: 2.75rem; max-width: 100%; white-space: normal; }
+.workspace :is(a, button, input, select):focus-visible, .status:focus {
+  outline: var(--border-width) solid var(--color-black);
+  outline-offset: 3px;
+}
+.status:empty { margin: 0; }
+.status:not(:empty), .pending { padding: 0.625rem; background: var(--color-yellow); }
+.pending { margin-block-start: 0.75rem; border: var(--border-width) solid var(--color-black); }
+
+.rows { padding-inline-start: 1.5rem; }
+.rows > li { padding-block-start: 0.5rem; border-block-start: var(--border-width) solid var(--color-black); }
+.facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.facts div { padding: 0.5rem; background: var(--color-grey-soft); }
+.facts dt { font-weight: 700; }
+.facts dd { margin: 0; }
+
+@media (--tablet) {
+  .form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wide { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace button { transition: none; }
+}

@@ -5,10 +5,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { SQLiteAdapter } from '@payloadcms/db-sqlite';
 import { APIError, createLocalReq, getPayload, type Payload, type PayloadRequest } from 'payload';
 import { z } from 'zod';
+import { recorderIdSchema } from './schema';
 
 const accountId = z.int().positive();
 const grantSchema = z.strictObject({ accountId, role: z.enum(['operator', 'viewer']),
-  batchIds: z.array(z.string().min(1).max(200).regex(/^\S+$/)).min(1).optional() });
+  batchIds: z.array(recorderIdSchema).min(1).optional() });
 const siteSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]{1,80}$/), label: z.string().trim().min(1).max(100),
   publicationIds: z.array(accountId), grants: z.array(grantSchema).refine(grants =>
     new Set(grants.map(grant => grant.accountId)).size === grants.length) });

@@ -2,22 +2,22 @@ import { z } from 'zod';
 
 export const RECORDER_VERSION = 1;
 
-const id = z.string().min(1).max(200).regex(/^\S+$/);
+export const recorderIdSchema = z.string().min(1).max(200).regex(/^\S+$/);
 const position = z.int().positive();
 const version = z.literal(RECORDER_VERSION);
 export const instantSchema = z.iso.datetime({ offset: true }).refine(value =>
   Number.isFinite(Date.parse(value)) && !/\.\d{4}/.test(value), 'Podaj jednoznaczny czas z dokładnością do milisekundy.');
 
-const commandFields = { batchId: id, requestKey: id, expectedRevision: z.int().nonnegative(), occurredAt: instantSchema };
+const commandFields = { batchId: recorderIdSchema, requestKey: recorderIdSchema, expectedRevision: z.int().nonnegative(), occurredAt: instantSchema };
 const classification = z.enum(['active', 'passive', 'support']);
 const label = z.string().min(1).max(200);
 const storedLabel = label.refine(value => value === value.trim(), 'Niespójna nazwa w zapisie.');
 const workerCount = z.int().nonnegative();
 const activityKind = z.enum(['phase', 'task']);
-const newRun = { activityRunId: id, name: z.string().trim().min(1).max(200), classification, workerCount: workerCount.optional() };
-const target = { activityRunId: id };
+const target = { activityRunId: recorderIdSchema };
+const newRun = { ...target, name: z.string().trim().min(1).max(200), classification, workerCount: workerCount.optional() };
 const createBatch = z.strictObject({ ...commandFields, kind: z.literal('create_batch'),
-  payload: z.strictObject({ publicationId: id, plannedPieces: position }) });
+  payload: z.strictObject({ publicationId: recorderIdSchema, plannedPieces: position }) });
 const startActivity = z.strictObject({ ...commandFields, kind: z.literal('start_activity'),
   payload: z.strictObject({ ...newRun, kind: activityKind }) });
 const stopActivity = z.strictObject({ ...commandFields, kind: z.literal('stop_activity'), payload: z.strictObject(target) });
@@ -29,14 +29,14 @@ export const recorderCommandSchema = z.discriminatedUnion('kind', [createBatch, 
 export type RecorderCommand = z.infer<typeof recorderCommandSchema>;
 
 const frozenPlan = z.strictObject({
-  publication: z.strictObject({ id, versionKey: id, label: storedLabel }),
+  publication: z.strictObject({ id: recorderIdSchema, versionKey: recorderIdSchema, label: storedLabel }),
   plannedPieces: position,
   plannedGrams: z.string().regex(/^(?:0|[1-9]\d*)\.\d{3}$/),
 });
 
 const eventFields = {
-  schemaVersion: version, eventId: id, commandId: id, siteId: id, batchId: id,
-  sequence: position, occurredAt: instantSchema, recordedAt: instantSchema, actorId: id,
+  schemaVersion: version, eventId: recorderIdSchema, commandId: recorderIdSchema, siteId: recorderIdSchema, batchId: recorderIdSchema,
+  sequence: position, occurredAt: instantSchema, recordedAt: instantSchema, actorId: recorderIdSchema,
   source: z.literal('manual'),
 };
 const batchCreated = z.strictObject({ ...eventFields, type: z.literal('batch_created'), payload: frozenPlan });
@@ -54,8 +54,10 @@ const groupEventTypes = {
   transition_phase: ['activity_completed', 'activity_started'], change_worker_count: ['worker_count_changed'],
 } as const satisfies Record<RecorderCommand['kind'], readonly StoredEvent['type'][]>;
 
+export const recorderEventCount = (kind: RecorderCommand['kind']) => groupEventTypes[kind].length;
+
 export const committedGroupSchema = z.strictObject({
-  schemaVersion: version, commandId: id, siteId: id, batchId: id,
+  schemaVersion: version, commandId: recorderIdSchema, siteId: recorderIdSchema, batchId: recorderIdSchema,
   kind: z.enum(['create_batch', 'start_activity', 'stop_activity', 'transition_phase', 'change_worker_count']),
   batchRevision: position, firstSequence: position, lastSequence: position,
   events: z.array(storedEventSchema).min(1).max(2),

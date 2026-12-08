@@ -6,14 +6,13 @@ import { snapshotSchema } from '../recipes/schema';
 import { permitsBatch, recorderDenied, recorderUnavailable, withRecorderRequest } from './access';
 import { canonicalRecorderIntent, prepareRecorderCommand } from './commands';
 import { projectRecorder, type BatchCard, type RecorderScope } from './projection';
-import { committedGroupSchema, RECORDER_VERSION, recorderCommandSchema, storedEventSchema,
+import { committedGroupSchema, RECORDER_VERSION, recorderCommandSchema, recorderEventCount, recorderIdSchema, storedEventSchema,
   type CommittedGroup, type StoredEvent } from './schema';
 
 const query = (req: PayloadRequest) => ({ req, overrideAccess: false, depth: 0 } as const);
 const whereScope = ({ siteId, batchId }: RecorderScope): Where => ({ siteId: { equals: siteId },
   ...(batchId === undefined ? {} : { batchId: { equals: batchId } }) });
 const fingerprintPattern = new RegExp(`^${RECORDER_VERSION}:[a-f0-9]{64}$`);
-const batchSelector = z.string().min(1).max(200).regex(/^\S+$/);
 
 function receiptFor(requestKey: string, group: CommittedGroup) {
   const { schemaVersion, commandId, siteId, batchId, firstSequence, lastSequence, batchRevision, events } = group;
@@ -68,7 +67,7 @@ function cardView({ history, ...card }: BatchCard) {
 /** Server read model. Pass only `view` across the client boundary; readPoint is not an input. */
 export async function readProductionRecords(headers: Headers, siteId: string, batchId?: string) {
   return withRecorderRequest(headers, siteId, false, async ({ req, site, grant, actor }) => {
-    if (batchId !== undefined && (!batchSelector.safeParse(batchId).success || !permitsBatch(grant, batchId))) throw recorderDenied();
+    if (batchId !== undefined && (!recorderIdSchema.safeParse(batchId).success || !permitsBatch(grant, batchId))) throw recorderDenied();
     const asOf = new Date().toISOString();
     const lastCompletePosition = await sitePosition(req, siteId);
     const scopes = batchId === undefined && grant.batchIds
@@ -129,7 +128,7 @@ export async function saveProductionRecord(headers: Headers, siteId: string, inp
     if (projection.lastSequence > head) throw recorderUnavailable();
     const candidate = prepareRecorderCommand(command, { siteId, actorId, commandId: randomUUID(), batch,
       firstSequence: head + 1, recordedAt: asOf, publication,
-      eventIds: Array.from({ length: kind === 'transition_phase' ? 2 : 1 }, () => randomUUID()) });
+      eventIds: Array.from({ length: recorderEventCount(kind) }, () => randomUUID()) });
     if (candidate.status !== 'prepared') throw new APIError(candidate.reason, candidate.status === 'conflict' ? 409 : 400);
     const { events, ...group } = candidate.group;
     const receipt = receiptFor(requestKey, candidate.group);

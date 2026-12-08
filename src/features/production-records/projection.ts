@@ -59,7 +59,6 @@ function renderBatch({ runs, ...batch }: BatchState, asOfMs: number) {
 }
 
 export type BatchCard = ReturnType<typeof renderBatch>;
-export type RecorderProjection = ReturnType<typeof projectRecorder>;
 
 /** Complete groups, in ascending site sequence. Batch scope permits gaps from other batches. */
 export function projectRecorder(scope: RecorderScope, rawGroups: readonly unknown[], asOf: string) {

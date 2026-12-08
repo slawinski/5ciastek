@@ -24,7 +24,7 @@ KopiecOS ma pomóc właścicielowi małej piekarni odpowiedzieć na dwa pytania:
 | **Kofun** | Czy inne piekarnie zapłacą za technologię i czy opłaca się je obsługiwać? | Kolejni niezależni płacący klienci, trwałe korzystanie, mierzalny efekt i pełne koszty dostarczenia. |
 | **Kaldera** | Czy produkt da się przenieść poza piekarnictwo? | Powtarzalne, płatne wdrożenia w wybranej branży z udokumentowanym ponownym użyciem produktu. |
 
-To etapy rozwoju firmy, a nie wersje aplikacji. [Mapa rozwoju firmy](docs/company-roadmap.md) wyjaśnia, jak wyniki jednego etapu wpływają na decyzje w następnym. [Warunki uznania etapów](docs/company-milestones.md) określają, jakie dowody trzeba przedstawić i które kryteria trzeba jeszcze uzgodnić.
+Nazwy w tabeli oznaczają etapy rozwoju firmy. [Mapa rozwoju firmy](docs/company-roadmap.md) wyjaśnia, jak wyniki jednego etapu wpływają na decyzje w następnym. [Warunki uznania etapów](docs/company-milestones.md) określają, jakie dowody trzeba przedstawić i które kryteria trzeba jeszcze uzgodnić.
 
 [Plan produktu KopiecOS](docs/product-plan.md) opisuje zakres receptur, scenariuszy inwestycyjnych i dalszych projektów dotyczących pracy piekarni. W dokumencie [Stan projektu i kryteria oceny](docs/kopiecos-stan-i-kryteria.md) można sprawdzić, co już zweryfikowano na danych testowych. Przykłady liczbowe w README nie są prognozą ani wynikami działającej piekarni.
 
@@ -77,7 +77,7 @@ Załóżmy dla uproszczenia jeden wyrób po **20 zł** i **8 zł kosztu zmienneg
 
 Plan przewidywał **110 bochenków i 7 roboczogodzin**. Zespół zarejestrował **100 gotowych bochenków i 8 roboczogodzin**. Po zamknięciu sprzedaży 100 sztuk rozliczono jako **80 sprzedanych, 10 odpadów i 10 w zapasie**. Przy cenie 20 zł daje to **1 600 zł przychodu** przed ewentualnymi korektami. Pozostałe 10 sztuk nie jest przychodem, a ich dalsze wykorzystanie zależy od przydatności. Zwrot pieniędzy zmienia rozliczenie sprzedaży, lecz nie zwiększa stanu zapasu bez fizycznego zwrotu i dopuszczenia wyrobu.
 
-Sprzedawca odnotował też godzinę, kiedy zabrakło innego produktu. Jego sprzedaż do tej godziny jest dolną granicą popytu, a nie podstawą do wpisania dowolnej liczby utraconych zakupów. Właściciel może zestawić ten zapis z odchyleniami godzin i ilości oraz sprawdzić, czy zmiana menu lub godzin wypieku jest lepszym rozwiązaniem niż zwiększenie produkcji wszystkich wyrobów.
+Sprzedawca odnotował też godzinę, kiedy zabrakło innego produktu. Sprzedaż do tej godziny wyznacza dolną granicę popytu. Do oszacowania utraconych zakupów potrzeba dodatkowych danych. Właściciel może zestawić ten zapis z odchyleniami godzin i ilości oraz sprawdzić, czy zmiana menu lub godzin wypieku jest lepszym rozwiązaniem niż zwiększenie produkcji wszystkich wyrobów.
 
 Jeżeli przykładowy miesięczny wynik wynosi **+5 000 zł przed uwzględnieniem pracy właściciela**, a jej uzgodniona wartość to **6 000 zł**, wynik po tym koszcie wynosi **−1 000 zł**. Jeśli praca właściciela była już ujęta w podstawie rachunku, nie odejmuje się jej ponownie. Wniosek o samodzielności wymaga jeszcze uzgodnienia z rozliczeniami, sprawdzenia gotówki, zapasu i reprezentatywności okresu.
 

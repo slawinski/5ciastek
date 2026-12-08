@@ -1,5 +1,5 @@
 ---
-title: "Repository Spec Library - Plan"
+title: "Biblioteka specyfikacji w repozytorium — plan"
 type: refactor
 date: 2026-11-21
 artifact_contract: ce-unified-plan/v1
@@ -7,180 +7,212 @@ product_contract_source: approved-scope-and-source-inventory
 execution: code
 ---
 
-# Repository Spec Library - Plan
+<a id="repository-spec-library---plan"></a>
 
-## Goal Capsule
+# Biblioteka specyfikacji w repozytorium — plan
 
-- **Objective:** Maintainers can select a bounded product task, find its complete business rules and genuine prerequisites locally, and tell what evidence would establish completion without reconstructing GitHub history.
-- **Means:** Curated capability specifications and repository-only delivery records, joined by clause-level migration traceability (KTD1–KTD5).
-- **Authority:** The approved migration scope governs this change. Preserve accepted source behavior except for the explicit release and review corrections in R7–R10. After migration, canonical specifications own behavior, project records own delivery state, and GitHub issues are historical sources.
-- **Execution profile:** Repository documentation/planning implementation only. No application behavior, dependencies, scripts, installed controls or CI changes. This plan uses `execution: code` because its deliverables change repository-owned contracts and agent guidance.
-- **Finish ownership:** A subsequent authorized executor authors and verifies U1–U8 and may deliver a PR within its caller's authority. The caller owns merge authorization and the gated postmerge retirement in R12. Neither authoring nor PR delivery waits for merge permission.
-- **Stop conditions:** Stop an affected unit for an uncovered source obligation, contradictory shared ownership or a proposed change to a settled decision. Record genuine product unknowns against affected future tasks rather than inventing answers or blocking unrelated documentation.
+<a id="goal-capsule"></a>
 
----
+## Cel w skrócie
 
-## Product Contract
-
-### Summary
-
-Replace issue-led requirements and delivery tracking with a coherent repository library of Polish business specifications and bounded local tasks. Preserve all accepted capability scope, including later operational and growth work. Reconcile the offered product-plan draft with the investment-first release sequence and provide verifiable migration destinations for all 50 source issues.
-
-### Problem Frame
-
-The current reading route makes issue bodies authoritative while local references summarize selected contracts. The offered product-plan draft still describes 43 issues and a mandatory measurement-first sequence, although the captured inventory contains 50 issues and the approved direction has changed. Broad epics, implementation children, shared rules and historical comments have different levels of detail. An implementer cannot reliably infer completeness, actual blockers or implemented behavior from issue titles, checkboxes or release labels.
-
-### Requirements
-
-**Authority and preservation**
-
-- R1. Repository capability specifications must be the authoritative business/UI requirements, with repository project/task files as the sole delivery tracker.
-- R2. Every source issue, normative source block, requirement, AC and meaningful control must have a canonical destination or an explicit justified disposition, including obligations outside numbered REQ/AC lists.
-- R3. Specifications must be curated by capability and shared business contract rather than by issue boundaries; each shared rule must have one normative owner.
-- R4. Business requirements, examples and UI wording must be Polish, with English engineering guidance and stable identifiers; no translated requirement mirrors may be introduced.
-
-**Specification and task quality**
-
-- R5. All capability specifications must meet the same BA-level completeness/testability bar: actors, scope, inputs/outputs and units, source authority, lifecycle, atomic conditions/results, invariants, relevant access/errors/bounds, concrete examples, typed dependencies and explicit decisions.
-- R6. Project files must provide bounded end-to-end tasks with stable IDs, covered canonical REQ/AC IDs, typed dependencies, decision/readiness state and completion evidence, distinguishing specification readiness from implementation completion.
-
-**Release and scenario corrections**
-
-- R7. Delivery must start with MVP-0 recipes, then MVP-1 as a small connected investment scenario with manually supplied sourced measurements, basic resource constraints and economics, then MVP-2 as realistic mixed-product comparison with repeatability and usable windows; recorder, operations and optimization/growth are independent projects rather than compulsory release buckets.
-- R8. Scenario requirements must preserve the owner-baker plus separate salesperson, the 6,000 PLN net monthly owner target under explicit tax/contribution assumptions, configurable 5–7 days/week and 8–12 hours/day availability, and measured/estimated/missing provenance without inventing demand, prices, rent or other scenario inputs.
-- R9. Recurring month, surplus and payback conclusions must account for opening WIP/stock depletion, replenishment and attributable outside-week work, or remain explicitly unverified; identical opening/closing stock and a detailed month-by-month simulation are not required.
-- R10. Applicable intermediate-product usable/max-wait windows must be manually supplied with provenance and enforced at queued transitions, or technological feasibility must remain explicitly unverified; predictive fermentation is not a prerequisite.
-- R11. Persistent mass precision and event-stream partition/order semantics must remain genuine named open decisions with affected future tasks blocked at the relevant boundary, without turning numeric examples into policy.
-
-**Delivery boundary**
-
-- R12. Historical GitHub issues must be retired with verified replacement links and migration notes only after replacements merge into the default branch; closure must not claim feature completion.
-- R13. Application source, scripts, dependencies, build tooling and CI must remain outside this change, while existing design/assurance obligations and tracked CE artifacts are preserved.
-- R14. The offered `docs/index.md` and `docs/product-plan.md` may be reconciled; excluded ideation HTML and the deliberately absent narrow plan must remain untouched, and unrelated commit `d169fe4` must not enter this branch's delivery.
-
-### Key Decisions
-
-- **Local authority and tracking.** Governs R1, R6. (session-settled: user-directed — chosen over issue authority or synchronized trackers: requirements and delivery must be usable from the repository alone.)
-- **Curated specifications.** Governs R2, R3, R5. (session-settled: user-approved — chosen over one-issue-one-file conversion: capability boundaries and equal quality matter more than source layout.)
-- **One language per purpose.** Governs R4. (session-settled: user-approved — chosen over independent translated mirrors: avoid divergent requirements.)
-- **Investment-first releases.** Governs R7, R8. (session-settled: user-approved — chosen over five fixed sequential buckets: a sourced manual scenario can answer the investment question before a full recorder.)
-- **Qualification rather than fabricated certainty.** Governs R9–R11. (session-settled: user-approved — chosen over assuming repeatable weeks or automatically valid waiting times: conclusions must expose the limits of supplied evidence.)
-- **Postmerge issue retirement.** Governs R12. (session-settled: user-directed — chosen over closing against an unmerged commit or leaving historical issues as active planning: replacement authority must be available on the default branch first.)
-
-### Scope Boundaries
-
-All 50 captured sources, #1–#43 and #45–#51, are in scope, including accepted later capabilities. #44 is a PR, not a missing issue. Old stage labels, repeated boilerplate and superseded historical descriptions may be consolidated only with explicit disposition and retained meaningful obligations.
-
-The initial scenario does not simulate physical distance, congestion or premises fit. It does not require detailed opening-month financing, a full monthly ramp, sensors, AI, an automatic optimizer, POS or a complete operational recorder. These boundaries do not remove accepted later fermentation, quality, B2B, forecasting, optimization or assistant scope from the library.
-
-No new PM framework, requirements compiler, runtime mechanism or committed validation/test framework is part of this change. Temporary document validators are sufficient. Existing legal/security policy is preserved and referenced, not reinterpreted as installed enforcement or a certification.
-
-#### Deferred to Follow-Up Work
-
-Application implementation, architecture spike, stack migration and installation of assurance controls are future repository tasks, not deliverables of this documentation migration. R12 is a caller-owned gated finish after merge, not a prerequisite for local authoring or PR delivery. This planning run authorizes only the plan artifact and its review.
-
-### Acceptance Examples
-
-- AE1. **Covers R2, R3.** A source block containing both physical-return balance and refund behavior maps to separate stock and sales requirements. Its coverage row names both destinations and the controls, not merely issue #4 or a spec filename.
-- AE2. **Covers R6, R7, R11.** The small scenario task can use manually supplied measured operation times without the recorder application. A future persistent recipe-publication task remains blocked on mass precision, while a synthetic catalog demonstration does not falsely close that decision.
-- AE3. **Covers R9.** A week consumes 10 kg of opening WIP that its scheduled work never replenishes. Multiplying its sales and apparent surplus by a monthly calendar cannot establish recurring feasibility or payback until replenishment and attributable work/cost are included or the recurring conclusions are marked unverified.
-- AE4. **Covers R10.** An illustrative intermediate is usable for at most 30 minutes after readiness, with that window supplied by a named source. A resource queue starting the next operation after 45 minutes fails the supplied constraint; absent a window, the result says technological feasibility is unverified rather than assuming unlimited waiting.
-- AE5. **Covers R12.** A delivered, unmerged documentation PR has complete replacement links but no issue closures. After authorized merge and default-branch link verification, the caller may close historical issues with a migration-only note, leaving product tasks unimplemented unless separately proved.
+- **Cel:** Osoby utrzymujące projekt mogą wybrać zadanie produktowe o określonym zakresie, znaleźć lokalnie komplet jego reguł biznesowych i rzeczywistych warunków wstępnych oraz ustalić, jakie dowody potwierdzą ukończenie, bez odtwarzania historii GitHuba.
+- **Środki:** Specyfikacje uporządkowane według funkcji oraz ewidencja realizacji prowadzona wyłącznie w repozytorium, powiązane tak, by można było prześledzić migrację każdego postanowienia (KTD1–KTD5).
+- **Źródła wiążących ustaleń:** Zmianą rządzi zatwierdzony zakres migracji. Zachowaj zaakceptowane zachowanie opisane w źródłach z wyjątkiem wyraźnych korekt dotyczących wydań i przeglądu w R7–R10. Po migracji zachowanie określają kanoniczne specyfikacje, stan realizacji — zapisy projektowe, a zgłoszenia na GitHubie są źródłami historycznymi.
+- **Charakter prac:** Wyłącznie dokumentacja i planowanie w repozytorium. Bez zmian zachowania aplikacji, zależności, skryptów, wdrożonych zabezpieczeń ani CI. Plan ma oznaczenie `execution: code`, ponieważ jego wyniki zmieniają kontrakty i instrukcje dla agentów utrzymywane w repozytorium.
+- **Odpowiedzialność za zakończenie:** Upoważniony wykonawca w kolejnym etapie opracowuje i weryfikuje U1–U8 oraz może dostarczyć PR w granicach uprawnień zlecającego. Zlecający odpowiada za zgodę na scalenie i za wycofanie zgłoszeń po scaleniu, na warunkach R12. Ani przygotowanie dokumentów, ani dostarczenie PR nie wymaga czekania na zgodę na scalenie.
+- **Warunki wstrzymania prac:** Wstrzymaj dany pakiet prac, jeśli pominięto obowiązek ze źródła, sprzecznie przypisano odpowiedzialność za wspólną regułę lub zaproponowano zmianę podjętej już decyzji. Rzeczywiste niewiadome dotyczące produktu odnotuj przy przyszłych zadaniach, których dotyczą; nie wymyślaj odpowiedzi ani nie blokuj niezwiązanej dokumentacji.
 
 ---
 
-## Planning Contract
+<a id="product-contract"></a>
 
-### Key Technical Decisions
+## Kontrakt produktowy
 
-- KTD1. **Sixteen capability owners, with existing policies retained.** Use the exact registry below; architecture and release-control work belongs in engineering project tasks rather than a seventeenth artificial business domain. This instantiates R1–R5. (session-settled: user-approved — chosen over mirroring source issues: a small capability library exposes shared ownership.)
-- KTD2. **Conventions first, five disjoint authoring groups, one integration owner.** U1 establishes IDs and shared boundaries; U2–U6 write exclusive specs and scratch task/trace packets; U7 integrates project files and migration proof; U8 switches authority routes. This implements R2, R3, R6 without concurrent writes to shared files.
-- KTD3. **One portfolio, project-local task sections.** Keep `docs/product-plan.md` as the sole portfolio overview. Keep task state in project files, not the overview, specs, this plan or GitHub. No one-file-per-task mechanism is needed.
-- KTD4. **Immutable migration evidence, normalized clause mapping.** Preserve the captured JSON as `docs/migrations/spec-library/source-baseline.json`, then record source-block mappings in `coverage.md`. Raw evidence is historical, never a second spec. The archive makes long comment bodies and source hashes auditable without depending on this machine's temporary files.
-- KTD5. **Separate documentation completion, product state and retirement.** Record document verification in `verification.md` and the pending postmerge handoff in `retirement.md`; keep product task evidence independent. This implements R6, R12, R13 without claiming unrun tests or completed remote actions.
+<a id="summary"></a>
 
-No bake-off is needed: curation, local authority and repository tracking are settled. The remaining choices are file placement and authoring integration, cheaply reviewable before application implementation.
+### Podsumowanie
 
-### Assumptions
+Zastąp wymagania i ewidencję realizacji oparte na zgłoszeniach spójną biblioteką polskich specyfikacji biznesowych i lokalnych zadań o określonym zakresie. Zachowaj cały zaakceptowany zakres funkcji, w tym późniejsze prace operacyjne i rozwojowe. Uzgodnij dostarczony projekt planu produktu z kolejnością wydań, która daje pierwszeństwo ocenie inwestycji, i wskaż weryfikowalne miejsca docelowe migracji dla wszystkich 50 zgłoszeń źródłowych.
 
-The sixteen-file registry and project/task layout below are planning choices, not newly confirmed business boundaries. They are sufficient defaults for execution; change a boundary only with explicit source-coverage and link updates, and do not expand accepted behavior. Full source-block extraction is implementation work in U1–U7, not an accomplished result of this plan. Targeted source bodies and repository owners ground the plan, but planning has not audited every comment clause or inspected product implementation for completion.
+<a id="problem-frame"></a>
 
-The existing policy prose contains Polish passages. Preserve their meaning and policy ownership; use English for new engineering instructions and the changed agent route. A wholesale translation of policy prose is unnecessary.
+### Opis problemu
 
-### File Ownership and Canonical Registry
+Obecna ścieżka lektury nadaje treści zgłoszeń moc wiążącą, a lokalne materiały jedynie streszczają wybrane kontrakty. Dostarczony projekt planu produktu nadal opisuje 43 zgłoszenia i obowiązkową kolejność rozpoczynającą się od pomiarów, choć utrwalony wykaz obejmuje 50 zgłoszeń, a zatwierdzony kierunek się zmienił. Obszerne epiki, ich podrzędne zadania wdrożeniowe, reguły wspólne i historyczne komentarze różnią się szczegółowością. Tytuły zgłoszeń, pola wyboru i etykiety wydań nie pozwalają wykonawcy wiarygodnie ocenić kompletności, rozpoznać faktycznych przeszkód ani ustalić, jakie zachowanie już wdrożono.
 
-All capability files live under `docs/specs/`. The filename and spec prefix below are fixed integration interfaces. They are not release assignments.
+<a id="requirements"></a>
 
-| Prefix | File | Normative ownership | Principal source issues | Unit |
+### Wymagania
+
+**Wiążące źródła i zachowanie treści**
+
+- R1. Specyfikacje funkcji w repozytorium muszą stanowić wiążące źródło wymagań biznesowych i wymagań interfejsu, a pliki projektów i zadań w repozytorium — jedyną ewidencję realizacji.
+- R2. Każde zgłoszenie źródłowe, każdy normatywny fragment źródła, każde wymaganie, kryterium akceptacji (AC) i istotny mechanizm kontrolny muszą mieć kanoniczne miejsce docelowe lub jawnie uzasadnione rozstrzygnięcie. Dotyczy to także obowiązków spoza numerowanych list REQ/AC.
+- R3. Specyfikacje należy opracować według funkcji i wspólnych kontraktów biznesowych, a nie granic zgłoszeń. Każda wspólna reguła musi mieć jedno wiążące źródło.
+- R4. Wymagania biznesowe, przykłady i teksty interfejsu muszą być po polsku, wytyczne techniczne — po angielsku, a identyfikatory muszą pozostać stabilne. Nie wolno tworzyć równoległych tłumaczeń wymagań.
+
+**Jakość specyfikacji i zadań**
+
+- R5. Wszystkie specyfikacje funkcji muszą spełniać ten sam standard kompletności i sprawdzalności analizy biznesowej: określać aktorów, zakres, wejścia i wyjścia wraz z jednostkami, wiążące źródła, cykl życia, niepodzielne warunki i wyniki, niezmienniki, istotne uprawnienia, błędy i ograniczenia, konkretne przykłady, typy zależności oraz jawne decyzje.
+- R6. Pliki projektowe muszą zawierać zadania obejmujące pełny przebieg w określonych granicach, ze stabilnymi ID, identyfikatorami objętych zadaniem kanonicznych REQ/AC, typami zależności, stanem decyzji, oceną gotowości i dowodami ukończenia. Należy odróżniać gotowość specyfikacji od ukończenia wdrożenia.
+
+**Korekty wydań i scenariuszy**
+
+- R7. Realizacja musi zacząć się od receptur w MVP-0. Następnie MVP-1 obejmie mały, spójny scenariusz inwestycyjny z ręcznie wprowadzonymi pomiarami o podanym źródle, podstawowymi ograniczeniami zasobów i rachunkiem ekonomicznym. MVP-2 umożliwi realistyczne porównanie produkcji mieszanego asortymentu z uwzględnieniem powtarzalności i okien przydatności. Rejestrator, działalność operacyjna oraz optymalizacja i rozwój stanowią niezależne projekty, a nie obowiązkowe etapy wydań.
+- R8. Wymagania scenariusza muszą zachować role właściciela-piekarza i osobnego sprzedawcy, miesięczny cel właściciela wynoszący 6 000 PLN netto przy jawnych założeniach podatkowych i składkowych, konfigurowalną dostępność 5–7 dni w tygodniu i 8–12 godzin dziennie oraz rozróżnienie danych zmierzonych, oszacowanych i brakujących. Nie wolno wymyślać popytu, cen, czynszu ani innych danych wejściowych.
+- R9. Wnioski o powtarzalności wyniku miesięcznego, nadwyżce i okresie zwrotu muszą uwzględniać zużycie początkowej produkcji w toku (WIP) i zapasów, ich odtworzenie i przypadającą na nie pracę poza badanym tygodniem. W przeciwnym razie należy wyraźnie oznaczyć te wnioski jako niezweryfikowane. Nie wymaga się identycznego stanu początkowego i końcowego ani szczegółowej symulacji miesiąc po miesiącu.
+- R10. Tam, gdzie mają zastosowanie okna przydatności półproduktów lub maksymalny czas oczekiwania, trzeba je wprowadzić ręcznie wraz ze źródłem i egzekwować przy przejściach między operacjami z kolejką. W przeciwnym razie należy wyraźnie wskazać, że wykonalność technologiczna pozostaje niezweryfikowana. Prognozowanie fermentacji nie jest warunkiem wstępnym.
+- R11. Precyzja trwałego zapisu masy oraz zasady podziału i porządkowania strumieni zdarzeń muszą pozostać jawnie nazwanymi, rzeczywiście otwartymi decyzjami. Przyszłe zadania, których dotyczą, pozostają zablokowane w punkcie wymagającym rozstrzygnięcia. Przykładów liczbowych nie należy zamieniać w obowiązujące reguły.
+
+**Granice realizacji**
+
+- R12. Historyczne zgłoszenia na GitHubie należy wycofać dopiero po scaleniu dokumentów zastępczych z gałęzią domyślną, podając sprawdzone odnośniki do tych dokumentów i noty migracyjne. Zamknięcie zgłoszenia nie może sugerować ukończenia funkcji.
+- R13. Kod aplikacji, skrypty, zależności, narzędzia budowania i CI pozostają poza zakresem zmiany. Należy zachować dotychczasowe obowiązki dotyczące projektowania, jakości i bezpieczeństwa oraz śledzone w repozytorium artefakty CE.
+- R14. Można uzgodnić treść dostarczonych plików `docs/index.md` i `docs/product-plan.md`. Wyłączony z zakresu plik HTML z pomysłami oraz celowo nieobecny plan o węższym zakresie muszą pozostać nietknięte. Niezwiązany commit `d169fe4` nie może wejść w skład zmian dostarczanych z tej gałęzi.
+
+<a id="key-decisions"></a>
+
+### Kluczowe decyzje
+
+- **Lokalne źródła wymagań i stanu realizacji.** Dotyczy R1, R6. (Ustalone w sesji na polecenie użytkownika — zamiast nadawać zgłoszeniom moc wiążącą lub synchronizować rejestry: samo repozytorium musi wystarczyć do pracy z wymaganiami i śledzenia realizacji.)
+- **Specyfikacje opracowane redakcyjnie.** Dotyczy R2, R3, R5. (Ustalone w sesji za zgodą użytkownika — zamiast mechanicznego odwzorowania jednego zgłoszenia w jednym pliku: granice funkcji i jednolita jakość są ważniejsze niż układ źródeł.)
+- **Jeden język dla każdego zastosowania.** Dotyczy R4. (Ustalone w sesji za zgodą użytkownika — zamiast niezależnych równoległych tłumaczeń: wymagania nie mogą się rozchodzić.)
+- **Pierwszeństwo oceny inwestycji w wydaniach.** Dotyczy R7, R8. (Ustalone w sesji za zgodą użytkownika — zamiast pięciu sztywno uporządkowanych etapów: scenariusz z danymi wprowadzonymi ręcznie i wskazaniem źródeł może odpowiedzieć na pytanie inwestycyjne, zanim powstanie pełny rejestrator.)
+- **Jawne ograniczenia wniosków zamiast pozornej pewności.** Dotyczy R9–R11. (Ustalone w sesji za zgodą użytkownika — zamiast zakładać powtarzalność tygodni lub automatycznie uznawać czasy oczekiwania za dopuszczalne: wnioski muszą pokazywać, na co pozwalają dostarczone dowody.)
+- **Wycofanie zgłoszeń po scaleniu.** Dotyczy R12. (Ustalone w sesji na polecenie użytkownika — zamiast zamykać zgłoszenia na podstawie niescalonego commitu lub nadal planować w historycznych zgłoszeniach: nowe wiążące źródło musi być najpierw dostępne na gałęzi domyślnej.)
+
+<a id="scope-boundaries"></a>
+
+### Granice zakresu
+
+Zakres obejmuje wszystkie 50 utrwalonych źródeł, #1–#43 i #45–#51, w tym zaakceptowane późniejsze funkcje. #44 to PR, a nie brakujące zgłoszenie. Dawne etykiety etapów, powtarzalne formuły i zastąpione opisy historyczne można scalić tylko pod warunkiem jawnego rozstrzygnięcia ich losu i zachowania istotnych obowiązków.
+
+Początkowy scenariusz nie symuluje fizycznych odległości, zatorów ani dopasowania do lokalu. Nie wymaga szczegółowego finansowania miesiąca otwarcia, pełnego modelu rozruchu w kolejnych miesiącach, czujników, AI, automatycznego optymalizatora, POS ani kompletnego rejestratora operacyjnego. Te ograniczenia nie usuwają z biblioteki zaakceptowanych późniejszych funkcji dotyczących fermentacji, jakości, B2B, prognozowania, optymalizacji ani asystenta.
+
+Zmiana nie obejmuje nowych ram zarządzania projektami, kompilatora wymagań, mechanizmu działającego w aplikacji ani dodawanej do repozytorium infrastruktury walidacyjnej czy testowej. Wystarczą tymczasowe walidatory dokumentów. Zachowaj istniejące zasady prawne i zasady bezpieczeństwa oraz odwołania do nich; nie przedstawiaj ich jako wdrożonych zabezpieczeń ani certyfikacji.
+
+<a id="deferred-to-follow-up-work"></a>
+
+#### Prace odłożone na później
+
+Implementacja aplikacji, rozpoznanie architektury, migracja stosu technologicznego oraz wdrożenie mechanizmów zapewnienia jakości i bezpieczeństwa to przyszłe zadania w repozytorium, a nie wyniki tej migracji dokumentacji. R12 jest końcowym krokiem należącym do zlecającego, dopuszczalnym po scaleniu, a nie warunkiem lokalnego opracowania dokumentów czy dostarczenia PR. Bieżące planowanie upoważnia wyłącznie do przygotowania planu i jego przeglądu.
+
+<a id="acceptance-examples"></a>
+
+### Przykłady akceptacyjne
+
+- AE1. **Obejmuje R2, R3.** Fragment źródła opisujący zarówno bilans fizycznego zwrotu towaru, jak i zwrot pieniędzy prowadzi do osobnych wymagań dotyczących zapasów i sprzedaży. Wiersz ewidencji pokrycia wskazuje oba miejsca docelowe i mechanizmy kontrolne, a nie tylko zgłoszenie #4 lub nazwę pliku specyfikacji.
+- AE2. **Obejmuje R6, R7, R11.** Zadanie dotyczące małego scenariusza może korzystać ze zmierzonych czasów operacji wprowadzonych ręcznie, bez aplikacji rejestratora. Przyszłe zadanie trwałego zapisu publikowanej receptury nadal blokuje decyzja o precyzji masy; demonstracja katalogu na danych syntetycznych nie może pozornie rozstrzygać tej kwestii.
+- AE3. **Obejmuje R9.** W ciągu tygodnia zużyto 10 kg początkowej produkcji w toku, której zaplanowana praca nie odtwarza. Przeliczenie sprzedaży i pozornej nadwyżki na miesiąc według kalendarza nie dowodzi powtarzalnej wykonalności ani zwrotu inwestycji. Należy uwzględnić odtworzenie zapasu i przypisaną mu pracę oraz koszty albo oznaczyć wnioski o powtarzalności jako niezweryfikowane.
+- AE4. **Obejmuje R10.** Przykładowy półprodukt nadaje się do użycia przez najwyżej 30 minut od osiągnięcia gotowości; podano źródło tego okna. Jeśli z powodu kolejki do zasobu następna operacja zaczyna się po 45 minutach, ograniczenie nie jest spełnione. Gdy okna nie podano, wynik wskazuje niezweryfikowaną wykonalność technologiczną zamiast zakładać nieograniczone oczekiwanie.
+- AE5. **Obejmuje R12.** Dostarczony, lecz niescalony PR z dokumentacją zawiera komplet odnośników do materiałów zastępczych, ale nie zamyka żadnego zgłoszenia. Po autoryzowanym scaleniu i sprawdzeniu odnośników na gałęzi domyślnej zlecający może zamknąć historyczne zgłoszenia z notą dotyczącą wyłącznie migracji. Zadania produktowe pozostają niewdrożone, o ile nie ma osobnych dowodów wdrożenia.
+
+---
+
+<a id="planning-contract"></a>
+
+## Kontrakt planistyczny
+
+<a id="key-technical-decisions"></a>
+
+### Kluczowe decyzje techniczne
+
+- KTD1. **Szesnaście specyfikacji odpowiedzialnych za funkcje i zachowanie dotychczasowych zasad.** Stosuj dokładnie poniższy rejestr. Prace nad architekturą i kontrolą wydań należą do technicznych zadań projektowych; nie twórz dla nich sztucznej siedemnastej dziedziny biznesowej. To konkretyzuje R1–R5. (Ustalone w sesji za zgodą użytkownika — zamiast powielać układ zgłoszeń źródłowych: niewielka biblioteka funkcji jasno wskazuje odpowiedzialność za wspólne reguły.)
+- KTD2. **Najpierw konwencje, następnie pięć grup autorów o rozłącznych zakresach i jeden odpowiedzialny za integrację.** U1 ustala ID i granice współdzielonych kontraktów; U2–U6 opracowują osobne specyfikacje i robocze pakiety zadań oraz powiązań ze źródłami; U7 integruje pliki projektowe i dowody migracji; U8 zmienia ścieżki prowadzące do wiążących źródeł. Pozwala to zrealizować R2, R3, R6 bez równoczesnej edycji wspólnych plików.
+- KTD3. **Jeden portfel, sekcje zadań w projektach.** Zachowaj `docs/product-plan.md` jako jedyny przegląd portfela. Stan zadań zapisuj w plikach projektowych, nie w przeglądzie, specyfikacjach, tym planie czy na GitHubie. Nie jest potrzebny mechanizm osobnych plików dla każdego zadania.
+- KTD4. **Niezmienne dowody migracji i jednolity sposób przypisywania postanowień.** Zachowaj utrwalony JSON jako `docs/migrations/spec-library/source-baseline.json`, a następnie zapisz przypisania fragmentów źródłowych w `coverage.md`. Surowy materiał dowodowy jest zapisem historycznym, nigdy drugą specyfikacją. Archiwum umożliwia kontrolę pełnej treści długich komentarzy i skrótów źródeł bez dostępu do plików tymczasowych na tym komputerze.
+- KTD5. **Osobno ukończenie dokumentacji, stan produktu i wycofanie zgłoszeń.** Wyniki weryfikacji dokumentów zapisz w `verification.md`, a oczekujące przekazanie prac po scaleniu w `retirement.md`. Dowody realizacji zadań produktowych prowadź niezależnie. W ten sposób spełnisz R6, R12, R13 bez deklarowania nieprzeprowadzonych testów ani niewykonanych operacji zdalnych.
+
+Nie potrzeba porównania konkurencyjnych rozwiązań: sposób opracowania specyfikacji, ich lokalna moc wiążąca i ewidencja w repozytorium są już ustalone. Pozostały wybór lokalizacji plików i sposobu łączenia prac autorów; obie kwestie można niewielkim kosztem ocenić przed implementacją aplikacji.
+
+<a id="assumptions"></a>
+
+### Założenia
+
+Poniższy rejestr szesnastu plików i układ projektów oraz zadań to wybory planistyczne, a nie nowo potwierdzone granice biznesowe. Są wystarczającym punktem wyjścia do realizacji. Granicę zmieniaj tylko wraz z jawną aktualizacją pokrycia źródeł i odnośników; nie rozszerzaj zaakceptowanego zachowania. Pełne wydzielenie fragmentów źródłowych jest pracą do wykonania w U1–U7, a nie osiągniętym już wynikiem tego planu. Podstawą planu są treści wybranych źródeł i dokumenty odpowiedzialne za dane obszary w repozytorium, ale podczas planowania nie sprawdzono każdego postanowienia w komentarzach ani nie oceniono ukończenia funkcji na podstawie implementacji produktu.
+
+Dotychczasowe zasady zawierają fragmenty po polsku. Zachowaj ich znaczenie i dokumenty, które je określają. Nowe instrukcje techniczne i zmienioną ścieżkę lektury dla agentów opracuj po angielsku. Tłumaczenie całej treści zasad nie jest konieczne.
+
+<a id="file-ownership-and-canonical-registry"></a>
+
+### Odpowiedzialność za pliki i rejestr kanoniczny
+
+Wszystkie pliki funkcji znajdują się w `docs/specs/`. Poniższe nazwy plików i prefiksy specyfikacji są stałymi punktami odniesienia przy integracji. Nie przypisują funkcji do wydań.
+
+| Prefiks | Plik | Zakres wiążących reguł | Główne zgłoszenia źródłowe | Pakiet prac |
 |---|---|---|---|---|
-| REC | `recipes.md` | Ingredients, complete recipe variants, draft/publication/history, catalog, scaling and baker percentages | #3, #14, #15, #17 | U2 |
-| EVT | `production-records.md` | Observed batches/events, envelope/provenance, recorder UI, actual resource facts, corrections and projection reconstruction | #3, #18, #19, #34–#37 | U2 |
-| PRC | `process-execution.md` | Shared process transition/constraint semantics, active/passive/auxiliary time, queues, role/resource contention, supplied intermediate windows | #7, #18, #30, #47; approved corrections | U3 |
-| PLN | `production-plans.md` | Saved draft/approved plan versions, acceptance of proposals, downstream version identity | #33; inputs from #6, #7, #9, #11, #29 | U3 |
-| WRK | `workforce.md` | 1–N availability, published shifts, individual attendance, DST/breaks, backward proposals and workforce integrations | #26–#29, #38–#40 | U3 |
-| STK | `stock-inventory.md` | Shared conservation/units, physical versus saleable stock, WIP/carryover/usability, FEFO, MRP and purchasing approval | #4, #9, #35, #48 | U4 |
-| SAL | `sales-returns.md` | Stable SKU/imports, sales channels, refunds versus confirmed physical returns, stockout and sales reports | #4; #11, #48 | U4 |
-| ECO | `economics-investment.md` | Shared costing/allocation, historical prices, owner income, required sales, calendar/recurrence qualification, CAPEX and payback | #5, #12, #49, #50; #1 investment contract | U4 |
-| SCN | `scenarios-comparison.md` | Saved hypothetical inputs/provenance, isolated runs, comparison and qualified reporting, growth variants | #1, #12, #45–#51 | U5 |
-| MAP | `flow-map-demo.md` | Deterministic demo controls, one renderer/list, presentation layout, demo/live freshness and scoped aggregates | #30–#32, #41–#43 | U5 |
-| DEM | `demand.md` | Censored sales, baseline forecast, walk-forward validation, uncertainty and human corrections | #6 | U6 |
-| OPT | `optimization.md` | CAPP objective, solver-based search, conflict reporting, manual replanning and plan/actual comparison | #7 | U6 |
-| FER | `fermentation.md` | Fermentation observations, baseline/calibration, readiness forecast and uncertainty, baker validation | #8 | U6 |
-| QLT | `quality-monitoring.md` | Device/quality records, alarms, maintenance, corrective actions and procedure-linked human approval | #10 | U6 |
-| B2B | `b2b-orders.md` | Draft/verification/confirmation/production/dispatch, duplicate/cancellation history, capacity qualification and documents | #11 | U6 |
-| AST | `owner-assistant.md` | Read-only dashboard, cited natural-language answers, verified calculations, sensitive-data redaction and human approval boundaries | #12 | U6 |
+| REC | `recipes.md` | Składniki, kompletne warianty receptur, szkice, publikacja i historia, katalog, skalowanie i procenty piekarskie | #3, #14, #15, #17 | U2 |
+| EVT | `production-records.md` | Zaobserwowane partie i zdarzenia, koperta zdarzenia i pochodzenie danych, interfejs rejestratora, faktyczne użycie zasobów, korekty i odtwarzanie projekcji | #3, #18, #19, #34–#37 | U2 |
+| PRC | `process-execution.md` | Wspólne zasady przejść i ograniczeń procesu, czas aktywny, pasywny i pomocniczy, kolejki, konflikty o obsadę ról i zasoby, podane okna przydatności półproduktów | #7, #18, #30, #47; zatwierdzone korekty | U3 |
+| PLN | `production-plans.md` | Zapisane wersje robocze i zatwierdzone planu, przyjmowanie propozycji, tożsamość wersji wykorzystywanej dalej | #33; dane wejściowe z #6, #7, #9, #11, #29 | U3 |
+| WRK | `workforce.md` | Dostępność 1–N osób, opublikowane zmiany, indywidualna ewidencja obecności, zmiany czasu i przerwy, propozycje wyliczane wstecz oraz integracje kadrowe | #26–#29, #38–#40 | U3 |
+| STK | `stock-inventory.md` | Wspólny bilans ilości i jednostki, zapas fizyczny a zdatny do sprzedaży, WIP, przeniesienie zapasów na kolejny okres i przydatność, FEFO, MRP i zatwierdzanie zakupów | #4, #9, #35, #48 | U4 |
+| SAL | `sales-returns.md` | Stabilne SKU i importy, kanały sprzedaży, zwroty pieniędzy a potwierdzone zwroty towaru, braki towaru i raporty sprzedaży | #4; #11, #48 | U4 |
+| ECO | `economics-investment.md` | Wspólne zasady kalkulacji i alokacji kosztów, ceny historyczne, dochód właściciela, wymagana sprzedaż, warunki wnioskowania z kalendarza i oceny powtarzalności, CAPEX i okres zwrotu | #5, #12, #49, #50; kontrakt inwestycyjny z #1 | U4 |
+| SCN | `scenarios-comparison.md` | Zapisane dane hipotetyczne i ich pochodzenie, izolowane przebiegi, porównania i raporty z zastrzeżeniami, warianty rozwoju | #1, #12, #45–#51 | U5 |
+| MAP | `flow-map-demo.md` | Sterowanie deterministyczną demonstracją, jeden mechanizm renderowania i jedna lista, układ prezentacji, aktualność danych demonstracyjnych i bieżących, agregaty o określonym zakresie | #30–#32, #41–#43 | U5 |
+| DEM | `demand.md` | Sprzedaż jako dane cenzurowane, prognoza bazowa, walidacja w przesuwającym się oknie czasowym, niepewność i korekty wprowadzane przez człowieka | #6 | U6 |
+| OPT | `optimization.md` | Cel CAPP, wyszukiwanie rozwiązań za pomocą solvera, raportowanie konfliktów, ręczna zmiana planu i porównanie planu z wykonaniem | #7 | U6 |
+| FER | `fermentation.md` | Obserwacje fermentacji, model bazowy i kalibracja, prognoza gotowości i jej niepewność, weryfikacja przez piekarza | #8 | U6 |
+| QLT | `quality-monitoring.md` | Ewidencja urządzeń i jakości, alarmy, konserwacja, działania korygujące i zatwierdzanie przez człowieka zgodnie z procedurą | #10 | U6 |
+| B2B | `b2b-orders.md` | Szkic, weryfikacja, potwierdzenie, produkcja i wysyłka, historia duplikatów i anulowań, ocena zdolności produkcyjnej i dokumenty | #11 | U6 |
+| AST | `owner-assistant.md` | Pulpit tylko do odczytu, odpowiedzi w języku naturalnym ze źródłami, sprawdzone obliczenia, maskowanie danych wrażliwych i granice zatwierdzania przez człowieka | #12 | U6 |
 
-`docs/engineering-assurance.md` remains the owner of security, integrity/recovery, privacy/legal and release policy (#20–#24). `docs/design-system.md` remains the UI/design/accessibility owner (#25). Assign stable local control anchors to migrated controls where none exist. Do not create duplicate assurance or UI specs.
+`docs/engineering-assurance.md` nadal określa zasady bezpieczeństwa, integralności i odtwarzania, prywatności, zgodności prawnej i wydań (#20–#24). `docs/design-system.md` pozostaje źródłem zasad interfejsu, projektowania i dostępności (#25). Przenoszonym mechanizmom kontrolnym przypisz stabilne lokalne kotwice, jeśli ich nie mają. Nie twórz powielających te zasady specyfikacji zapewnienia jakości i bezpieczeństwa ani interfejsu.
 
-### IDs, Authoring Bar and Integration Boundaries
+<a id="ids-authoring-bar-and-integration-boundaries"></a>
 
-U1 publishes these conventions in `docs/specs/README.md` and the writing guide before parallel authors begin:
+### Identyfikatory, standard opracowania i granice integracji
 
-1. Spec identity is the registered prefix. Normative statements use `PREFIX-REQ-NNN`, AC use `PREFIX-AC-NNN`, examples use `PREFIX-EX-NNN`, and decisions use `DEC-NNN` in `docs/decisions.md`. Use explicit ASCII headings such as `### REC-REQ-001` so links remain stable. Allocate monotonically within a prefix, never recycle or renumber, and qualify all references. Retired/split IDs keep a destination note.
-2. Every AC names the exact requirements it tests, concrete input/state, action and observable result. Each example links its governing REQ/AC. Numbers are illustrative unless explicitly approved parameters. No generic "works correctly" criteria or requirement tables that merely rename source headings.
-3. Each capability states its actors, outputs and units, lifecycle transitions, invariants and source authority before atomic rules. Record applicable permissions, invalid inputs, missing/stale data, retries/conflicts and relevant error outcomes. A genuinely inapplicable field gets a short reason, not filler. Later projects meet the same bar as the next release.
-4. Shared policy links replace repeated boilerplate only after every meaningful control is accounted for. Separate technical proposals from mandatory business outcomes. Optional source suggestions remain optional; unchosen database, rounding or stream algorithms remain decisions.
-5. Dependency records name type, local target ID, scope, condition and phase (`start`, `demonstration` or `release`). Types retain the existing meanings: `parent`, `contract-input`, `implementation-prerequisite`, `optional-adapter`, `release-gate`. Only genuine implementation prerequisites form the blocking task DAG. Decisions are explicit additional gates, not fabricated predecessor tasks.
-6. Future task IDs use `TASK-PROJECT-NNN` and ASCII task headings. Project keys are registered in the project table below. IDs stay stable after moving a task between release outcomes; retain its original identity and redirect its old location. A task contains goal/actor, bounded flow, REQ/AC coverage, inputs, exclusions, typed dependencies, decision gates, implementation state, readiness assessment, and evidence references.
-7. Implementation state is `not-started`, `in-progress`, `blocked` or `done`; readiness separately states satisfied and unsatisfied conditions for start/demo/release. Initial state is `not-started` unless repository evidence supports another state. `done` requires artifact/PR/commit identity, relevant check results and date; source issue state and documentation approval are not proof. `blocked` cites an actual unmet prerequisite/decision. An unchecked implementation inventory is not a finding that every feature is absent.
-8. Specification readiness records whether the contract is complete and which decisions remain open. A well-specified task may still be blocked; a synthetic demonstration is not real-data release approval. The overview projects outcomes and links task owners without mirroring mutable task status.
+Przed rozpoczęciem równoległych prac autorów U1 publikuje poniższe konwencje w `docs/specs/README.md` i w poradniku redakcyjnym:
 
-Reserve these shared requirement IDs in U1's registry; each owning unit authors their full normative text. Consumers may cite these IDs before final prose integration, but may not duplicate or change their meaning.
+1. Specyfikację identyfikuje zarejestrowany prefiks. Postanowienia normatywne oznaczaj `PREFIX-REQ-NNN`, kryteria akceptacji — `PREFIX-AC-NNN`, przykłady — `PREFIX-EX-NNN`, a decyzje — `DEC-NNN` w `docs/decisions.md`. Stosuj jawne nagłówki ASCII, np. `### REC-REQ-001`, aby odnośniki pozostały stabilne. W obrębie prefiksu nadawaj coraz wyższe numery, nigdy ich nie wykorzystuj ponownie ani nie zmieniaj numeracji. W odwołaniach podawaj pełne ID. Przy wycofanych lub podzielonych ID pozostaw informację o miejscu docelowym.
+2. Każde AC wskazuje dokładne wymagania, które sprawdza, konkretne dane wejściowe lub stan, działanie i obserwowalny wynik. Każdy przykład odsyła do właściwych REQ/AC. Liczby są ilustracyjne, o ile nie zatwierdzono ich wyraźnie jako parametrów. Nie stosuj ogólników typu „działa poprawnie” ("works correctly") ani tabel wymagań, które jedynie zmieniają nazwy źródłowych nagłówków.
+3. Przed podaniem reguł szczegółowych każda specyfikacja określa aktorów, wyniki i jednostki, przejścia w cyklu życia, niezmienniki i wiążące źródła. Opisz właściwe uprawnienia, nieprawidłowe wejścia, brakujące lub nieaktualne dane, ponowienia, konflikty i istotne skutki błędów. Jeżeli pole rzeczywiście nie ma zastosowania, krótko wyjaśnij dlaczego, zamiast wypełniać je pustą formułą. Późniejsze projekty obowiązuje ten sam standard co najbliższe wydanie.
+4. Powtarzalne zapisy zastąp odnośnikami do wspólnych zasad dopiero po uwzględnieniu każdego istotnego mechanizmu kontrolnego. Oddziel propozycje techniczne od obowiązkowych wyników biznesowych. Opcjonalne sugestie źródłowe pozostają opcjonalne; wybór bazy danych oraz algorytmów zaokrąglania czy obsługi strumieni pozostaw do rozstrzygnięcia, jeśli jeszcze go nie dokonano.
+5. Zapis zależności określa typ, lokalny identyfikator celu, zakres, warunek i fazę (`start`, `demonstration` lub `release`). Zachowaj dotychczasowe znaczenia typów: `parent`, `contract-input`, `implementation-prerequisite`, `optional-adapter`, `release-gate`. Tylko rzeczywiste warunki wstępne implementacji tworzą skierowany acykliczny graf (DAG) zależności blokujących zadania. Decyzje są jawnymi dodatkowymi warunkami, nie fikcyjnymi zadaniami poprzedzającymi.
+6. Przyszłym zadaniom nadawaj ID `TASK-PROJECT-NNN` i nagłówki ASCII. Klucze projektów podano w tabeli projektów poniżej. ID pozostaje stabilne po przeniesieniu zadania między wynikami wydań; zachowaj pierwotną tożsamość zadania i przekieruj odwołania z dawnego miejsca. Zadanie określa cel i aktora, przebieg o wyznaczonych granicach, pokrycie REQ/AC, dane wejściowe, wyłączenia, typy zależności, wymagane decyzje, stan implementacji, ocenę gotowości oraz odnośniki do dowodów.
+7. Stan implementacji to `not-started`, `in-progress`, `blocked` albo `done`; osobno oceń gotowość, wskazując spełnione i niespełnione warunki rozpoczęcia, demonstracji i wydania. Początkowy stan to `not-started`, chyba że materiały w repozytorium uzasadniają inny. `done` wymaga wskazania artefaktu, PR lub commitu, wyników odpowiednich kontroli oraz daty; stan źródłowego zgłoszenia i akceptacja dokumentacji nie są dowodami. Przy `blocked` wskaż rzeczywiście niespełniony warunek lub brak decyzji. Brak przeglądu stanu implementacji nie oznacza, że stwierdzono brak wszystkich funkcji.
+8. Ocena gotowości specyfikacji wskazuje, czy kontrakt jest kompletny i które decyzje pozostają otwarte. Dobrze opisane zadanie nadal może być zablokowane; demonstracja na danych syntetycznych nie oznacza zgody na wydanie dla danych rzeczywistych. Przegląd przedstawia planowane wyniki i odsyła do miejsc odpowiedzialnych za zadania, bez powielania ich zmiennego stanu.
 
-| Reserved owner ID | Boundary consumers must use |
+Zarezerwuj w rejestrze U1 poniższe ID wspólnych wymagań. Pełną treść normatywną opracuje pakiet prac odpowiedzialny za daną specyfikację. Inne specyfikacje mogą odwoływać się do tych ID przed ostatecznym połączeniem tekstów, ale nie mogą powielać reguł ani zmieniać ich znaczenia.
+
+| Zarezerwowane ID u źródła reguły | Ustalenie wiążące dla korzystających z reguły |
 |---|---|
-| REC-REQ-001 | Published recipe composition, classification and quantities are frozen historical input |
-| REC-REQ-002 | Scaling derives from complete base masses and positive integer yield without cumulative rounding |
-| PRC-REQ-001 | Legal process sequencing and active/passive/auxiliary time semantics shared by actual and hypothetical execution |
-| PRC-REQ-002 | Concurrent roles/availability and known resource capacities constrain the stated execution order |
-| PRC-REQ-003 | Supplied intermediate usable/max-wait windows constrain queued transitions; missing applicable windows limit conclusions |
-| EVT-REQ-001 | Versioned event envelope and observed provenance, with stream semantics gated by DEC-002 |
-| EVT-REQ-002 | Authorized correction validates all dependencies and changes projections atomically or rejects without partial effects |
-| STK-REQ-001 | Conservation and explicit unit conversion across movements, splits/merges, WIP and stock |
-| STK-REQ-002 | Physical receipt does not imply saleability; refunds alone are not stock movements |
-| ECO-REQ-001 | Shared labor allocation and cost sources never count the same work twice |
-| ECO-REQ-002 | Recurring-month/surplus/payback qualification accounts for boundary depletion, replenishment and attributable outside-week work |
-| SCN-REQ-001 | Hypothetical data remains isolated, reproducible and distinguishable as measured, estimated or missing |
-| PLN-REQ-001 | Approval exposes an immutable plan version and does not create execution or publish shifts/purchases |
-| WRK-REQ-001 | Availability/shift plans, individual WorkSession and anonymous LaborSegment are distinct facts |
+| REC-REQ-001 | Skład, klasyfikacja i ilości w opublikowanej recepturze są niezmiennymi danymi historycznymi |
+| REC-REQ-002 | Podstawą skalowania są kompletne masy bazowe i dodatnia całkowita liczba sztuk uzysku, bez kumulowania zaokrągleń |
+| PRC-REQ-001 | Rzeczywiste i hipotetyczne wykonanie podlegają tym samym regułom dopuszczalnej kolejności procesu oraz czasu aktywnego, pasywnego i pomocniczego |
+| PRC-REQ-002 | Jednoczesne zapotrzebowanie na role, dostępność osób i znane zdolności zasobów ograniczają wskazaną kolejność wykonania |
+| PRC-REQ-003 | Podane okna przydatności półproduktów i maksymalny czas oczekiwania ograniczają przejścia z kolejką; brak mającego zastosowanie okna ogranicza wnioski |
+| EVT-REQ-001 | Wersjonowana koperta zdarzenia i pochodzenie obserwacji; zasady działania strumienia wymagają rozstrzygnięcia DEC-002 |
+| EVT-REQ-002 | Autoryzowana korekta sprawdza wszystkie zależności i albo atomowo zmienia projekcje, albo zostaje odrzucona bez częściowych skutków |
+| STK-REQ-001 | Zachowanie bilansu ilości i jawne przeliczenia jednostek przy ruchach, podziałach, połączeniach, produkcji w toku i ewidencji zapasów |
+| STK-REQ-002 | Fizyczne przyjęcie nie oznacza zdatności do sprzedaży; sam zwrot pieniędzy nie jest ruchem magazynowym |
+| ECO-REQ-001 | Wspólne reguły alokacji pracy i źródła kosztów nigdy nie uwzględniają tej samej pracy dwukrotnie |
+| ECO-REQ-002 | Ocena powtarzalności wyniku miesięcznego, nadwyżki i okresu zwrotu uwzględnia ubytek zapasu między granicami okresu, jego odtworzenie i przypisaną pracę poza tygodniem |
+| SCN-REQ-001 | Dane hipotetyczne pozostają odizolowane i odtwarzalne, z rozróżnieniem wartości zmierzonych, oszacowanych i brakujących |
+| PLN-REQ-001 | Zatwierdzenie udostępnia niezmienną wersję planu; nie rejestruje wykonania ani nie publikuje zmian pracowniczych czy zakupów |
+| WRK-REQ-001 | Dostępność i plany zmian, indywidualna WorkSession oraz anonimowy LaborSegment to odrębne fakty |
 
-EVT owns recorded fact acceptance and correction, not a second stock conservation law. PRC owns transition constraints, not the event transport or persistent stream partition. STK owns quantity and usability accounting, while ECO owns the economic qualification of recurrence and SCN presents that qualification. MAP/demo and OPT consume these owners rather than creating another execution model. A confirmed actual event remains an observation even when it reveals deviation from a planned constraint; hypothetical validity is not a license to erase observed facts.
+EVT odpowiada za przyjmowanie i korygowanie zarejestrowanych faktów; nie ustanawia drugiej reguły bilansu zapasów. PRC określa ograniczenia przejść, a nie transport zdarzeń ani trwały podział strumienia. STK określa rozliczanie ilości i przydatności, ECO — ekonomiczne warunki powtarzalności, a SCN przedstawia wynik tej oceny. MAP wraz z demonstracją oraz OPT korzystają z tych źródeł zamiast tworzyć kolejny model wykonania. Potwierdzone zdarzenie rzeczywiste pozostaje obserwacją nawet wtedy, gdy ujawnia odstępstwo od planowanego ograniczenia. Ocena poprawności hipotetycznego przebiegu nie upoważnia do usuwania zaobserwowanych faktów.
 
-### Source Coverage Protocol
+<a id="source-coverage-protocol"></a>
 
-`source-baseline.json` is copied from the supplied capture, preserving full issue bodies and comment records. Verify the set is exactly #1–#43 and #45–#51 and retain capture provenance, issue URL/update time, comment identity and content hashes. The supplied `issues/NN.md` files are convenient body views; comments must be read from the JSON. Do not claim a body-only extraction includes comments.
+### Procedura sprawdzania pokrycia źródeł
 
-The ledger uses one row per meaningful source block, subdivided where a block holds independent obligations. A source key includes issue number, `body` or comment identity, heading path, occurrence/paragraph or list-item ordinal, legacy REQ/AC when present, a short identifying quote and a content hash. This distinguishes repeated local IDs and unnumbered controls. Map all original numbered IDs even when they are duplicate projections of a parent contract.
+Skopiuj `source-baseline.json` z dostarczonego zrzutu, zachowując pełną treść zgłoszeń i zapisy komentarzy. Sprawdź, czy zbiór obejmuje dokładnie #1–#43 i #45–#51. Zachowaj informacje o pochodzeniu zrzutu, URL i czas aktualizacji zgłoszenia, tożsamość komentarza oraz skróty treści. Dostarczone pliki `issues/NN.md` ułatwiają czytanie treści zgłoszeń; komentarze trzeba odczytać z JSON. Nie twierdź, że wyciąg z samej treści zgłoszeń obejmuje komentarze.
 
-Each row records source role (`current`, `historical`, `proposal`), disposition (`preserved`, `split`, `consolidated`, `superseded` or `non-normative`), exact canonical owner/REQ/AC or task/control ID, rationale and review result. A split names all destinations. Consolidation points to the governing shared owner. Archived old descriptions are compared for meaningful surviving obligations, not reactivated as current instructions. Their historical disposition must explain why a difference is superseded or already preserved.
+W rejestrze przeznacz jeden wiersz na każdy znaczący fragment źródła; podziel fragment, jeśli zawiera niezależne obowiązki. Klucz źródłowy obejmuje numer zgłoszenia, `body` lub identyfikator komentarza, ścieżkę nagłówków, numer wystąpienia, akapitu lub pozycji listy, dawne REQ/AC, jeśli istnieje, krótki cytat identyfikujący oraz skrót treści. Pozwala to odróżnić powtarzające się lokalne ID i nienumerowane mechanizmy kontrolne. Przypisz miejsca docelowe wszystkim pierwotnym numerowanym ID, nawet jeśli powielają różne ujęcia tego samego nadrzędnego kontraktu.
 
-Create independent coverage rows for the approved changes: repository authority, investment-first releases, manual measurements without recorder dependency, week-boundary qualification and supplied intermediate windows. These are approved amendments, not claims that the old issues already explicitly required them. Product-plan R1–R32, A1–A2, F1–F4 and AE1–AE11 map to canonical destinations with their contextual qualifiers preserved; identical clauses in #1 may consolidate rather than become duplicate rules.
+Każdy wiersz określa rolę źródła (`current`, `historical`, `proposal`), rozstrzygnięcie (`preserved`, `split`, `consolidated`, `superseded` lub `non-normative`), dokładne kanoniczne źródło reguły i REQ/AC albo ID zadania lub mechanizmu kontrolnego, uzasadnienie i wynik przeglądu. Przy podziale podaj wszystkie miejsca docelowe. Przy scaleniu wskaż wiążące źródło wspólnej reguły. Archiwalne opisy porównaj pod kątem istotnych, nadal aktualnych obowiązków, lecz nie przywracaj im rangi bieżących instrukcji. Rozstrzygnięcie dotyczące zapisu historycznego musi wyjaśniać, dlaczego różnica została zastąpiona lub gdzie już zachowano jej treść.
 
-Before accepting any authoring packet, compare its assigned full source blocks with its destinations. An ID count or one row per issue is insufficient. Final reconciliation accounts for every source block, including goals, task lists, dependencies, unnumbered rules, controls, MVP/KPI/DoD obligations and comments. Harmless repeated navigation/history prose may get an explicit non-normative disposition. Preserve the economic value/cost-of-adoption obligation once in project selection guidance rather than copying it into sixteen specs.
+Utwórz niezależne wiersze pokrycia dla zatwierdzonych zmian: nadrzędności repozytorium, pierwszeństwa oceny inwestycji w wydaniach, ręcznych pomiarów niezależnych od rejestratora, oceny bilansu na granicach tygodnia i podanych okien przydatności półproduktów. Są to zatwierdzone poprawki; nie oznaczają, że dawne zgłoszenia już wprost ich wymagały. Przypisz R1–R32, A1–A2, F1–F4 i AE1–AE11 z planu produktu do kanonicznych miejsc docelowych, zachowując zastrzeżenia wynikające z kontekstu. Identyczne postanowienia z #1 można scalić, zamiast tworzyć zdublowane reguły.
 
-One unit owns extraction keys and complete body/comment accounting for each source record. Other units read the same source where needed and submit destination mappings against those keys, without allocating competing keys. U1 publishes this assignment with the conventions checkpoint:
+Przed przyjęciem każdego pakietu od autorów porównaj pełne przydzielone mu fragmenty źródeł z treścią docelową. Nie wystarczy policzyć ID ani utworzyć po jednym wierszu na zgłoszenie. Końcowe uzgodnienie obejmuje każdy fragment źródła, w tym cele, listy zadań, zależności, nienumerowane reguły, mechanizmy kontrolne, obowiązki MVP/KPI/DoD i komentarze. Nieszkodliwe powtórzenia dotyczące nawigacji lub historii można jawnie uznać za nienormatywne. Obowiązek oceny wartości ekonomicznej i kosztu wdrożenia zachowaj raz w wytycznych wyboru projektów, zamiast kopiować go do szesnastu specyfikacji.
 
-| Extraction owner | Complete source records | Count |
+Za klucze wyodrębnionych fragmentów i pełne rozliczenie treści oraz komentarzy każdego źródła odpowiada jeden pakiet prac. Pozostałe zespoły w razie potrzeby czytają to samo źródło i przekazują przypisania miejsc docelowych do istniejących kluczy, bez nadawania konkurencyjnych kluczy. U1 publikuje poniższy przydział wraz z uzgodnionymi konwencjami:
+
+| Pakiet odpowiedzialny za wydzielenie fragmentów | Pełne zapisy źródłowe | Liczba |
 |---|---|---|
 | U2 | #3, #14, #15, #17, #18, #19, #34–#37 | 10 |
 | U3 | #26–#29, #33, #38–#40 | 8 |
@@ -189,295 +221,325 @@ One unit owns extraction keys and complete body/comment accounting for each sour
 | U6 | #6–#8, #10–#12 | 6 |
 | U7 | #1, #2, #13, #16, #20–#25 | 10 |
 
-An extraction packet retains blocks destined for another unit as explicit outgoing handoffs. U7 reconciles each handoff against the receiving spec/task, including all source records it extracts itself. The offered product-plan R/A/F/AE mapping belongs to U5; the approved-scope amendments and final cross-source reconciliation belong to U7.
+W pakiecie wyodrębnionych fragmentów zachowaj również te przeznaczone dla innego zespołu, wyraźnie wskazując, komu je przekazujesz. U7 uzgadnia każde przekazanie z docelową specyfikacją lub zadaniem, również dla wszystkich źródeł, które samodzielnie opracowuje. Za przypisanie R/A/F/AE z dostarczonego planu produktu odpowiada U5; za poprawki wynikające z zatwierdzonego zakresu i końcowe uzgodnienie wszystkich źródeł — U7.
 
-### Project Layout and Minimum Task Partition
+<a id="project-layout-and-minimum-task-partition"></a>
 
-Each path below is exclusively owned by U7. Create bounded tasks for the named slices, splitting further where source behavior cannot be demonstrated together. Do not collapse a whole broad epic into one fake implementation-ready task.
+### Układ projektów i minimalny podział na zadania
 
-| Project key | File under `docs/projects/` | Minimum covered slices and boundaries |
+Za każdy poniższy plik odpowiada wyłącznie U7. Utwórz zadania o określonych granicach dla wskazanych wycinków funkcjonalnych; podziel je dalej, jeśli opisanych w źródle zachowań nie da się zademonstrować łącznie. Nie przedstawiaj całego rozległego epiku jako jednego zadania rzekomo gotowego do implementacji.
+
+| Klucz projektu | Plik w `docs/projects/` | Minimalne wycinki funkcjonalne i ich granice |
 |---|---|---|
-| REC | `recipes.md` | Architecture spike/ADR (#13), behavior-preserving stack migration with route matrix (#16), recipe publication/history (#14), catalog (#15), scaling (#17), applicable UI/assurance delivery tasks |
-| INV | `investment-scenarios.md` | MVP-1 connected manual-input bounded run/product set plus capacity and economics, without a mandated single-product limit; MVP-2 realistic mixed products, weekly stock/WIP and windows, calendar/recurrence, startup/payback, two-variant comparison; #45–#51 are scope inputs, not forced six-task topology |
-| OBS | `production-recording.md` | Activity/worker segments with minimal recorder UI, quantity/split/loss, actual occupancy, correction/replay; #18/#19/#34–#37 |
-| PLN | `production-planning.md` | Saved plan versions/approval and explicit proposal handoff; #33 |
-| WRK | `workforce.md` | Manual shifts, backward estimate, concurrent conflicts, individual attendance/export, basic recommendations then optional integrations; #26–#29/#38–#40 |
-| OPS | `operational-balances.md` | Sales/imports/returns/stockout, traceable actual SKU costing, stock/FEFO, approved-plan MRP and purchasing approval; #4/#5/#9 |
-| MAP | `flow-map.md` | Deterministic fixture/demo controls, renderer/list, presentation layout, demo/live freshness, aggregates without double counting; #30–#32/#41–#43 |
-| DEM | `demand.md` | Censored-data preparation, baseline/recommendation approval, walk-forward comparison, conditional ML evaluation; #6 |
-| OPT | `optimization.md` | Bounded solver schedule, conflicts/manual replanning, utilization and plan/actual comparison, optional adapters; #7 |
-| FER | `fermentation.md` | Contextual observations, temperature/time history, baseline/calibration, forecast/uncertainty verification; #8 |
-| QLT | `quality-monitoring.md` | One-device logs/alarms/corrective action, procedure-linked review, later optional vision with separate gates; #10 |
-| B2B | `b2b-orders.md` | Form/manual verification, lifecycle/dispatch/history, capacity adapters, commercial exports; #11 |
-| AST | `owner-assistant.md` | Read-only dashboard/three cited operational questions, bounded AI access/redaction, human-approved actions, growth scenarios consuming SCN/ECO; #12 |
-| ASS | `engineering-assurance.md` | Bounded risk-based access, integrity/recovery, privacy/legal and release-evidence work from #2/#20–#25; shared policy remains the owner, not a second implementation claim |
+| REC | `recipes.md` | Rozpoznanie architektury i zapis decyzji (ADR) (#13), migracja stosu z zachowaniem zachowania i macierzą tras (#16), publikacja i historia receptur (#14), katalog (#15), skalowanie (#17), właściwe zadania wdrożeniowe dotyczące interfejsu, jakości i bezpieczeństwa |
+| INV | `investment-scenarios.md` | MVP-1: spójny przebieg o ograniczonym zakresie i określonym zestawie produktów, z ręcznie wprowadzanymi danymi, zdolnością produkcyjną i rachunkiem ekonomicznym, bez narzuconego limitu jednego produktu; MVP-2: realistyczny asortyment, tygodniowy bilans zapasów i WIP oraz okna przydatności, kalendarz i powtarzalność, uruchomienie działalności i okres zwrotu, porównanie dwóch wariantów; #45–#51 określają zakres, nie narzucają podziału na sześć zadań |
+| OBS | `production-recording.md` | Segmenty czynności i pracy osób z minimalnym interfejsem rejestratora, ilości, podziały i straty, rzeczywiste zajęcie zasobów, korekta i odtwarzanie; #18/#19/#34–#37 |
+| PLN | `production-planning.md` | Zapisane wersje planów, zatwierdzanie i jawne przekazywanie propozycji; #33 |
+| WRK | `workforce.md` | Ręczne planowanie zmian, szacowanie wstecz, konflikty przy równoczesnej pracy, indywidualna ewidencja obecności i eksport, podstawowe zalecenia, następnie opcjonalne integracje; #26–#29/#38–#40 |
+| OPS | `operational-balances.md` | Sprzedaż, import, zwroty, braki towaru, kalkulacja rzeczywistych kosztów SKU z możliwością prześledzenia źródeł, zapasy i FEFO, MRP na podstawie zatwierdzonego planu i zatwierdzanie zakupów; #4/#5/#9 |
+| MAP | `flow-map.md` | Deterministyczne dane testowe i sterowanie demonstracją, mechanizm renderowania i lista, układ prezentacji, aktualność danych demonstracyjnych i bieżących, agregaty bez podwójnego liczenia; #30–#32/#41–#43 |
+| DEM | `demand.md` | Przygotowanie danych cenzurowanych, zatwierdzanie prognozy bazowej i rekomendacji, porównanie w kolejnych oknach czasowych, warunkowa ocena ML; #6 |
+| OPT | `optimization.md` | Harmonogram generowany przez solver w określonym zakresie, konflikty i ręczna zmiana planu, wykorzystanie zasobów i porównanie planu z wykonaniem, opcjonalne adaptery; #7 |
+| FER | `fermentation.md` | Obserwacje z kontekstem, historia temperatury i czasu, model bazowy i kalibracja, weryfikacja prognozy i niepewności; #8 |
+| QLT | `quality-monitoring.md` | Rejestry, alarmy i działania korygujące dla jednego urządzenia, przegląd zgodnie z procedurą, późniejsza opcjonalna analiza obrazu z osobnymi warunkami dopuszczenia; #10 |
+| B2B | `b2b-orders.md` | Formularz i ręczna weryfikacja, cykl życia, wysyłka i historia, adaptery zdolności produkcyjnej, eksporty handlowe; #11 |
+| AST | `owner-assistant.md` | Pulpit tylko do odczytu i trzy pytania operacyjne z odpowiedziami wskazującymi źródła, ograniczony dostęp AI i maskowanie danych, działania zatwierdzane przez człowieka, scenariusze rozwoju korzystające z SCN/ECO; #12 |
+| ASS | `engineering-assurance.md` | Zadania o określonym zakresie, dobrane do ryzyka, dotyczące dostępu, integralności i odtwarzania, prywatności, zgodności prawnej oraz dowodów wymaganych przy wydaniu, wynikające z #2/#20–#25; źródłem pozostają wspólne zasady, a nie kolejna deklaracja wdrożenia |
 
-Project REC retains the approved future architecture direction without choosing versions/database now or migrating code. The #2 model obligations must be assigned to bounded engineering/data tasks and affected consumers, including resource/recipe/plan/event distinctions. Do not force a global company schema before the recipe catalog. U2–U6 use unit-local provisional task labels in scratch packets and nominate the destination project. U7 alone allocates stable task numbers within each project and replaces provisional cross-packet references, preventing competing INV or cross-domain task IDs. No provisional label survives in canonical task dependencies or coverage rows.
+Projekt REC zachowuje zatwierdzony kierunek przyszłej architektury, bez wybierania teraz wersji czy bazy danych i bez migracji kodu. Obowiązki dotyczące modelu z #2 przypisz do określonych zadań technicznych i zadań dotyczących danych oraz do obszarów, które z nich korzystają. Uwzględnij rozróżnienie zasobu, receptury, planu i zdarzenia. Nie wymagaj globalnego schematu całej firmy przed powstaniem katalogu receptur. U2–U6 stosują w pakietach roboczych tymczasowe oznaczenia zadań lokalne dla danego pakietu i wskazują projekt docelowy. Tylko U7 nadaje stabilne numery zadań w każdym projekcie i zastępuje tymczasowe odwołania między pakietami, zapobiegając kolizjom ID zadań INV i zadań międzydziedzinowych. Żadne tymczasowe oznaczenie nie pozostaje w kanonicznych zależnościach zadań ani w wierszach pokrycia.
 
-MVP-1 must be an end-to-end investment question, not disconnected forms followed by a calculator. Its task packet must identify the chosen bounded run, sourced timings, owner/salesperson roles, basic contention/capacity, a financial interpretation and visible qualifications. In MVP-2, product mix, representative-week balances, repeatability and relevant windows extend the same owners. Full weekly/monthly recurring conclusions remain gated by ECO-REQ-002. No source release label can silently restore the old recorder-first dependency chain.
+MVP-1 musi odpowiadać na pytanie inwestycyjne od początku do końca, a nie składać się z niepowiązanych formularzy i kalkulatora na końcu. Pakiet zadania musi określić wybrany przebieg o ograniczonym zakresie, czasy wraz ze źródłami, role właściciela i sprzedawcy, podstawowe konflikty o zasoby i ich zdolności, interpretację finansową oraz widoczne zastrzeżenia. W MVP-2 zróżnicowany asortyment, bilanse reprezentatywnego tygodnia, powtarzalność i właściwe okna przydatności rozszerzają zakres tych samych specyfikacji. Pełne wnioski o powtarzalności wyników tygodniowych i miesięcznych nadal wymagają spełnienia ECO-REQ-002. Żadna źródłowa etykieta wydania nie może po cichu przywrócić dawnego łańcucha zależności wymagającego najpierw rejestratora.
 
-### Dependency and State Sketches
+<a id="dependency-and-state-sketches"></a>
 
-Authoring dependencies are `U1 -> {U2, U3, U4, U5, U6} -> U7 -> U8`. U2–U6 may run in parallel after the conventions checkpoint. Cross-group proposals use scratch packets; integration owns all shared prose and project records. A packet missing coverage proof is returned to its owner rather than silently repaired by another author.
+### Schematy zależności i stanów
 
-Product dependency sketch: architecture decision precedes migration, which precedes dependent recipe delivery. Recipes/scaling supply the scenario contract. Manually sourced measurements supply its data independently of OBS. Basic process/resource/stock/economic tasks connect before the corresponding INV demonstration. Recorder, map, POS, forecasting and full CAPP are optional adapters unless a particular operational slice actually consumes their implementation. The extended mixed-product demonstration depends on the connected scenario and its relevant balance/window/recurrence slices, not every later project.
+Zależności prac redakcyjnych: `U1 -> {U2, U3, U4, U5, U6} -> U7 -> U8`. Po ustaleniu konwencji U2–U6 mogą pracować równolegle. Propozycje między grupami przekazuje się w pakietach roboczych; za wszystkie wspólne teksty i zapisy projektowe odpowiada integrator. Pakiet bez dowodu pokrycia wraca do autora, zamiast być po cichu poprawiany przez kogoś innego.
 
-Task state sketch: `not-started -> in-progress -> done`; an unmet actual prerequisite can place a task in `blocked`, which returns to `not-started` or `in-progress` when resolved. Completion requires evidence under R6; document readiness has no transition that implies `done`. A task can be start-ready while demo/release gates remain unsatisfied.
+Schemat zależności produktowych: decyzja architektoniczna poprzedza migrację, a migracja — zależne od niej wdrożenie receptur. Receptury i skalowanie dostarczają kontraktu dla scenariusza. Ręcznie pozyskane pomiary dostarczają danych niezależnie od OBS. Podstawowe zadania procesu, zasobów, zapasów i ekonomiki łączą się przed odpowiednią demonstracją INV. Rejestrator, mapa, POS, prognozowanie i pełny CAPP to adaptery opcjonalne, chyba że konkretny wycinek operacyjny rzeczywiście korzysta z ich implementacji. Rozszerzona demonstracja mieszanego asortymentu zależy od spójnego scenariusza i właściwych dla niego wycinków dotyczących bilansów, okien i powtarzalności, nie od każdego późniejszego projektu.
 
-Retirement protocol sketch: local replacements verified -> PR delivered -> authorized default-branch merge -> default-branch links/source-drift rechecked -> migration notes and closures by caller -> retirement receipts recorded. Before merge, the last three steps remain pending. Read-only drift checks may require amendments before closure; no GitHub status synchronization graph is introduced.
+Schemat stanów zadania: `not-started -> in-progress -> done`; niespełniony rzeczywisty warunek wstępny może przenieść zadanie do `blocked`. Po usunięciu przeszkody zadanie wraca do `not-started` lub `in-progress`. Ukończenie wymaga dowodów zgodnie z R6; żadne przejście stanu gotowości dokumentacji nie oznacza `done`. Zadanie może być gotowe do rozpoczęcia, mimo że warunki demonstracji lub wydania nie są spełnione.
 
-### Decisions and Risks
+Schemat wycofywania zgłoszeń: weryfikacja lokalnych dokumentów zastępczych -> dostarczenie PR -> autoryzowane scalenie z gałęzią domyślną -> ponowne sprawdzenie odnośników na gałęzi domyślnej i zmian w źródłach -> noty migracyjne i zamknięcie zgłoszeń przez zlecającego -> zapis potwierdzeń wycofania. Przed scaleniem trzy ostatnie kroki pozostają do wykonania. Kontrola zmian źródeł w trybie tylko do odczytu może wykazać konieczność poprawek przed zamknięciem; nie wprowadza się grafu synchronizacji stanów z GitHubem.
 
-- **DEC-001 — persistent mass precision/rounding.** Migrate the existing open question, affected legacy IDs and binding constraints from `docs/decisions.md`. REC publication consistency and dependent persisted calculations cannot be called start-ready at that boundary. UI formatting/exact-number demonstrations do not settle it. The repository owner still must name the domain decider.
-- **DEC-002 — stream identity/sequence/replay meaning.** Preserve the existing open question and affected event/correction/live consumers. Envelope identity and within-stream ordering remain required, but neither global nor per-batch partition is invented. Isolated versioned fixtures do not prove persistent concurrency/live readiness. The repository owner still must name the domain decider.
-- **Scenario data gaps** are input qualification, not global product decisions. Missing rent, market demand, owner contributions, time-window provenance or target-machine measurements restrict the corresponding conclusion. Do not replace them with zero or promise empirical accuracy.
-- **Coverage loss** is the primary migration risk. KTD4 and source-block review preserve controls hidden outside numbered AC, including later capability obligations. Conflicting current comments are recorded for affected-task decisions; archival boilerplate alone does not create a conflict.
-- **Authority drift** affects agents and maintainers across the repo. U8 must reconcile live authority statements and stale 43-issue/release claims without rewriting protected historical CE artifacts into new contracts.
+<a id="decisions-and-risks"></a>
 
-### Sources and Existing Patterns
+### Decyzje i ryzyka
 
-Use `docs/specification-style.md` for atomic Polish behavior and typed relationships, `docs/domain/glossary.md` for concept distinctions, `docs/reference-examples.md` for numeric oracles, and `docs/workforce-planning.md` for existing workforce obligations. `docs/design-system.md` and `docs/engineering-assurance.md` retain policy ownership. `AGENTS.md`, `docs/index.md` and the offered `docs/product-plan.md` are integration targets.
+- **DEC-001 — precyzja i zaokrąglanie masy w trwałym zapisie.** Przenieś istniejącą otwartą kwestię, dawne ID, których dotyczy, i wiążące ograniczenia z `docs/decisions.md`. Nie można uznać prac nad spójnością publikacji w REC ani zależnymi obliczeniami z trwałym zapisem za gotowe do rozpoczęcia w zakresie wymagającym tej decyzji. Formatowanie w interfejsie i demonstracje na dokładnych liczbach nie rozstrzygają tej kwestii. Właściciel repozytorium musi jeszcze wskazać osobę uprawnioną do podjęcia decyzji dziedzinowej.
+- **DEC-002 — tożsamość strumienia, kolejność i znaczenie odtwarzania.** Zachowaj istniejące otwarte pytanie i wskaż obszary zdarzeń, korekt i danych bieżących, których dotyczy. Nadal wymaga się tożsamości koperty i uporządkowania w obrębie strumienia, lecz nie narzuca się ani podziału globalnego, ani podziału według partii. Izolowane, wersjonowane dane testowe nie dowodzą gotowości do współbieżnej pracy na danych trwałych ani do pracy na żywo. Właściciel repozytorium musi jeszcze wskazać osobę uprawnioną do podjęcia decyzji dziedzinowej.
+- **Braki danych scenariusza** ograniczają zastosowanie danych wejściowych; nie są decyzjami dotyczącymi całego produktu. Brak czynszu, popytu rynkowego, składek właściciela, źródła okna czasowego lub pomiarów maszyny docelowej ogranicza odpowiedni wniosek. Nie podstawiaj zera ani nie obiecuj dokładności empirycznej.
+- **Utrata pokrycia źródeł** to główne ryzyko migracji. KTD4 i przegląd fragmentów źródłowych chronią mechanizmy kontrolne ukryte poza numerowanymi AC, w tym obowiązki dotyczące późniejszych funkcji. Sprzeczne aktualne komentarze odnotuj do rozstrzygnięcia przy właściwych zadaniach; same archiwalne formuły nie tworzą konfliktu.
+- **Rozbieżność wskazań wiążącego źródła** dotyka agentów i opiekunów w całym repozytorium. U8 musi uzgodnić obowiązujące wskazania źródeł i nieaktualne twierdzenia o 43 zgłoszeniach i wydaniach, nie przerabiając chronionych historycznych artefaktów CE na nowe kontrakty.
 
-The supplied migration evidence bundle is named `spec-library-migration-20261121`, with `approved-scope.md`, `baseline.json` and `issues/NN.md`. Its external temporary location is an execution input supplied by the caller, not a portable repository link. U1 creates the durable local source archive before source-dependent parallel work. Historical GitHub URLs remain provenance links, not ongoing requirement or task authority. The earlier narrow plans are not sources for this broader migration.
+<a id="sources-and-existing-patterns"></a>
+
+### Źródła i dotychczasowe wzorce
+
+Korzystaj z `docs/specification-style.md` przy opisie pojedynczych reguł zachowania po polsku i typów relacji, z `docs/domain/glossary.md` przy rozróżnianiu pojęć, z `docs/reference-examples.md` jako źródła wzorcowych wyników liczbowych, a z `docs/workforce-planning.md` przy ustalaniu dotychczasowych obowiązków dotyczących personelu. `docs/design-system.md` i `docs/engineering-assurance.md` nadal określają właściwe im zasady. `AGENTS.md`, `docs/index.md` i dostarczony `docs/product-plan.md` to pliki docelowe integracji.
+
+Dostarczony pakiet dowodów migracji nosi nazwę `spec-library-migration-20261121` i zawiera `approved-scope.md`, `baseline.json` oraz `issues/NN.md`. Jego zewnętrzna tymczasowa lokalizacja jest informacją wejściową przekazaną przez zlecającego, a nie przenośnym odnośnikiem w repozytorium. U1 tworzy trwałe lokalne archiwum źródeł przed rozpoczęciem równoległych prac zależnych od tych materiałów. Historyczne adresy URL GitHuba nadal dokumentują pochodzenie ustaleń, ale nie są bieżącym źródłem wymagań ani stanu zadań. Wcześniejsze plany o węższym zakresie nie są źródłami dla tej szerszej migracji.
 
 ---
 
-## Implementation Units
+<a id="implementation-units"></a>
 
-### U1. Establish conventions and durable source baseline
+## Pakiety prac
 
-**Goal:** Give every author stable boundaries and the same complete historical input before concurrent work begins.
+<a id="u1-establish-conventions-and-durable-source-baseline"></a>
 
-**Requirements:** R2–R6, R11, R13, R14; KTD1, KTD2, KTD4.
+### U1. Ustalenie konwencji i trwałe utrwalenie stanu źródeł
 
-**Dependencies:** None. Confirm branch `docs/repository-spec-library` is based on `5577440` and preserve offered/excluded work.
+**Cel:** Przed rozpoczęciem równoległych prac zapewnij każdemu autorowi stabilne granice odpowiedzialności i ten sam kompletny materiał historyczny.
 
-**Exclusive files:** `docs/specs/README.md`, `docs/specification-style.md`, `docs/migrations/spec-library/source-baseline.json`.
+**Wymagania:** R2–R6, R11, R13, R14; KTD1, KTD2, KTD4.
 
-**Approach:**
-1. Preserve the full supplied baseline and verify inventory/body/comment integrity, including whether capture metadata needs a provenance note in the registry.
-2. Publish the registry, reserved IDs, authoring quality bar, task/dependency conventions and authority distinctions from KTD1–KTD4.
-3. Publish the Source Coverage Protocol's extraction-owner assignment and provisional-task handoff convention. Cross-owned issues retain the assigned extraction owner and explicit destination handoffs.
+**Zależności:** Brak. Potwierdź, że gałąź `docs/repository-spec-library` opiera się na `5577440`, i zachowaj zarówno dostarczone prace, jak i te wyłączone z zakresu.
 
-**Execution note:** Land the shared-conventions checkpoint before starting disjoint authoring groups. A later caller may commit it if authorized; this plan run performs no Git writes.
+**Pliki na wyłączność:** `docs/specs/README.md`, `docs/specification-style.md`, `docs/migrations/spec-library/source-baseline.json`.
 
-**Document scenarios:**
-- Inventory contains exactly 50 expected issue IDs and full original comment bodies; any missing/truncated record blocks acceptance of the baseline.
-- A duplicate issue-local `REQ-01` resolves through its source key to a qualified destination; an unnumbered event-envelope rule also gets a source key.
-- A contributor can identify the sole owner of shared process, stock and cost rules and distinguish a task prerequisite from a contract input.
+**Sposób realizacji:**
+1. Zachowaj pełny dostarczony stan źródłowy i sprawdź integralność wykazu, treści zgłoszeń i komentarzy. Ustal również, czy metadane zrzutu wymagają noty o pochodzeniu w rejestrze.
+2. Opublikuj rejestr, zarezerwowane ID, standard jakości opracowania, konwencje zadań i zależności oraz podział odpowiedzialności za wiążące ustalenia zgodnie z KTD1–KTD4.
+3. Opublikuj przydział odpowiedzialności za wydzielenie fragmentów zgodny z procedurą sprawdzania pokrycia źródeł oraz konwencję przekazywania zadań z tymczasowymi oznaczeniami. Dla zgłoszeń dotyczących kilku obszarów zachowaj wyznaczonego odpowiedzialnego za wydzielenie fragmentów i jawnie wskaż ich odbiorców.
 
-**Verification:** Source archive matches capture content/hashes, conventions resolve all allocated identities, and the diff touches only the exclusive files.
+**Uwaga dotycząca realizacji:** Zakończ uzgadnianie wspólnych konwencji przed rozpoczęciem prac grup o rozłącznych zakresach. Zlecający może później zapisać ten etap w commicie, jeśli ma upoważnienie; bieżące planowanie nie wykonuje operacji zapisu w Git.
 
-### U2. Author recipes and observed production contracts
+**Scenariusze do opisania:**
+- Wykaz zawiera dokładnie 50 oczekiwanych ID zgłoszeń i pełne oryginalne treści komentarzy. Każdy brakujący lub ucięty zapis uniemożliwia przyjęcie stanu źródłowego.
+- Powtarzające się lokalne `REQ-01` prowadzi za pomocą klucza źródłowego do jednoznacznego miejsca docelowego; nienumerowana reguła koperty zdarzenia również otrzymuje klucz źródłowy.
+- Współautor potrafi wskazać jedyne wiążące źródło każdej ze wspólnych reguł procesu, zapasów i kosztów oraz odróżnić warunek wstępny zadania od danych wejściowych kontraktu.
 
-**Goal:** Preserve recipe/catalog/scaling behavior and the complete observed-production lifecycle without conflating observations with plans or hypothetical runs.
+**Weryfikacja:** Treść i skróty w archiwum źródeł zgadzają się ze zrzutem, konwencje pozwalają rozpoznać wszystkie nadane identyfikatory, a różnice dotyczą wyłącznie przydzielonych plików.
 
-**Requirements:** R2–R5, R8, R11, R13; KTD1, KTD2.
+<a id="u2-author-recipes-and-observed-production-contracts"></a>
 
-**Dependencies:** U1.
+### U2. Opracowanie kontraktów receptur i ewidencji rzeczywistej produkcji
 
-**Exclusive files:** `docs/specs/recipes.md`, `docs/specs/production-records.md`. Exclusive scratch packets: `u2-coverage.md`, `u2-tasks.md` in the executor's temporary workspace; do not commit scratch.
+**Cel:** Zachowaj zachowanie receptur, katalogu i skalowania oraz pełny cykl życia zapisów rzeczywistej produkcji, nie utożsamiając obserwacji z planami ani hipotetycznymi przebiegami.
 
-**Approach:**
-1. Read full assigned bodies/comments for #3/#14/#15/#17/#18/#19/#34–#37 and relevant consumers. Extract source blocks before rewriting.
-2. Author REC and EVT, citing PRC/STK/ECO reserved owners for shared rules. Retain complete variants, frozen composition, baker-percentage mass visibility, actor/source identity, atomic transitions, correction history, real transfer/occupancy facts and recorder errors.
-3. Supply project task proposals, DEC-001/DEC-002 impact mappings and source-block proof. Retain explicit target-stack requirements as future task constraints rather than changing the current stack.
+**Wymagania:** R2–R5, R8, R11, R13; KTD1, KTD2.
 
-**Document scenarios:**
-- 4,000 g / 5 pieces gives 800 g; presets produce 8/12/16/24 kg; 10 -> 30 -> 10 is stable, and conflicting 750 g does not silently change the recipe.
-- A 1 kg starter at 100% hydration contributes 0.5 kg flour once; unknown composition cannot produce exact percentages. Later ingredient edits cannot alter published v1.
-- Ten minutes with one person plus twenty with two gives 50 person-minutes; folding inside passive fermentation does not end that phase.
-- Repeated commands do not duplicate facts, unauthorized writes fail, and a correction invalidating later quantity/resource facts is rejected atomically or recalculates all valid dependencies.
-- Starting an activity alone proves neither a transfer nor machine occupancy; observed deviation is not erased by a hypothetical constraint.
+**Zależności:** U1.
 
-**Verification:** Each assigned source block is accounted for, shared-owner links resolve after integration, and proposed tasks identify the correct open-decision boundaries.
+**Pliki na wyłączność:** `docs/specs/recipes.md`, `docs/specs/production-records.md`. Pakiety robocze na wyłączność: `u2-coverage.md`, `u2-tasks.md` w tymczasowym obszarze pracy wykonawcy; nie dodawaj materiałów roboczych do commitu.
 
-### U3. Author shared execution, plans and workforce
+**Sposób realizacji:**
+1. Przeczytaj w całości przydzielone treści i komentarze #3/#14/#15/#17/#18/#19/#34–#37 oraz materiały obszarów, które z nich korzystają. Przed przeredagowaniem wydziel fragmenty źródłowe.
+2. Opracuj REC i EVT, odsyłając w kwestiach wspólnych reguł do zarezerwowanych wymagań PRC/STK/ECO. Zachowaj kompletne warianty, niezmienny skład, widoczność mas używanych do obliczania procentów piekarskich, tożsamość aktora i źródła, atomowe przejścia, historię korekt, faktyczne przekazania i zajęcie zasobów oraz błędy rejestratora.
+3. Przekaż propozycje zadań projektowych, powiązania wskazujące wpływ DEC-001/DEC-002 i dowody pokrycia fragmentów źródłowych. Jawne wymagania co do docelowego stosu zachowaj jako ograniczenia przyszłych zadań, zamiast zmieniać obecny stos.
 
-**Goal:** Establish the reusable process constraints and keep production approval, availability and individual attendance distinct.
+**Scenariusze do opisania:**
+- 4 000 g / 5 sztuk daje 800 g; ustawienia wstępne dają 8/12/16/24 kg; przejście 10 -> 30 -> 10 jest stabilne, a sprzeczna wartość 750 g nie zmienia po cichu receptury.
+- 1 kg zakwasu o hydracji 100% wnosi 0,5 kg mąki, liczone tylko raz; przy nieznanym składzie nie da się podać dokładnych procentów. Późniejsze zmiany składnika nie mogą zmienić opublikowanej v1.
+- Dziesięć minut pracy jednej osoby i dwadzieścia minut pracy dwóch osób daje 50 osobominut; składanie ciasta podczas pasywnej fermentacji nie kończy tej fazy.
+- Ponowione polecenia nie powielają faktów, niedozwolone zapisy są odrzucane, a korekta unieważniająca późniejsze dane o ilościach lub zasobach jest atomowo odrzucana albo powoduje przeliczenie wszystkich prawidłowych zależności.
+- Samo rozpoczęcie czynności nie dowodzi ani przekazania, ani zajęcia maszyny; hipotetyczne ograniczenie nie usuwa zaobserwowanego odstępstwa.
 
-**Requirements:** R2–R5, R7–R11; KTD1, KTD2.
+**Weryfikacja:** Rozliczono każdy przydzielony fragment źródłowy, odnośniki do źródeł wspólnych reguł działają po integracji, a proponowane zadania prawidłowo wskazują punkty wymagające otwartych decyzji.
 
-**Dependencies:** U1.
+<a id="u3-author-shared-execution-plans-and-workforce"></a>
 
-**Exclusive files:** `docs/specs/process-execution.md`, `docs/specs/production-plans.md`, `docs/specs/workforce.md`. Scratch: `u3-coverage.md`, `u3-tasks.md`.
+### U3. Opracowanie wspólnych reguł wykonania, planów i organizacji pracy personelu
 
-**Approach:**
-1. Extract shared constraints from #7/#18/#30/#47, full plan #33 and workforce #26–#29/#38–#40, including `docs/workforce-planning.md`.
-2. Author PRC/PLN/WRK with explicit lifecycle and boundary semantics. Preserve concurrent staffing, skills qualification, capacity units, auxiliary work, overnight work and human approval.
-3. Make R10 normative in PRC and qualify missing windows without requiring FER. Preserve 1–N behavior, role-specific legal applicability, breaks, DST and staged adapter integration.
+**Cel:** Ustal ograniczenia procesu do wielokrotnego wykorzystania i zachowaj rozróżnienie między zatwierdzeniem planu produkcji, dostępnością pracowników i indywidualną obecnością.
 
-**Document scenarios:**
-- Two simultaneous jobs requiring one baker conflict despite spare hours later; passive fermentation does not consume continuous baker time.
-- Concurrent 12 + 12 pieces exceed a 20-piece oven; unknown capacity remains unverified, not unlimited.
-- Covers AE4. Waiting 45 minutes violates the supplied 30-minute window; absent an applicable window, technological feasibility is unverified.
-- Approved plan v1 of 20 pieces remains the consumer input while v2 of 30 is a draft; approval does not publish shifts or dispatch purchases.
-- 1, 2 and 5 people use one model; Europe/Warsaw overnight DST examples retain 7/9-hour elapsed durations and ordinary nights 8 hours before breaks.
-- A 06:00 readiness estimate with 30 active + 60 passive + 15 active minutes starts at 04:15 with 45 active person-minutes for one person; missing passive time is not zero.
+**Wymagania:** R2–R5, R7–R11; KTD1, KTD2.
 
-**Verification:** Source blocks and existing workforce-guide obligations have destinations; PRC ownership prevents solver/demo/scenario duplicates; WRK task proposals separate start/demo/release gates.
+**Zależności:** U1.
 
-### U4. Author stock, sales and economics
+**Pliki na wyłączność:** `docs/specs/process-execution.md`, `docs/specs/production-plans.md`, `docs/specs/workforce.md`. Pliki robocze: `u3-coverage.md`, `u3-tasks.md`.
 
-**Goal:** Define shared quantity and money rules usable by actual operations and hypothetical scenarios without double counting or unsupported recurrence claims.
+**Sposób realizacji:**
+1. Wydziel wspólne ograniczenia z #7/#18/#30/#47, pełny zakres planowania z #33 i obowiązki dotyczące personelu z #26–#29/#38–#40, uwzględniając `docs/workforce-planning.md`.
+2. Opracuj PRC/PLN/WRK, wyraźnie określając cykle życia i znaczenie granic między obszarami. Zachowaj wymogi równoczesnej obsady, wymaganych kwalifikacji, jednostek zdolności produkcyjnej, pracy pomocniczej, pracy przez północ i zatwierdzania przez człowieka.
+3. Nadaj R10 moc wiążącą w PRC i określ, jak brak okien ogranicza wnioski, bez wymagania FER. Zachowaj obsługę 1–N osób, zastosowanie przepisów zależne od roli, przerwy, zmianę czasu (DST) i etapową integrację adapterów.
 
-**Requirements:** R2–R5, R8, R9, R11; KTD1, KTD2.
+**Scenariusze do opisania:**
+- Dwie równoczesne prace wymagające tego samego piekarza kolidują mimo późniejszych wolnych godzin; pasywna fermentacja nie zajmuje piekarza przez cały czas.
+- Dwie jednoczesne partie po 12 sztuk (12 + 12) przekraczają pojemność pieca na 20 sztuk; nieznana pojemność jest niezweryfikowana, a nie nieograniczona.
+- Obejmuje AE4. Oczekiwanie 45 minut narusza podane okno 30 minut; przy braku mającego zastosowanie okna wykonalność technologiczna pozostaje niezweryfikowana.
+- Zatwierdzony plan v1 na 20 sztuk pozostaje źródłem dla odbiorców, dopóki v2 na 30 sztuk jest szkicem. Zatwierdzenie nie publikuje zmian pracowniczych ani nie wysyła zamówień zakupowych.
+- Dla 1, 2 i 5 osób stosuje się jeden model. W nocnych przykładach zmiany czasu dla Europe/Warsaw rzeczywiście upływa 7 lub 9 godzin, a w zwykłe noce 8 godzin, przed odliczeniem przerw.
+- Aby osiągnąć gotowość o 06:00 przy 30 minutach aktywnych, 60 pasywnych i kolejnych 15 aktywnych, trzeba zacząć o 04:15. Dla jednej osoby oznacza to 45 aktywnych osobominut; brak czasu pasywnego nie oznacza zera.
 
-**Dependencies:** U1.
+**Weryfikacja:** Fragmenty źródeł i obowiązki z dotychczasowego poradnika planowania personelu mają miejsca docelowe; przypisanie reguł do PRC zapobiega ich powielaniu w solverze, demonstracji i scenariuszu; propozycje zadań WRK odróżniają warunki rozpoczęcia, demonstracji i wydania.
 
-**Exclusive files:** `docs/specs/stock-inventory.md`, `docs/specs/sales-returns.md`, `docs/specs/economics-investment.md`. Scratch: `u4-coverage.md`, `u4-tasks.md`.
+<a id="u4-author-stock-sales-and-economics"></a>
 
-**Approach:**
-1. Extract #4/#5/#9/#35/#48–#50 and the economic/stock parts of #1/#12. Preserve historical prices, energy methodology, channel/discount/waste analysis, MRP version changes, FEFO and human purchasing approval.
-2. Place stock conservation and physical/saleable distinctions in STK; SAL owns commercial recording/refunds and cites STK. ECO owns labor allocation and all shared economic distinctions.
-3. Make R9 normative in ECO with a STK boundary-state input contract. Specify qualification of replenishment, inventory/cash changes and attributable work outside the week without imposing identical end/start stocks or full monthly simulation.
+### U4. Opracowanie zasad dotyczących zapasów, sprzedaży i ekonomiki
 
-**Document scenarios:**
-- 10 opening + 20 production - 15 gross sales = 15 pieces; two physically received unsaleable returns give physical 17/saleable 15, then their waste returns physical stock to 15 once. Refund alone causes no movement.
-- 20 kg - 19.5 kg use - 0.5 kg loss = 0; a later extra withdrawal is not valid known stock. Unknown kg-to-piece conversion is not invented.
-- Shared 30 minutes at 50/50 allocates 15 + 15 person-minutes and does not add a second attendance cost; missing split is not exact costing.
-- Price 20, variable cost 10 and fixed/owner budget 24,000 PLN require 2,400 sold pieces/48,000 PLN revenue; capacity of 2,200 ready pieces cannot satisfy that plan and does not prove demand.
-- 40,000 - 30,000 - 2,000 assumed owner burdens - 6,000 owner income = 2,000 surplus; 120,000 / 2,000 = 60 months. At 35,000 receipts surplus is -3,000 and finite payback is not confirmed.
-- Covers AE3. Net opening-WIP depletion without replenishment invalidates recurring qualification, while a documented non-identical boundary with accounted replenishment/work may qualify. A 22-selling-day calendar is not silently 20 days.
+**Cel:** Określ wspólne reguły rozliczania ilości i pieniędzy dla rzeczywistych operacji i hipotetycznych scenariuszy, bez podwójnego liczenia ani nieuzasadnionych twierdzeń o powtarzalności.
 
-**Verification:** Numeric examples reconcile units and cost bases, no unknown price becomes zero, and source-block mapping covers operational as well as investment scope.
+**Wymagania:** R2–R5, R8, R9, R11; KTD1, KTD2.
 
-### U5. Author hypothetical scenarios and map/demo
+**Zależności:** U1.
 
-**Goal:** Specify isolated investment/comparison flows and presentation/demo consumers without introducing another production model.
+**Pliki na wyłączność:** `docs/specs/stock-inventory.md`, `docs/specs/sales-returns.md`, `docs/specs/economics-investment.md`. Pliki robocze: `u4-coverage.md`, `u4-tasks.md`.
 
-**Requirements:** R2–R5, R7–R10; KTD1, KTD2.
+**Sposób realizacji:**
+1. Wydziel fragmenty #4/#5/#9/#35/#48–#50 oraz części #1/#12 dotyczące ekonomiki i zapasów. Zachowaj ceny historyczne, metodykę rozliczania energii, analizę kanałów, rabatów i strat, zmiany wersji MRP, FEFO i zatwierdzanie zakupów przez człowieka.
+2. Umieść w STK bilans zapasów i rozróżnienie stanów fizycznego oraz zdatnego do sprzedaży. SAL określa ewidencję handlową i zwroty pieniędzy, odwołując się do STK. ECO odpowiada za alokację pracy i wszystkie wspólne rozróżnienia ekonomiczne.
+3. Nadaj R9 moc wiążącą w ECO, przyjmując z STK kontrakt wejściowy dla stanów na granicach okresu. Określ, jak oceniać odtworzenie zapasów, zmiany zapasów i gotówki oraz przypisaną pracę poza tygodniem, nie narzucając identycznego stanu końcowego i początkowego ani pełnej symulacji miesięcznej.
 
-**Dependencies:** U1.
+**Scenariusze do opisania:**
+- 10 sztuk na początku + 20 wyprodukowanych - 15 sprzedanych brutto = 15 sztuk. Fizyczne przyjęcie dwóch zwrotów niezdatnych do sprzedaży daje stan fizyczny 17 i stan zdatny do sprzedaży 15. Ich spisanie na straty jednokrotnie przywraca stan fizyczny do 15. Sam zwrot pieniędzy nie powoduje ruchu zapasów.
+- 20 kg - 19,5 kg zużycia - 0,5 kg straty = 0; późniejszego dodatkowego pobrania nie uzasadnia żaden znany zapas. Nie wymyśla się nieznanego przelicznika kilogramów na sztuki.
+- Wspólne 30 minut podzielone w proporcji 50/50 daje 15 + 15 osobominut i nie dolicza drugiego kosztu obecności. Bez podziału nie ma dokładnej kalkulacji kosztu.
+- Cena 20, koszt zmienny 10 i budżet kosztów stałych oraz właściciela 24 000 PLN wymagają sprzedaży 2 400 sztuk i przychodu 48 000 PLN. Zdolność wytworzenia 2 200 gotowych sztuk nie wystarcza do realizacji planu i nie dowodzi istnienia popytu.
+- 40 000 - 30 000 - 2 000 założonych obciążeń właściciela - 6 000 dochodu właściciela = 2 000 nadwyżki; 120 000 / 2 000 = 60 miesięcy. Przy wpływach 35 000 nadwyżka wynosi -3 000 i nie można potwierdzić skończonego okresu zwrotu.
+- Obejmuje AE3. Zużycie netto początkowej produkcji w toku bez jej odtworzenia wyklucza potwierdzenie powtarzalności. Różne, udokumentowane stany na granicach okresu mogą ją uzasadniać, jeśli rozliczono odtworzenie i pracę. Kalendarza z 22 dniami sprzedaży nie można po cichu przeliczyć na 20 dni.
 
-**Exclusive files:** `docs/specs/scenarios-comparison.md`, `docs/specs/flow-map-demo.md`. Scratch: `u5-coverage.md`, `u5-tasks.md`.
+**Weryfikacja:** W przykładach liczbowych zgadzają się jednostki i podstawy kosztów, żadnej nieznanej ceny nie zastąpiono zerem, a przypisania fragmentów źródłowych obejmują zarówno zakres operacyjny, jak i inwestycyjny.
 
-**Approach:**
-1. Extract #1/#45–#51, the scenario portions of #12, #30–#32/#41–#43 and the offered product-plan R/A/F/AE contract. Consume PRC/STK/ECO/EVT rather than restating their rules.
-2. Preserve source/scale/machine provenance, saved/reopened variants, repeatability/isolation, limited conclusions and the difference between tested sequence and global optimum.
-3. Preserve fixture/demo controls, projection equivalence, one renderer/list, eight-stage/two-batch branching example, separate layout, mobile/keyboard/reduced-motion, stale-source handling and nonduplicated aggregates.
-4. Propose distinct connected MVP-1 and extended MVP-2 task outcomes under R7, alongside optional map/demo delivery.
+<a id="u5-author-hypothetical-scenarios-and-mapdemo"></a>
 
-**Document scenarios:**
-- Separate owner/salesperson hours remain visible; 5 x 8 = 40 hours and 7 x 12 = 84 are availability inputs, not interchangeable requirements to work.
-- A measurement by two people on different equipment remains contextual evidence, not an automatically halved one-person target-machine duration.
-- Identical inputs repeat results and do not mutate actual recipes, batches, stock or shifts; moving a map node changes neither time nor quantities.
-- Four hours of fermentation with successful source checks is fresh despite no events; source failure is visible and reconnect avoids duplicate transfers. Paused virtual time is not a live failure.
-- A missing rent/window/recurrence qualification affects the corresponding financial/technological conclusion without hiding valid partial results or proving demand.
-- A fixture proves renderer/demo behavior, not live quantities/occupancy, solved stream ordering or business model accuracy.
+### U5. Opracowanie scenariuszy hipotetycznych, mapy i demonstracji
 
-**Verification:** All investment R1–R32/F1–F4/AE1–AE11 have contextual destinations, map/demo does not subsume the economic engine, and the recorder is not a mandatory scenario prerequisite.
+**Cel:** Opisz izolowane przebiegi inwestycyjne i porównawcze oraz sposób wykorzystania ich wyników w prezentacji i demonstracji, bez wprowadzania kolejnego modelu produkcji.
 
-### U6. Author independent follow-on capabilities
+**Wymagania:** R2–R5, R7–R10; KTD1, KTD2.
 
-**Goal:** Give every accepted later capability the same testable business depth as the next release, without binding them into giant follow-on gates.
+**Zależności:** U1.
 
-**Requirements:** R2–R5, R7, R13; KTD1, KTD2.
+**Pliki na wyłączność:** `docs/specs/scenarios-comparison.md`, `docs/specs/flow-map-demo.md`. Pliki robocze: `u5-coverage.md`, `u5-tasks.md`.
 
-**Dependencies:** U1.
+**Sposób realizacji:**
+1. Wydziel fragmenty #1/#45–#51, części scenariuszowe #12, #30–#32/#41–#43 oraz kontrakt R/A/F/AE z dostarczonego planu produktu. Korzystaj z PRC/STK/ECO/EVT zamiast ponownie formułować ich reguły.
+2. Zachowaj informacje o źródle, skali i maszynie, zapisywanie i ponowne otwieranie wariantów, powtarzalność i izolację, ograniczenia wniosków oraz różnicę między badaną kolejnością a optimum globalnym.
+3. Zachowaj sterowanie danymi testowymi i demonstracją, równoważność projekcji, jeden mechanizm renderowania i jedną listę, rozgałęziony przykład z ośmioma etapami i dwiema partiami, odrębny układ prezentacji, obsługę urządzeń mobilnych, klawiatury i ograniczonego ruchu, obsługę nieaktualnych źródeł oraz agregaty bez duplikatów.
+4. Zaproponuj osobne wyniki zadań dla spójnego MVP-1 i rozszerzonego MVP-2 zgodnie z R7, obok opcjonalnej realizacji mapy i demonstracji.
 
-**Exclusive files:** `docs/specs/demand.md`, `docs/specs/optimization.md`, `docs/specs/fermentation.md`, `docs/specs/quality-monitoring.md`, `docs/specs/b2b-orders.md`, `docs/specs/owner-assistant.md`. Scratch: `u6-coverage.md`, `u6-tasks.md`.
+**Scenariusze do opisania:**
+- Godziny właściciela i sprzedawcy pozostają widoczne oddzielnie. 5 x 8 = 40 godzin i 7 x 12 = 84 godziny to dane o dostępności, a nie równoważne nakazy pracy.
+- Pomiar wykonany przez dwie osoby na innym sprzęcie pozostaje dowodem w określonym kontekście. Nie można go automatycznie podzielić przez dwa i uznać za czas pracy jednej osoby na maszynie docelowej.
+- Identyczne dane wejściowe dają powtarzalne wyniki i nie zmieniają rzeczywistych receptur, partii, zapasów ani zmian pracowniczych. Przesunięcie węzła mapy nie zmienia czasu ani ilości.
+- Po czterech godzinach fermentacji dane pozostają aktualne mimo braku zdarzeń, jeśli kontrole źródła kończą się pomyślnie. Awaria źródła jest widoczna, a ponowne połączenie nie powiela przekazań. Wstrzymany czas wirtualny nie oznacza awarii źródła danych bieżących.
+- Brak czynszu, okna przydatności lub oceny powtarzalności ogranicza odpowiedni wniosek finansowy lub technologiczny; nie ukrywa prawidłowych wyników częściowych ani nie dowodzi popytu.
+- Dane testowe potwierdzają zachowanie mechanizmu renderowania i demonstracji, a nie rzeczywiste ilości czy zajęcie zasobów, rozwiązanie kwestii kolejności w strumieniu ani dokładność modelu biznesowego.
 
-**Approach:**
-1. Read full bodies/comments for #6–#8/#10–#12 and their referenced integration rules. Expand broad accepted outcomes into atomic conditions and AC without inventing product policies.
-2. Author independent DEM/OPT/FER/QLT/B2B/AST specs using the same R5 checklist. Make unavailable information a named affected-task decision when it changes behavior; do not mark a vague epic ready by adding a template.
-3. Preserve source-specific controls: leakage-free evaluation, baseline fallback, solver rather than LLM scheduling, fermentation uncertainty/baker validation, sensor/network/calibration failures, human food-safety decisions, confirmed-order protection, AI redaction and human approval.
-4. Split growth variants from assistant orchestration: SCN/ECO own reusable scenario/money behavior while AST owns questions, sources and permissions. Preserve wider growth cash-flow/uncertainty scope as follow-on tasks, not a new opening-month prerequisite.
+**Weryfikacja:** Wszystkie inwestycyjne R1–R32/F1–F4/AE1–AE11 mają miejsca docelowe uwzględniające ich kontekst, mapa i demonstracja nie przejmują mechanizmu obliczeń ekonomicznych, a rejestrator nie jest obowiązkowym warunkiem wstępnym scenariusza.
 
-**Document scenarios:**
-- Sales censored by stockout are not treated as full demand; walk-forward validation excludes future data and a candidate without demonstrated advantage retains baseline behavior.
-- A manual approved plan/availability can feed bounded CAPP without B2B/#29; proposed changes do not silently publish shifts or reduce confirmed orders.
-- A fermentation forecast with insufficient context exposes uncertainty; a warmer-than-planned retarder produces an alert, not automatic food-safety approval.
-- Loss of sensor/network or invalid measurement is distinguishable from an acceptable temperature; corrective actions identify a responsible human and procedure/evidence gates.
-- A B2B draft supports manual verification without optimization adapters, labels missing capacity verification and retains cancellation/duplicate history through dispatch.
-- Three operational assistant questions cite data/date/assumptions, denied sensitive data stays denied, and LLM text is not a financial calculation or authority to modify prices/orders/schedules.
+<a id="u6-author-independent-follow-on-capabilities"></a>
 
-**Verification:** Every source TODO, KPI/DoD obligation and meaningful control has a destination or justified consolidation; later specs are not placeholders and no empirical accuracy is claimed without future evidence.
+### U6. Opracowanie niezależnych funkcji przewidzianych na później
 
-### U7. Integrate portfolio, task DAG and migration proof
+**Cel:** Opisz każdą zaakceptowaną późniejszą funkcję równie szczegółowo i sprawdzalnie pod względem biznesowym jak najbliższe wydanie, nie łącząc ich w jeden wielki warunek dalszych prac.
 
-**Goal:** Make the library actionable through one release overview, local tasks and complete cross-source coverage.
+**Wymagania:** R2–R5, R7, R13; KTD1, KTD2.
 
-**Requirements:** R1–R12; KTD3–KTD5.
+**Zależności:** U1.
 
-**Dependencies:** U2–U6, including accepted source-block/task packets.
+**Pliki na wyłączność:** `docs/specs/demand.md`, `docs/specs/optimization.md`, `docs/specs/fermentation.md`, `docs/specs/quality-monitoring.md`, `docs/specs/b2b-orders.md`, `docs/specs/owner-assistant.md`. Pliki robocze: `u6-coverage.md`, `u6-tasks.md`.
 
-**Exclusive files:** `docs/product-plan.md`; all fourteen project files listed in Project Layout; `docs/projects/README.md`; `docs/decisions.md`; `docs/migrations/spec-library/coverage.md`, `docs/migrations/spec-library/retirement.md`, `docs/migrations/spec-library/verification.md`.
+**Sposób realizacji:**
+1. Przeczytaj pełną treść i komentarze #6–#8/#10–#12 oraz wskazane tam reguły integracji. Rozpisz ogólnie zdefiniowane, zaakceptowane wyniki na pojedyncze warunki i kryteria akceptacji, bez wymyślania zasad produktu.
+2. Opracuj niezależne specyfikacje DEM/OPT/FER/QLT/B2B/AST według tej samej listy kontrolnej R5. Jeśli brak informacji zmienia zachowanie, nazwij decyzję potrzebną w zadaniu, którego dotyczy. Samo dodanie szablonu nie czyni niejasnego epiku gotowym do realizacji.
+3. Zachowaj mechanizmy kontrolne właściwe poszczególnym źródłom: ocenę bez przecieku danych, powrót do modelu bazowego, harmonogramowanie za pomocą solvera zamiast LLM, niepewność prognozy fermentacji i weryfikację przez piekarza, obsługę awarii czujników, sieci i kalibracji, decyzje człowieka o bezpieczeństwie żywności, ochronę potwierdzonych zamówień, maskowanie danych dla AI i zatwierdzanie przez człowieka.
+4. Oddziel warianty rozwoju od koordynacji działań asystenta. SCN/ECO określają wspólne reguły scenariuszy i obliczeń finansowych, natomiast AST odpowiada za pytania, źródła i uprawnienia. Szerszy zakres przepływów pieniężnych i niepewności związanej z rozwojem zachowaj jako późniejsze zadania, a nie nowy warunek wstępny dla miesiąca otwarcia.
 
-**Approach:**
-1. Extract #1/#2/#13/#16/#20–#25 and all unallocated shared/source comments. Reconcile the draft rather than preserving stale 43-issue, "no MVP-2 issues" or mandatory recorder-first claims.
-2. Integrate packets into bounded local tasks and the portfolio using KTD3. Preserve #13/#16 architecture/migration work, #2 data-model obligations and all risk-based delivery controls as future tasks with proper evidence conditions.
-3. Migrate DEC-001/DEC-002 with exact affected canonical IDs/tasks and explicit decision ownership still to be assigned by the repository owner.
-4. Consolidate the ledger and compare every source block to canonical text/tasks. Record approved supersessions of release labels and boilerplate with reasons. Reconcile cross-owned sources exactly once.
-5. Document the R12 caller-owned retirement protocol and per-issue replacement links, leaving remote actions pending. Reserve exact policy-control anchor targets in the integration packet for U8 to create, and populate document verification with actual checks only.
+**Scenariusze do opisania:**
+- Sprzedaży ograniczonej brakiem towaru nie uznaje się za pełny popyt. Walidacja w kolejnych oknach czasowych wyklucza dane z przyszłości, a jeśli nie wykazano przewagi proponowanego rozwiązania, zachowuje się zachowanie modelu bazowego.
+- Ręcznie przygotowany, zatwierdzony plan i dane o dostępności mogą zasilać CAPP w ograniczonym zakresie bez B2B/#29. Proponowane zmiany nie publikują po cichu zmian pracowniczych ani nie zmniejszają potwierdzonych zamówień.
+- Prognoza fermentacji przy niedostatecznym kontekście ujawnia niepewność. Temperatura w komorze opóźnionego rozrostu wyższa od planowanej powoduje alarm, a nie automatyczne potwierdzenie bezpieczeństwa żywności.
+- Utratę sygnału czujnika lub połączenia sieciowego oraz nieprawidłowy pomiar można odróżnić od dopuszczalnej temperatury. Działania korygujące wskazują odpowiedzialną osobę, obowiązującą procedurę i wymagane dowody.
+- Szkic zamówienia B2B umożliwia ręczną weryfikację bez adapterów optymalizacji, wskazuje brak weryfikacji zdolności produkcyjnej i zachowuje historię anulowań i duplikatów aż do wysyłki.
+- W odpowiedziach na trzy pytania operacyjne asystent podaje dane, datę i założenia. Odmowa dostępu do danych wrażliwych pozostaje w mocy, a tekst wygenerowany przez LLM nie stanowi obliczenia finansowego ani upoważnienia do zmiany cen, zamówień czy harmonogramów.
 
-**Document scenarios:**
-- Covers AE1, AE2. Every old ID resolves, source splits name all owners, and true blockers form an acyclic graph while optional adapters/contract references may cross-link without becoming blockers.
-- MVP-1 has a connected manually sourced flow and MVP-2 extends it to realistic mixed products; OBS/full CAPP/POS/demand/FER are not automatic gates.
-- Every #1–#43/#45–#51 record and every investment R/A/F/AE maps to a destination or justified disposition. A missing unnumbered control fails proof even if all 50 issue IDs appear.
-- Future tasks without implementation evidence remain `not-started` or specifically blocked; ready documentation never marks a feature done.
-- Covers AE5. Retirement is pending before merge and closure wording says requirements/tracking migrated, not feature implemented.
+**Weryfikacja:** Każda źródłowa pozycja TODO, każdy obowiązek KPI/DoD i każdy istotny mechanizm kontrolny mają miejsce docelowe lub uzasadnione scalenie. Specyfikacje późniejszych funkcji nie są pustymi zapowiedziami, a dokładności empirycznej nie deklaruje się bez dowodów, których mają dostarczyć przyszłe prace.
 
-**Verification:** Existing project/spec/decision references resolve, the blocking DAG has no cycle, all coverage rows have reviewed dispositions, and project status/evidence are honest. Policy-control links awaiting U8 are enumerated as reserved targets, not reported as resolved. Complete reference proof and final verification-record acceptance follow U8's authority-switch handoff.
+<a id="u7-integrate-portfolio-task-dag-and-migration-proof"></a>
 
-### U8. Switch authority routes and verify the assembled repository
+### U7. Integracja portfela, grafu zależności zadań i dowodów migracji
 
-**Goal:** Make the local library the working entry point while preserving engineering policy, historical artifacts and excluded work.
+**Cel:** Umożliw korzystanie z biblioteki przy realizacji prac dzięki jednemu przeglądowi wydań, lokalnym zadaniom i pełnemu pokryciu wszystkich źródeł.
 
-**Requirements:** R1–R6, R11–R14; KTD5.
+**Wymagania:** R1–R12; KTD3–KTD5.
 
-**Dependencies:** U7.
+**Zależności:** U2–U6, w tym przyjęte pakiety fragmentów źródłowych i zadań.
 
-**Exclusive files:** `AGENTS.md`, `docs/index.md`, `docs/domain/glossary.md`, `docs/reference-examples.md`, `docs/workforce-planning.md`, `docs/design-system.md`, `docs/engineering-assurance.md`, `.github/ISSUE_TEMPLATE/implementation.md`.
+**Pliki na wyłączność:** `docs/product-plan.md`; wszystkie czternaście plików projektowych wymienionych w sekcji o układzie projektów; `docs/projects/README.md`; `docs/decisions.md`; `docs/migrations/spec-library/coverage.md`, `docs/migrations/spec-library/retirement.md`, `docs/migrations/spec-library/verification.md`.
 
-**Approach:**
-1. Change the live reading route to portfolio -> bounded local task -> canonical spec/decision/policy. Make the GitHub template direct new work to repository tasks rather than establish a second active tracker.
-2. Repoint glossary/examples to canonical IDs. Keep their derived role. Replace the old workforce guide's normative duplication with a concise link/compatibility entry point after mapping every retained obligation to WRK or its shared owners.
-3. Preserve policy ownership and meaningful controls from #20–#25, creating the exact stable control anchors reserved in U7's integration packet. Reconcile old stage references by applicability to data/risk, not by assuming "M1" still means recorder-first MVP-1.
-4. Check current maintenance versus future target-stack guidance without changing dependencies or choosing versions. Preserve tracked CE artifacts as history rather than rewriting their old authority statements.
-5. Run the assembled document checks and update U7's verification record through an explicit integration handoff; U8 reports results to U7's owner instead of concurrently editing that file.
+**Sposób realizacji:**
+1. Wydziel fragmenty #1/#2/#13/#16/#20–#25 oraz wszystkie nieprzydzielone komentarze wspólne i źródłowe. Uzgodnij projekt z aktualnymi ustaleniami zamiast zachowywać nieaktualne twierdzenia o 43 zgłoszeniach, braku zgłoszeń MVP-2 ("no MVP-2 issues") lub obowiązku wdrożenia w pierwszej kolejności rejestratora.
+2. Włącz pakiety do lokalnych zadań o określonym zakresie i do portfela zgodnie z KTD3. Prace architektoniczne i migracyjne z #13/#16, obowiązki dotyczące modelu danych z #2 i wszystkie mechanizmy kontrolne realizacji dobrane do ryzyka zachowaj jako przyszłe zadania z odpowiednimi wymaganiami dowodowymi.
+3. Przenieś DEC-001/DEC-002, wymieniając dokładne kanoniczne ID i zadania, których dotyczą. Wskaż jawnie, że wyznaczenie osób odpowiedzialnych za te decyzje nadal należy do właściciela repozytorium.
+4. Scal rejestr i porównaj każdy fragment źródłowy z kanoniczną treścią lub zadaniami. Zapisz zatwierdzone zastąpienia etykiet wydań i powtarzalnych formuł wraz z uzasadnieniem. Źródła dotyczące kilku obszarów rozlicz dokładnie raz.
+5. Udokumentuj należącą do zlecającego procedurę wycofania zgłoszeń z R12 i odnośniki do materiałów zastępczych dla każdego zgłoszenia, pozostawiając operacje zdalne do wykonania. W pakiecie integracyjnym zarezerwuj dokładne kotwice mechanizmów kontrolnych, które ma utworzyć U8. W zapisie weryfikacji dokumentacji podaj tylko faktycznie przeprowadzone kontrole.
 
-**Document scenarios:**
-- Starting at AGENTS/index reaches a local bounded task and one normative owner without fetching issue history; historical GitHub links are clearly provenance.
-- All example REQ/AC links and policy control anchors resolve, including DST, scaling, returns, correction and allocation examples.
-- Live guidance no longer says issues are authoritative or 43 are complete; historical CE artifacts remain intact and are not treated as current authority.
-- The absent narrow plan stays absent, ideation HTML is unmodified, and application/tooling/dependency/CI files have no changes.
+**Scenariusze do opisania:**
+- Obejmuje AE1, AE2. Każde dawne ID prowadzi do celu, przy podziale źródła wskazano wszystkich odpowiedzialnych, a rzeczywiste zależności blokujące tworzą graf acykliczny. Opcjonalne adaptery i odwołania do kontraktów mogą wskazywać na siebie nawzajem bez blokowania zadań.
+- MVP-1 obejmuje spójny przebieg z danymi pozyskanymi ręcznie, a MVP-2 rozszerza go o realistyczną produkcję mieszanego asortymentu. OBS, pełny CAPP, POS, prognozowanie popytu i FER nie są automatycznie warunkami dopuszczenia.
+- Każdy zapis #1–#43/#45–#51 i każde inwestycyjne R/A/F/AE mają miejsce docelowe lub uzasadnione rozstrzygnięcie. Brak nienumerowanego mechanizmu kontrolnego podważa dowód kompletności nawet wtedy, gdy wykaz zawiera wszystkie 50 ID zgłoszeń.
+- Przyszłe zadania bez dowodów implementacji pozostają w stanie `not-started` lub wskazują konkretną blokadę. Gotowa dokumentacja nigdy nie oznacza ukończenia funkcji.
+- Obejmuje AE5. Przed scaleniem wycofanie zgłoszeń pozostaje do wykonania, a treść noty zamykającej mówi o przeniesieniu wymagań i ewidencji realizacji, nie o wdrożeniu funkcji.
 
-**Verification:** The complete Verification Contract passes and final diff review confirms the intended documentation-only allowlist. No app tests/build are represented as run by this migration.
+**Weryfikacja:** Istniejące odwołania do projektów, specyfikacji i decyzji działają, graf zależności blokujących nie ma cykli, rozstrzygnięcia we wszystkich wierszach pokrycia przeszły przegląd, a stan projektów i dowody są zgodne z faktami. Odnośniki do mechanizmów kontrolnych czekających na U8 figurują jako zarezerwowane cele, nie jako działające odnośniki. Pełne potwierdzenie poprawności odwołań i końcowa akceptacja zapisu weryfikacji następują po przekazaniu przez U8 wyników zmiany ścieżek do wiążących źródeł.
+
+<a id="u8-switch-authority-routes-and-verify-the-assembled-repository"></a>
+
+### U8. Zmiana ścieżek do wiążących źródeł i weryfikacja repozytorium po integracji
+
+**Cel:** Uczyń lokalną bibliotekę punktem wyjścia do bieżącej pracy, zachowując zasady techniczne, historyczne artefakty i prace wyłączone z zakresu.
+
+**Wymagania:** R1–R6, R11–R14; KTD5.
+
+**Zależności:** U7.
+
+**Pliki na wyłączność:** `AGENTS.md`, `docs/index.md`, `docs/domain/glossary.md`, `docs/reference-examples.md`, `docs/workforce-planning.md`, `docs/design-system.md`, `docs/engineering-assurance.md`, `.github/ISSUE_TEMPLATE/implementation.md`.
+
+**Sposób realizacji:**
+1. Zmień bieżącą ścieżkę lektury na: portfel -> lokalne zadanie o określonym zakresie -> kanoniczna specyfikacja, decyzja lub zasady. Szablon GitHuba ma kierować nowe prace do zadań w repozytorium, a nie ustanawiać drugą aktywną ewidencję.
+2. Skieruj odwołania ze słownika i przykładów do kanonicznych ID. Zachowaj pomocniczą rolę tych materiałów. Po przypisaniu każdego zachowanego obowiązku do WRK lub do odpowiedniej wspólnej specyfikacji zastąp powielone reguły w dawnym poradniku planowania pracy krótkim odnośnikiem, dzięki któremu dotychczasowa ścieżka dostępu nadal będzie działać.
+3. Zachowaj odpowiedzialność za zasady oraz istotne mechanizmy kontrolne z #20–#25. Utwórz dokładnie te stabilne kotwice mechanizmów kontrolnych, które zarezerwowano w pakiecie integracyjnym U7. Uzgodnij dawne odwołania do etapów według ich zastosowania do danych i ryzyka, nie zakładając, że "M1" nadal oznacza MVP-1 rozpoczynające się od rejestratora.
+4. Sprawdź rozróżnienie między bieżącym utrzymaniem a wytycznymi co do przyszłego stosu docelowego, nie zmieniając zależności ani nie wybierając wersji. Śledzone artefakty CE zachowaj jako zapis historii, zamiast przerabiać ich dawne wskazania wiążących źródeł.
+5. Przeprowadź kontrole zintegrowanej dokumentacji i zaktualizuj zapis weryfikacji U7 przez jawne przekazanie wyników integracji. U8 zgłasza wyniki osobie odpowiedzialnej za U7 zamiast edytować ten sam plik równolegle.
+
+**Scenariusze do opisania:**
+- Z AGENTS lub indeksu można przejść do lokalnego zadania o określonym zakresie i jednego wiążącego źródła reguły bez pobierania historii zgłoszeń. Historyczne odnośniki do GitHuba wyraźnie wskazują pochodzenie ustaleń.
+- Wszystkie odwołania do REQ/AC w przykładach i kotwice mechanizmów kontrolnych działają, w tym w przykładach zmiany czasu, skalowania, zwrotów, korekt i alokacji.
+- Bieżące wytyczne nie wskazują już zgłoszeń jako wiążącego źródła ani nie uznają zestawu 43 zgłoszeń za kompletny. Historyczne artefakty CE pozostają nienaruszone i nie są traktowane jako obecnie wiążące.
+- Celowo nieobecny plan o węższym zakresie nadal jest nieobecny, HTML z pomysłami pozostaje niezmieniony, a pliki aplikacji, narzędzi, zależności i CI nie zawierają zmian.
+
+**Weryfikacja:** Spełniono cały kontrakt weryfikacyjny, a końcowy przegląd różnic potwierdza zgodność z listą dozwolonych zmian ograniczoną do dokumentacji. Nie przedstawia się testów ani kompilacji aplikacji jako wykonanych w ramach tej migracji.
 
 ---
 
-## Verification Contract
+<a id="verification-contract"></a>
 
-These are document checks for the subsequent implementation, not tests run during planning. The repository's `npm run test` and `npm run build` check product code and are not required evidence for this prose/data-only change. There is no installed documentation validator or `release:validate` command established by this plan.
+## Kontrakt weryfikacyjny
 
-| Check | Required proof | Failure condition |
+Poniższe kontrole dokumentów są przeznaczone do późniejszej realizacji planu; nie są to testy wykonane podczas planowania. Polecenia repozytorium `npm run test` i `npm run build` sprawdzają kod produktu, a ich wyniki nie są wymaganym dowodem dla zmiany ograniczonej do tekstu i danych. Plan nie ustanawia żadnego zainstalowanego walidatora dokumentacji ani polecenia `release:validate`.
+
+| Kontrola | Wymagany dowód | Warunek niepowodzenia |
 |---|---|---|
-| Source integrity | Exact 50-ID set, body/comment completeness, stored hashes and identity metadata matched against supplied baseline | Missing/truncated body or comment, untracked amendment or wrong source role |
-| Block coverage | Review every full source block against exact canonical REQ/AC/task/control or justified disposition; include approved-scope amendments and draft R/A/F/AE mapping | ID totals pass but meaning/control/example/dependency is lost |
-| Spec quality | Apply R5 to all sixteen owners, including later capabilities, with source comparison and concrete outcomes | Template-only epic, invented policy, omitted access/error/lifecycle case or unequal abstraction |
-| Stable references | Resolve all local Markdown files/fragments, qualified IDs, task coverage and decision impacts; preserve existing incoming entry points | Broken anchor, duplicate/recycled ID, dangling source mapping or conflicting owner |
-| Dependency validation | Build task prerequisite graph from implementation-prerequisite edges only; check target existence, scope/phase and acyclicity; inspect parent/input/adapter/gate classifications | Cycle, blanket epic blocker, synthetic demo treated as live proof or recorder dependency restored |
-| Numeric oracles | Independently recompute U2–U5 examples using explicit units, inputs and assumptions; compare with canonical AC | Arithmetic mismatch, double-counted flour/labor/returns, hidden 4-week month, finite unsupported payback |
-| Scenario qualification | Review opening/closing WIP/stock, replenishment, attributable outside-week work and supplied intermediate windows against output qualification | Recurring conclusion from depletion or technological feasibility from unlimited unknown waiting |
-| Authority/status | Follow AGENTS/index/task/spec route and inspect all mutable product/task claims | GitHub remains a live tracker, policy becomes proof of enforcement, doc readiness becomes shipped behavior |
-| Protected scope | Compare final changed paths and baseline user work against R13/R14 | App/tooling/CI edit, lost tracked CE artifact, modified excluded HTML, restored deleted plan or unrelated planning commit |
-| Retirement gate | Verify pending handoff and replacement links locally; postmerge caller later verifies default-branch resolution and drift | Any premerge GitHub write or closure/merge claimed without receipt |
+| Integralność źródeł | Dokładny zbiór 50 ID, kompletność treści zgłoszeń i komentarzy, zapisane skróty i metadane identyfikacyjne sprawdzone względem dostarczonego stanu źródłowego | Brakująca lub ucięta treść zgłoszenia albo komentarza, nieodnotowana poprawka lub błędna rola źródła |
+| Pokrycie fragmentów | Porównanie każdego pełnego fragmentu źródła z dokładnym kanonicznym REQ/AC, zadaniem, mechanizmem kontrolnym albo uzasadnionym rozstrzygnięciem; uwzględnienie poprawek z zatwierdzonego zakresu i przypisań R/A/F/AE z projektu planu | Liczba ID się zgadza, ale utracono znaczenie, mechanizm kontrolny, przykład lub zależność |
+| Jakość specyfikacji | Zastosowanie R5 do wszystkich szesnastu specyfikacji, również późniejszych funkcji, z porównaniem ze źródłami i konkretnymi wynikami | Epik wypełniony jedynie szablonem, wymyślona zasada, pominięty przypadek uprawnień, błędu lub cyklu życia albo niespójny poziom szczegółowości |
+| Stabilne odwołania | Sprawdzenie wszystkich odnośników do lokalnych plików Markdown i ich fragmentów, pełnych ID, pokrycia zadań i skutków decyzji; zachowanie dotychczasowych punktów wejścia | Niedziałająca kotwica, powielone lub ponownie wykorzystane ID, przypisanie źródła bez celu albo sprzeczna odpowiedzialność |
+| Walidacja zależności | Zbudowanie grafu warunków wstępnych zadań wyłącznie z krawędzi typu implementation-prerequisite; sprawdzenie istnienia celów, zakresu, fazy i acykliczności; przegląd klasyfikacji relacji nadrzędnych, wejść, adapterów i warunków dopuszczenia | Cykl, cały epik uznany bez rozróżnienia za przeszkodę, demonstracja syntetyczna uznana za dowód działania na żywo lub przywrócona zależność od rejestratora |
+| Wzorcowe wyniki liczbowe | Niezależne przeliczenie przykładów U2–U5 z jawnymi jednostkami, danymi wejściowymi i założeniami; porównanie z kanonicznymi AC | Niezgodność rachunkowa, podwójne liczenie mąki, pracy lub zwrotów, ukryte założenie czterotygodniowego miesiąca, skończony okres zwrotu bez uzasadnienia |
+| Warunki ważności wniosków scenariusza | Porównanie stanów początkowych i końcowych WIP i zapasów, odtworzenia zapasów, przypisanej pracy poza tygodniem i podanych okien przydatności półproduktów z zastrzeżeniami do wyników | Wniosek o powtarzalności oparty na zużywaniu zapasów lub wniosek o wykonalności technologicznej oparty na założeniu nieograniczonego, choć nieznanego, czasu oczekiwania |
+| Wiążące źródła i stan realizacji | Przejście ścieżki AGENTS/indeks/zadanie/specyfikacja i sprawdzenie wszystkich zmiennych deklaracji o stanie produktu i zadań | GitHub pozostaje aktywną ewidencją, zasady uchodzą za dowód ich egzekwowania lub gotowość dokumentacji za dostarczenie funkcji |
+| Chroniony zakres | Porównanie końcowych zmienionych ścieżek i początkowego stanu prac użytkownika z R13/R14 | Edycja aplikacji, narzędzi lub CI, utrata śledzonego artefaktu CE, modyfikacja wyłączonego HTML, przywrócenie usuniętego planu lub niezwiązany commit planistyczny |
+| Warunek wycofania zgłoszeń | Lokalna weryfikacja oczekującego przekazania prac i odnośników do dokumentów zastępczych; po scaleniu zlecający sprawdza działanie odnośników na gałęzi domyślnej i ewentualne zmiany w źródłach | Jakikolwiek zapis na GitHubie przed scaleniem lub uznanie zamknięcia czy scalenia za wykonane bez potwierdzenia |
 
-Temporary validators may parse IDs, local anchors, graph edges and coverage keys. Keep their source/output in the executor's scratch workspace, report their limitations, and commit only the durable verification summary. Manual semantic comparison remains necessary: a parser cannot prove that a rewritten business rule preserved every qualifier. No committed new test framework is needed.
+Tymczasowe walidatory mogą analizować ID, lokalne kotwice, krawędzie grafu i klucze pokrycia. Ich kod i wyniki przechowuj w roboczym obszarze wykonawcy. Opisz ich ograniczenia, a do commitu dodaj jedynie trwałe podsumowanie weryfikacji. Nadal konieczne jest ręczne porównanie znaczenia: analizator nie dowiedzie, że przeredagowana reguła biznesowa zachowała wszystkie zastrzeżenia. Nie trzeba dodawać do repozytorium nowej infrastruktury testowej.
 
-Each authoring unit submits its exclusive-file list, source blocks reviewed, mapping rows, proposed task slices, unresolved decisions and numeric/edge-case results. The integration owner accepts or returns the packet before declaring aggregate checks complete. After cross-reference integration, run one final reference/DAG pass and inspect remaining semantic gaps rather than repeating product test suites.
+Każdy zespół autorski przekazuje wykaz przydzielonych mu na wyłączność plików, przejrzane fragmenty źródeł, wiersze przypisań, proponowany podział zadań, nierozstrzygnięte decyzje oraz wyniki przykładów liczbowych i przypadków brzegowych. Osoba odpowiedzialna za integrację przyjmuje pakiet lub zwraca go do poprawy przed uznaniem zbiorczych kontroli za zakończone. Po zintegrowaniu odwołań wykonaj jedną końcową kontrolę odnośników i grafu zależności oraz sprawdź pozostałe luki znaczeniowe zamiast powtarzać zestawy testów produktu.
 
 ---
 
-## Definition of Done
+<a id="definition-of-done"></a>
 
-- U1–U8 produce the registered sixteen equally complete capability specifications, retained policy owners, one portfolio overview and bounded repository project/task records.
-- Every source issue and meaningful block/legacy ID/control has reviewed traceability. No accepted operational or growth capability disappears behind a release relabeling.
-- The connected MVP-1 and extended MVP-2 reflect R7–R10 normatively, including explicit partial/unverified results where data is missing.
-- Shared process, stock and cost behavior each has one owner. Actual observation, approved plan, hypothetical execution, anonymous effort and individual attendance retain their distinct authority and lifecycle.
-- DEC-001/DEC-002 stay open with precise impacts; local documentation can be accepted while affected future implementation tasks remain blocked.
-- All applicable document checks pass with actual evidence and limitations recorded. No runtime accuracy, compliance, installed controls or product completion is inferred from this migration.
-- Live agent/index/template/reference guidance resolves to local authority. Protected CE artifacts, excluded HTML and deliberately absent old plan are preserved as required by R14.
-- Remove abandoned draft alternatives and temporary validation artifacts from the proposed diff. Keep only intended repository deliverables and historical source evidence.
-- PR delivery, when separately authorized, contains only this migration's intended work. Merge and R12 retirement remain explicit caller-owned pending obligations until authorized actions and receipts exist; their pending state does not prevent acceptance of the locally authored migration or its PR delivery.
+## Kryteria ukończenia
+
+- Wynikiem U1–U8 jest szesnaście zarejestrowanych, równie kompletnych specyfikacji funkcji, zachowanie odpowiedzialności dotychczasowych dokumentów za zasady, jeden przegląd portfela oraz ewidencja projektów i zadań o określonych granicach w repozytorium.
+- Dla każdego zgłoszenia źródłowego, istotnego fragmentu, dawnego ID i mechanizmu kontrolnego sprawdzono powiązanie z wynikiem migracji. Zmiana etykiety wydania nie powoduje utraty żadnej zaakceptowanej funkcji operacyjnej ani rozwojowej.
+- Spójny MVP-1 i rozszerzony MVP-2 uwzględniają R7–R10 jako wiążące wymagania, w tym jawnie wskazują wyniki częściowe lub niezweryfikowane w razie braku danych.
+- Każda ze wspólnych reguł procesu, zapasów i kosztów ma jedno wiążące źródło. Rzeczywista obserwacja, zatwierdzony plan, hipotetyczne wykonanie, anonimowy nakład pracy i indywidualna obecność zachowują odrębne znaczenie jako źródła informacji oraz odrębne cykle życia.
+- DEC-001/DEC-002 pozostają otwarte, a ich wpływ jest dokładnie określony. Można przyjąć lokalną dokumentację, choć przyszłe zadania wdrożeniowe, których te decyzje dotyczą, pozostają zablokowane.
+- Wszystkie mające zastosowanie kontrole dokumentacji zakończyły się pomyślnie, a faktyczne dowody i ograniczenia zostały zapisane. Z tej migracji nie wywodzi się dokładności działania aplikacji, zgodności z przepisami, wdrożenia mechanizmów kontrolnych ani ukończenia produktu.
+- Bieżące instrukcje dla agentów, indeks, szablon i materiały referencyjne prowadzą do lokalnych źródeł wiążących ustaleń. Zgodnie z R14 chronione artefakty CE i wyłączony HTML pozostają nienaruszone, a dawny plan nadal jest celowo nieobecny.
+- Usuń z proponowanych zmian porzucone warianty robocze i tymczasowe artefakty walidacji. Zachowaj jedynie przewidziane wyniki prac w repozytorium i historyczne materiały źródłowe.
+- Dostarczony PR, jeśli zostanie osobno autoryzowany, obejmuje wyłącznie prace przewidziane w tej migracji. Scalenie i wycofanie zgłoszeń zgodnie z R12 pozostają jawnymi, oczekującymi obowiązkami zlecającego do czasu wykonania autoryzowanych działań i uzyskania potwierdzeń. Nie przeszkadza to w przyjęciu lokalnie opracowanej migracji ani w dostarczeniu jej w PR.

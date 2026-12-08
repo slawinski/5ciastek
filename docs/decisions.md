@@ -6,7 +6,7 @@ Przykład liczbowy ani przygotowany zestaw danych testowych nie rozstrzygają po
 
 ## DEC-001
 
-**ACCEPTED — 2026-11-24, user-approved.** Użytkownik zatwierdził regułę po przedstawieniu alternatywy całych gramów i jej kosztu: utraty składników poniżej 1 g. Masy receptury i składników zapisuje się w gramach z precyzją 0,001 g. Dokładniejsze wejście jest odrzucane, bez cichej konwersji. Skalowanie i wkład zakwasu liczy się bez zaokrągleń pośrednich, zawsze z opublikowanej bazy. Na granicach stałej precyzji wynik zaokrągla się do najbliższej 0,001 g; dokładne połowy w górę. Pomocniczą podaną masę porcji porównuje się z sumą mas / N po tym samym zaokrągleniu, bez dodatkowej tolerancji. Zaokrąglenie prezentacji nie zmienia zapisu. Historyczna publikacja zachowuje oryginalne masy i kompozycję.
+**Przyjęta (`ACCEPTED`) — 2026-11-24.** Użytkownik zatwierdził regułę po przedstawieniu alternatywy całych gramów i jej kosztu: utraty składników poniżej 1 g. Masy receptury i składników zapisuje się w gramach z precyzją 0,001 g. Dokładniejsze wejście jest odrzucane, bez cichej konwersji. Skalowanie i wkład zakwasu liczy się bez zaokrągleń pośrednich, zawsze z opublikowanej bazy. Na granicach stałej precyzji wynik zaokrągla się do najbliższej 0,001 g; dokładne połowy w górę. Pomocniczą podaną masę porcji porównuje się z sumą mas / N po tym samym zaokrągleniu, bez dodatkowej tolerancji. Zaokrąglenie prezentacji nie zmienia zapisu. Historyczna publikacja zachowuje oryginalne masy i kompozycję.
 
 **Przykłady wiążące:** publikacja 500 + 350 + 10 = 860 g; 4000 / 5 = 800 g, więc 750 g jest sprzeczne. Wejście 1,2345 g jest odrzucane, 1,235 g zachowane; obliczone 1,2345 g na granicy daje 1,235 g, a 0,0005 g daje 0,001 g. Dla N=3 i 1 g porcja wynosi po zaokrągleniu 0,333 g: 0,333 g jest zgodne, 0,334 g nie. Skalowanie 10→30→10 z tej samej bazy odtwarza identyczne wyniki. 1 kg zakwasu 100% wnosi dokładnie 500 g mąki i 500 g wody, raz; 1 g zakwasu z proporcją mąka:woda 1:2 wnosi bez pośredniego zaokrąglenia 1/3 g mąki i 2/3 g wody. Odczyt v1 po edycji surowca zachowuje jej wcześniejsze wartości. 3120 g = 3,12 kg; zmiana jednostki nie zmienia masy źródłowej.
 
@@ -24,7 +24,7 @@ Czytelne formatowanie g/kg i organizacja kalkulatora są wyborami inżynierskimi
 
 ## DEC-002
 
-**ACCEPTED — 2026-12-08, user-approved.** Użytkownik zatwierdził jeden uporządkowany strumień na zakład, atomowe zatwierdzanie poleceń dotyczących wielu partii lub wspólnych zasobów oraz wznowienie od końca ostatniego pełnego polecenia. Zapisy w zakładzie dzielą punkt porządkowania.
+**Przyjęta (`ACCEPTED`) — 2026-12-08.** Użytkownik zatwierdził jeden uporządkowany strumień na zakład, atomowe zatwierdzanie poleceń dotyczących wielu partii lub wspólnych zasobów oraz wznowienie od końca ostatniego pełnego polecenia. Zapisy w zakładzie dzielą punkt porządkowania.
 
 **Właściciel i dotknięte wymagania:** [EVT-REQ-001](specs/production-records.md#evt-req-001)–EVT-REQ-002, EVT-REQ-004/008–009/011/013; EVT-AC-001–003/006/008/010–015/019; MAP-REQ-003/012–013/018 / MAP-AC-003/011–012/016. STK-REQ-004 oraz zależne integracje OPT/FER/QLT/OPS/AST są objęte decyzją tylko wtedy, gdy korzystają z tej kolejności zdarzeń trwałych. Nie dotyczy ona automatycznie wszystkich widoków ani modelu `WorkSession` wyłącznie z powodu jego nazwy.
 
@@ -55,7 +55,7 @@ Wybory inżynierskie obejmują transport, przekazywanie obrazu stanu, okresowe o
 
 ## DEC-003
 
-**OPEN — zaawansowana kompozycja wspólnego ciasta.** Źródło #3 nie rozstrzyga sposobu uzyskania pełnego składu produktów ze wspólnej bazy i dodatków, znaczenia zaawansowanej hydracji ani podziału uzysku. Właścicielem jest [REC-REQ-013](specs/recipes.md#rec-req-013) / REC-AC-015; decydent pozostaje do wyznaczenia.
+**Otwarta (`OPEN`) — zaawansowana kompozycja wspólnego ciasta.** Źródło #3 nie rozstrzyga sposobu uzyskania pełnego składu produktów ze wspólnej bazy i dodatków, znaczenia zaawansowanej hydracji ani podziału uzysku. Właścicielem jest [REC-REQ-013](specs/recipes.md#rec-req-013) / REC-AC-015; decydent pozostaje do wyznaczenia.
 
 [TASK-REC-006](projects/recipes.md#task-rec-006) służy wyjaśnieniu tych reguł i może się rozpocząć bez rozstrzygnięcia. Produktowe rozszerzenie w [TASK-REC-008](projects/recipes.md#task-rec-008) wymaga przyjętej reguły i nowych, dokładnych kryteriów akceptacji przed zależną implementacją. Decyzja nie blokuje samodzielnych wariantów MVP-0 ani zapisu obserwowanego uzysku EVT-REQ-012.
 
@@ -63,7 +63,7 @@ Już obowiązują pełny historyczny odczyt, brak podwójnego liczenia masy i za
 
 ## DEC-004
 
-**OPEN — rozpoznanie tego samego zobowiązania między kanałami B2B.** [B2B-REQ-006](specs/b2b-orders.md#b2b-req-006) / B2B-AC-005/008 określają ponowienia oraz ochronę niezależnych zamówień o identycznej treści. Źródło nie rozstrzyga jednak, jak uzgodnić tożsamość zamówienia przekazanego formularzem i e-mailem bez wspólnego identyfikatora. Decydent pozostaje do wyznaczenia.
+**Otwarta (`OPEN`) — rozpoznanie tego samego zobowiązania między kanałami B2B.** [B2B-REQ-006](specs/b2b-orders.md#b2b-req-006) / B2B-AC-005/008 określają ponowienia oraz ochronę niezależnych zamówień o identycznej treści. Źródło nie rozstrzyga jednak, jak uzgodnić tożsamość zamówienia przekazanego formularzem i e-mailem bez wspólnego identyfikatora. Decydent pozostaje do wyznaczenia.
 
 Decyzja blokuje implementację trwałego przyjmowania zamówień z rozpoznawaniem duplikatów między kanałami w [TASK-B2B-002](projects/b2b-orders.md#task-b2b-002), nie samo ręczne utworzenie szkicu w [TASK-B2B-001](projects/b2b-orders.md#task-b2b-001). Sposób zapewnienia idempotencji po stronie dostawcy lub API przy znanej tożsamości jest wyborem inżynierskim, a nie przedmiotem nowej decyzji biznesowej.
 
@@ -71,13 +71,15 @@ Rozstrzygnięcie musi obejmować tę samą wiadomość i jej ponowienie, formula
 
 ## DEC-005
 
-**OPEN — częściowe wydania i zmiany po produkcji lub wydaniu.** [B2B-REQ-003](specs/b2b-orders.md#b2b-req-003)/006/008, B2B-AC-005/006 nie określają warunków zmiany i anulacji po produkcji lub wydaniu ani sposobu zamknięcia pozostałych 2 sztuk z zamówionych 30 po wydaniu 28. Decydent pozostaje do wyznaczenia.
+**Otwarta (`OPEN`) — częściowe wydania i zmiany po produkcji lub wydaniu.** [B2B-REQ-003](specs/b2b-orders.md#b2b-req-003)/006/008, B2B-AC-005/006 nie określają warunków zmiany i anulacji po produkcji lub wydaniu ani sposobu zamknięcia pozostałych 2 sztuk z zamówionych 30 po wydaniu 28. Decydent pozostaje do wyznaczenia.
 
 W [TASK-B2B-002](projects/b2b-orders.md#task-b2b-002) decyzja blokuje wyłącznie te przejścia i zamknięcie pozostałej ilości, nie podstawowe potwierdzenie zamówienia. Już obowiązują historia z autorem i powodem, ponowna weryfikacja zmian, zachowanie zamówionych 30 sztuk obok faktycznie wydanych 28 oraz zakaz automatycznego zmniejszania potwierdzonych ilości. Anulacja nie cofa fizycznego wydania.
 
 Rozstrzygnięcie wymaga wskazania dozwolonych i niedozwolonych przejść, ról, zasad zatwierdzania i zachowania historii oraz konkretnych przypadków wydania częściowego i zmiany po wydaniu. Nie przyjęto domyślnej polityki anulacji.
 
-## Request-classification
+<a id="request-classification"></a>
+
+## Klasyfikacja wniosków
 
 Każdy z poniższych 18 wniosków został oceniony osobno. Nazwy są **historycznymi identyfikatorami propozycji**, a nie celami bieżących zależności. Sam wniosek nie oznacza konieczności utworzenia globalnej decyzji blokującej produkt.
 

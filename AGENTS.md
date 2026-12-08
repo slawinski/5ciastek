@@ -1,9 +1,11 @@
-# Agent entry
+<a id="agent-entry"></a>
 
-Start at [docs/index.md](docs/index.md) for commands and engineering guidance. Follow the [portfolio](docs/product-plan.md) → bounded [repository task](docs/projects/README.md) → canonical REQ/AC → applicable decision/policy → derived examples. Capability specs own behavior; project task sections alone own delivery state. GitHub issues are historical provenance, not a second tracker. Read the selected task's owners, not the whole backlog or amendment history.
+# Instrukcje dla agentów
 
-Current maintenance uses React 19, TanStack Start/Router, XState 5, Zod and Vite 7. Next.js/Payload belong to future [TASK-REC-001](docs/projects/recipes.md#task-rec-001) (architecture) and [TASK-REC-002](docs/projects/recipes.md#task-rec-002) (migration). Follow the selected task's target-stack requirements; ordinary maintenance uses the current stack.
+Polecenia i wytyczne techniczne znajdziesz w [indeksie dokumentacji](docs/index.md). Zacznij od [portfela projektów](docs/product-plan.md), wybierz [zadanie w repozytorium](docs/projects/README.md), następnie przeczytaj właściwe REQ/AC, obowiązujące decyzje i zasady, a na końcu przykłady. Zachowanie określają specyfikacje funkcji. Stan realizacji sprawdzaj wyłącznie w opisach zadań projektowych. Zgłoszenia w GitHubie dokumentują pochodzenie ustaleń. Dla wybranego zadania sięgaj do wskazanych dokumentów źródłowych; nie musisz przeglądać całej listy zadań ani historii zmian.
 
-- [Specification style](docs/specification-style.md): Polish business/UI specifications; English engineering guidance and identifiers.
-- [Design system](docs/design-system.md): UI authority and shared versus feature component placement.
-- [Engineering assurance](docs/engineering-assurance.md): risk-proportional controls and release conditions, not a claim that controls are installed.
+Do bieżących prac utrzymaniowych służą React 19, TanStack Start/Router, XState 5, Zod i Vite 7. Next.js/Payload należą do przyszłych zadań [TASK-REC-001](docs/projects/recipes.md#task-rec-001) (architektura) i [TASK-REC-002](docs/projects/recipes.md#task-rec-002) (migracja). Stosuj technologie wymagane przez wybrane zadanie; przy zwykłym utrzymaniu korzystaj z obecnych narzędzi.
+
+- [Zasady redakcyjne](docs/specification-style.md): specyfikacje, teksty interfejsu i wytyczne techniczne pisz po polsku. Kod, identyfikatory i literały techniczne zachowuj w oryginale.
+- [System projektowy](docs/design-system.md) określa zasady interfejsu i wskazuje, gdzie umieszczać komponenty wspólne, a gdzie komponenty poszczególnych funkcji.
+- [Zasady zapewnienia jakości i bezpieczeństwa](docs/engineering-assurance.md) określają zabezpieczenia stosownie do ryzyka i warunki wydania. Sam opis zabezpieczenia nie potwierdza jego wdrożenia.

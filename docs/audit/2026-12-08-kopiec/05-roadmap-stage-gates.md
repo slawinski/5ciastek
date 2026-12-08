@@ -1,24 +1,24 @@
-# 05 — Roadmapa i warunki przejścia
+# 05 — Mapa rozwoju i warunki przejścia
 
-Zachowujemy pięć istniejących kamieni. Poniższe `GATE-AUD-*` to **proponowane punkty decyzji audytu**, nie zmiana kanonicznych `GATE-KOPCZYK-*` itd. Żaden etap nie został w tym audycie przyznany. Role wymagają wskazania osób. Kwoty, okresy obserwacji i progi nieustalone w źródłach pozostają DO UZUPEŁNIENIA.
+Zachowujemy pięć istniejących kamieni i ich obowiązujące warunki, w tym `GATE-KOPCZYK-*`. Oznaczenia `GATE-AUD-*` wskazują **decyzje proponowane w audycie**. Audyt nie potwierdził osiągnięcia żadnego etapu. Role wymagają wskazania osób. Kwoty, okresy obserwacji i progi nieustalone w źródłach pozostają DO UZUPEŁNIENIA.
 
 ## GATE-AUD-01 — Kopczyk: rzetelna ocena wariantu
 
 - **Cel/zakres:** odtworzyć bazę i alternatywę z jawnych danych, rozdzielając wykonalność planu, wymagany dochód i niewiadome. Poza zakresem: dowód realnego popytu i pozwolenie na otwarcie.
 - **Wejście:** ROADMAP-GAP-001/014; konkretny przypadek, wersja kryteriów, decydent i osoba sprawdzająca. Dla rzeczywistych danych obowiązują osobne warunki DOC-023.
 - **Zasoby:** właściciel, piekarz dostarczający pomiar, finanse/sprawdzający; istniejący kalkulator i prosty arkusz. Budżet oraz godziny analizy zatwierdza właściciel przed pracą.
-- **Realizacja/zależności:** dane → zapis bazy → alternatywa → przebieg → niezależny rachunek → zapis ograniczeń. Dostarczenie źródeł jest na ścieżce krytycznej; automatyczny recorder nie jest poprzednikiem.
+- **Realizacja/zależności:** dane → zapis bazy → alternatywa → przebieg → niezależny rachunek → zapis ograniczeń. Dostarczenie źródeł jest na ścieżce krytycznej. Próbę można przeprowadzić bez automatycznego rejestratora.
 - **Walidacja:** koszt najmu zmienia wynik; brak kosztu pozostaje brakiem; niedodatnia nadwyżka nie daje skończonego zwrotu; dawna wersja nie znika. Reprezentatywny proces ma pełną granicę czasu i WIP.
 - **Finanse/ekspozycja:** tylko zatwierdzony budżet próby; nie przenosić syntetycznych 120000 PLN do nakładu. Limit pracy i kosztu: DEC-AUD-002.
 - **Ryzyko/awaria:** dane z innej maszyny mogą być estymacją; zachować arkusz/karty ręczne przy braku dopuszczenia aplikacji.
-- **Exit:** GO po dowodzie wszystkich właściwych bramek kanonicznych; CONDITIONAL GO dziś dla przygotowania i próby po decyzjach; HOLD dla formalnego uznania przy brakach. PIVOT do prostszej metody, jeśli aplikacja kosztuje więcej niż informacja, którą daje; STOP konkretnego wariantu przy wykazaniu braku rozwiązania w limitach właściciela.
+- **Decyzja:** GO po udokumentowaniu wszystkich obowiązujących warunków; CONDITIONAL GO dla przygotowania i próby po podjęciu wymaganych decyzji; HOLD dla formalnego uznania przy brakach. PIVOT do prostszej metody, jeśli aplikacja kosztuje więcej niż informacja, którą daje; STOP konkretnego wariantu, jeśli analiza wykaże, że żadne rozwiązanie nie mieści się w limitach właściciela.
 - **Ocena:** dokumentacja 4/5 jako metoda; rzeczywisty wariant NE. Pewność średnia.
 
 ## GATE-AUD-02 — Decyzja o zobowiązaniu kapitału między Kopczykiem a Kopcem
 
-To brakujące połączenie biznesowe, nie nowy kamień ani wymaganie rozbudowy MVP. **HOLD** do łącznego przedstawienia: lokalnego popytu, reprezentatywnego procesu, ofert i technicznej możliwości adaptacji, planu zgodności oraz finansowanego minimum gotówki. Koszt wyjścia z najmu, zaliczki i warunki dotacji sprawdzić przed zobowiązaniem.
+Osobna decyzja inwestycyjna między istniejącymi etapami nie wymaga rozbudowy MVP. **HOLD** do łącznego przedstawienia dowodów lokalnego popytu, reprezentatywnego procesu, ofert i technicznej możliwości adaptacji, planu zgodności oraz zabezpieczenia minimalnego salda gotówki. Koszt wyjścia z najmu, zaliczki i warunki dotacji sprawdzić przed zobowiązaniem.
 
-GO oznacza datowaną decyzję właściciela ze znaną ekspozycją, nie gwarancję zysku. CONDITIONAL GO może dotyczyć wyłącznie wymienionych odwracalnych prac. Braku wymaganego dopuszczenia do sprzedaży nie można obejść zgodą warunkową na sprzedaż. Powiązania: FND-001–006, REQ-AUD-001–009.
+GO oznacza datowaną decyzję właściciela, który zna skalę ryzyka finansowego. Zysk pozostaje niepewny. CONDITIONAL GO może dotyczyć wyłącznie wskazanych prac, z których można się wycofać. Sprzedaż wymaga odpowiedniego dopuszczenia. Powiązania: FND-001–006, REQ-AUD-001–009.
 
 ## GATE-AUD-03 — Kopiec: działająca, samodzielna piekarnia
 
@@ -29,7 +29,7 @@ GO oznacza datowaną decyzję właściciela ze znaną ekspozycją, nie gwarancj�
 - **Walidacja:** uzgodnione plan–produkcja–sprzedaż–odpad–koszty i księgowość w reprezentatywnym okresie; wartość pracy i odtworzenie wyposażenia uwzględnione; jawne saldo firmy i alokacja R&D. Jednego dobrego tygodnia nie ekstrapolować.
 - **Finanse:** budżet przygotowania i 12 miesięcy, maksymalna luka i źródło pokrycia; osobna rezerwa osobista. Limit dopłat ustalić przed startem.
 - **Ryzyka/reakcja:** choroba, awaria, słaby popyt; mniejszy miks i bezpieczne zawieszenie produkcji według procedury zamiast ukrytych dopłat.
-- **Exit:** GO po realnych dowodach kanonicznych; dziś HOLD dla startu/uznania na podstawie tego pakietu. PIVOT jeśli popyt istnieje, ale detal/lokal nie utrzymuje marży. STOP kolejnych zobowiązań po osiągnięciu zatwierdzonego limitu strat bez wiarygodnej korekty.
+- **Decyzja:** GO po udokumentowaniu obowiązujących warunków na podstawie rzeczywistej działalności; dziś HOLD dla startu i uznania etapu na podstawie tego pakietu. PIVOT, jeśli popyt istnieje, ale detal lub lokal nie pozwala utrzymać marży. STOP kolejnych zobowiązań po osiągnięciu zatwierdzonego limitu strat bez wiarygodnej korekty.
 - **Ocena:** dokumentacja 3/5 jako kontrakt pomiaru; wykonanie/wykonalność NE. Nie stwierdzono, że działalność już się rozpoczęła.
 
 ## GATE-AUD-04 — Kurhan: wiarygodna automatyczna obserwacja
@@ -41,7 +41,7 @@ GO oznacza datowaną decyzję właściciela ze znaną ekspozycją, nie gwarancj�
 - **Walidacja:** kompletność, błędy ilości/czasu/przypisań, opóźnienie, czas interwencji; utrata źródła widoczna, ponowienie bez duplikatów. Progi z ryzyka decyzji i kosztu błędu, zatwierdzone przed próbą.
 - **Finanse:** osobny budżet R&D, TCO czujników, kalibracji, czyszczenia i serwisu; porównać z kosztem ręcznej ewidencji.
 - **Ryzyko/reakcja:** ukryta praca operatora i złudna kompletność; ręczny tryb awaryjny chroni zakład, ale liczy się jako interwencja.
-- **Exit:** dziś CONDITIONAL GO tylko na ograniczone rozpoznanie po budżecie; HOLD na zakup/uznanie całości. PIVOT do prostszych źródeł, gdy dają lepszą ekonomikę; STOP automatyzacji zakresu, jeśli błąd lub koszt nie mieści się w zatwierdzonych limitach.
+- **Decyzja:** dziś CONDITIONAL GO wyłącznie na ograniczone rozpoznanie po zatwierdzeniu budżetu; HOLD dla zakupu i uznania etapu. PIVOT do prostszych źródeł, jeśli poprawiają wynik ekonomiczny; STOP automatyzacji w tym zakresie, jeśli błąd lub koszt przekracza zatwierdzone limity.
 - **Ocena:** dokumentacja 4/5 jako przyszły kontrakt; wykonalność NE.
 
 ## GATE-AUD-05 — Kofun: powtarzalna sprzedaż technologii
@@ -53,19 +53,19 @@ GO oznacza datowaną decyzję właściciela ze znaną ekspozycją, nie gwarancj�
 - **Walidacja:** płatności, użycie, efekt klienta, utrzymanie i rezygnacje; koszt pozyskania, instalacji, szkolenia, infrastruktury, wsparcia i wymiany dla tej samej kohorty/okresu. Jednorazowy sprzęt oddzielony od przychodu powtarzalnego.
 - **Finanse:** kapitał obrotowy sprzętu i pełne koszty założyciela; nie przyjmować nieskończonej wartości klienta z pierwszej faktury.
 - **Ryzyko/reakcja:** każdy klient staje się projektem usługowym; zawęzić ofertę lub jawnie wybrać usługi, zamiast deklarować skalowalny produkt.
-- **Exit:** CONDITIONAL GO dla rozmów po limicie wysiłku; HOLD dla skalowania. GO po kanonicznym dowodzie powtarzalności i ekonomiki; PIVOT/STOP po braku płatnej wartości lub niespłacalnym koszcie obsługi.
+- **Decyzja:** CONDITIONAL GO dla rozmów po ustaleniu limitu pracy; HOLD dla zwiększania skali. GO po wykazaniu powtarzalności i opłacalności zgodnie z obowiązującymi warunkami; PIVOT/STOP, jeśli klienci nie chcą płacić za oferowaną wartość lub przychody nie pokrywają kosztów obsługi.
 - **Ocena:** dokumentacja 4/5 jako opcja strategiczna; wykonalność NE.
 
 ## GATE-AUD-06 — Kaldera: nowa branża
 
-- **Cel/zakres:** powtarzalne płatne zastosowanie poza piekarnictwem ze wspólnym rdzeniem; nie nowy smak pieczywa ani pojedyncze zlecenie.
+- **Cel/zakres:** wielokrotne płatne zastosowanie wspólnego rdzenia technologii poza piekarnictwem.
 - **Wejście:** wybór rynku i dowodu 012, reguły rdzenia/adaptacji 013, wyniki biznesu technologicznego oraz ograniczony budżet ekspansji.
 - **Zasoby:** właściciel biznesu, produkt i ekspert nowej domeny; zdolność wsparcia bez osłabienia obecnych klientów.
 - **Realizacja:** porównanie sąsiednich potrzeb → wybrana domena → płatna próba → drugi niezależny przypadek → ocena kosztu ponownego użycia. Nie narzucamy dziś docelowej branży.
 - **Walidacja:** wartość, płatności, zakres rzeczywiście wspólnych reguł i koszt kolejnego wdrożenia; odrębne wymagania bezpieczeństwa nowej domeny.
 - **Finanse:** osobne koszty wejścia, utrzymania i utraconych możliwości na rynku piekarskim; maksymalny koszt adaptacji do zatwierdzenia.
 - **Ryzyko/reakcja:** ukryte tworzenie nowej firmy usługowej dla każdego klienta; zmniejszyć zakres lub wrócić do bazowej oferty.
-- **Exit:** dziś HOLD dla zobowiązania kapitału. Ograniczony desk research możliwy bez przyznania kamienia. GO po dowodach kanonicznych; PIVOT/STOP, gdy wspólny rdzeń nie daje powtarzalnej korzyści.
+- **Decyzja:** dziś HOLD dla zobowiązania kapitału. Można rozpocząć ograniczoną analizę dostępnych źródeł przed uznaniem etapu. GO po udokumentowaniu obowiązujących warunków; PIVOT/STOP, gdy wspólny rdzeń nie daje powtarzalnej korzyści.
 - **Ocena:** dokumentacja 4/5 jako warunkowy kierunek; wykonalność NE.
 
 ## Kolejność i terminy

@@ -1,5 +1,5 @@
 ---
-title: Durable Sales CSV Admission - Plan
+title: Plan trwałego przyjmowania danych sprzedaży z plików CSV
 type: feat
 date: 2026-11-30
 artifact_contract: ce-unified-plan/v1
@@ -7,204 +7,248 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-# Durable Sales CSV Admission - Plan
+<a id="durable-sales-csv-admission---plan"></a>
 
-## Goal Capsule
+# Plan trwałego przyjmowania danych sprzedaży z plików CSV
 
-- **Objective:** Administrator zapisuje rozliczenie przyjęcia CSV, ponownie otwiera jego historię i rozpoznaje powtórzenia bez ponownego doliczenia sprzedaży.
-- **Means:** Extend the operational preview through an explicit admission command and append-only receipts (KTD1–KTD5).
-- **Authority:** `docs/product-plan.md` → `docs/projects/operational-balances.md#task-ops-001` → SAL-REQ-001/002/008 and SAL-AC-001/006, partially → `docs/engineering-assurance.md` and `docs/design-system.md`. This plan specifies a new saved-admission contract, not full SAL or STK delivery.
-- **Execution profile:** Host implements directly in the existing checkout; this document grants no commit, push, branch or worktree authority. Planning performs no application execution.
-- **Stop conditions:** An inability to prove atomic commit, actor enforcement, globally unique source identity or preserved historical values blocks delivery of this increment. Actual-data release has separate policy gates below.
-- **Priority:** Complete the saved-admission path before selecting WRK rather than leave the new preview isolated. This follows the caller's delegated independent priority authority; it is a continuity choice, not a measured benefit claim or user approval of the technical design.
+<a id="goal-capsule"></a>
+
+## Cel w skrócie
+
+- **Cel:** Administrator zapisuje rozliczenie przyjęcia CSV, ponownie otwiera jego historię i rozpoznaje powtórzenia bez ponownego doliczenia sprzedaży.
+- **Sposób realizacji:** Rozszerzyć podgląd operacyjny o jawne polecenie przyjęcia oraz rozliczenia, które można jedynie dopisywać (KTD1–KTD5).
+- **Podstawa:** `docs/product-plan.md` → `docs/projects/operational-balances.md#task-ops-001` → częściowo SAL-REQ-001/002/008 i SAL-AC-001/006 → `docs/engineering-assurance.md` i `docs/design-system.md`. Plan określa nowy kontrakt zapisu przyjęcia; nie obejmuje pełnej realizacji SAL ani STK.
+- **Tryb realizacji:** Wykonawca wdraża zmiany bezpośrednio w istniejącej kopii roboczej. Dokument nie upoważnia do tworzenia commitów, wysyłania zmian, tworzenia gałęzi ani drzew roboczych. Na etapie planowania nie uruchamia się aplikacji.
+- **Warunki wstrzymania prac:** Tego etapu nie można oddać, jeśli nie da się wykazać atomowości zapisu, kontroli uprawnień użytkownika wykonującego operację, globalnej unikalności tożsamości źródłowej lub zachowania wartości historycznych. Osobne warunki dopuszczenia rzeczywistych danych określono poniżej.
+- **Priorytet:** Przed wyborem WRK dokończyć ścieżkę zapisu przyjęcia, aby nowy podgląd nie pozostał odrębną funkcją. Zleceniodawca przekazał wykonawcy prawo do samodzielnego ustalania priorytetów. O kolejności zdecydowała ciągłość prac; wybór ten nie świadczy o zmierzonych korzyściach ani o zatwierdzeniu projektu technicznego przez użytkownika.
 
 ---
 
-## Product Contract
+<a id="product-contract"></a>
 
-### Summary
+## Kontrakt produktowy
+
+<a id="summary"></a>
+
+### Podsumowanie
 
 Administrator zachowuje lokalny podgląd, a następnie jawnie potwierdza wysłanie CSV i przyjęcie poprawnych unikalnych pozycji przez serwer. Potwierdzony zapis tworzy niezmienne rozliczenie dostępne w historii.
 
-### Problem Frame
+<a id="problem-frame"></a>
+
+### Opis problemu
 
 Podgląd znika po opuszczeniu strony i nie rozpoznaje sprzedaży przyjętej w poprzedniej sesji. Nie może więc być dowodem trwałego przyjęcia ani podstawą ponownego odczytu źródła.
 
-### Requirements
+<a id="requirements"></a>
 
-**Confirmation and history**
+### Wymagania
+
+**Potwierdzenie i historia**
 
 - R1. CSV, mapowania i wyniki pozostają w pamięci przeglądarki do kliknięcia przez administratora „Potwierdź przyjęcie”; przed kliknięciem komunikat wyjaśnia, że dopiero ta operacja wysyła CSV do serwera i zapisuje rozliczenie. Nie wysyłać CSV podczas podglądu, zmiany mapowania ani automatycznego efektu.
 - R2. Serwer ponawia pełną ograniczoną walidację CSV, strefy, mapowania i uprawnień do wskazanych publikacji; nie ufa statusom, nazwom ani kwotom klienta. Reguły składni i obliczeń zachowują `docs/formats/kopiec-sales-csv-v1.md` poza jawną zmianą granicy zapisu z R1.
 - R3. Zapisane rozliczenie zachowuje tożsamości źródła/pozycji, mapowania, identyfikatory i wersje publikacji, historyczne nazwy, strefę, czas wystąpienia, ilości i kwoty oraz autora i czas zapisu. Ponowne otwarcie nie przelicza historii według bieżących nazw.
 
-**Identity and truthful outcomes**
+**Tożsamość pozycji i rzetelne wyniki**
 
 - R4. Tożsamość `(source,lineId)` obowiązuje w całej instalacji, również między administratorami i sesjami. Identyczna treść i kwalifikacja jest powtórzeniem; zmieniona treść, publikacja lub strefa jest konfliktem, bez nadpisania zapisanej pozycji.
 - R5. Przyjąć tylko poprawne unikalne pozycje; powtórzenia, błędy i konflikty wykluczyć z nowych sum. Zachować status i przyczynę każdego rekordu oraz liczności, sumy i kwalifikację źródła w rozliczeniu; wynik częściowy nie oznacza pełnego sukcesu.
 - R6. Poprawne strukturalnie żądanie z zerem przyjętych pozycji może utworzyć rozliczenie jawnie pokazujące zero i przyczyny. Błąd odczytu źródła/publikacji, odmowa, błąd całego pliku lub niepotwierdzony zapis nie tworzy pozornego rozliczenia sukcesu ani nie zastępuje ostatnich danych zerem.
 - R7. Ponowienie tego samego potwierdzenia zachowuje klucz żądania i zwraca to samo zatwierdzone rozliczenie; ten sam klucz dla innego autora lub treści nie może ujawnić ani zmienić cudzego wyniku. Przy utracie odpowiedzi użytkownik widzi stan niepotwierdzony i może sprawdzić historię lub ponowić tę samą operację.
 
-**Access and bounded scope**
+**Dostęp i ograniczenia zakresu**
 
 - R8. Tylko administrator może potwierdzać oraz czytać rozliczenia i przyjęte pozycje przez UI, akcje, REST i Local API. Nieuprawniony odczyt nie ujawnia treści, a odmowa zapisu nie zmienia danych (SAL-REQ-008).
 - R9. Zachować wszystkie istniejące ograniczenia brutto/sztuki/PLN i brak danych klientów. Przyjęcie nie tworzy ruchów STK, refundów, fizycznych zwrotów, uzgodnienia netto, korekt ani twierdzenia o kompletności tygodnia.
 
-### Acceptance Examples
+<a id="acceptance-examples"></a>
 
-- AE1. **Covers R2–R5 / partial SAL-AC-001:** P/7, CH, sklep A, 3 szt. × 20 PLN, rabat 10% daje zapisane 54 PLN; ponowienie w nowym rozliczeniu dodaje 0 szt./0 PLN i status powtórzenia. P/7 z 4 szt. daje konflikt. Nieznany SKU pozostaje błędem bez tworzenia produktu.
-- AE2. **Covers R1, R3, R7:** po samym podglądzie brak transmisji CSV i zapisu; po potwierdzeniu, ponownym otwarciu i zmianie nazwy receptury zachowane są pierwotna nazwa, wersja, strefa i 54 PLN. Ponowienie utraconej odpowiedzi zwraca ten sam identyfikator rozliczenia.
-- AE3. **Covers R5, R6, R8 / partial SAL-AC-006:** plik z jedną poprawną, jedną błędną i jedną konfliktową pozycją pokazuje częściowe przyjęcie i wyłącznie sumę poprawnej. Editor, baker i osoba bez sesji nie mogą zapisać ani odczytać. Awaria źródła lub COMMIT pozostawia ostatni potwierdzony zakres i komunikat błędu.
+### Przykłady akceptacyjne
 
-### Scope Boundaries
+- AE1. **Zakres: R2–R5 / częściowo SAL-AC-001:** P/7, CH, sklep A, 3 szt. × 20 PLN, rabat 10% daje zapisane 54 PLN; ponowienie w nowym rozliczeniu dodaje 0 szt./0 PLN i status powtórzenia. P/7 z 4 szt. daje konflikt. Nieznany SKU pozostaje błędem bez tworzenia produktu.
+- AE2. **Zakres: R1, R3, R7:** po samym podglądzie brak transmisji CSV i zapisu; po potwierdzeniu, ponownym otwarciu i zmianie nazwy receptury zachowane są pierwotna nazwa, wersja, strefa i 54 PLN. Ponowienie żądania po utracie odpowiedzi zwraca ten sam identyfikator rozliczenia.
+- AE3. **Zakres: R5, R6, R8 / częściowo SAL-AC-006:** plik z jedną poprawną, jedną błędną i jedną konfliktową pozycją pokazuje częściowe przyjęcie i wyłącznie sumę poprawnej. Użytkownicy o rolach editor i baker oraz osoba bez sesji nie mogą zapisać ani odczytać rozliczenia. Awaria źródła lub COMMIT pozostawia ostatni potwierdzony zakres i komunikat błędu.
 
-Deferred to follow-up work: corrections with reasons and history, refunds/physical returns, stock movements and reconciliation, stockout and daily/hourly/week completeness, POS-specific source verification and WRK selection. SAL-REQ-001/002/008 and SAL-AC-001/006 remain partial; TASK-OPS-001 remains in-progress.
+<a id="scope-boundaries"></a>
 
-Considered and not built: generic import/event framework, background ingestion and automatic retries. One bounded CSV command and explicit stable-key retry suffice; revisit only for a separately specified adapter or operational workload.
+### Granice zakresu
 
----
+Na później odłożono korekty z uzasadnieniem i historią zmian, zwroty środków i fizyczne zwroty towaru, ruchy i uzgodnienia stanów magazynowych, braki towaru, ocenę kompletności danych dla dnia, godziny i tygodnia, weryfikację źródeł właściwą dla danego systemu POS oraz wybór WRK. SAL-REQ-001/002/008 i SAL-AC-001/006 pozostają zrealizowane częściowo; TASK-OPS-001 zachowuje status in-progress.
 
-## Planning Contract
-
-### Baseline and Existing Evidence
-
-Read baseline: clean preview checkout HEAD `ae867424e8b6c9c383f6b4aa321229d82d6ffb55`, including `d298e30` and `085a05f`. Caller reports PR #58 merged by squash and fetched `origin/main` at `944b1811c78a56e560e42eec02c1b00335fefbfe`; branch SHA equality is not expected and merge provenance is caller-supplied, not independently verified here. Reconcile relevant files against that fetched squash baseline before implementation without assuming the old feature branch contains unrelated main changes.
-
-`package.json` installs Next 16.4.6, Payload/db-sqlite 3.94.2 and React 19.3.1. Use this task's implemented architecture despite stale current-stack wording in `AGENTS.md`.
-
-Single-pass behavior trace: `SalesCsvPreview.tsx` reads locally with a generation guard; metadata is the existing server boundary. `production-plans/service.ts` creates an actor request, begins a transaction, passes `req` to Local API and awaits COMMIT before returning. `src/db/sqlite.ts` owns local-file `BEGIN IMMEDIATE` on a dedicated connection and closes it after COMMIT/ROLLBACK; do not replace it. `production-plans/access.ts` uses a Symbol and transaction presence for append authority. `src/collections/recipes.ts` protects user deletion for plan/scenario audit references but does not yet know sales history. `src/payload.config.ts` registers collections with this adapter; GraphQL is disabled.
-
-### Key Technical Decisions
-
-- KTD1. **Two domain collections:** add `sales-admission-rows` for accepted canonical identities and `sales-admission-batches` for immutable receipts. Both use `lockDocuments: false` so this addition does not expand unrelated shared-lock DDL. A batch-only JSON store cannot enforce canonical uniqueness independently; avoid a general event framework. Governs R3–R7.
-- KTD2. **Server-owned serialized transaction:** authenticate first, bound and validate input, then create an authenticated local request and own one adapter transaction encompassing replay lookup, authorized publication reads, global identity recheck, accepted row creation and batch creation. Pass the same `req` and `overrideAccess: false` throughout; require a real active adapter session, not merely a caller-supplied transaction ID. Return success only after awaited COMMIT. Unique indexes are the final constraint, with bounded conflict/retry responses on contention. Governs R2, R4–R8.
-- KTD3. **Immutable append authority:** use a service-only Symbol capability plus active-session membership and administrator checks in collection access and before-change hooks, including `overrideAccess: true` attempts. Deny update/delete in hooks as well as access. Do not export a JSON flag as authority. Follow the plan pattern while strengthening its transaction-presence check for these collections. Governs R3, R8.
-- KTD4. **Distinct identity and payload fingerprints:** unique SHA-256 identity over an unambiguous versioned encoding of exact decoded `(source,lineId)`. Retain exact identity fields to verify matches. Fingerprint the complete decoded CSV tuple plus chosen publication ID/version and zone; retain the tuple and frozen projection, so a changed numeric spelling, payload, mapping or zone conflicts. Persist only accepted canonical rows; freeze every attempted record's status/reasons in its batch. Existing saved rows never change when a later batch conflicts. Governs R3–R5.
-- KTD5. **Stable receipt replay:** unique global request key, stored actor and versioned command fingerprint over CSV text, zone and mapping command. Check actor and fingerprint before returning a replay. Fresh commands use fresh keys; an ambiguous failure retains the exact original command/key. Return committed frozen replay before revalidating mutable publication metadata, but reauthorize the administrator. No later source read may rewrite a committed receipt. Governs R6–R8.
-- KTD6. **Additive generated schema:** use installed Payload tooling for migration TS/JSON snapshot and `payload-types.ts`, registering only the new migration in `src/migrations/index.ts`. Preserve historical migrations. Extend the user deletion audit hook to reject deletion of any referenced batch actor, including self/bulk/bypass paths, until the separate retention procedure is defined. Governs R3, R8.
-
-The directive to reuse serialized SQLite was challenged against a batch-only/optimistic design: database-wide `BEGIN IMMEDIATE` already exists and global source uniqueness needs a durable constraint. The smaller existing-adapter design wins; no consequential unresolved mechanism warrants a bake-off. These are engineering decisions, not claimed user-approved settlements.
-
-### Assumptions
-
-- The installation is a single source-identity namespace; separate tenants/source aliases require a future explicit contract, never an implicit actor prefix.
-- Proposed file names and receipt pagination details may follow local conventions. Use bounded paginated history reads rather than an unbounded all-history response.
-- A new admission contract document will preserve CSVv1 parsing while explicitly owning the changed transmission/save boundary. Keep the historical preview plan unchanged and visibly link the old format notice to the new admission workflow.
-- Syntactic whole-file failures produce no batch; valid files containing only duplicate/error/conflict rows can produce R6 receipts. Publication infrastructure failure aborts the command; a nonexistent or unauthorized mapped publication is a visible invalid mapping, without leaking protected metadata.
-- Actual POS provenance, customer-data exclusion in practice, retention and release decisions remain unverified actual-use gates. No customer fields are added; free-text source fields must not be logged with raw CSV.
-
-### High-Level Technical Design
-
-**Topology and ownership sketch:** browser-local parser/analyzer → explicit admission action → admission service → existing SQLite adapter → rows + batch, atomically. History page/action and administrator REST reads consume frozen batch DTOs, not the current preview.
-
-**Protocol sketch:** bounded command → authenticate → begin serialized transaction → replay lookup → authorized source reads → repeat parser/analyzer → persisted-identity classification → append rows + receipt → await COMMIT → receipt response. Replay branches directly from lookup to commit-confirmed saved response; failure branches roll back with no success.
-
-**Lifecycle sketch:** local editing → local preview → explicit confirmation pending → committed receipt → reopened receipt. Failure before confirmed response → unconfirmed command → same-key retry/history lookup. Editing CSV, zone or mappings invalidates the old confirmation; it does not replace an in-flight immutable command.
-
-**Classification sketch:** whole-file invalid → reject command; within-file differing tuples → all group members conflict; invalid/unmapped row → error; valid candidate absent in database → accepted; same stored tuple/qualification → duplicate; different stored tuple/qualification → conflict. New totals include accepted only. Batches freeze the classification at their commit, never retroactively changing earlier totals.
-
-### System-Wide Impact and Risks
-
-Assets are commercially sensitive sales data plus personal actor references. Administrators have installation-wide read/admit rights; editor/baker/anonymous have none. Trust boundaries are browser/action, action/service, Local API/hooks and SQLite commit. The application owner owns actual-data release and retention decisions under `docs/engineering-assurance.md#ass-risk`; legal applicability is unverified, not approved.
-
-Source failure, forged calls, request replay, concurrent imports and ambiguous COMMIT threaten R3–R8; U2/U3/U5 provide the corresponding executable proof. Backup scope includes database, existing media and required secret/configuration recovery through existing operations, without publishing secrets. Restore readback must preserve rows, receipts, actor references and exact amounts. Migration rollback should restore an authorized backup, not delete source history or rewrite old migrations.
-
-Current external guidance: Payload transaction and Local API access documentation (`https://payloadcms.com/docs/database/transactions`, `https://payloadcms.com/docs/local-api/access-control`) supports shared `req.transactionID` and explicit access enforcement. Context7 served 3.85.0 examples for the v3 query, not installed 3.94.2; verify installed CLI/schema behavior during implementation rather than assuming exact-version parity. Local adapter code is authoritative for serialization and COMMIT handling.
+Rozważono, lecz nie przewidziano do wdrożenia: uniwersalnego mechanizmu importu i obsługi zdarzeń, przyjmowania danych w tle ani automatycznych ponowień. Wystarczą jedno polecenie przyjęcia CSV z określonymi limitami i jawne ponowienie z tym samym kluczem. Do tych rozwiązań należy wrócić tylko w razie odrębnego określenia wymagań dla adaptera lub obciążenia operacyjnego.
 
 ---
 
-## Implementation Units
+<a id="planning-contract"></a>
 
-### U1. Specify the explicit admission boundary and frozen command
+## Kontrakt planistyczny
 
-**Goal:** Make R1–R7 an explicit new contract without silently changing preview guarantees.
-**Requirements:** R1–R7, AE1–AE3. **Dependencies:** none.
-**Files:** new `docs/formats/kopiec-sales-csv-admission-v1.md`; update `docs/formats/kopiec-sales-csv-v1.md`; new `src/features/operational-balances/admission.schema.ts`, `admission.schema.test.ts`; reuse `csv.ts`, `schema.ts`, `analyze.ts`, `analyze.test.ts` in that feature.
-**Approach:** Define bounded raw command, immutable receipt DTO and exact versioned encodings under KTD4/KTD5. Reuse the parser and exact cents calculation rather than introducing a second business validator.
-**Test scenarios:**
-1. Covers AE1: 3×20 with 10% yields 5400 cents; 3×0.05 with 10% rounds once to 14 cents.
-2. Independently vary location, publication and channel to prove each grouping dimension separates totals; prevent safe-integer aggregate overflow.
-3. Reject oversized input, excess records, malformed file and forged client totals; retain decoded spelling and exact case/whitespace identity.
-**Verification:** Schema/analyzer tests establish identical client/server arithmetic and bounded input behavior.
+<a id="baseline-and-existing-evidence"></a>
 
-### U2. Add immutable storage and additive migration
+### Punkt wyjścia i dotychczasowe dowody
 
-**Goal:** Establish the durable constraints and audit lifecycle for R3–R8.
-**Requirements:** R3–R8. **Dependencies:** U1.
-**Files:** new `src/collections/sales-admissions.ts`; feature `access.ts`; `src/collections/recipes.ts`; `src/payload.config.ts`; `payload-types.ts`; new generated `src/migrations/*_sales_admissions.ts` and matching `.json`; `src/migrations/index.ts`; new `src/tests/sales-admissions.integration.test.ts`.
-**Approach:** Implement KTD1/KTD3/KTD6 with unique row identity and unique request key. Validate stored receipt/row consistency at the trusted append boundary. Keep actor relation and frozen publication values separate from mutable display lookups.
-**Test scenarios:**
-1. Create/update/delete through REST and Local API, including bypass, forged context and nonexistent transaction IDs, cannot manufacture or change history.
-2. A populated pre-admission database migrates additively and retains recipes, publications, plans and scenarios; inspect generated DDL for unrelated lock/schema changes.
-3. User deletion for referenced actors is denied for self, other, bulk and bypass calls; unrelated eligible deletion still follows existing policy.
-**Verification:** Real database constraints and hooks enforce the invariant, with generated schema/types consistent and old migrations byte-preserved.
+Podstawą analizy była czysta kopia robocza funkcji podglądu z HEAD `ae867424e8b6c9c383f6b4aa321229d82d6ffb55`, obejmująca `d298e30` i `085a05f`. Według zleceniodawcy PR #58 scalono metodą squash, a pobrana gałąź `origin/main` wskazywała na `944b1811c78a56e560e42eec02c1b00335fefbfe`. Nie należy oczekiwać identycznych SHA obu gałęzi. Informacja o scaleniu pochodzi od zleceniodawcy i nie została tu niezależnie zweryfikowana. Przed implementacją należy porównać odpowiednie pliki z pobraną wersją po scaleniu i uwzględnić różnice. Nie zakładać, że dawna gałąź funkcji zawiera niezwiązane z nią zmiany z gałęzi głównej.
 
-### U3. Implement transactional admission and receipt reads
+Zgodnie z `package.json` instalowane są Next 16.4.6, Payload/db-sqlite 3.94.2 i React 19.3.1. Należy stosować architekturę już wdrożoną dla tego zadania, mimo nieaktualnego opisu stosu technologicznego w `AGENTS.md`.
 
-**Goal:** Deliver the server-owned durable transition and retry behavior.
-**Requirements:** R2–R8, AE1–AE3. **Dependencies:** U1, U2.
-**Files:** new feature `admission.service.ts`, `admission.actions.ts`, `admission.actions.test.ts`; extend `src/tests/sales-admissions.integration.test.ts`; follow `src/features/production-plans/service.ts` and `plan.actions.ts`.
-**Approach:** Implement KTD2/KTD4/KTD5, using fresh authorized publication metadata only for a fresh command. List and read committed receipts with bounded pagination; return frozen fields. Never treat saved conflicts as new sales or expose another actor's keyed replay.
-**Execution note:** Establish real-DB duplicate/concurrency and COMMIT-failure proof before connecting the confirm button.
-**Test scenarios:**
-1. Covers AE1: import, restart/reopen, same-key retry, new-key identical batch, changed quantity, mapping and zone each produce the specified totals/statuses without mutating prior rows.
-2. Two independent connections admit overlapping identities concurrently: one canonical row, truthful second result or retryable contention; repeat same request key and changed fingerprint/actor.
-3. Inject publication read failure, row write failure, batch write failure and COMMIT failure: no partial rows/batches and no success DTO; retry after ambiguous response returns one committed receipt.
-4. Covers AE3: mixed quality and all-duplicate/all-error files yield explicit partial/zero receipts; source failure and invalid whole file do not.
-5. Administrator succeeds; editor/baker/anonymous fail for action/service/list/read/REST. Validate real access contexts, not only mocked predicates.
-**Verification:** Integration and action results match saved database readback, including after connection restart.
+Prześledzono jeden przebieg operacji: `SalesCsvPreview.tsx` odczytuje plik lokalnie, sprawdzając generację odczytu, aby nie użyć nieaktualnego wyniku. Na obecnej granicy z serwerem wymieniane są tylko metadane. `production-plans/service.ts` tworzy żądanie w imieniu użytkownika, rozpoczyna transakcję, przekazuje `req` do Local API i czeka na COMMIT przed zwróceniem wyniku. `src/db/sqlite.ts` wykonuje `BEGIN IMMEDIATE` na lokalnym pliku bazy przez wydzielone połączenie i zamyka je po COMMIT/ROLLBACK; nie zastępować tego mechanizmu. `production-plans/access.ts` sprawdza Symbol i obecność transakcji, aby zezwolić na dopisanie danych. `src/collections/recipes.ts` blokuje usuwanie użytkowników, do których odwołuje się historia audytowa planów lub scenariuszy, lecz nie uwzględnia jeszcze historii sprzedaży. `src/payload.config.ts` rejestruje kolekcje z tym adapterem; GraphQL jest wyłączony.
 
-### U4. Confirm, reopen and harden the local preview
+<a id="key-technical-decisions"></a>
 
-**Goal:** Expose truthful local/pending/saved/history states.
-**Requirements:** R1, R3, R5–R8, AE2–AE3. **Dependencies:** U3.
-**Files:** feature `components/SalesCsvPreview.tsx`, `.module.css`, `.test.tsx`; new feature `components/SalesAdmissionReceipt.tsx`, `.test.tsx`; `src/app/(app)/operational-balances/page.tsx`; new `src/app/(app)/operational-balances/[batchId]/page.tsx`.
-**Approach:** Apply R1 copy at file controls and confirm action. Keep immutable pending command/key separate from editing state, disable accidental double-submit and display server receipt rather than a saved-looking client preview. Link bounded history and reopen views using shared design tokens and Polish states.
-**Test scenarios:**
-1. Covers AE2: preview/map/edit/clear cause no CSV transmission; only explicit confirm sends it, then save/reopen renders frozen server values.
-2. Same-file reselect: capture `File`, immediately reset native input, then read asynchronously so retry after failure fires again.
-3. Clear-race regression resolves a NONEMPTY old file result and awaits React completion before asserting cleared state. File A resolving while B remains pending cannot install A or clear B's reading state.
-4. Covers AE3: partial, zero, source failure, denied access and unconfirmed response have distinct readable outcomes; same-command retry retains key while changed command obtains a new key.
-5. Keyboard/focus, mobile/tablet/desktop and zoom preserve confirmation notice, statuses, table access and history links without color-only meaning.
-**Verification:** Component tests and actual browser confirm/reopen prove the explicit save boundary and races.
+### Kluczowe decyzje techniczne
 
-### U5. Prove deployed paths, recovery and narrow delivery evidence
+- KTD1. **Dwie kolekcje domenowe:** dodać `sales-admission-rows` na przyjęte pozycje o kanonicznej tożsamości oraz `sales-admission-batches` na niezmienne rozliczenia. W obu zastosować `lockDocuments: false`, aby nie rozbudowywać przy okazji definicji DDL wspólnych blokad. Przechowywanie wyłącznie partii w JSON nie pozwala niezależnie wymusić unikalności kanonicznych pozycji. Nie wprowadzać uniwersalnego mechanizmu obsługi zdarzeń. Dotyczy R3–R7.
+- KTD2. **Transakcja wykonywana szeregowo pod kontrolą serwera:** najpierw uwierzytelnić użytkownika, sprawdzić limity i poprawność danych wejściowych, a następnie utworzyć uwierzytelnione żądanie lokalne. W jednej transakcji adaptera sprawdzić, czy żądanie już wykonano, odczytać publikacje zgodnie z uprawnieniami, ponownie sprawdzić tożsamości w skali instalacji oraz utworzyć przyjęte pozycje i partię. Na każdym etapie przekazywać to samo `req` oraz `overrideAccess: false`. Wymagać rzeczywistej aktywnej sesji adaptera; identyfikator transakcji podany przez wywołującego nie wystarcza. Zwrócić sukces dopiero po zakończeniu COMMIT. Ostateczną gwarancję unikalności zapewniają indeksy unikalne; w razie rywalizacji o zapis obsługa konfliktu lub ponowienia musi mieć określone granice. Dotyczy R2, R4–R8.
+- KTD3. **Uprawnienie wyłącznie do dopisywania:** w regułach dostępu do kolekcji i funkcjach wywoływanych przed zmianą sprawdzać Symbol dostępny wyłącznie usłudze, przynależność do aktywnej sesji oraz uprawnienia administratora, również przy próbach z `overrideAccess: true`. Blokować aktualizację i usuwanie zarówno w tych funkcjach, jak i w regułach dostępu. Nie udostępniać flagi JSON nadającej uprawnienia. Wzorować się na mechanizmie obsługi planów, lecz w tych kolekcjach rygorystyczniej sprawdzać obecność transakcji. Dotyczy R3, R8.
+- KTD4. **Osobne skróty tożsamości i treści:** wyznaczać unikalną tożsamość za pomocą SHA-256 z jednoznacznego, wersjonowanego kodowania dokładnych zdekodowanych wartości `(source,lineId)`. Zachować pola tożsamości w niezmienionej postaci, aby móc sprawdzić zgodność. Skrót treści obliczać z całej zdekodowanej krotki CSV wraz z identyfikatorem i wersją wybranej publikacji oraz strefą. Zachować krotkę i niezmienny zestaw pól wynikowych: zmiana zapisu liczby, treści, mapowania lub strefy oznacza konflikt. Utrwalać tylko przyjęte pozycje kanoniczne; w partii utrwalić status i przyczyny dla każdego rozpatrzonego rekordu. Konflikt w późniejszej partii nigdy nie zmienia wcześniej zapisanych pozycji. Dotyczy R3–R5.
+- KTD5. **Ten sam wynik przy ponowieniu:** stosować globalnie unikalny klucz żądania, zapisywać autora i wersjonowany skrót polecenia obliczony z tekstu CSV, strefy i dyspozycji mapowania. Przed zwróceniem zapisanego wyniku sprawdzić autora i skrót. Nowe polecenia otrzymują nowe klucze; jeśli awaria pozostawi wynik niepewny, zachować dokładnie pierwotne polecenie i klucz. Przy ponowieniu ponownie sprawdzić uprawnienia administratora, ale zwrócić zatwierdzony, niezmienny wynik przed ponowną walidacją zmiennych metadanych publikacji. Żaden późniejszy odczyt źródła nie może nadpisać zatwierdzonego rozliczenia. Dotyczy R6–R8.
+- KTD6. **Generowanie wyłącznie rozszerzeń schematu:** zainstalowanymi narzędziami Payload wygenerować migrację TS, migawkę JSON i `payload-types.ts`; w `src/migrations/index.ts` zarejestrować tylko nową migrację. Zachować historyczne migracje. Rozszerzyć kontrolę audytową przy usuwaniu użytkownika: do czasu określenia odrębnej procedury retencji odrzucać próby usunięcia autora wskazanego w dowolnej partii, również przy usuwaniu własnego konta, usuwaniu zbiorczym i próbach pominięcia kontroli dostępu. Dotyczy R3, R8.
 
-**Goal:** Provide evidence for the bounded durable admission path.
-**Requirements:** R1–R9, AE1–AE3. **Dependencies:** U2–U4.
-**Files:** `scripts/operational-balances-smoke.ts`; `src/tests/fixtures/operational-balances-smoke.ts`; `src/tests/operational-balances.integration.test.ts`; `src/tests/sales-admissions.integration.test.ts`; new `docs/verification/operational-balances-admission.md`; `docs/index.md`; `docs/projects/operational-balances.md`; `docs/architecture/mvp-zero.md` for applicable operations notes.
-**Approach:** Replace the workspace-wide no-write expectation only at explicit confirm; retain no-transmission/no-write assertions before confirm. Extend built HTTP role checks and isolated recovery evidence, then record only observed outcomes.
-**Test scenarios:**
-1. Built server with real authenticated cookies: administrator confirm and reopen, all other roles denied, raw REST writes denied, authorized REST reads correct.
-2. Actual UI CSV→map→preview→confirm→history→reopen, plus network inspection proving no earlier CSV request.
-3. Backup populated admission database, restore separately, restart another process and read exact historical identities, statuses, actor references and 5400 cents; retry still deduplicates.
-4. Isolated migration/restore tooling refuses unknown or production targets before mutation; failures leave unrelated data unchanged.
-**Verification:** Source-qualified logs and sanitized screenshots/readback support each claim. Update only the TASK-OPS-001 state receipt, keeping in-progress and naming remaining SAL/STK work. Do not modify the old preview plan or erase its historical evidence.
+Zalecenie ponownego użycia mechanizmu szeregowania zapisów SQLite porównano z wariantem optymistycznym, w którym przechowuje się tylko partie. `BEGIN IMMEDIATE` już obejmuje całą bazę, a globalna unikalność tożsamości źródłowej wymaga trwałego ograniczenia. Wybrano prostszy projekt z istniejącym adapterem; nie pozostała istotna niewiadoma, która uzasadniałaby próbne wdrożenie konkurencyjnych rozwiązań. Są to decyzje inżynierskie; nie przypisuje się im akceptacji użytkownika.
+
+<a id="assumptions"></a>
+
+### Założenia
+
+- W obrębie instalacji obowiązuje jedna przestrzeń tożsamości źródłowych. Obsługa odrębnych dzierżawców lub aliasów źródeł wymaga w przyszłości jawnego kontraktu; nie wolno domyślnie dodawać prefiksu użytkownika.
+- Nazwy proponowanych plików i szczegóły stronicowania rozliczeń można dostosować do konwencji projektu. Historię odczytywać stronami o ograniczonym rozmiarze zamiast zwracać całość bez limitu.
+- Nowy dokument kontraktu przyjęcia zachowa reguły parsowania CSVv1 i jawnie określi zmieniony moment przesłania i zapisu danych. Pozostawić historyczny plan podglądu bez zmian; przy dotychczasowej informacji o formacie umieścić widoczny odsyłacz do nowej procedury przyjęcia.
+- Błąd składni dotyczący całego pliku wyklucza utworzenie partii. Poprawne składniowo pliki zawierające wyłącznie powtórzenia, pozycje błędne lub konfliktowe mogą dać rozliczenie zgodne z R6. Awaria infrastruktury publikacji przerywa polecenie. Jeśli wskazana w mapowaniu publikacja nie istnieje lub użytkownik nie ma do niej dostępu, pokazać błąd mapowania bez ujawniania chronionych metadanych.
+- Pochodzenie rzeczywistych danych POS, faktyczny brak danych klientów oraz decyzje dotyczące retencji i dopuszczenia do użytku nadal wymagają weryfikacji przed rzeczywistym użyciem. Nie dodaje się pól danych klientów; w logach nie wolno zapisywać dowolnego tekstu z pól źródłowych wraz z surowym CSV.
+
+<a id="high-level-technical-design"></a>
+
+### Zarys projektu technicznego
+
+**Układ elementów i podział odpowiedzialności:** parser i analizator w przeglądarce → jawna akcja przyjęcia → usługa przyjęcia → istniejący adapter SQLite → atomowy zapis pozycji i partii. Strona i akcja historii oraz odczyty administratora przez REST korzystają z DTO zawierających utrwalony stan partii, a nie z bieżącego podglądu.
+
+**Przebieg protokołu:** polecenie o ograniczonym rozmiarze → uwierzytelnienie → rozpoczęcie szeregowanej transakcji → sprawdzenie, czy żądanie już wykonano → odczyt źródeł zgodnie z uprawnieniami → ponowne parsowanie i analiza → klasyfikacja na podstawie zapisanych tożsamości → dopisanie pozycji i rozliczenia → oczekiwanie na COMMIT → zwrócenie rozliczenia. Wykrycie ponowienia prowadzi bezpośrednio do zwrócenia zapisanego wyniku potwierdzonego przez COMMIT. W razie błędu następuje wycofanie transakcji bez zgłoszenia sukcesu.
+
+**Cykl życia:** lokalna edycja → lokalny podgląd → oczekiwanie na wynik po jawnym potwierdzeniu → zatwierdzone rozliczenie → ponownie otwarte rozliczenie. Awaria przed otrzymaniem potwierdzonej odpowiedzi → polecenie o niepotwierdzonym wyniku → ponowienie z tym samym kluczem lub sprawdzenie historii. Zmiana CSV, strefy lub mapowań unieważnia poprzednie potwierdzenie, ale nie zastępuje niezmiennego polecenia, które już jest wykonywane.
+
+**Reguły klasyfikacji:** niepoprawny cały plik → odrzucenie polecenia; różne krotki w tej samej grupie w pliku → konflikt wszystkich pozycji grupy; pozycja niepoprawna lub bez mapowania → błąd; poprawna pozycja nieobecna w bazie → przyjęcie; krotka i kwalifikacja zgodne z zapisanymi → powtórzenie; krotka lub kwalifikacja inna niż zapisana → konflikt. Nowe sumy obejmują tylko przyjęte pozycje. Zatwierdzenie partii utrwala jej klasyfikację i nigdy nie zmienia wcześniejszych sum.
+
+<a id="system-wide-impact-and-risks"></a>
+
+### Wpływ na cały system i ryzyko
+
+Ochrony wymagają handlowo wrażliwe dane sprzedażowe i odwołania identyfikujące autorów operacji. Administratorzy mają prawo odczytu i przyjęcia w całej instalacji; role editor i baker oraz użytkownicy anonimowi nie mają żadnego z tych praw. Granice zaufania przebiegają między przeglądarką a akcją, akcją a usługą, Local API a funkcjami kontrolnymi oraz przy zatwierdzeniu transakcji SQLite. Właściciel aplikacji odpowiada za decyzje o dopuszczeniu rzeczywistych danych i ich retencji zgodnie z `docs/engineering-assurance.md#ass-risk`. Nie zweryfikowano, jakie przepisy mają zastosowanie, ani nie zatwierdzono rozwiązania pod tym względem.
+
+Awaria źródła, sfałszowane wywołania, powtarzanie żądań, równoczesne importy i niepewny wynik COMMIT zagrażają spełnieniu R3–R8. Testy w U2/U3/U5 mają wykazać poprawne zachowanie w tych sytuacjach. Kopie zapasowe obejmują bazę i istniejące media; obecne procedury operacyjne muszą też umożliwiać odzyskanie wymaganych sekretów i konfiguracji bez publikowania sekretów. Odczyt po odtworzeniu musi zwrócić zachowane pozycje, rozliczenia, odwołania do autorów i dokładne kwoty. Aby wycofać migrację, należy odtworzyć zatwierdzoną kopię zapasową, a nie usuwać historię źródła czy przepisywać dawne migracje.
+
+Aktualne wytyczne zewnętrzne: dokumentacja transakcji Payload i kontroli dostępu w Local API (`https://payloadcms.com/docs/database/transactions`, `https://payloadcms.com/docs/local-api/access-control`) potwierdza możliwość współdzielenia `req.transactionID` i jawnego egzekwowania uprawnień. Dla zapytania o v3 Context7 zwrócił przykłady z wersji 3.85.0, a nie z zainstalowanej 3.94.2. Podczas implementacji należy sprawdzić działanie zainstalowanego CLI i schematu, zamiast zakładać pełną zgodność wersji. O szeregowaniu transakcji i obsłudze COMMIT rozstrzyga kod lokalnego adaptera.
 
 ---
 
-## Verification Contract
+<a id="implementation-units"></a>
 
-Planned checks only; none were executed during planning.
+## Etapy implementacji
 
-| Check | Scope | Required evidence |
+<a id="u1-specify-the-explicit-admission-boundary-and-frozen-command"></a>
+
+### U1. Określenie momentu przyjęcia i niezmiennej postaci polecenia
+
+**Cel:** Zapisać R1–R7 jako jawny nowy kontrakt bez niejawnej zmiany gwarancji podglądu.
+**Wymagania:** R1–R7, AE1–AE3. **Zależności:** brak.
+**Pliki:** utworzyć `docs/formats/kopiec-sales-csv-admission-v1.md`; zaktualizować `docs/formats/kopiec-sales-csv-v1.md`; utworzyć `src/features/operational-balances/admission.schema.ts`, `admission.schema.test.ts`; wykorzystać istniejące w tym module `csv.ts`, `schema.ts`, `analyze.ts`, `analyze.test.ts`.
+**Sposób realizacji:** Zgodnie z KTD4/KTD5 określić postać i limity surowego polecenia, niezmienny DTO rozliczenia oraz dokładne, wersjonowane reguły kodowania. Wykorzystać istniejący parser i dokładne obliczenia w groszach zamiast wprowadzać drugi mechanizm walidacji reguł biznesowych.
+**Scenariusze testowe:**
+1. AE1: 3×20 z rabatem 10% daje 5400 groszy; 3×0.05 z rabatem 10% po jednokrotnym zaokrągleniu daje 14 groszy.
+2. Niezależnie zmieniać lokalizację, publikację i kanał, aby wykazać, że każdy z tych wymiarów grupowania rozdziela sumy. Zapobiec przekroczeniu zakresu bezpiecznych liczb całkowitych przy sumowaniu.
+3. Odrzucać zbyt duże dane wejściowe, nadmierną liczbę rekordów, wadliwy plik i sfałszowane sumy klienta. Zachować zapis wartości po zdekodowaniu, a przy ustalaniu tożsamości dokładnie uwzględniać wielkość liter i białe znaki.
+**Weryfikacja:** Testy schematu i analizatora potwierdzają identyczne wyniki obliczeń na kliencie i serwerze oraz przestrzeganie limitów danych wejściowych.
+
+<a id="u2-add-immutable-storage-and-additive-migration"></a>
+
+### U2. Niezmienny zapis i migracja rozszerzająca schemat
+
+**Cel:** Ustanowić trwałe ograniczenia i zasady ochrony historii audytowej przez cały cykl życia danych zgodnie z R3–R8.
+**Wymagania:** R3–R8. **Zależności:** U1.
+**Pliki:** nowy `src/collections/sales-admissions.ts`; `access.ts` w module funkcji; `src/collections/recipes.ts`; `src/payload.config.ts`; `payload-types.ts`; nowe, wygenerowane pliki: `src/migrations/*_sales_admissions.ts` i odpowiadający mu `.json`; `src/migrations/index.ts`; nowy `src/tests/sales-admissions.integration.test.ts`.
+**Sposób realizacji:** Wdrożyć KTD1/KTD3/KTD6, wymuszając unikalność tożsamości pozycji i klucza żądania. W zaufanym punkcie dopisywania danych sprawdzać spójność zapisywanego rozliczenia z pozycjami. Przechowywać relację do autora i utrwalone wartości publikacji niezależnie od zmiennych danych pobieranych do wyświetlenia.
+**Scenariusze testowe:**
+1. Próby utworzenia, aktualizacji lub usunięcia danych przez REST i Local API nie pozwalają sfabrykować ani zmienić historii, również przy pominięciu kontroli dostępu, sfałszowanym kontekście lub nieistniejącym identyfikatorze transakcji.
+2. Migracja jedynie rozszerza bazę zawierającą dane sprzed wprowadzenia przyjęć i zachowuje receptury, publikacje, plany oraz scenariusze. Sprawdzić, czy wygenerowany DDL nie wprowadza niezwiązanych zmian w blokadach lub schemacie.
+3. Odwołanie do autora blokuje usunięcie jego konta: przez niego samego, przez inną osobę, zbiorczo i z pominięciem kontroli dostępu. Inne konta, które można usuwać, nadal podlegają dotychczasowym zasadom.
+**Weryfikacja:** Ograniczenia rzeczywistej bazy i funkcje kontrolne wymuszają niezmienność historii. Wygenerowane schemat i typy są spójne, a stare migracje pozostają identyczne bajt po bajcie.
+
+<a id="u3-implement-transactional-admission-and-receipt-reads"></a>
+
+### U3. Transakcyjne przyjęcie i odczyt rozliczeń
+
+**Cel:** Wdrożyć po stronie serwera trwałe przejście od podglądu do zapisu oraz obsługę ponowień.
+**Wymagania:** R2–R8, AE1–AE3. **Zależności:** U1, U2.
+**Pliki:** nowe w module funkcji: `admission.service.ts`, `admission.actions.ts`, `admission.actions.test.ts`; rozszerzyć `src/tests/sales-admissions.integration.test.ts`; wzorować się na `src/features/production-plans/service.ts` i `plan.actions.ts`.
+**Sposób realizacji:** Wdrożyć KTD2/KTD4/KTD5. Tylko dla nowego polecenia pobierać aktualne metadane publikacji dostępnych dla użytkownika. Udostępnić listę i odczyt zatwierdzonych rozliczeń ze stronicowaniem o ograniczonym rozmiarze; zwracać utrwalone pola. Nigdy nie zaliczać zapisanych konfliktów do nowej sprzedaży ani nie ujawniać przez ponowienie z kluczem wyniku innego autora.
+**Kolejność prac:** Przed podłączeniem przycisku potwierdzenia wykazać na rzeczywistej bazie poprawną obsługę powtórzeń, współbieżności i awarii COMMIT.
+**Scenariusze testowe:**
+1. AE1: sprawdzić import, restart i ponowne otwarcie, ponowienie z tym samym kluczem, identyczną partię z nowym kluczem oraz zmiany ilości, mapowania i strefy. W każdym przypadku sumy i statusy są zgodne ze specyfikacją, a wcześniejsze pozycje nie ulegają zmianie.
+2. Dwa niezależne połączenia przyjmują jednocześnie pozycje o częściowo wspólnych tożsamościach. Dla każdej wspólnej tożsamości powstaje jedna pozycja kanoniczna; druga operacja zwraca rzeczywisty wynik lub informację o rywalizacji o zapis i możliwości ponowienia. Powtórzyć test z tym samym kluczem żądania, a także ze zmienionym skrótem lub autorem.
+3. Wymusić kolejno awarię odczytu publikacji, zapisu pozycji, zapisu partii i COMMIT. Nie pozostają częściowo zapisane pozycje ani partie i nie jest zwracany DTO sukcesu. Ponowienie po niejednoznacznej odpowiedzi zwraca jedno zatwierdzone rozliczenie.
+4. AE3: pliki o mieszanej jakości oraz pliki z samymi powtórzeniami lub samymi błędami dają rozliczenia jawnie wskazujące odpowiednio przyjęcie częściowe lub zerowe. Awaria źródła i błąd całego pliku nie dają takiego rozliczenia.
+5. Administrator może wykonać operacje; role editor i baker oraz użytkownik anonimowy otrzymują odmowę przy wywołaniu akcji i usługi, pobraniu listy, odczycie rozliczenia oraz dostępie przez REST. Sprawdzić rzeczywiste konteksty dostępu, nie tylko podstawione funkcje sprawdzające uprawnienia.
+**Weryfikacja:** Wyniki testów integracyjnych i wyniki akcji odpowiadają danym odczytanym z bazy po zapisie, również po ponownym nawiązaniu połączenia.
+
+<a id="u4-confirm-reopen-and-harden-the-local-preview"></a>
+
+### U4. Potwierdzanie przyjęcia, ponowne otwieranie rozliczeń i zabezpieczenie lokalnego podglądu
+
+**Cel:** Czytelnie odróżnić podgląd lokalny, oczekiwanie na zapis, potwierdzony zapis i odczyt z historii.
+**Wymagania:** R1, R3, R5–R8, AE2–AE3. **Zależności:** U3.
+**Pliki:** w module funkcji: `components/SalesCsvPreview.tsx`, `.module.css`, `.test.tsx`; nowe w tym module: `components/SalesAdmissionReceipt.tsx`, `.test.tsx`; `src/app/(app)/operational-balances/page.tsx`; nowy `src/app/(app)/operational-balances/[batchId]/page.tsx`.
+**Sposób realizacji:** Umieścić komunikat z R1 przy wyborze pliku i potwierdzaniu przyjęcia. Niezmienne polecenie oczekujące na wynik i jego klucz przechowywać niezależnie od stanu edycji. Zapobiec przypadkowemu dwukrotnemu wysłaniu; wyświetlać rozliczenie z serwera, a nie lokalny podgląd sugerujący zapis. Połączyć odsyłaczami stronicowaną historię i widok ponownie otwartego rozliczenia. Użyć wspólnych tokenów projektowych i polskich opisów stanów.
+**Scenariusze testowe:**
+1. AE2: podgląd, mapowanie, edycja i wyczyszczenie nie przesyłają CSV. Plik wysyła dopiero jawne potwierdzenie; po zapisie i ponownym otwarciu widoczne są utrwalone wartości z serwera.
+2. Ponowny wybór tego samego pliku: pobrać `File`, natychmiast wyzerować natywne pole wyboru, a następnie asynchronicznie odczytać plik, aby po błędzie kolejna próba ponownie uruchomiła odczyt.
+3. W teście regresji wyścigu przy czyszczeniu zakończyć wcześniejszy odczyt pliku NIEPUSTYM wynikiem i poczekać na zakończenie aktualizacji w React, zanim sprawdzi się, czy stan pozostał wyczyszczony. Jeśli odczyt A zakończy się podczas oczekiwania na B, wynik A nie może trafić do podglądu ani skasować informacji o trwającym odczycie B.
+4. AE3: przyjęcie częściowe, przyjęcie zerowe, awaria źródła, odmowa dostępu i brak potwierdzonej odpowiedzi mają odrębne, czytelne komunikaty. Ponowienie tego samego polecenia zachowuje klucz; zmienione polecenie otrzymuje nowy.
+5. Przy obsłudze klawiaturą i przenoszeniu fokusu, na telefonie, tablecie i komputerze oraz przy powiększeniu nadal można odczytać komunikat o potwierdzeniu i statusy oraz skorzystać z tabeli i odsyłaczy do historii. Żadna informacja nie jest przekazywana wyłącznie kolorem.
+**Weryfikacja:** Testy komponentów oraz potwierdzenie i ponowne otwarcie w rzeczywistej przeglądarce wykazują, kiedy następuje zapis i czy wyścigi są obsługiwane poprawnie.
+
+<a id="u5-prove-deployed-paths-recovery-and-narrow-delivery-evidence"></a>
+
+### U5. Sprawdzenie wdrożonych ścieżek i odtwarzania danych oraz udokumentowanie zrealizowanego zakresu
+
+**Cel:** Udokumentować działanie ścieżki trwałego przyjęcia w określonym zakresie.
+**Wymagania:** R1–R9, AE1–AE3. **Zależności:** U2–U4.
+**Pliki:** `scripts/operational-balances-smoke.ts`; `src/tests/fixtures/operational-balances-smoke.ts`; `src/tests/operational-balances.integration.test.ts`; `src/tests/sales-admissions.integration.test.ts`; nowy `docs/verification/operational-balances-admission.md`; `docs/index.md`; `docs/projects/operational-balances.md`; odpowiednie uwagi eksploatacyjne w `docs/architecture/mvp-zero.md`.
+**Sposób realizacji:** Od obowiązującej w całym obszarze roboczym reguły braku zapisu wprowadzić wyjątek tylko dla jawnego potwierdzenia. Zachować asercje sprawdzające brak transmisji i zapisu przed potwierdzeniem. Rozszerzyć kontrolę uprawnień ról przez HTTP na zbudowanym serwerze i próby odtworzenia w odizolowanym środowisku; udokumentować wyłącznie zaobserwowane wyniki.
+**Scenariusze testowe:**
+1. Zbudowany serwer i rzeczywiste ciasteczka uwierzytelnionej sesji: administrator potwierdza przyjęcie i ponownie otwiera rozliczenie; pozostałe role otrzymują odmowę. Bezpośrednie próby zapisu przez REST są odrzucane, a uprawnione odczyty przez REST zwracają prawidłowe dane.
+2. Przejść w rzeczywistym interfejsie ścieżkę: wybór CSV → mapowanie → podgląd → potwierdzenie → historia → ponowne otwarcie. Sprawdzić ruch sieciowy, aby wykazać, że żadne wcześniejsze żądanie nie przesłało CSV.
+3. Utworzyć kopię zapasową bazy zawierającej przyjęcia, odtworzyć ją w osobnym miejscu, ponownie uruchomić inny proces i odczytać dokładne historyczne tożsamości, statusy, odwołania do autorów oraz kwotę 5400 groszy. Ponowienie nadal rozpoznaje powtórzenia.
+4. Odizolowane narzędzia do migracji i odtwarzania odrzucają nieznane lub produkcyjne środowiska docelowe przed wprowadzeniem zmian. W razie awarii pozostałe dane nie ulegają zmianie.
+**Weryfikacja:** Każdy wniosek poprzeć logami ze wskazaniem źródła oraz zrzutami ekranu i wynikami odczytu oczyszczonymi z danych wrażliwych. Zaktualizować jedynie zapis stanu TASK-OPS-001, zachowując status in-progress i wymieniając pozostałe prace SAL/STK. Nie zmieniać dawnego planu podglądu ani nie usuwać jego historycznych dowodów.
+
+---
+
+<a id="verification-contract"></a>
+
+## Kontrakt weryfikacyjny
+
+Poniższe kontrole są zaplanowane; żadnej z nich nie wykonano na etapie planowania.
+
+| Kontrola | Zakres | Wymagany dowód |
 |---|---|---|
-| `npm run lint` and `npm run typecheck` | U1–U5 | New collections, generated types and action/UI contracts agree |
-| `npm run test` | U1/U3/U4 | Arithmetic, command, race and confirmation scenarios |
-| `npm run test:integration` | U2/U3/U5 | Real SQLite concurrency, append denials, migration, rollback and restore |
-| `npm run build` then `npm run test:sales:production` | U4/U5 | Built route/actions/REST with actual roles and persisted readback |
-| `npm run security` | Changed dependency and boundary applicability | Sanitized results and assessed findings, no invented waiver |
-| Actual browser review | U4/U5 | Explicit confirm and reopen, network boundary, phone/tablet/desktop and keyboard |
+| `npm run lint` i `npm run typecheck` | U1–U5 | Zgodność nowych kolekcji, wygenerowanych typów oraz kontraktów akcji i interfejsu |
+| `npm run test` | U1/U3/U4 | Wyniki scenariuszy obliczeń, obsługi poleceń, wyścigów i potwierdzania |
+| `npm run test:integration` | U2/U3/U5 | Współbieżność w rzeczywistej bazie SQLite, odmowy dopisania, migracja, wycofanie i odtworzenie |
+| `npm run build`, następnie `npm run test:sales:production` | U4/U5 | Działanie trasy, akcji i REST w zbudowanej aplikacji z rzeczywistymi rolami; odczyt utrwalonych danych |
+| `npm run security` | Zmienione zależności i granice, których dotyczy kontrola | Wyniki oczyszczone z danych wrażliwych i ocena wykrytych problemów, bez fikcyjnych odstępstw |
+| Sprawdzenie w rzeczywistej przeglądarce | U4/U5 | Jawne potwierdzenie i ponowne otwarcie, moment przesłania danych przez sieć, obsługa na telefonie, tablecie i komputerze oraz za pomocą klawiatury |
 
-Use `.node-version`, locked dependencies and explicitly isolated synthetic databases. Record source SHA, environment, commands, failures, skips and results in the new verification receipt. Generated migration/type tooling must come from installed Payload 3.94.2; exact generated SQL and snapshot are implementation-time outputs to inspect, not hand-written historical edits.
+Użyć wersji określonej w `.node-version`, zablokowanych wersji zależności i jawnie odizolowanych baz z danymi syntetycznymi. W nowym protokole weryfikacji zapisać SHA kodu źródłowego, środowisko, polecenia, niepowodzenia, pominięte kontrole i wyniki. Narzędzia do generowania migracji i typów muszą pochodzić z zainstalowanego Payload 3.94.2. Dokładną treść SQL i migawki należy sprawdzić po ich wygenerowaniu podczas implementacji, a nie odtwarzać ręcznie przez zmiany w historycznych plikach.
 
-Before actual accounts/data, the application owner must satisfy P0: server access/validation, historical versions, isolated tests, verified backup/restore, CI evidence, threat assessment and personal-data/retention assessment. Actual POS source identity and gross/net semantics require verification. P1/P2 apply only at their policy-defined actual-use boundaries. A successful synthetic receipt is not approval or certification.
+Przed użyciem rzeczywistych kont lub danych właściciel aplikacji musi spełnić wymagania P0: kontrola dostępu i walidacja na serwerze, zachowanie wersji historycznych, odizolowane testy, zweryfikowane tworzenie i odtwarzanie kopii zapasowych, dowody z CI, ocena zagrożeń oraz ocena danych osobowych i ich retencji. Weryfikacji wymagają tożsamość rzeczywistego źródła POS i znaczenie kwot brutto oraz netto. P1/P2 obowiązują tylko w przypadkach rzeczywistego użycia określonych w odpowiednich zasadach. Poprawne rozliczenie danych syntetycznych nie oznacza zatwierdzenia ani certyfikacji.
 
-## Definition of Done
+<a id="definition-of-done"></a>
 
-- U1–U5 deliver R1–R9 with linked AE evidence and no launch-blocking integrity/access finding.
-- Accepted rows and batch receipt commit together, history survives restart/restore, and retries never increase sales twice.
-- The explicit transmission boundary is visible and verified through the actual UI and built server.
-- Generated migration is additive on populated data and existing application regressions pass.
-- Abandoned implementation attempts are removed; no generic importer or unrelated cleanup remains.
-- TASK-OPS-001 stays in-progress with a narrow durable-admission evidence receipt. No stock/refund/net/week completeness, actual-data approval or measured benefit is claimed.
+## Kryteria ukończenia
+
+- Etapy U1–U5 realizują R1–R9. Przykłady AE mają odsyłacze do dowodów, a żaden wykryty problem z integralnością lub dostępem nie blokuje uruchomienia.
+- Przyjęte pozycje i rozliczenie partii zatwierdzane są w jednej transakcji. Historia pozostaje dostępna po restarcie i odtworzeniu z kopii, a ponowienia nigdy nie powodują podwójnego doliczenia sprzedaży.
+- Użytkownik widzi, w którym momencie dane zostaną przesłane; potwierdzono to w rzeczywistym interfejsie i na zbudowanym serwerze.
+- Wygenerowana migracja jedynie rozszerza schemat bazy zawierającej dane, a istniejące testy regresji aplikacji przechodzą pomyślnie.
+- Usunięto pozostałości zarzuconych prób implementacji. Zakres zmian nie obejmuje uniwersalnego importera ani niezwiązanych porządków.
+- TASK-OPS-001 zachowuje status in-progress. Dowody w protokole dotyczą wyłącznie trwałego przyjęcia. Nie potwierdzają kompletności danych magazynowych, zwrotów środków, rozliczeń netto ani danych za tydzień, dopuszczenia rzeczywistych danych ani zmierzonych korzyści.

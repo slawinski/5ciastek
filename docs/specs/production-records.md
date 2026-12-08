@@ -1,6 +1,10 @@
-# Production records
+<a id="production-records"></a>
 
-## Purpose-and-scope
+# Rejestracja produkcji
+
+<a id="purpose-and-scope"></a>
+
+## Cel i zakres
 
 Piekarz rejestruje fakty konkretnej partii bez nadmiernej pracy administracyjnej. Uprawniony operator zapisuje zdarzenia; osoba z prawem korekty poprawia błędny wpis z powodem. Odbiorcy tylko do odczytu korzystają z tej samej zatwierdzonej historii i projekcji. Liczba osób nie wymaga imiennego wskazywania pracowników. Dostęp do tożsamości, jeśli jest potrzebna, podlega celowi przetwarzania i uprawnieniom.
 
@@ -8,23 +12,29 @@ Zakres obejmuje ręczne partie, etapy, operacje, odcinki obsady, kontekst pomiar
 
 Poza zakresem są automatyczna detekcja maszyn, kamery, gesty, identyfikacja osób, sterowanie urządzeniami, automatyczny pomiar temperatury, solver CAPP, płace i formalna ewidencja czasu. Adaptery machine/sensor/vision można rozważyć dopiero po weryfikacji ręcznego śledzenia i osobnej ocenie akceptacji/deduplikacji; nie przejmują automatycznie roli źródła prawdy ani nie usuwają ręcznej korekty.
 
-## Actors-data-and-authority
+<a id="actors-data-and-authority"></a>
+
+## Uczestnicy, dane i ich wiążące źródła
 
 Partia ma stabilne ID, konkretną niezmienną publikację receptury, planowaną masę w g/kg i/lub liczbę sztuk, status, autora i czasy utworzenia. Powiązanie z zatwierdzoną wersją planu jest jawne, jeśli występuje. Zatwierdzenie planu nie tworzy wykonania.
 
-ActivityRun wskazuje partię, kind=phase albo task, rodzaj/nazwę, stan, start, koniec i ewentualną notatkę. Etap jest okresem technologicznym (np. autoliza/bulk/garowanie/retarding), operacja konkretną czynnością, także wewnątrz etapu. Obsługiwane czynności obejmują mieszanie, autolizę, fermentację, składanie, dzielenie, ważenie, formowanie, garowanie, chłodzenie, wypiek, chłodzenie po wypieku, pakowanie i mycie. Nieplanowaną czynność można nazwać ręcznie.
+ActivityRun wskazuje partię, kind=phase albo task, rodzaj/nazwę, stan, start, koniec i ewentualną notatkę. Etap jest okresem technologicznym (np. autoliza/fermentacja w masie/garowanie/chłodzenie), operacja konkretną czynnością, także wewnątrz etapu. Obsługiwane czynności obejmują mieszanie, autolizę, fermentację, składanie, dzielenie, ważenie, formowanie, garowanie, chłodzenie, wypiek, chłodzenie po wypieku, pakowanie i mycie. Nieplanowaną czynność można nazwać ręcznie.
 
 Wejścia ilościowe mają kg albo szt. i jawne dane konwersji, gdy potrzebne. Transfer wskazuje stabilne węzły źródła/celu i partię/część; strata miejsce i powód; zajęcie stabilny resourceId i ilość/pojemność z jednostką, gdy znana. Czasy są jednoznacznymi znacznikami czasu; prezentacja jest w lokalnej strefie urządzenia/zakładu. Raport rozdziela minuty/godziny procesu i osobominuty/osobogodziny pracy. Dane mierzone, estymowane i brakujące nie są zamienne.
 
 Zdarzenia zatwierdzone są źródłem projekcji, nie animacja, plan, timer ekranu ani symulacja. [PRC-REQ-001](process-execution.md#prc-req-001) jest właścicielem wspólnej semantyki procesu i czasu; [PRC-REQ-002](process-execution.md#prc-req-002) ograniczeń ról/zasobów; [PRC-REQ-003](process-execution.md#prc-req-003) zadanych okien użyteczności. [STK-REQ-001](stock-inventory.md#stk-req-001) jest właścicielem bilansu i konwersji, [ECO-REQ-001](economics-investment.md#eco-req-001) alokacji pracy/kosztów, a [WRK-REQ-001](workforce.md#wrk-req-001) rozdzielenia ewidencji. EVT przyjmuje fakty i koryguje historię, nie ustanawia konkurencyjnych praw magazynu ani kosztów.
 
-## Lifecycle-and-invariants
+<a id="lifecycle-and-invariants"></a>
+
+## Cykl życia i niezmienniki
 
 Utworzenie partii nie rozpoczyna automatycznie aktywności. Aktywność przechodzi z nierozpoczętej do trwającej, następnie zakończonej; stop bez startu i koniec przed początkiem są błędami. Etap pasywny może trwać równolegle z aktywną operacją. Zmiana obsady zamyka poprzedni odcinek i otwiera następny bez nakładania w obrębie tej samej operacji. Partie, części i zasoby nie mieszają tożsamości; procesy mogą przechodzić przez północ i trwać wiele dni.
 
 Polecenie może zostać przyjęte albo odrzucone; niepotwierdzony zapis nie jest wykonaniem. Korekta tworzy audytowalną zmianę z oczekiwaną wersją historii, nie kasuje pierwotnego wpisu. Wszystkie istniejące zależności podlegają walidacji. Potwierdzona obserwacja odstępstwa od planowanego ograniczenia pozostaje obserwacją: reguła hipotetycznej wykonalności nie uprawnia do usunięcia faktu. Odmowa nowego przydziału przekraczającego znaną pojemność nie może udawać, że wcześniej zaobserwowane odstępstwo nigdy nie wystąpiło.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### EVT-REQ-001
 
@@ -92,7 +102,9 @@ Karta musi udostępniać minimalny formularz transferu/straty, zajęcia/zwolnien
 
 Dla zarejestrowanej zmiany analityk musi móc porównać planowaną i rzeczywistą wydajność oraz wskazać trzy najdłuższe czynności na podstawie zapisanych czasów. Wynik musi rozdzielać czas procesu i nakład osób oraz ujawniać braki wpisów i nieuzgodnioną alokację. Weryfikacja użyteczności obejmuje czas uzupełnienia danych na partię, odsetek brakujących wpisów i rzeczywiste roboczogodziny na 100 sztuk; nie wolno przedstawiać ich jako zmierzonych KPI bez danych. Brak rzeczywistego uzysku nie jest zerowym mianownikiem do wyliczenia wydajności.
 
-## Acceptance
+<a id="acceptance"></a>
+
+## Akceptacja
 
 ### EVT-AC-001
 
@@ -100,7 +112,7 @@ Sprawdza EVT-REQ-001, EVT-REQ-003, EVT-REQ-007. Piekarz tworzy A z publikacji v1
 
 ### EVT-AC-002
 
-Sprawdza EVT-REQ-004, EVT-REQ-005. Autoliza A 08:00–08:45 daje 45 min procesu i przy obsadzie 0 brak stałej pracy. Polecenie o 08:45 kończy ją i rozpoczyna bulk z tym samym czasem. Składanie 09:30–09:35 przez jedną osobę daje 5 osobominut; bulk nadal trwa do 11:30. Awaria połowy przejścia nie pozostawia tylko jednego zdarzenia.
+Sprawdza EVT-REQ-004, EVT-REQ-005. Autoliza A 08:00–08:45 daje 45 min procesu i przy obsadzie 0 brak stałej pracy. Polecenie o 08:45 kończy ją i rozpoczyna fermentację w masie z tym samym czasem. Składanie 09:30–09:35 przez jedną osobę daje 5 osobominut; fermentacja w masie nadal trwa do 11:30. Awaria połowy przejścia nie pozostawia tylko jednego zdarzenia.
 
 ### EVT-AC-003
 
@@ -124,7 +136,7 @@ Sprawdza EVT-REQ-004, EVT-REQ-008, EVT-REQ-014. Jednocześnie A fermentuje, B je
 
 ### EVT-AC-008
 
-Sprawdza EVT-REQ-001, EVT-REQ-009. Dwa równoważne zbiory manual/simulation po wskazanej normalizacji dają tę samą projekcję stanów, ilości i osobominut. Projekcja zachowuje wersję, identyfikatory, źródło, czasy i kolejność. Dla trwałego źródła przerwanie odbioru w połowie przejścia pozostawia poprzedni pełny punkt; wznowienie lub nowy widok pokazuje całe przejście raz, bez ponownego zapisu transferu. Punkt innego zakładu lub poprzedniego zakresu dostępu nie wznawia odczytu. Błąd źródła nie jest tym samym co brak nowych zdarzeń przez cztery godziny. Izolowany fixture nie dowodzi trwałej semantyki DEC-002.
+Sprawdza EVT-REQ-001, EVT-REQ-009. Dwa równoważne zbiory manual/simulation po wskazanej normalizacji dają tę samą projekcję stanów, ilości i osobominut. Projekcja zachowuje wersję, identyfikatory, źródło, czasy i kolejność. Dla trwałego źródła przerwanie odbioru w połowie przejścia pozostawia poprzedni pełny punkt; wznowienie lub nowy widok pokazuje całe przejście raz, bez ponownego zapisu transferu. Punkt innego zakładu lub poprzedniego zakresu dostępu nie wznawia odczytu. Błąd źródła nie jest tym samym co brak nowych zdarzeń przez cztery godziny. Izolowany zestaw testowy nie dowodzi trwałej semantyki DEC-002.
 
 ### EVT-AC-009
 
@@ -156,7 +168,7 @@ Sprawdza EVT-REQ-002, EVT-REQ-008. Korekta końca przed początek lub istniejąc
 
 ### EVT-AC-016
 
-Sprawdza EVT-REQ-014, EVT-REQ-015. Na telefonie i tablecie piekarz wybiera A, uruchamia autolizę, przechodzi do bulk, rejestruje składanie, uruchamia formowanie z 2 osobami i kończy po 30 min. Widzi oś czasu, 30 min/60 osobominut i tekstowe stany, bez panelu administracyjnego. Obsada startowa aktywnej operacji wynosi 1 przed zmianą. Może nazwać nieplanowany etap; bez nazwy nie zapisuje bezimiennego faktu. Timer postępuje ze startu bez kolejnych zapisów czasu. Błąd zapisu pozostawia akcję niepotwierdzoną.
+Sprawdza EVT-REQ-014, EVT-REQ-015. Na telefonie i tablecie piekarz wybiera A, uruchamia autolizę, przechodzi do fermentacji w masie, rejestruje składanie, uruchamia formowanie z 2 osobami i kończy po 30 min. Widzi oś czasu, 30 min/60 osobominut i tekstowe stany, bez panelu administracyjnego. Obsada startowa aktywnej operacji wynosi 1 przed zmianą. Może nazwać nieplanowany etap; bez nazwy nie zapisuje bezimiennego faktu. Timer postępuje ze startu bez kolejnych zapisów czasu. Błąd zapisu pozostawia akcję niepotwierdzoną.
 
 ### EVT-AC-017
 
@@ -170,13 +182,17 @@ Sprawdza EVT-REQ-016. Dla zmiany z czynnościami aktywnymi 30/20/10/5 min i potw
 
 Sprawdza EVT-REQ-002, EVT-REQ-013; konsumuje PRC-REQ-002. Piec o znanej pojemności 20 sztuk ma zatwierdzone zajęcie A: 12 sztuk 10:00–10:30 oraz B: 12 sztuk od 10:30. Korekta zwolnienia A na 10:40 unieważnia zależny przydział B. System odrzuca korektę z identyfikatorem konfliktu, zachowuje poprzednie zajęcia i projekcję, nie przesuwa sam B. Potwierdzonej obserwacji odstępstwa od planu nie usuwa się tylko dlatego, że hipotetyczny harmonogram uznałby ją za niewykonalną.
 
-## Examples
+<a id="examples"></a>
+
+## Przykłady
 
 ### EVT-EX-001
 
-EVT-REQ-004, EVT-REQ-005, EVT-AC-002 i EVT-AC-004: 45 min autolizy nie oznacza 45 min pracy; 5 min składania daje 5 osobominut bez zamknięcia bulk, a 10×1 + 20×2 daje 50 osobominut. EVT-REQ-002 i EVT-AC-014: korekta 30 min × 2 na 20 min × 2 daje 40 osobominut, bez usunięcia poprzedniej wartości. Liczby nie ustanawiają norm technologicznych ani czasu dla innej maszyny/obsady.
+EVT-REQ-004, EVT-REQ-005, EVT-AC-002 i EVT-AC-004: 45 min autolizy nie oznacza 45 min pracy; 5 min składania daje 5 osobominut bez zakończenia fermentacji w masie, a 10×1 + 20×2 daje 50 osobominut. EVT-REQ-002 i EVT-AC-014: korekta 30 min × 2 na 20 min × 2 daje 40 osobominut, bez usunięcia poprzedniej wartości. Liczby nie ustanawiają norm technologicznych ani czasu dla innej maszyny/obsady.
 
-## Dependencies-and-readiness
+<a id="dependencies-and-readiness"></a>
+
+## Zależności i gotowość
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
@@ -186,12 +202,12 @@ EVT-REQ-004, EVT-REQ-005, EVT-AC-002 i EVT-AC-004: 45 min autolizy nie oznacza 4
 | contract-input | PRC-REQ-002, PRC-REQ-003 | Zasoby/ograniczenia i zadane okna, bez domyślnej wykonalności | start |
 | contract-input | PLN-REQ-001 | Wersja planu, tylko gdy partia go realizuje | start |
 | implementation-prerequisite | EVT-REQ-004, EVT-REQ-005, EVT-REQ-008 | Zapis aktywności przed demonstracją trwałej karty i korekty czasu | demonstration |
-| implementation-prerequisite | EVT-REQ-011 | Działający zapis ruchu przed formularzem i rzeczywistymi ilościami live, nie przed demo fixture | demonstration |
-| implementation-prerequisite | EVT-REQ-013 | Działające zajęcie/zwolnienie przed rzeczywistą zajętością live, nie przed kartą aktywności | demonstration |
+| implementation-prerequisite | EVT-REQ-011 | Działający zapis ruchu przed formularzem i rzeczywistymi ilościami na żywo, nie przed demonstracją na danych testowych | demonstration |
+| implementation-prerequisite | EVT-REQ-013 | Działające zajęcie/zwolnienie przed rzeczywistym zajęciem zasobów na żywo, nie przed kartą aktywności | demonstration |
 | implementation-prerequisite | EVT-REQ-002 | Korekta istniejących faktów waliduje każdą ich zależność; ilości/zasoby dopiero wraz z ich producentami | demonstration |
 | optional-adapter | EVT-REQ-009 | Odbiorcy mapy/demo używają wspólnej projekcji; ich renderer nie blokuje ręcznego zapisu | demonstration |
-| release-gate | EVT-REQ-007, EVT-REQ-008, EVT-REQ-002 | Uprawnienia, idempotencja, współbieżność i korekty na danych trwałych; kontrole P1 według engineering assurance | release |
+| release-gate | EVT-REQ-007, EVT-REQ-008, EVT-REQ-002 | Uprawnienia, idempotencja, współbieżność i korekty na danych trwałych; kontrole P1 zgodnie z polityką zapewnienia jakości technicznej | release |
 
-Przyjęta DEC-002 obowiązuje na granicy trwałej koperty, sekwencji, współbieżności i odtworzenia EVT-REQ-001/002/004/008/009/011/013. Izolowany fixture nie dowodzi trwałości ani gotowości LIVE. DEC-001 dotyczy utrwalanych mas, ich zgodności i zależnych korekt EVT-REQ-003/011/012/002, nie prostego przykładu 20−19,5−0,5.
+Przyjęta DEC-002 obowiązuje na granicy trwałej koperty, sekwencji, współbieżności i odtworzenia EVT-REQ-001/002/004/008/009/011/013. Izolowany zestaw testowy nie dowodzi trwałości ani gotowości LIVE. DEC-001 dotyczy utrwalanych mas, ich zgodności i zależnych korekt EVT-REQ-003/011/012/002, nie prostego przykładu 20−19,5−0,5.
 
-Przed wydaniem na rzeczywistych danych obowiązuje [engineering assurance](../engineering-assurance.md): autoryzacja serwerowa, minimalizacja danych pracowników i weryfikacja celu powiązania imiennego, walidacja, historia, backup, migracje, retencja i odtworzenie, testy błędu źródła/zapisu, awarii i odmowy dostępu. Wyniki przyszłych testów muszą wskazywać artefakt/SHA i sprawdzane AC; syntetycznych danych nie zapisuje się jako produkcyjnych. Nie ustanawia się nowych okresów retencji, bezterminowego audytu ani deklaracji prawnej zgodności. [Design system](../design-system.md) jest właścicielem komponentów, klawiatury, widocznego focusu i czytelności na telefonie/tablecie bez samego koloru/animacji. Szybki zapis nie wymaga Gantta. Opis kontroli, dokumentacja i stan historycznego Issue nie są dowodem implementacji ani zgody na wydanie.
+Przed wydaniem na rzeczywistych danych obowiązuje [zapewnienie jakości technicznej](../engineering-assurance.md): autoryzacja serwerowa, minimalizacja danych pracowników i weryfikacja celu powiązania imiennego, walidacja, historia, kopie zapasowe, migracje, retencja i odtworzenie, testy błędu źródła/zapisu, awarii i odmowy dostępu. Wyniki przyszłych testów muszą wskazywać artefakt/SHA i sprawdzane AC; syntetycznych danych nie zapisuje się jako produkcyjnych. Nie ustanawia się nowych okresów retencji, bezterminowego audytu ani deklaracji prawnej zgodności. [System projektowania interfejsu](../design-system.md) jest właścicielem komponentów, klawiatury, widocznego focusu i czytelności na telefonie/tablecie bez samego koloru/animacji. Szybki zapis nie wymaga Gantta. Opis kontroli, dokumentacja i stan historycznego Issue nie są dowodem implementacji ani zgody na wydanie.

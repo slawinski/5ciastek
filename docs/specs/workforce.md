@@ -1,36 +1,46 @@
-# Workforce
+<a id="workforce"></a>
 
-## Purpose and actors
+# Zespół i czas pracy
 
-Właściciel, piekarz i kierownik mają ustalić, kto, kiedy i na ile godzin przychodzi do pracy, a następnie porównać plan z indywidualnym wykonaniem. Osoba z odpowiednim uprawnieniem publikuje grafik lub koryguje obecność. Osoba odpowiedzialna za kadry/prawo ocenia zastosowanie przepisów; aplikacja nie nadaje sobie certyfikatu zgodności.
+<a id="purpose-and-actors"></a>
 
-Jedna architektura obejmuje 1–N osób: jeden model Worker, ShiftPlan i WorkSession, interfejs/API, komponenty i reguły obliczeń. Właściciel pracujący sam jest konfiguracją obsady, nie osobnym trybem. Późniejszy solver pozostaje w OPT; podstawowy grafik i heurystyka wsteczna go nie wymagają.
+## Cel i uczestnicy
 
-Poza zakresem: pełne HRM/kadry, płace, ZUS, PPK, automatyczne zatwierdzanie nadgodzin, pełna obsługa absencji, automatyczne RCP, biometria, ocena dyscypliny i identyfikacja/ocena osób kamerami. AI może objaśniać wynik, nie podejmować samodzielnych decyzji kadrowych, odmów klientom ani zakupów.
+Właściciel, piekarz i kierownik ustalają, kto, kiedy i na ile godzin przychodzi do pracy. Następnie porównują grafik z rzeczywistą obecnością każdej osoby. Osoba z odpowiednim uprawnieniem publikuje grafik lub koryguje obecność. Osoba odpowiedzialna za sprawy kadrowe lub prawne ustala, które przepisy mają zastosowanie. Aplikacja nie poświadcza zgodności z przepisami.
 
-## Data and authority
+Dla 1–N osób obowiązuje jeden model (Worker, ShiftPlan i WorkSession) oraz wspólny interfejs, API, zestaw komponentów i reguł obliczeń. Właściciel pracujący sam korzysta z obsady jednoosobowej. Podstawowy grafik i szacowanie wsteczne działają bez optymalizatora. Późniejsze obliczenia optymalizacyjne należą do OPT.
+
+Poza zakresem są pełna obsługa kadr, płace, ZUS, PPK, automatyczne zatwierdzanie nadgodzin, pełna obsługa nieobecności, automatyczne RCP, biometria, ocena dyscypliny oraz identyfikowanie i ocenianie osób za pomocą kamer. AI może objaśniać wynik. Nie może samodzielnie podejmować decyzji kadrowych, odmawiać klientom ani dokonywać zakupów.
+
+<a id="data-and-authority"></a>
+
+## Dane i ich wiążące źródła
 
 | Fakt / dane | Pola i jednostki biznesowe | Granica |
 |---|---|---|
-| Worker | Stabilny identyfikator, rola, dostępność, opcjonalne umiejętności, forma współpracy: właściciel/UoP/zlecenie/inne | Forma współpracy określa zastosowanie reguł prawnych, nie architekturę |
-| ShiftPlan | Osoba, jednoznaczny początek/koniec, strefa zakładu, planowane przerwy i ich rodzaj, autor, wersja, historia, status draft/published/changed/cancelled | Planowana dostępność, nie obecność |
-| WorkSession | Osoba, początek/koniec i przerwy, czas zajścia i zapisu, źródło, autor; korekta z powodem i poprzednią wartością | Indywidualny fakt operacyjny; nie automatycznie formalna ewidencja |
-| Nieobecność do planowania | Osoba, przedział niedostępności, kategoria nieobecność/urlop | Minimalne dane dostępności, nie pełna dokumentacja kadrowa ani medyczna |
+| Worker | Stabilny identyfikator, rola, dostępność, opcjonalne umiejętności, forma współpracy: właściciel/UoP/zlecenie/inne | Forma współpracy określa, które przepisy mają zastosowanie. Architektura pozostaje wspólna. |
+| ShiftPlan | Osoba, jednoznaczny początek/koniec, strefa zakładu, planowane przerwy i ich rodzaj, autor, wersja, historia, status draft/published/changed/cancelled | Zapis dotyczy wyłącznie planowanej dostępności. |
+| WorkSession | Osoba, początek/koniec i przerwy, czas zajścia i zapisu, źródło, autor; korekta z powodem i poprzednią wartością | Indywidualny zapis operacyjny. Użycie do formalnej ewidencji wymaga odrębnej weryfikacji. |
+| Nieobecność do planowania | Osoba, przedział niedostępności, kategoria nieobecność/urlop | Zapis obejmuje tylko dane potrzebne do ustalenia dostępności. |
 | LaborSegment | Operacja/partia, przedział, liczba osób, ewentualne jawne powiązania | Własność EVT; anonimowe osobominuty nie dowodzą tożsamości ani formalnych godzin |
 | Wejście produkcyjne | Pozycja, identyfikator i wersja planu PLN, sztuki/SKU gdy dostępne, gotowość, receptura, kolejność/czasy, pomiar/estymacja/brak i źródło | Szkic może służyć oznaczonemu wariantowi; zatwierdzony plan jest odrębnym artefaktem |
 | Ograniczenia | Role, umiejętności, przerwy/odpoczynek, zasoby i pojemności, bufory/rezerwy | Wspólne znaczenie przebiegu: PRC-REQ-001–PRC-REQ-005 |
 
-Wyniki: grafik dnia/tygodnia i przegląd miesiąca; godziny na osobę i łączna dostępność w osobogodzinach; propozycja wsteczna; konflikty z przedziałem i przyczyną; indywidualne odchylenie plan/wykonanie i oznaczony eksport. Źródłem cen/stawek i reguł kosztowych jest ECO, nie drugi cennik w WRK. Nakładu i obecności nie dodaje się jako dwóch kosztów tej samej pracy ([ECO-REQ-001](economics-investment.md#eco-req-001)).
+System pokazuje grafik dnia i tygodnia, przegląd miesiąca, godziny każdej osoby oraz łączną dostępność w osobogodzinach. Podaje propozycję wyliczoną wstecz oraz przedział i przyczynę każdego konfliktu. Pokazuje też odchylenie obecności od planu dla każdej osoby i udostępnia oznaczony eksport. WRK korzysta wyłącznie z cen, stawek i reguł kosztowych ECO. Nakładu i obecności nie dodaje się jako dwóch kosztów tej samej pracy ([ECO-REQ-001](economics-investment.md#eco-req-001)).
 
 Typy biznesowe: osoba/zmiana/sesja mają stabilne identyfikatory; rola i umiejętności są wskazanymi kwalifikacjami, forma współpracy jest jawną kategorią; start/koniec to jednoznaczne chwile, dostępność/przerwa to przedział, długość jest nieujemnym czasem z jednostką, obsada jest całkowitą liczbą osób. Status i rodzaj przerwy są jawnymi kategoriami, autor jest identyfikatorem aktora, powód korekty jest tekstem. Nieznana kwalifikacja, reguła przerwy lub koniec nie stają się wartością 0. Nie ustanawia to nowego schematu technicznego.
 
-## Lifecycle and invariants
+<a id="lifecycle-and-invariants"></a>
+
+## Cykl życia i niezmienniki
 
 Ręczny szkic grafiku jest publikowany przez uprawnionego człowieka. Późniejsza edycja zachowuje opublikowaną wersję i historię; zmiana/anulowanie pozostawia ślad zamiast wymazania planu. WorkSession powstaje oddzielnie, z korektami pod kontrolą dostępu i retencji. Plan i fakty nie nadpisują się wzajemnie.
 
-Trzy przyrosty pozostają odrębne: podstawowy zapis/publikacja zmian, heurystyczny szacunek wsteczny i konflikty, następnie rekomendacje powiązane. Etap A rekomendacji używa zatwierdzonego planu, dostępności i jawnych estymacji. Etap B dodaje wykonanie i prognozę. Etap C dodaje adaptery maszyn, surowców i B2B. Nie ma cyklicznej blokady całym epikiem; brak adaptera ogranicza wniosek, nie udaje wykonalności.
+Prace obejmują trzy odrębne części: zapis i publikację zmian, heurystyczne szacowanie wsteczne i wykrywanie konfliktów, a następnie rekomendacje powiązane z planem. Etap A rekomendacji używa zatwierdzonego planu, dostępności i jawnych estymacji. Etap B dodaje wykonanie i prognozę. Etap C dodaje adaptery maszyn, surowców i B2B. Obowiązują wyłącznie zależności wskazane dla danej części i fazy. Podstawowy grafik można zapisać i opublikować przed wdrożeniem szacowania i rekomendacji. Przy braku adaptera system oznacza jego zakres jako niezweryfikowany.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### WRK-REQ-001
 
@@ -42,7 +52,7 @@ Gdy użytkownik tworzy obsadę lub dodaje/usuwa osobę z planu, system musi uży
 
 ### WRK-REQ-003
 
-Gdy uprawniony użytkownik opisuje pracownika, system musi zachować identyfikator, rolę, dostępność, wskazane umiejętności i formę współpracy. Brak danych o wymaganej umiejętności lub nierozstrzygnięte zastosowanie ograniczenia musi być jawnie niezweryfikowane, nie domyślnie spełnione. Potwierdzony brak wymaganej kwalifikacji oznacza konflikt obsady. Norm pracownika nie wolno automatycznie zastosować do właściciela.
+Gdy uprawniony użytkownik opisuje pracownika, system musi zachować identyfikator, rolę, dostępność, wskazane umiejętności i formę współpracy. Jeśli brakuje danych o wymaganej umiejętności lub nie ustalono, czy ograniczenie ma zastosowanie, system musi oznaczyć dany warunek jako niezweryfikowany. Potwierdzony brak wymaganej kwalifikacji oznacza konflikt obsady. Norm pracownika nie wolno automatycznie zastosować do właściciela.
 
 ### WRK-REQ-004
 
@@ -70,7 +80,7 @@ Gdy piekarz uruchamia szacunek wsteczny, system musi wyznaczyć propozycję pocz
 
 ### WRK-REQ-010
 
-Gdy do szacunku brak czasu lub kontekstu, system musi wskazać niepełność zamiast przyjąć 0. Użytkownik może uzupełnić jawną estymację ze źródłem; wynik nie może przedstawiać jej jako pomiaru. Szkic planu musi pozostać oznaczonym wariantem zgodnie z PLN-REQ-005 i nie zmieniać opublikowanego grafiku.
+Gdy do szacunku brakuje czasu lub kontekstu, system musi oznaczyć wynik jako niepełny. Nie może przyjąć 0 za brakującą wartość. Użytkownik może uzupełnić jawną estymację ze źródłem. System musi oznaczyć ją w wyniku jako estymację. Szkic planu musi pozostać oznaczonym wariantem zgodnie z PLN-REQ-005. Nie może zmieniać opublikowanego grafiku.
 
 ### WRK-REQ-011
 
@@ -78,7 +88,7 @@ Gdy system sprawdza obsadę, musi wykazać nakładanie zmian osoby oraz brak ró
 
 ### WRK-REQ-012
 
-Gdy uprawniony użytkownik zapisuje rzeczywistą obecność, system musi zapisać WorkSession z początkiem/końcem i przerwami, czasem zdarzenia i zapisu, źródłem oraz autorem, niezależnie od planu. Otwarte lub brakujące zakończenie pozostawia czas niepełny, nie 0 ani automatyczne zakończenie z grafiku. Ujemny przedział lub przerwa poza sesją jest błędem zapisu.
+Gdy uprawniony użytkownik zapisuje rzeczywistą obecność, system musi zapisać WorkSession niezależnie od planu. Zapis obejmuje początek, koniec, przerwy, czas zdarzenia i zapisu, źródło oraz autora. Jeśli sesja jest otwarta lub brakuje końca, system musi oznaczyć czas jako niepełny. Nie może wpisać 0 ani uzupełnić końca na podstawie grafiku. Ujemny przedział lub przerwa poza sesją jest błędem zapisu.
 
 ### WRK-REQ-013
 
@@ -94,15 +104,15 @@ Gdy system eksportuje zestawienie godzin, musi oznaczyć je jako operacyjne albo
 
 ### WRK-REQ-016
 
-Gdy kierownik uruchamia podstawowe rekomendacje etapu A, system musi zestawić zatwierdzoną wersję planu i dostępność z jawnymi estymacjami operacji, pokazać propozycję zmian dla 1–N osób oraz przyczyny konfliktów. Musi zaproponować dodatkową obsadę, przesunięcie lub ograniczenie niepotwierdzonej produkcji, bez samodzielnej publikacji grafiku. Brak adapterów maszyn, materiałów i B2B musi być widoczny jako brak ich weryfikacji, nie blokada tego przyrostu.
+Gdy kierownik uruchamia podstawowe rekomendacje etapu A, system musi zestawić zatwierdzoną wersję planu i dostępność z jawnymi estymacjami operacji. Musi pokazać propozycję zmian dla 1–N osób oraz przyczyny konfliktów. Musi zaproponować dodatkową obsadę, przesunięcie lub ograniczenie niepotwierdzonej produkcji. Nie może samodzielnie publikować grafiku. Etap A musi działać bez adapterów maszyn, materiałów i B2B. System musi oznaczyć zakres każdego brakującego adaptera jako niezweryfikowany.
 
 ### WRK-REQ-017
 
-Gdy rekomendacja korzysta z zamówień i prognozy, system musi rozdzielić potwierdzone B2B od zamówień wstępnych i propozycji popytu. Nie może samodzielnie zmniejszać ani anulować potwierdzonych zamówień; konflikt wymaga ostrzeżenia oraz świadomego kontaktu/decyzji człowieka. Prognoza może zasilić najwyżej szkic, nie zmienić zatwierdzonego planu ani grafiku.
+Gdy rekomendacja korzysta z zamówień i prognozy, system musi rozdzielić potwierdzone B2B od zamówień wstępnych i propozycji popytu. Nie może samodzielnie zmniejszać ani anulować potwierdzonych zamówień. W razie konfliktu system musi ostrzec użytkownika. Konflikt wymaga świadomego kontaktu lub decyzji człowieka. System może użyć prognozy wyłącznie w szkicu. Prognoza nie może zmienić zatwierdzonego planu ani grafiku.
 
 ### WRK-REQ-018
 
-Gdy człowiek akceptuje wybrany wariant do dalszej realizacji, system musi przekazać odbiorcom kosztów, MRP i harmonogramu identyfikator/wersję zatwierdzonego planu PLN oraz właściwe planowane godziny i ich pochodzenie, bez niezależnych kopii pozbawionych źródła. Wyjście nie wysyła zakupów ani nie zastępuje osobnej publikacji grafiku. Stawki, koszt pracodawcy i praca właściciela są rozliczane przez ECO-REQ-001, nie przez drugi model cen.
+Gdy człowiek akceptuje wybrany wariant do dalszej realizacji, system musi przekazać odbiorcom kosztów, MRP i harmonogramu identyfikator i wersję zatwierdzonego planu PLN, właściwe planowane godziny oraz ich źródło. System nie może tworzyć niezależnych kopii bez wskazania źródła. Przekazanie danych nie może złożyć zamówienia do dostawcy. Grafik wymaga osobnej publikacji. Rozliczenie stawek, kosztu pracodawcy i pracy właściciela musi korzystać wyłącznie z reguł ECO-REQ-001.
 
 ### WRK-REQ-019
 
@@ -110,7 +120,7 @@ Gdy dostępne jest wykonanie, system musi pokazać godziny planowane, rzeczywist
 
 ### WRK-REQ-020
 
-Przed użyciem grafiku z pracownikami system i odpowiedzialna osoba muszą mieć ocenione mające zastosowanie reguły formy współpracy: publikacji/przekazania grafiku, odpoczynku, przerw, norm czasu i ograniczeń nocnych. Formalne użycie ewidencji wymaga dodatkowo oceny zakresu danych (noc, nadgodziny, wolne, absencje) i sposobu przechowywania dokumentacji. Nierozstrzygnięte zastosowanie musi pozostać jawną bramką wydania, nie oznaczeniem zgodności; zwykły start/stop nie spełnia tej bramki.
+Przed użyciem grafiku z pracownikami odpowiedzialna osoba musi ocenić, które reguły dotyczą danej formy współpracy i jak stosować je w systemie. Ocena obejmuje publikację i przekazanie grafiku, odpoczynek, przerwy, normy czasu pracy i ograniczenia pracy w nocy. Formalne użycie ewidencji wymaga dodatkowo oceny zakresu danych (noc, nadgodziny, wolne, absencje) i sposobu przechowywania dokumentacji. Dopóki ocena pozostaje nierozstrzygnięta, wskazane użycie jest wstrzymane, a system nie może deklarować zgodności. Sam zapis początku i końca pracy (start/stop) nie spełnia warunku wydania.
 
 ### WRK-REQ-021
 
@@ -118,7 +128,7 @@ Gdy zapis, źródło rekomendacji lub odczyt zawiedzie, system musi pokazać bł
 
 ### WRK-REQ-022
 
-Gdy kierownik ocenia rezultat pracy zespołu, system musi udostępniać z podanym okresem i źródłem czas przygotowania grafiku, odchylenie godzin, mające zastosowanie nadgodziny, nakład na 100 sztuk, opóźnione wypieki, zlecenia odrzucone z braku zdolności i koszt pracy na SKU. Brak źródła lub uzgodnionej alokacji musi oznaczać brak/kwalifikację wskaźnika, nie 0 lub pewny koszt; definicja kosztu pozostaje w ECO-REQ-001.
+Gdy kierownik ocenia rezultat pracy zespołu, system musi udostępniać czas przygotowania grafiku, odchylenie godzin, nadgodziny tam, gdzie obowiązuje ich norma, nakład na 100 sztuk, opóźnione wypieki, zlecenia odrzucone z braku zdolności i koszt pracy na SKU. Przy wskaźnikach musi podawać okres i źródło. Jeśli brakuje źródła lub uzgodnionej alokacji, system musi wskazać brak wskaźnika albo opisać ograniczenie wyniku. Nie może wstawić 0 w miejsce braku ani podawać kosztu jako pewnego. Definicję kosztu określa ECO-REQ-001.
 
 ### WRK-REQ-023
 
@@ -132,7 +142,9 @@ Gdy użytkownik dołącza adapter etapu B lub C, system musi rozszerzyć wynik o
 
 Gdy uprawniony użytkownik rejestruje nieobecność lub urlop potrzebny planowaniu, system musi zachować osobę, kategorię i jednoznaczny przedział niedostępności oraz uwzględnić go w dostępności. Nie może tworzyć przepracowanego WorkSession z nieobecności ani wymagać nadmiarowych danych medycznych. Nieprawidłowy przedział lub brak uprawnienia musi dać odmowę bez częściowego zapisu.
 
-## Acceptance criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 ### WRK-AC-001
 
@@ -156,11 +168,11 @@ Sprawdza WRK-REQ-007. Wpis 2026-03-29 02:30 Europe/Warsaw jest odrzucony jako ni
 
 ### WRK-AC-006
 
-Sprawdza WRK-REQ-008, WRK-REQ-019. Przy jawnej testowej regule jednej 30-minutowej niepłatnej przerwy w obu zapisach plan 06:00–14:00 daje 7,5 h, wykonanie 06:15–14:30 daje 7,75 h, różnica +0,25 h. Obecność wynosi odpowiednio 8 i 8,25 h. Usunięcie informacji o płatności przerwy pozostawia płatne godziny niezweryfikowane, nie ustanawia automatycznej normy prawnej.
+Sprawdza WRK-REQ-008, WRK-REQ-019. Przy jawnej testowej regule jednej 30-minutowej niepłatnej przerwy w obu zapisach plan 06:00–14:00 daje 7,5 h, wykonanie 06:15–14:30 daje 7,75 h, różnica +0,25 h. Obecność wynosi odpowiednio 8 i 8,25 h. Po usunięciu informacji o płatności przerwy system oznacza płatne godziny jako niezweryfikowane. Nie przyjmuje automatycznie normy prawnej.
 
 ### WRK-AC-007
 
-Sprawdza WRK-REQ-009. Gotowość 06:00, kolejno 30 min pracy 1 osoby, 60 min procesu pasywnego i 15 min pakowania tej osoby, bez innych ograniczeń: propozycja wskazuje 04:15 jako początek pierwszej czynności, 06:00 jako koniec i 45 osobominut aktywnych. Wynik jest oznaczony jako szacunek ze źródłami, nie gwarancja pracy ciągłej przez 105 min.
+Sprawdza WRK-REQ-009. Gotowość 06:00, kolejno 30 min pracy 1 osoby, 60 min procesu pasywnego i 15 min pakowania tej osoby, bez innych ograniczeń: propozycja wskazuje 04:15 jako początek pierwszej czynności, 06:00 jako koniec i 45 osobominut aktywnych. System oznacza wynik jako szacunek i podaje źródła. Przedział 105 min obejmuje proces pasywny; wynik nie gwarantuje ciągłej pracy w tym przedziale.
 
 ### WRK-AC-008
 
@@ -170,7 +182,7 @@ Sprawdza WRK-REQ-010. Po usunięciu czasu fermentacji z poprzedniego wejścia wy
 
 Sprawdza WRK-REQ-003, WRK-REQ-006, WRK-REQ-011. Formowanie 05:00–05:30 wymaga 2 osób. Jedna osoba wolna przez 60 min nie wystarcza. Druga dostępna 05:00–05:30 usuwa konflikt liczby, ale dostępna od 05:30 — nie. Przerwa 05:10–05:20 daje konflikt. Brak kwalifikacji pozostaje niezweryfikowany. Dwa nakładające się wpisy tej samej osoby nie dają dwóch osób ani podwójnej dostępności.
 
-Przy potwierdzonym braku wymaganej umiejętności drugiej osoby konflikt kwalifikacji pozostaje. Przy jawnie mającej zastosowanie testowej regule odpoczynku 10 h propozycja z przerwą między zmianami 8 h wskazuje naruszenie, nie rozwiązanie konfliktu; liczby te nie ustanawiają normy prawnej.
+Przy potwierdzonym braku wymaganej umiejętności drugiej osoby konflikt kwalifikacji pozostaje. Gdy obowiązuje jawnie wskazana testowa reguła odpoczynku 10 h, system oznacza przerwę między zmianami 8 h jako naruszenie. Konflikt pozostaje otwarty. Obie liczby są danymi testowymi i nie ustanawiają normy prawnej.
 
 ### WRK-AC-010
 
@@ -202,11 +214,11 @@ Sprawdza WRK-REQ-019. Obserwowane pakowanie 20 min wobec estymacji 15 min daje o
 
 ### WRK-AC-017
 
-Sprawdza WRK-REQ-021. Awaria zapisu grafiku lub korekty sesji pozostawia poprzedni spójny zapis i widoczny błąd, nie częściową publikację. Ponowienie tej samej czynności nie dubluje faktu. Awaria adaptera nie jest pustą listą konfliktów ani deklaracją pełnej wykonalności; odczyt i obliczenie propozycji nie zmieniają planu.
+Sprawdza WRK-REQ-021. Gdy zapis grafiku lub korekta sesji zawiedzie, system pokazuje błąd i zachowuje poprzedni spójny zapis. Nie publikuje części zmian. Ponowienie tej samej czynności nie dubluje faktu. Gdy adapter zawiedzie, system pokazuje błąd. Nie przedstawia go jako pustej listy konfliktów ani potwierdzenia pełnej wykonalności. Odczyt i obliczenie propozycji nie zmieniają planu.
 
 ### WRK-AC-018
 
-Sprawdza WRK-REQ-022. Dla oznaczonego tygodnia z 100 sztukami i uzgodnionymi 120 osobominutami wynik pokazuje 120 osobominut/100 sztuk. Dla braku czasu przygotowania, brakującej alokacji kosztu lub źródła odrzuconych zleceń wskazuje brak, nie 0. Nadgodziny właściciela bez mającej zastosowanie reguły nie są prezentowane jako formalne nadgodziny pracownicze.
+Sprawdza WRK-REQ-022. Dla oznaczonego tygodnia z 100 sztukami i uzgodnionymi 120 osobominutami wynik pokazuje 120 osobominut/100 sztuk. Jeśli brakuje czasu przygotowania, alokacji kosztu lub źródła odrzuconych zleceń, system wskazuje brak danych. Nie wpisuje 0. Bez mającej zastosowanie reguły system nie przedstawia nadgodzin właściciela jako formalnych nadgodzin pracowniczych.
 
 ### WRK-AC-019
 
@@ -220,26 +232,30 @@ Sprawdza WRK-REQ-024. Etap A dla P/v1 rozszerzono o źródłowe wykonanie i prog
 
 Sprawdza WRK-REQ-025, WRK-REQ-014. Kierownik z uprawnieniem wpisuje urlop osoby A na 2026-11-23 00:00–2026-11-24 00:00 Europe/Warsaw. Przedział jest niedostępny w planowaniu; nie powstaje WorkSession ani wymóg diagnozy/powodu medycznego. Odwrócony przedział i zapis przez osobę bez uprawnienia są odrzucone bez zmiany dostępności; nieuprawniony kolega nie odczytuje szczegółów.
 
-## Dependencies and release conditions
+<a id="dependencies-and-release-conditions"></a>
+
+## Zależności i warunki wydania
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
-| contract-input | PRC-REQ-001–PRC-REQ-005 | Sekwencja, ludzie, okna, nakład i braki dla każdego szacunku; nie drugi model wykonania | start |
-| contract-input | PLN-REQ-001, PLN-REQ-004, PLN-REQ-005 | Ilości, gotowość, wersja i szkic dla propozycji; nie warunek samego zapisu zmian | start |
+| contract-input | PRC-REQ-001–PRC-REQ-005 | Każdy szacunek korzysta ze wspólnego modelu kolejności operacji, obsady, okien, nakładu i brakujących danych | start |
+| contract-input | PLN-REQ-001, PLN-REQ-004, PLN-REQ-005 | Ilości, gotowość, wersja i szkic są wejściami propozycji. Ręczny zapis zmian działa samodzielnie. | start |
 | implementation-prerequisite | WRK-REQ-004, PLN-REQ-002 | Działające wejście grafiku i planu dla propozycji wstecznej | demonstration |
 | implementation-prerequisite | WRK-REQ-004 | Dostępność dla konfliktów; propozycja wsteczna tylko jeżeli to ona jest analizowana | demonstration |
 | implementation-prerequisite | PLN-REQ-001, WRK-REQ-004 | Zatwierdzony plan i dostępność dla etapu A, z jawnymi estymacjami | demonstration |
-| optional-adapter | EVT-REQ-001 | Pomiary operacji poprawiają estymacje; nie blokują ręcznego grafiku | demonstration |
-| optional-adapter | WRK-REQ-012, WRK-REQ-019 | Wykonanie dla porównań etapu B, nie dla etapu A | demonstration |
+| optional-adapter | EVT-REQ-001 | Pomiary operacji poprawiają estymacje. Ręczny grafik działa również bez pomiarów. | demonstration |
+| optional-adapter | WRK-REQ-012, WRK-REQ-019 | Rzeczywiste wykonanie zasila porównania dopiero w etapie B | demonstration |
 | contract-input | ECO-REQ-001 | Stawki, jawna alokacja, osobno koszt pracodawcy i własnej pracy; bez podwójnego liczenia | start |
-| release-gate | WRK-REQ-020, [Engineering assurance](../engineering-assurance.md#rejestr-decyzji-prawnych) | Użycie z pracownikami: ocena formy współpracy; dane osobowe: cel, role, minimalizacja, retencja, eksport/żądania osoby; formalna ewidencja dodatkowo własna weryfikacja | release |
-| release-gate | [Engineering assurance](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania) | Dostęp serwera, historia, integralność/ponowienia, backup/restore i migracje danych trwałych, dowody testów z SHA, izolacja syntetycznych danych; bez nowych okresów retencji | release |
-| release-gate | [Design system](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Jeden kalendarz/komponenty na telefonie i tablecie, klawiatura/focus, loading/pusty/błąd, tekst zamiast samego koloru/ruchu | release |
+| release-gate | WRK-REQ-020, [Zapewnienie jakości technicznej](../engineering-assurance.md#rejestr-decyzji-prawnych) | Użycie z pracownikami: ocena formy współpracy; dane osobowe: cel, role, minimalizacja, retencja, eksport/żądania osoby; formalna ewidencja dodatkowo własna weryfikacja | release |
+| release-gate | [Zapewnienie jakości technicznej](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania) | Dostęp serwera, historia, integralność/ponowienia, kopie zapasowe, odtwarzanie i migracje danych trwałych, dowody testów z SHA, izolacja syntetycznych danych; bez nowych okresów retencji | release |
+| release-gate | [System projektowania interfejsu](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Jeden kalendarz/komponenty na telefonie i tablecie, obsługa klawiaturą i widoczność fokusu, stany ładowania, braku danych i błędu, tekst zamiast samego koloru/ruchu | release |
 
-Adaptery popytu/sprzedaży (DEM/SAL), maszyn/harmonogramu (OPT), materiałów/MRP (STK) i zamówień (B2B) rozszerzają etapy B/C, nie blokują podstawowego grafiku ani A. Dokładne powiązania określa [zadanie integracji i porównań](../projects/workforce.md#task-wrk-006); zakres danych i braki są określone w WRK-REQ-016–WRK-REQ-018. Przekazanie dostępności do CAPP nie wymaga ukończenia rekomendacji WRK. Formalny rejestr nie blokuje anonimowych ręcznych pomiarów scenariusza.
+Adaptery popytu i sprzedaży (DEM/SAL), maszyn i harmonogramu (OPT), materiałów i MRP (STK) oraz zamówień (B2B) rozszerzają etapy B/C. Podstawowy grafik i etap A działają bez tych adapterów. Dokładne powiązania określa [zadanie integracji i porównań](../projects/workforce.md#task-wrk-006). Zakres danych i sposób oznaczania braków określają WRK-REQ-016–WRK-REQ-018. Dostępność można przekazać do CAPP przed ukończeniem rekomendacji WRK. Anonimowe ręczne pomiary scenariusza można prowadzić bez formalnego rejestru.
 
-## Specification readiness
+<a id="specification-readiness"></a>
 
-Przykłady nie są normami prawa ani dowodem wdrożenia. Odpowiedzialny domenowy musi jeszcze potwierdzić zastosowanie konkretnych reguł prawnych do form współpracy i rozstrzygnąć, czy formalny produkt pozostaje eksportem czy oficjalnym systemem ewidencji. Te bramki dotyczą rzeczywistego/formalnego użycia, nie syntetycznego pokazu. [DEC-002](../decisions.md#dec-002) dotyczy zależnego trwałego strumienia obserwacji, nie zostaje rozstrzygnięta modelem WorkSession. Umowy retencji i uprawnień pozostają pod polityką assurance; nie wymyślać domyślnych okresów ani gotowych certyfikacji.
+## Gotowość specyfikacji
+
+Osoba odpowiedzialna za dziedzinę musi jeszcze ustalić, które przepisy dotyczą poszczególnych form współpracy. Musi też rozstrzygnąć, czy zakres produktu kończy się na eksporcie, czy obejmuje oficjalną ewidencję. Te ustalenia są wymagane przed rzeczywistym lub formalnym użyciem. Demonstrację na danych syntetycznych można przeprowadzić wcześniej. Przykłady określają dane testowe i oczekiwane wyniki. Nie ustanawiają norm prawnych ani nie potwierdzają wdrożenia. [DEC-002](../decisions.md#dec-002) pozostaje otwarta dla zależnego trwałego strumienia obserwacji niezależnie od modelu WorkSession. Zasady retencji i uprawnień podlegają polityce zapewnienia jakości technicznej. Okresy retencji wymagają odrębnych ustaleń, a deklaracje certyfikacji wymagają potwierdzenia.
 
 Źródła do odrębnej oceny zastosowania prawa: [PIP — czas pracy](https://www.pip.gov.pl/dla-pracodawcow/porady-prawne/czas-pracy), [PIP — ewidencja a lista obecności](https://www.pip.gov.pl/dla-pracodawcow/pytania-i-odpowiedzi/jaka-jest-roznica-miedzy-ewidencja-czasu-pracy-a-lista-obecnosci), [rozporządzenie o dokumentacji pracowniczej, tekst jednolity 2026](https://eli.gov.pl/api/acts/DU/2026/474/text/O/D20260474.pdf). Odnośniki nie dowodzą aktualności oceny prawnej ani zgodności produktu.

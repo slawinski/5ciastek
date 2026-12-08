@@ -1,12 +1,18 @@
-# Production plans
+<a id="production-plans"></a>
 
-## Purpose and boundary
+# Plany produkcji
+
+<a id="purpose-and-boundary"></a>
+
+## Cel i granice zakresu
 
 Piekarz lub kierownik zapisuje ilości i terminy gotowości, następnie uprawniona osoba zatwierdza konkretną wersję do dalszych obliczeń. Właścicielem tego artefaktu jest PLN, nie kalkulator receptury, prognoza, optymalizator ani grafik.
 
 Plan produkcji nie jest `ProductionBatch`, `ShiftPlan` ani scenariuszem inwestycyjnym. Zatwierdzenie ilości nie potwierdza wykonalności, nie tworzy wykonania, nie zmienia potwierdzonych B2B, nie wysyła zakupów i nie publikuje grafiku. Solver i prognoza są poza podstawowym zapisem planu.
 
-## Data and lifecycle
+<a id="data-and-lifecycle"></a>
+
+## Dane i cykl życia
 
 Plan ma stabilną tożsamość i wersję. Pozycja ma stabilny identyfikator, opublikowaną wersję receptury, dodatnią całkowitą liczbę sztuk, termin gotowości jako jednoznaczną chwilę w strefie zakładu oraz SKU, jeżeli istnieje mapowanie. Masy w jednostkach receptury pochodzą wyłącznie ze [skalowania REC-REQ-002](recipes.md#rec-req-002); opublikowany skład jest historyczny zgodnie z [REC-REQ-001](recipes.md#rec-req-001). Nie pobierać aktualnej receptury w miejsce wybranej wersji.
 
@@ -14,7 +20,9 @@ Typy biznesowe: identyfikatory planu/pozycji/receptury/SKU są stabilnymi identy
 
 Cykl: szkic → zatwierdzona wersja → wersja zastąpiona dopiero po zatwierdzeniu następcy. Zmiana zatwierdzonego planu tworzy nowy szkic; jego samo istnienie nie zastępuje poprzedniej wersji. Autor i historia pozwalają odtworzyć zmianę. Propozycja wejściowa pozostaje propozycją do jawnej akceptacji. Wynik udostępniany odbiorcy zawiera identyfikator planu, wersję i pochodzenie pozycji, a nie bezimienną kopię ilości.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### PLN-REQ-001
 
@@ -48,7 +56,9 @@ Gdy następuje zapis lub zatwierdzenie, system musi sprawdzić uprawnienie po st
 
 Gdy zapis, odczyt źródła lub zatwierdzenie kończy się błędem, system musi pokazać błąd i zachować dotychczasową zatwierdzoną wersję bez częściowej publikacji. Widok odczytu nie może zmieniać danych domenowych; brak potwierdzenia zapisu nie może być prezentowany jako sukces.
 
-## Acceptance criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 ### PLN-AC-001
 
@@ -78,7 +88,9 @@ Sprawdza PLN-REQ-007. Użytkownik bez prawa zatwierdzania dostaje odmowę także
 
 Sprawdza PLN-REQ-008. Przy zatwierdzonej P/v1 symulowany błąd zapisu v2 pozostawia P/v1 aktualną, nie publikuje części pozycji v2 i pokazuje błąd. Awaria odczytu nie jest pustym planem ani sukcesem. Ponowne otwarcie widoku tylko do odczytu nie tworzy wersji.
 
-## Dependencies and readiness
+<a id="dependencies-and-readiness"></a>
+
+## Zależności i gotowość
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
@@ -86,7 +98,7 @@ Sprawdza PLN-REQ-008. Przy zatwierdzonej P/v1 symulowany błąd zapisu v2 pozost
 | implementation-prerequisite | REC-REQ-001, REC-REQ-002 | Działająca publikacja/skalowanie dla rzeczywistego zapisu planu z receptury; nie cały projekt produkcji | demonstration |
 | contract-input | PRC-REQ-001, PRC-REQ-002, PRC-REQ-003 | Wyłącznie gdy odbiorca ocenia wykonalność; aprobata ilości jej nie zastępuje | demonstration |
 | optional-adapter | WRK-REQ-016 | Wybór propozycji obsady; brak rekomendacji nie blokuje zapisu | demonstration |
-| release-gate | [Engineering assurance](../engineering-assurance.md#nieprzekraczalne-warunki) | Serwerowy dostęp, trwały zapis, historia, backup/restore, migracje, retencja oraz dowody z wersją kodu według danych i ryzyka | release |
-| release-gate | [Design system](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Formularz na telefonie/tablecie, klawiatura, focus, błędy bez samego koloru/ruchu | release |
+| release-gate | [Zapewnienie jakości technicznej](../engineering-assurance.md#nieprzekraczalne-warunki) | Serwerowy dostęp, trwały zapis, historia, kopie zapasowe i odtwarzanie, migracje, retencja oraz dowody z wersją kodu według danych i ryzyka | release |
+| release-gate | [System projektowania interfejsu](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Formularz na telefonie/tablecie, klawiatura, widoczność fokusu, błędy bez samego koloru/ruchu | release |
 
 Gotowość kontraktu nie dowodzi działania zapisu. DEC-001 pozostaje bramką zależnych utrwalanych przeliczeń mas; przykład 20 sztuk nie ustala zaokrągleń. Brak integracji prognozy, B2B, MRP lub CAPP nie jest blokadą startu podstawowego planu. Nie ustalono tutaj nowych okresów retencji ani deklaracji zgodności.

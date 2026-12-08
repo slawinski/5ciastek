@@ -32,7 +32,7 @@ Pełne URL, lokalizacje i ograniczenia: [rejestr 11](11-source-register.md). Nie
 
 - **Źródło:** SRC-007, Abbie Petersen, KETV przez WSMV/CNN Newsource, 2023-01-12; odczytany artykuł, nie pełne wideo.
 - **Okres/model:** według właścicielki pięć lat działalności, cookies i cinnamon rolls; artykuł zapowiada ostatni dzień lokalu 21 stycznia i zamiar powrotu na targ wiosną.
-- **Wynik:** relacja o decyzji zamknięcia lokalu, nie dowód formalnej upadłości. Faktyczne późniejsze wznowienie działalności na targu nie zostało potwierdzone.
+- **Wynik:** relacja opisuje decyzję o zamknięciu lokalu. Formalna upadłość i późniejsze wznowienie działalności na targu pozostają niepotwierdzone.
 - **Czynniki:** właścicielka wskazuje wzrost kosztu jaj, masła, mąki i pracy, trudność rekrutacji oraz niechęć do podnoszenia cen. To przypisanie przyczyn przez właścicielkę, nie analiza księgowa. Nie przenosimy procentów inflacji ani cen do Polski.
 - **Porównywalność:** średnia dla małej firmy zależnej od właściciela; niższa dla chleba, którego struktura kosztów może być inna niż wypieków bogatych w jaja i masło.
 - **Test:** wyznaczyć graniczną cenę/koszt oraz sprawdzić płatne zakupy po zmianie ceny. Porównać mniejsze menu i kanał o mniejszych kosztach stałych. FND-001/002; RSK-001/002.
@@ -44,7 +44,7 @@ Pełne URL, lokalizacje i ograniczenia: [rejestr 11](11-source-register.md). Nie
 - **Wynik:** FAKT o relacji prasowej, średnia pewność co do zdarzenia bez niezależnej kontroli rejestru. Nie utożsamiamy dobrowolnej likwidacji z konkretnym polskim trybem upadłości.
 - **Czynniki:** współwłaściciel przypisuje problemy wzrostowi kosztów i spadkom obrotu podczas upałów. Cytowane 20 tys. GBP dodatkowych kosztów tygodniowo i około połowa zwykłego przychodu nie są audytowanymi wielkościami. Nie użyto ich jako parametrów modelu KoPieC.
 - **Porównywalność:** niska dla mikrozakładu; przydatna jako kontrprzykład dla tezy „duża skala i dobry miesiąc zabezpieczają płynność”.
-- **Test:** połączyć presję kosztową ze słabą sprzedażą i opóźnieniem wpływów, zamiast badać każdy szok osobno. FND-002/007; RSK-002/004.
+- **Test:** sprawdzić łączny wpływ presji kosztowej, słabej sprzedaży i opóźnionych wpływów. FND-002/007; RSK-002/004.
 
 ## Triangulacja i luki
 
@@ -63,6 +63,6 @@ Nie uzyskano dwóch niezależnych źródeł i pomiaru lokalnego dla kluczowych w
 
 Źródło urzędowe także wymaga krytyki. SRC-004 zawiera poprawny wzór progu rentowności, ale w akapicie o kosztach kwartalnych podaje dzielenie przez cztery dla wartości miesięcznej; właściwe przeliczenie regularnego kosztu kwartalnego to podział przez trzy miesiące. Nie przenosimy tego błędu ani arbitralnej sugestii bufora 10% do modelu. SRC-011 ma niejednorodne przykłady czasu niedzieli i starsze informacje o kalendarzu świąt; dlatego nie użyto go do zatwierdzenia konkretnego grafiku na 2026 r.
 
-Literatura: DOI pracy Parsa i in. potwierdził tylko zapis bibliograficzny (SRC-014). Nie uzyskano pełnego tekstu; nie cytujemy wskaźników porażek. Nie odczytano książek z biblioteki startowej. Podcast SRC-013 to **METADATA ONLY / show notes**: bez odsłuchu, transkrypcji i znaczników czasu. Istniejące wpisy podcastowe DOC-004 zachowują własne ograniczenia; audyt nie potwierdza ponownie pełnego audio.
+DOI pracy Parsa i in. potwierdził tylko zapis bibliograficzny (SRC-014). Bez pełnego tekstu pominięto wskaźniki porażek. Nie odczytano książek z biblioteki startowej. W przypadku podcastu SRC-013 sprawdzono **tylko metadane i opis odcinka**, bez odsłuchu, transkrypcji i znaczników czasu. Ograniczenia istniejących wpisów podcastowych DOC-004 nadal obowiązują; audyt nie weryfikował ponownie pełnych nagrań.
 
 Próba ma silny selection bias i survivorship bias. Relacje właścicieli mogą racjonalizować wynik po fakcie. Nie wyprowadzono zależności przyczynowych ani prawdopodobieństwa sukcesu. Do zamknięcia luki badawczej: wybrać porównywalne polskie firmy po wskazaniu regionu, pozyskać dowody wyniku i przynajmniej przypadki utrzymania małej skali oraz nieudanego skalowania. Nie jest to warunek rozpoczęcia tanich pomiarów własnego wariantu.

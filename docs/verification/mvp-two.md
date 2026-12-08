@@ -1,143 +1,154 @@
-# MVP-2 — bounded U8 evidence receipt
+<a id="mvp-2--bounded-u8-evidence-receipt"></a>
+# MVP-2 — protokół weryfikacji w zakresie U8
 
-This is an evidence ledger, not a delivery tracker. Only [TASK-INV-002–005](../projects/investment-scenarios.md#task-inv-002) own mutable delivery state. The [plan](../plans/2026-11-26-2012-feat-mvp-two-investment-comparison-plan.md) and canonical task REQ/AC lists remain authoritative. Prepared assertions are not observed results or task completion.
+Zakres sprawdzeń MVP-2 wyznaczają [plan](../plans/2026-11-26-2012-feat-mvp-two-investment-comparison-plan.md) i źródłowe wymagania oraz kryteria akceptacji (REQ/AC) wskazane w [TASK-INV-002–005](../projects/investment-scenarios.md#task-inv-002). Bieżący stan realizacji zapisuje się wyłącznie w tych zadaniach. Przygotowane asercje wymagają uruchomienia, by uzyskać wynik testu, i same nie wystarczą do zamknięcia zadania.
 
-## Source and environment
+<a id="source-and-environment"></a>
+## Kod źródłowy i środowisko
 
-- Date: 2026-11-27. Starting source: `337a7ed` (U1–U7); this receipt describes an **uncommitted U8 working-tree delta**, not a newly committed SHA. Caller must record final source SHA and dirty-tree status with final artifacts.
-- Environment: local macOS; commands below use pinned Node `24.22.3` through `npm exec`. Dependencies already installed; `npm ci` was not run in this pass. Record caller OS, npm version, lockfile/source identity and exact build environment with final results.
-- Data: only synthetic `example.invalid` accounts, genuine synthetic publications and OS-temporary SQLite databases. Business finance/recipe JSON is business-sensitive in actual use; accounts/session IDs are personal. Never attach tokens, secrets, passwords or real financial/customer/worker data.
-- Scope: scripts/tests/documentation only; no production behavior changes, git writes, build, browser, full suite or publication in this pass. `docs/ideation/` was pre-existing user work and is untouched.
+- Data: 2026-11-27. Wersja wyjściowa: `337a7ed` (U1–U7). Protokół opisuje **zmiany U8 w drzewie roboczym, jeszcze bez commitu**; nie przypisuje im nowego SHA. Osoba wykonująca końcową weryfikację musi dołączyć do artefaktów SHA końcowej wersji oraz informację, czy drzewo robocze zawierało zmiany.
+- Środowisko: lokalny macOS. Poniższe polecenia używają ustalonej wersji Node `24.22.3` przez `npm exec`. Zależności były już zainstalowane; na tym etapie nie uruchomiono `npm ci`. Do wyników końcowych dołącz system operacyjny, wersję npm, identyfikację pliku blokady zależności i kodu źródłowego oraz dokładne środowisko kompilacji.
+- Dane: wyłącznie konta syntetyczne w domenie `example.invalid`, faktycznie utworzone publikacje syntetyczne i bazy SQLite w systemowym katalogu tymczasowym. W rzeczywistym użyciu dane finansowe i receptury w formacie JSON są wrażliwe biznesowo, a dane kont i identyfikatory sesji to dane osobowe. Nigdy nie załączaj tokenów, sekretów, haseł, rzeczywistych danych finansowych ani danych klientów lub pracowników.
+- Zakres: wyłącznie skrypty, testy i dokumentacja. Na tym etapie nie zmieniano działania aplikacji produkcyjnej, nie wykonywano operacji zapisu w Git, kompilacji, testów przeglądarkowych ani pełnego zestawu testów i niczego nie publikowano. W `docs/ideation/` znajdowały się wcześniejsze prace użytkownika; pozostawiono je bez zmian.
 
-## Observed focused checks
+<a id="observed-focused-checks"></a>
+## Wyniki kontroli wybranych obszarów
 
-| Exact command | Observed result | Evidence / limits |
+| Dokładne polecenie | Zaobserwowany wynik | Źródło i ograniczenia |
 |---|---|---|
-| `npm exec --yes --package=node@24.22.3 -- npm run typecheck` | PASS, exit 0 | `tsc --noEmit`; local terminal output. Not a build or HTTP proof. |
-| `npm exec --yes --package=node@24.22.3 -- npm run test:scenarios` | PASS, exit 0; 1 test, 0 failed/skipped | `scenario revisions are owned, immutable, idempotent and independently committed`; includes all assertions in the scenario integration file and fresh-process restore. Payload emitted the existing no-email-adapter warning. Not recipe/full integration or browser evidence. |
-| `git diff --check` | PASS, exit 0 | Tracked-diff whitespace check; not a Markdown link audit or product test. |
+| `npm exec --yes --package=node@24.22.3 -- npm run typecheck` | Powodzenie, kod wyjścia 0 | `tsc --noEmit`; wynik z lokalnego terminala. Nie potwierdza kompilacji ani działania przez HTTP. |
+| `npm exec --yes --package=node@24.22.3 -- npm run test:scenarios` | Powodzenie, kod wyjścia 0; 1 test, 0 nieudanych i pominiętych | `scenario revisions are owned, immutable, idempotent and independently committed`; obejmuje wszystkie asercje z pliku integracyjnego scenariuszy oraz odtworzenie w nowym procesie. Payload wyświetlił znane ostrzeżenie o braku adaptera poczty. Nie jest to weryfikacja receptur, pełnej integracji ani działania w przeglądarce. |
+| `git diff --check` | Powodzenie, kod wyjścia 0 | Sprawdzenie białych znaków w zmianach śledzonych plików; nie sprawdza odsyłaczy Markdown ani działania produktu. |
 
-Caller: preserve sanitized logs/artifact paths and final rerun results here. Local terminal output is the observation source for the rows above; no durable external log artifact is claimed. No red-before-fix observation is claimed: U8 adds characterization/evidence coverage for already implemented U1–U7, not a production bug fix.
+Osoba wykonująca weryfikację powinna tu zachować ścieżki do zanonimizowanych dzienników i artefaktów oraz wyniki końcowego powtórzenia testów. Źródłem powyższych obserwacji jest lokalny terminal; nie zarchiwizowano odrębnego trwałego dziennika. Nie odnotowano niepowodzenia testu przed poprawką: U8 dodaje testy opisujące i dokumentujące już wdrożone zachowanie U1–U7, a nie poprawkę błędu produkcyjnego.
 
-## Acceptance trace
+<a id="acceptance-trace"></a>
+## Powiązanie wyników z kryteriami akceptacji
 
-The task sections' complete prefix-qualified coverage lists remain the checklist. This bounded map identifies evidence locations and gaps; it does not replace every task AC with a single month fixture.
+Listą kontrolną pozostają pełne wykazy wymagań i kryteriów wraz z prefiksami identyfikatorów w opisach zadań. Poniższe zestawienie wskazuje źródła wyników i luki w zakresie tej weryfikacji. Jeden zestaw danych dla miesiąca nie zastępuje sprawdzenia wszystkich kryteriów akceptacji zadań.
 
-| Example / requirements | Executable check / evidence location | Observation in this pass / remaining evidence |
+| Przykład i wymagania | Test i źródło potwierdzenia | Obserwacja na tym etapie i brakujące potwierdzenia |
 |---|---|---|
-| AE1; R1–R3; PRC-AC-003–004, PRC-AC-009, SCN-AC-007–009 | `src/features/process-execution/evaluate.test.ts`: oversized oven, equality/missing wait limit; `week.test.ts`: “retains Sunday history and splits an active reservation at the boundary”, intersection/closing WIP | Source-inspected, **not run here**. Caller must run unit tests and demonstrate Sunday WIP, queue violation/equality/missing window in the real workspace. The full-month smoke is not this mixed-week demonstration. |
-| AE2; R4; STK-AC-003–004, STK-AC-006, STK-AC-009–010, SCN-AC-010 | `src/features/stock-inventory/evaluate.test.ts`: exact grams/over-issue and no sale before readiness; `recipe-coverage.test.ts`: FEFO and same-lot carry | Source-inspected, **not run here**. Caller must verify 20−19.5−0.5 and 100=80+10+10, supported sales and no operational mutation in connected week/browser evidence. |
-| AE3; R5–R6; ECO-AC-005, ECO-AC-007–008 | `src/features/economics-investment/month.test.ts`: “maps 22 calendar days…”, “qualifies 10 to 6 stock…counting 16 + 20 once”; scenario DB financial-case loop uses `persistedMonthInput` | DB month/qualification/source readback passed. Unit numeric examples (including A/B contribution 2200 and 4 kg/36 PLN) are **not rerun here**; full tests and month UI/calendar edit/stale-result checks pending. |
-| AE4; R6–R7; ECO-AC-009–010, SCN-AC-012–014 | Scenario integration financial loop: complete, zero, negative, missing deposit/rent/charges/replenishment. `investment.test.ts` covers cash inclusion and initial-stock independence. Built smoke uses complete month and missing rent | DB passed: 120000/2000=60; receipts 38000→0 and 35000→−3000 give `no-finite-payback`; missing bases give `unverified` with reasons. Exact saved inputs, independent SQL run readback, same-key replay and restore included. Unit/build HTTP/UI observations pending. |
-| AE5; R8–R10; SCN-AC-001–006, SCN-AC-011, SCN-AC-015–019, SCN-AC-021 | Scenario integration comparison pair, pinned identity after newer revision, real append/COMMIT failure, same-key recovery and foreign-run denial; MVP-1 baseline 56 PLN/30 person-min/15 min wait. `scripts/investment-scenarios-smoke.ts` now drives real save/load/prepare/save-comparison/load actions | DB passed, including 40/84 h available vs distinct 30/45 person-min required and retained missing rent. Smoke prepared, **not executed**: complete/incomplete month, immutable pair after newer revision/run, retries/conflict, other-owner/editor/baker/anonymous action + REST denial, forged manifest append denial, unchanged publications and v1 history. Browser presentation invariance/logout pending. |
+| AE1; R1–R3; PRC-AC-003–004, PRC-AC-009, SCN-AC-007–009 | `src/features/process-execution/evaluate.test.ts`: przewymiarowany piec, czas oczekiwania równy limitowi i brak limitu; `week.test.ts`: zachowanie niedzielnej historii i podział aktywnej rezerwacji na granicy tygodnia, część wspólna przedziałów i produkcja w toku na koniec okresu | Sprawdzono kod, **nie uruchomiono testów na tym etapie**. Weryfikujący musi uruchomić testy jednostkowe i pokazać w rzeczywistym obszarze roboczym niedzielną produkcję w toku (WIP), przekroczenie limitu kolejki, czas równy limitowi i brak okna czasowego. Test podstawowy pełnego miesiąca nie zastępuje tej demonstracji tygodnia z różnymi produktami. |
+| AE2; R4; STK-AC-003–004, STK-AC-006, STK-AC-009–010, SCN-AC-010 | `src/features/stock-inventory/evaluate.test.ts`: dokładne rozliczenie gramów, rozchód ponad stan i brak sprzedaży przed osiągnięciem gotowości; `recipe-coverage.test.ts`: FEFO i przeniesienie zapasu z tej samej partii | Sprawdzono kod, **nie uruchomiono testów na tym etapie**. Weryfikujący musi potwierdzić obliczenia 20−19.5−0.5 i 100=80+10+10, pokrycie sprzedaży zapasem i brak zmian w danych operacyjnych w ramach zintegrowanej weryfikacji tygodnia w przeglądarce. |
+| AE3; R5–R6; ECO-AC-005, ECO-AC-007–008 | `src/features/economics-investment/month.test.ts`: odwzorowanie 22 dni kalendarzowych, ocena zmiany zapasu z 10 do 6 z jednokrotnym uwzględnieniem 16 + 20; pętla przypadków finansowych w testach bazy scenariuszy używa `persistedMonthInput` | Odczyt miesiąca, wyniku oceny i źródeł z bazy powiódł się. **Nie powtórzono tu** jednostkowych przykładów liczbowych (w tym marży pokrycia A/B wynoszącej 2200 oraz 4 kg/36 PLN). Pozostają pełne testy oraz sprawdzenie widoku miesiąca, edycji kalendarza i oznaczenia nieaktualnego wyniku. |
+| AE4; R6–R7; ECO-AC-009–010, SCN-AC-012–014 | Pętla przypadków finansowych w teście integracyjnym scenariuszy: dane kompletne, wynik zerowy, wynik ujemny, brak kaucji, czynszu, opłat lub uzupełnienia zapasu. `investment.test.ts` sprawdza uwzględnienie środków pieniężnych i niezależność zapasu początkowego. Test podstawowy zbudowanej aplikacji obejmuje pełny miesiąc i brak czynszu | Testy bazy zakończone powodzeniem: 120000/2000=60; wpływy 38000→0 i 35000→−3000 dają `no-finite-payback`; brak podstaw obliczeń daje `unverified` z uzasadnieniem. Sprawdzono dokładne dane zapisane na wejściu, niezależny odczyt przebiegu przez SQL, ponowienie z tym samym kluczem i odtworzenie. Brak jeszcze wyników testów jednostkowych oraz obserwacji HTTP i interfejsu po kompilacji. |
+| AE5; R8–R10; SCN-AC-001–006, SCN-AC-011, SCN-AC-015–019, SCN-AC-021 | Test integracyjny scenariuszy: para wariantów do porównania, zachowanie wskazanej wersji po utworzeniu nowszej rewizji, rzeczywiste błędy dopisania i COMMIT, odzyskanie wyniku z tym samym kluczem oraz odmowa dostępu do cudzego przebiegu; punkt odniesienia MVP-1: 56 PLN/30 osobominut/15 min oczekiwania. `scripts/investment-scenarios-smoke.ts` wykonuje teraz rzeczywiste akcje zapisu, odczytu, przygotowania, zapisu porównania i jego odczytu | Testy bazy zakończone powodzeniem, w tym rozróżnienie między dostępnością 40/84 h a wymaganym nakładem 30/45 osobominut oraz zachowanie informacji o braku czynszu. Test podstawowy przygotowano, ale **nie uruchomiono**: obejmuje miesiąc kompletny i niekompletny, niezmienność pary po nowszej rewizji lub przebiegu, ponowienia i konflikt, odmowę wykonania akcji i dostępu REST innemu właścicielowi, redaktorowi, piekarzowi i użytkownikowi anonimowemu, odmowę dopisania sfałszowanego manifestu oraz niezmienione publikacje i historię v1. Pozostaje sprawdzenie niezmienności danych przy zmianie prezentacji oraz wylogowania w przeglądarce. |
 
-### Integrity, access and recovery
+<a id="integrity-access-and-recovery"></a>
+### Integralność, dostęp i odtwarzanie
 
-The observed DB suite covers service append authority, immutable reads, independent connection receipts, injected append failures, actual SQLite COMMIT contention and retry, cross-owner/role denial, populated v1/v2 run preservation across isolated comparison migration down/up, and fresh-process restore of exact revisions/runs/manifests. The final snapshot includes all seven new month/payback cases. Down/up is destructive only to the disposable comparison tables, not a production rollback demonstration.
+Wykonane testy bazy obejmują uprawnienia usługi do dopisywania danych, odczyt niezmiennych zapisów, potwierdzenia z niezależnego połączenia, symulowane błędy dopisania, rzeczywisty konflikt przy COMMIT w SQLite i ponowienie operacji, odmowę dostępu między właścicielami i rolami, zachowanie istniejących przebiegów v1/v2 po wycofaniu i ponownym zastosowaniu odizolowanej migracji porównań oraz odtworzenie dokładnych rewizji, przebiegów i manifestów w nowym procesie. Końcowa migawka obejmuje wszystkie siedem nowych przypadków miesiąca i okresu zwrotu. Wycofanie i ponowne zastosowanie migracji usuwa dane tylko z jednorazowych tabel porównań; nie demonstruje wycofania wdrożenia produkcyjnego.
 
-The expanded built HTTP smoke has not run: do not infer its action discovery, HTTP serialization, REST expansion or forged-write assertions pass from the DB suite/typecheck. Browser hold also remains unverified. GraphQL is disabled; no GraphQL proof is claimed. Production target/backup authorization and restore/rollback decisions remain service-owner responsibilities under [ass-recovery](../engineering-assurance.md#ass-recovery).
+Nie uruchomiono jeszcze rozszerzonego testu HTTP zbudowanej aplikacji. Wyniki testów bazy i kontroli typów nie potwierdzają wykrywania akcji, serializacji HTTP, rozwijania danych w REST ani odrzucenia sfałszowanych zapisów. Nie sprawdzono również trybu utrzymania serwera na potrzeby przeglądarki. GraphQL jest wyłączony i nie był weryfikowany. Zgodnie z [zasadami odtwarzania](../engineering-assurance.md#ass-recovery) właściciel usługi nadal odpowiada za zatwierdzenie docelowego środowiska produkcyjnego i kopii zapasowej oraz decyzję o odtworzeniu lub wycofaniu wdrożenia.
 
-## Caller mandatory commands — pending observed outputs
+<a id="caller-mandatory-commands--pending-observed-outputs"></a>
+## Obowiązkowe polecenia dla weryfikującego — wyniki do uzupełnienia
 
-Run on the final source with the explicit environment required by `.env.example` and isolated target safeguards. Fill each row with exact command, SHA/date/environment, exit status, sanitized log/artifact path, observed result and failures/omissions. Do not overwrite a failure with only a later green result.
+Uruchom polecenia na końcowej wersji kodu z jawnie ustawionym środowiskiem wymaganym przez `.env.example` i zabezpieczeniami odizolowanej bazy docelowej. W każdym wierszu zapisz dokładne polecenie, SHA, datę, środowisko, kod wyjścia, ścieżkę do zanonimizowanego dziennika lub artefaktu, zaobserwowany wynik oraz błędy i pominięcia. Zachowaj informację o niepowodzeniu, nawet jeśli kolejne uruchomienie zakończy się pomyślnie.
 
-| Exact command | Observed result / artifact |
+| Dokładne polecenie | Zaobserwowany wynik lub artefakt |
 |---|---|
-| `npm exec --yes --package=node@24.22.3 -- npm ci` | PENDING — caller |
-| `npm exec --yes --package=node@24.22.3 -- npm run lint` | PENDING — caller |
-| `npm exec --yes --package=node@24.22.3 -- npm run typecheck` | Focused pass above; final-source rerun PENDING — caller |
-| `npm exec --yes --package=node@24.22.3 -- npm run test` | PENDING — caller |
-| `npm exec --yes --package=node@24.22.3 -- npm run test:integration` | PENDING — caller; focused scenario pass does not cover recipe suite |
-| `npm exec --yes --package=node@24.22.3 -- npm run build` | PENDING — caller; build current source before either production smoke |
-| `npm exec --yes --package=node@24.22.3 -- npm run test:production` | PENDING — caller; recipe/history/scaling/auth baseline |
-| `npm exec --yes --package=node@24.22.3 -- npm run test:scenarios:production` | PENDING — caller; extended HTTP assertions and cleanup |
-| `npm exec --yes --package=node@24.22.3 -- npm run security` | PENDING — caller; assess vulnerabilities, record any deviation owner/reason/review date |
+| `npm exec --yes --package=node@24.22.3 -- npm ci` | Do wykonania przez weryfikującego |
+| `npm exec --yes --package=node@24.22.3 -- npm run lint` | Do wykonania przez weryfikującego |
+| `npm exec --yes --package=node@24.22.3 -- npm run typecheck` | Wcześniejsza kontrola powiodła się (powyżej); do powtórzenia przez weryfikującego na końcowej wersji kodu |
+| `npm exec --yes --package=node@24.22.3 -- npm run test` | Do wykonania przez weryfikującego |
+| `npm exec --yes --package=node@24.22.3 -- npm run test:integration` | Do wykonania przez weryfikującego; wykonany test scenariuszy nie obejmuje zestawu testów receptur |
+| `npm exec --yes --package=node@24.22.3 -- npm run build` | Do wykonania przez weryfikującego; zbuduj bieżącą wersję przed oboma podstawowymi testami wersji produkcyjnej |
+| `npm exec --yes --package=node@24.22.3 -- npm run test:production` | Do wykonania przez weryfikującego; działanie referencyjne receptur, historii, skalowania i kontroli dostępu |
+| `npm exec --yes --package=node@24.22.3 -- npm run test:scenarios:production` | Do wykonania przez weryfikującego; rozszerzone asercje HTTP i usunięcie zasobów po teście |
+| `npm exec --yes --package=node@24.22.3 -- npm run security` | Do wykonania przez weryfikującego; oceń podatności, a dla każdego odstępstwa zapisz osobę odpowiedzialną, przyczynę i datę przeglądu |
 
-No `release:validate` script exists. Final simplify/review, any feedback resolution, source commit/publication and hosted CI/LFG gates are caller-owned and not performed by this pass. Actual accounts/data still require P0 approval; no real events, tax, food-safety, demand or financial suitability approval is supplied.
+Skrypt `release:validate` nie istnieje. Końcowe uproszczenie kodu i przegląd, rozpatrzenie uwag, utworzenie commitu i publikacja kodu oraz kontrole CI/LFG w środowisku hostingowym należą do weryfikującego i nie zostały wykonane na tym etapie. Rzeczywiste konta i dane nadal wymagają akceptacji P0. Weryfikacja nie potwierdza rzeczywistych zdarzeń ani nie stanowi akceptacji podatkowej, oceny bezpieczeństwa żywności, potwierdzenia popytu czy oceny zasadności finansowej.
 
-## Caller browser checks — pending observed outputs
+<a id="caller-browser-checks--pending-observed-outputs"></a>
+## Kontrole w przeglądarce dla weryfikującego — wyniki do uzupełnienia
 
-After building, run the architecture document's [browser hold command](../architecture/investment-scenarios.md#verification-commands) with `SCENARIO_BROWSER=1` and an **explicit disposable synthetic** `SMOKE_PASSWORD`. Wait for `BROWSER_READY` on `http://127.0.0.1:3198`; open the printed `COMPARISON_URL` and sign in when prompted with `administrator@example.invalid`. The local credential line must not enter shared artifacts. SIGINT/SIGTERM stops the hold/server and removes its database. No browser session was opened here.
+Po kompilacji wykonaj opisane w dokumencie architektury [polecenie utrzymujące serwer na potrzeby testu w przeglądarce](../architecture/investment-scenarios.md#verification-commands) z `SCENARIO_BROWSER=1` oraz **jawnie podanym jednorazowym hasłem syntetycznym** `SMOKE_PASSWORD`. Poczekaj na `BROWSER_READY` pod adresem `http://127.0.0.1:3198`, otwórz wyświetlony `COMPARISON_URL` i po wyświetleniu formularza zaloguj się jako `administrator@example.invalid`. Wiersza z lokalnymi danymi logowania nie wolno umieszczać w udostępnianych artefaktach. SIGINT/SIGTERM kończy oczekiwanie, zatrzymuje serwer i usuwa jego bazę. Na tym etapie nie otwarto sesji przeglądarki.
 
-For each row attach source SHA, browser/version, viewport/zoom/motion settings, observed result and sanitized screenshot/log path; leave failures visible. Follow [ui-design/ui-accessibility](../design-system.md#ui-accessibility), not a documentation mockup.
+Dla każdego wiersza dołącz SHA kodu, nazwę i wersję przeglądarki, ustawienia obszaru wyświetlania, powiększenia i animacji, zaobserwowany wynik oraz ścieżkę do zanonimizowanego zrzutu ekranu lub dziennika. Nie usuwaj informacji o błędach. Stosuj [zasady projektowania i dostępności interfejsu](../design-system.md#ui-accessibility), a nie makietę z dokumentacji.
 
-| Actual flow/check | Observed output / artifact |
+| Przebieg lub kontrola w działającej aplikacji | Zaobserwowany wynik lub artefakt |
 |---|---|
-| F1: mixed week, Sunday WIP, deliveries/carry, save/reopen/run, chronology and separate people/machine/technology/stock qualifications | PENDING |
-| F2: calendar/replenishment/cost sources; complete month and missing rent; edit calendar makes result stale without erasing prior report | PENDING |
-| F3: outlay sources, 60-month result vs explicit unverified missing-rent variant; recompute two saved variants, save/reopen exact pinned comparison after newer revision | PENDING |
-| MVP-1 historical result 15 min wait, 06:50 finish, 30 person-min, 56 PLN; recipe/login/history/scaling baseline | PENDING |
-| Phone/tablet/desktop; high zoom; keyboard-only controls/order/visible focus; usable touch targets; Polish sources/errors/qualifications without color dependence | PENDING |
-| Normal, loading, empty vs failed read, disabled, validation/error and permission-denied states; uncertain save preserves edits/request identity and prior receipt | PENDING |
-| Reduced motion/stopped animation retains all information; presentation/layout change leaves inputs, numbers and sources identical; no operational mutation | PENDING |
-| Logout during comparison read/save clears protected variants and ignores late responses | PENDING |
+| F1: tydzień z różnymi produktami, niedzielna produkcja w toku, dostawy i zapas przeniesiony, zapis, ponowne otwarcie i uruchomienie, chronologia oraz osobne oceny dostępności personelu, maszyn, warunków technologicznych i zapasów | Do wykonania |
+| F2: kalendarz, uzupełnianie zapasów i źródła kosztów; pełny miesiąc i przypadek bez czynszu; po edycji kalendarza wynik staje się nieaktualny, a wcześniejszy raport pozostaje dostępny | Do wykonania |
+| F3: źródła nakładów; zwrot po 60 miesiącach i wariant bez czynszu wyraźnie oznaczony jako niezweryfikowany; ponowne przeliczenie dwóch zapisanych wariantów, zapis porównania i otwarcie go z tymi samymi rewizjami po utworzeniu nowszej | Do wykonania |
+| Historyczny wynik MVP-1: 15 min oczekiwania, zakończenie o 06:50, 30 osobominut, 56 PLN; działanie referencyjne receptur, logowania, historii i skalowania | Do wykonania |
+| Telefon, tablet i komputer; duże powiększenie; obsługa wyłącznie klawiaturą, kolejność przechodzenia i widoczny fokus; wygodne obszary dotykowe; źródła, błędy i oceny opisane po polsku, czytelne niezależnie od koloru | Do wykonania |
+| Stan zwykły, ładowanie, odróżnienie pustego wyniku od błędu odczytu, niedostępne elementy sterujące, walidacja i błędy oraz odmowa dostępu; przy niepotwierdzonym zapisie zachowane zostają zmiany, identyfikator żądania i poprzednie potwierdzenie | Do wykonania |
+| Ograniczenie ruchu lub zatrzymanie animacji nie usuwa żadnych informacji; po zmianie sposobu prezentacji lub układu dane wejściowe, liczby i źródła pozostają identyczne; dane operacyjne nie ulegają zmianie | Do wykonania |
+| Wylogowanie podczas odczytu lub zapisu porównania usuwa chronione warianty z widoku, a spóźnione odpowiedzi są ignorowane | Do wykonania |
 
-Remaining acceptance gaps are the pending command/browser evidence above, full canonical coverage review and release-owner decisions. No discovered production blocker is asserted solely from an unexecuted check; no missing evidence is marked passed.
+Do akceptacji brakuje wymienionych wyżej wyników poleceń i kontroli w przeglądarce, pełnego przeglądu pokrycia źródłowych kryteriów oraz decyzji osoby odpowiedzialnej za wydanie. Sam fakt niewykonania kontroli nie oznacza wykrycia przeszkody we wdrożeniu. Żadnej kontroli bez potwierdzenia nie oznaczono jako zaliczonej.
 
-## Integrated caller verification — 2026-11-27
+<a id="integrated-caller-verification--2026-11-27"></a>
+## Wyniki weryfikacji zintegrowanej — 2026-11-27
 
-The observations below supersede the pending execution rows above. Source baseline `337a7ed` plus the U8/final-action-fix working tree; the subsequent U8 commit identifies this checkpoint. macOS, pinned Node **24.22.3**, installed lockfile dependencies; all data synthetic. Sanitized command logs: `/var/folders/zl/fkgnlthd363175f4ffymzcjh0000gn/T/opencode/mvp-two-final/`. The build used a fresh explicit `build-only.db` URI in that directory and a random nonproduction secret. The build did not target the browser database.
+Poniższe obserwacje zastępują wcześniejsze oznaczenia kontroli oczekujących na wykonanie. Podstawą była wersja `337a7ed` ze zmianami U8 i końcową poprawką akcji w drzewie roboczym. Ten punkt kontrolny identyfikuje późniejszy commit U8. Środowisko: macOS, ustalona wersja Node **24.22.3**, zależności zainstalowane zgodnie z plikiem blokady; wszystkie dane syntetyczne. Zanonimizowane dzienniki poleceń: `/var/folders/zl/fkgnlthd363175f4ffymzcjh0000gn/T/opencode/mvp-two-final/`. Na potrzeby kompilacji jawnie podano URI nowej bazy `build-only.db` w tym katalogu i losowy sekret nieprodukcyjny. Kompilacja nie korzystała z bazy używanej przez przeglądarkę.
 
-| Command | Observed result |
+| Polecenie | Zaobserwowany wynik |
 |---|---|
-| `npm exec --yes --package=node@24.22.3 -- npm ci` | PASS; 630 packages installed, zero audit vulnerabilities |
-| `npm run lint` under pinned runtime | PASS (`lint.log`) |
-| `npm run typecheck` under pinned runtime | PASS (`typecheck.log`), also checked during the final production build |
-| `npm run test` under pinned runtime | PASS; **167 tests / 25 files**, including AE1–AE5 domain/component evidence (`test.log`) |
-| `npm run test:integration` under pinned runtime | PASS; **5 top-level tests**, no failures/skips; independent COMMIT/readback, permissions, populated migration and restore (`test-integration.log`) |
-| `npm run build` under pinned runtime | PASS; optimized Next build including saved comparison route (`build.log`) |
-| `npm run test:production` under pinned runtime | PASS; recipe/login/publication/history/scaling and role baseline (`test-production.log`) |
-| `npm run test:scenarios:production` under pinned runtime | PASS; authenticated complete/incomplete month, 60-month return, pinned comparison, retries and action/REST denial (`test-scenarios-production.log`) |
-| `npm run security` under pinned runtime | PASS; limited tracked-path pattern scan and **0 npm audit vulnerabilities** (`security.log`) |
+| `npm exec --yes --package=node@24.22.3 -- npm ci` | Powodzenie; zainstalowano 630 pakietów, audyt nie wykrył podatności |
+| `npm run lint` w ustalonej wersji Node | Powodzenie (`lint.log`) |
+| `npm run typecheck` w ustalonej wersji Node | Powodzenie (`typecheck.log`); typy sprawdzono również podczas końcowej kompilacji produkcyjnej |
+| `npm run test` w ustalonej wersji Node | Powodzenie; **167 testów w 25 plikach**, w tym testy domenowe i komponentowe potwierdzające AE1–AE5 (`test.log`) |
+| `npm run test:integration` w ustalonej wersji Node | Powodzenie; **5 testów najwyższego poziomu**, bez błędów ani pominięć; niezależne zatwierdzenie COMMIT i odczyt, uprawnienia, migracja bazy zawierającej dane i odtworzenie (`test-integration.log`) |
+| `npm run build` w ustalonej wersji Node | Powodzenie; zoptymalizowana kompilacja Next obejmuje trasę zapisanego porównania (`build.log`) |
+| `npm run test:production` w ustalonej wersji Node | Powodzenie; działanie referencyjne receptur, logowania, publikacji, historii, skalowania i ról (`test-production.log`) |
+| `npm run test:scenarios:production` w ustalonej wersji Node | Powodzenie; po uwierzytelnieniu sprawdzono miesiąc kompletny i niekompletny, zwrot po 60 miesiącach, porównanie ustalonych rewizji, ponowienia oraz odmowę wykonania akcji i dostępu REST (`test-scenarios-production.log`) |
+| `npm run security` w ustalonej wersji Node | Powodzenie; ograniczone wyszukiwanie wzorców w śledzonych ścieżkach i **0 podatności wykrytych przez npm audit** (`security.log`) |
 
-The commands were invoked by `npm exec --yes --package=node@24.22.3 -- node /var/folders/zl/fkgnlthd363175f4ffymzcjh0000gn/T/opencode/mvp-two-checks.mjs <script names>`; per-command Node/exit receipts are in the same log directory. The harness stops on a failed command. Earlier failures remain part of the history:
+Polecenia wywołano przez `npm exec --yes --package=node@24.22.3 -- node /var/folders/zl/fkgnlthd363175f4ffymzcjh0000gn/T/opencode/mvp-two-checks.mjs <script names>`. W tym samym katalogu dzienników zapisano wersję Node i kod wyjścia każdego polecenia. Skrypt zatrzymuje się po niepowodzeniu polecenia. W historii zachowano wcześniejsze niepowodzenia:
 
-- Recipe migration teardown first left two new comparison tables because it only removed MVP-1 before MVP-0. The test now removes the additive MVP-2 migration first; the full five-test integration suite passed afterwards.
-- The first HTTP attempt found port 3198 occupied by the canceled session's browser-hold harness (running for over 14 hours). Its identified parent was terminated and its temporary database cleaned up. No unrelated listener was stopped.
-- The next HTTP run exposed a real built-bundle error classification: Payload's permission error was mapped to `persistence` because `instanceof APIError` did not recognize the other bundle's class. Comparison actions now read the numeric status, matching scenario actions, and preserve Zod errors before generic normalization. The unchanged HTTP denial regression passed after a fresh build.
-- The first new browser launch used a synthetic password shorter than the seed's 32-character requirement; seeding rejected it. A longer disposable synthetic value was used, and the complete smoke reached `BROWSER_READY`. No credential is included in shared evidence.
+- Początkowo po teście migracji receptur pozostawały dwie nowe tabele porównań, ponieważ przed wycofaniem MVP-0 wycofywano tylko MVP-1. Test wycofuje teraz najpierw migrację rozszerzającą MVP-2. Po zmianie wszystkie pięć testów integracyjnych zakończyło się pomyślnie.
+- Przy pierwszej próbie HTTP port 3198 był zajęty przez skrypt utrzymujący serwer przeglądarkowy po anulowanej sesji (działał od ponad 14 godzin). Zidentyfikowano i zakończono jego proces nadrzędny oraz usunięto tymczasową bazę. Nie zatrzymano żadnego innego procesu nasłuchującego.
+- Kolejny test HTTP wykazał błąd klasyfikacji w zbudowanej aplikacji: błąd uprawnień Payload otrzymywał kategorię `persistence`, ponieważ `instanceof APIError` nie rozpoznawało klasy z innego pakietu wynikowego. Akcje porównań odczytują teraz liczbowy kod statusu, tak jak akcje scenariuszy, i zachowują błędy Zod przed ogólną normalizacją. Po ponownej kompilacji niezmieniony test regresyjny odmowy dostępu przez HTTP zakończył się pomyślnie.
+- Przy pierwszym nowym uruchomieniu przeglądarki użyto syntetycznego hasła krótszego niż wymagane 32 znaki. Skrypt inicjalizacji danych odrzucił hasło. Po użyciu dłuższego jednorazowego hasła syntetycznego pełny test podstawowy osiągnął stan `BROWSER_READY`. Udostępnione materiały nie zawierają danych logowania.
 
-### Observed browser evidence
+<a id="observed-browser-evidence"></a>
+### Wyniki obserwacji w przeglądarce
 
-Playwright/Chromium drove the optimized app at `127.0.0.1:3198` against the smoke-owned synthetic database. Login used the real `/recipes` form. It opened both pinned variants, verified **60.00 months** versus missing-rent unverified payback, reopened historical version 1 after version 2, edited a calendar date and observed stale-result labeling, cloned the inputs to an independent variant, saved/reran with keyboard Enter, recomputed two selected revisions, saved the manifest and opened its exact comparison route. It also created/saved/ran/reopened the mixed weekly template: Sunday 22:00 to Monday 06:00 retained its 480-minute history alongside the second product, stock coverage and separate qualifications.
+Za pomocą Playwright i Chromium sprawdzono zoptymalizowaną aplikację pod adresem `127.0.0.1:3198`, korzystającą z syntetycznej bazy utworzonej przez test. Do logowania użyto rzeczywistego formularza `/recipes`. Otwarto oba warianty w ustalonych rewizjach i potwierdzono okres zwrotu **60.00 miesięcy** w jednym oraz niezweryfikowany okres zwrotu z powodu braku czynszu w drugim. Po utworzeniu wersji 2 ponownie otwarto historyczną wersję 1. Zmieniono datę w kalendarzu i zaobserwowano oznaczenie wyniku jako nieaktualnego. Skopiowano dane wejściowe do niezależnego wariantu, zapisano go i ponowiono obliczenia klawiszem Enter. Przeliczono dwie wybrane rewizje, zapisano manifest i otwarto trasę wskazującą dokładnie to porównanie. Utworzono też, zapisano, uruchomiono i ponownie otwarto szablon tygodnia z różnymi produktami: zachowana historia od niedzieli od 22:00 do poniedziałku do 06:00 obejmowała 480 minut. Widoczne były również drugi produkt, pokrycie zapotrzebowania zapasem i osobne oceny.
 
-| View | Observed result / artifact |
+| Widok | Zaobserwowany wynik lub artefakt |
 |---|---|
-| Phone 390×844 | Document width 390, no page overflow; [image](mvp-two-phone.png) |
-| Tablet 768×1024 | Document width 768, readable single-column comparison; [image](mvp-two-tablet.png) |
-| Desktop 1440×1000 | Document width 1440, two variant columns with existing tokens; [image](mvp-two-desktop.png) |
-| 200% CSS zoom at desktop | Document width 1440, retained text/reflow; [image](mvp-two-zoom.png) |
+| Telefon 390×844 | Szerokość dokumentu 390, strona mieści się w obszarze wyświetlania; [zrzut ekranu](mvp-two-phone.png) |
+| Tablet 768×1024 | Szerokość dokumentu 768, czytelne porównanie w jednej kolumnie; [zrzut ekranu](mvp-two-tablet.png) |
+| Komputer 1440×1000 | Szerokość dokumentu 1440, dwie kolumny wariantów z dotychczasowymi tokenami stylów; [zrzut ekranu](mvp-two-desktop.png) |
+| Powiększenie CSS 200% na komputerze | Szerokość dokumentu 1440, zachowana treść i dopasowanie układu; [zrzut ekranu](mvp-two-zoom.png) |
 
-Reduced motion was active for this matrix. This is CSS zoom, not a claim of native-menu zoom or an exhaustive accessibility audit. Domain tests exercise queue-window equality/violation/missing bounds, exact stock/carry conservation, and outside-week replenishment; not every numeric boundary was manually re-entered in the browser. Deferred-response logout/error lifecycle is covered by component tests; a real network interruption/logout race was not injected in this browser pass. Final LFG review, browser gate, PR/CI and actual-data approvals remain separate receipts.
+We wszystkich tych konfiguracjach włączono ograniczenie ruchu. Sprawdzono powiększenie CSS, a nie powiększenie z menu przeglądarki; nie był to pełny audyt dostępności. Testy domenowe obejmują czas kolejki równy granicy okna, przekroczenie granicy i brak granic, dokładny bilans stanów i zapasów przeniesionych oraz uzupełnianie zapasów poza tygodniem. Nie każdą wartość graniczną wpisano ręcznie ponownie w przeglądarce. Testy komponentów obejmują obsługę wylogowania i błędów przy opóźnionej odpowiedzi. W tej sesji przeglądarkowej nie wymuszano rzeczywistego przerwania połączenia ani wyścigu z wylogowaniem. Końcowy przegląd LFG, końcowa kontrola przeglądarkowa, PR/CI i dopuszczenie rzeczywistych danych wymagają osobnych potwierdzeń.
 
-## Final review and browser gate — 2026-11-27
+<a id="final-review-and-browser-gate--2026-11-27"></a>
+## Końcowy przegląd i kontrola w przeglądarce — 2026-11-27
 
-Reviewed source: `c5f99f5` plus the behavior-preserving simplification; corrected domain checkpoint **`a8c5e09`**. The final UI link correction and this evidence update are the subsequent shipping delta. Review run `mvp-two-bounded-20261127` retained five concrete findings. A fresh independent validator reproduced all five before correction and verified their fixes afterwards:
+Przegląd objął kod `c5f99f5` wraz z uproszczeniem zachowującym dotychczasowe działanie. Punkt kontrolny po poprawieniu logiki domenowej: **`a8c5e09`**. Kolejne zmiany do wydania to końcowa poprawka odsyłacza w interfejsie i aktualizacja niniejszego protokołu. W przeglądzie `mvp-two-bounded-20261127` odnotowano pięć konkretnych usterek. W osobnej, niezależnej weryfikacji odtworzono wszystkie pięć przed wprowadzeniem poprawek, a następnie potwierdzono ich usunięcie:
 
-1. Monthly physical movements now preserve waste/loss and source-lot identity: 100 produced, 50 sold and 50 wasted cannot support another sale; revenue is 1000 PLN, not 2000.
-2. All mapped production/preparation reservations enter the combined resource-capacity sweep, including equipment and roles absent from preparation definitions. Adjacent full-capacity 48-hour profiles remain unverified; non-overlapping profiles can qualify.
-3. Preparation validation rejects fractional staffing/capacity, unknown resources, demand segments outside the operation, inconsistent units/measurement context, overlapping availability and dependency cycles. Required reservations also must finish by the declared replenishment readiness.
-4. Fixed opening-WIP failures are attributed to people, machines or both by failed resource; historical timestamps and clipped labor exposure remain unchanged.
-5. A time-based pool without an established profile allocation remains unverified instead of receiving a produced-piece ratio. No allocation API or inferred labor basis was introduced.
+1. Miesięczny bilans ruchów zapasów uwzględnia teraz odpady i straty oraz zachowuje identyfikację partii źródłowej. Jeśli wyprodukowano 100 sztuk, sprzedano 50, a 50 spisano na straty, nie ma zapasu na kolejną sprzedaż. Przychód wynosi 1000 PLN, a nie 2000.
+2. Łączna kontrola obciążenia zasobów w czasie uwzględnia wszystkie odwzorowane rezerwacje produkcji i przygotowania, także dla urządzeń i ról niewymienionych w definicjach przygotowania. Sąsiadujące profile 48-godzinne wykorzystujące pełną zdolność pozostają niezweryfikowane; profile, które się nie nakładają, mogą uzyskać pozytywną ocenę.
+3. Walidacja przygotowania odrzuca ułamkową obsadę lub pojemność zasobu, nieznane zasoby, przedziały zapotrzebowania poza czasem operacji, niespójne jednostki lub kontekst pomiaru, nakładające się okresy dostępności i cykliczne zależności. Wymagane rezerwacje muszą się też zakończyć najpóźniej w zadeklarowanym momencie gotowości uzupełnienia zapasu.
+4. Przy ustalonej z góry produkcji w toku na początek okresu niepowodzenie przypisywane jest personelowi, maszynom lub obu grupom, zależnie od tego, którego zasobu zabrakło. Historyczne znaczniki czasu i nakład pracy ograniczony do badanego przedziału pozostają bez zmian.
+5. Jeśli nie ustalono sposobu przypisania puli kosztów zależnych od czasu do profili, jej podział pozostaje niezweryfikowany. Nie stosuje się w zamian proporcji liczby wyprodukowanych sztuk. Nie wprowadzono API podziału kosztów ani domyślnej podstawy rozliczenia pracy.
 
-New tests were observed failing before each correction. The independent follow-up ran 39 affected tests and reported all five resolved, with no unapplied review residuals. Review coverage was source-led; no different-family CLI was available. The fresh validator was a separate agent context, not a claim of cross-model independence. Security inspection confirmed the refined v2 schema remains enforced at server save and run boundaries without changing owner permissions.
+Przed każdą poprawką zaobserwowano niepowodzenie nowego testu. W niezależnej weryfikacji po zmianach wykonano 39 testów dotyczących poprawianych obszarów i potwierdzono usunięcie wszystkich pięciu usterek. Nie pozostały nieuwzględnione uwagi z przeglądu. Zakres przeglądu wyznaczał kod źródłowy; nie było dostępne narzędzie CLI z innej rodziny. Niezależną weryfikację przeprowadzono w osobnym kontekście agenta, co nie oznacza użycia niezależnego modelu. Przegląd bezpieczeństwa potwierdził, że serwer nadal wymusza zgodność z doprecyzowanym schematem v2 przy zapisie i uruchomieniu, bez zmiany uprawnień właściciela.
 
-Final commands under Node **24.22.3** passed: lint, typecheck, **188 unit tests in 26 files**, five integration tests, production build, recipe production smoke, expanded scenario/comparison production smoke, and security/audit (zero vulnerabilities). The five-test integration, recipe smoke and security pass followed the domain review corrections; the final UI-only link change then passed 23 focused component tests, lint/typecheck, all 188 unit tests, a new production build and scenario HTTP smoke. Logs remain in `mvp-two-final/` above.
+Końcowe kontrole w Node **24.22.3** zakończyły się powodzeniem: analiza statyczna, kontrola typów, **188 testów jednostkowych w 26 plikach**, pięć testów integracyjnych, kompilacja produkcyjna, podstawowy test receptur w wersji produkcyjnej, rozszerzony test podstawowy scenariuszy i porównań w wersji produkcyjnej oraz kontrola bezpieczeństwa i audyt (zero podatności). Pięć testów integracyjnych, test podstawowy receptur i kontrola bezpieczeństwa zakończyły się pomyślnie po poprawkach z przeglądu domenowego. Po ostatniej zmianie dotyczącej wyłącznie odsyłacza w interfejsie zakończono pomyślnie 23 ukierunkowane testy komponentów, analizę statyczną, kontrolę typów, wszystkie 188 testów jednostkowych, nową kompilację produkcyjną i podstawowy test scenariuszy przez HTTP. Dzienniki pozostają we wskazanym wyżej katalogu `mvp-two-final/`.
 
-The UI finish review found a dead corrective anchor inside read-only comparison reports. Links now open the corresponding editable variant; a component regression was observed failing before the fix and passed afterwards. The actual rebuilt browser followed the incomplete variant's “Uzupełnij podstawę” link into its workspace and logged out successfully. The UI mechanical detector returned an empty findings array.
+W końcowym przeglądzie interfejsu wykryto niedziałający odsyłacz do miejsca uzupełnienia danych w raportach porównawczych tylko do odczytu. Odsyłacze otwierają teraz odpowiedni wariant w trybie edycji. Test regresyjny komponentu nie powiódł się przed poprawką, a po niej zakończył się pomyślnie. W przeglądarce sprawdzono ponownie zbudowaną aplikację: odsyłacz „Uzupełnij podstawę” w niekompletnym wariancie otworzył jego obszar roboczy, po czym wylogowanie się powiodło. Automatyczna kontrola interfejsu zwróciła pustą tablicę uwag.
 
-### Pipeline browser result: PASS
+<a id="pipeline-browser-result-pass"></a>
+### Wynik kontroli przeglądarkowej w procesie weryfikacji: powodzenie
 
-Driver: harness-exposed Playwright browser surface. Server: smoke-owned built application at `127.0.0.1:3198`, free port checked before launch. Final domain source `a8c5e09`; the corrective-link check used its rebuilt UI delta.
+Sterowanie: interfejs przeglądarkowy Playwright udostępniony przez skrypt testowy. Serwer: zbudowana aplikacja uruchomiona przez test podstawowy pod adresem `127.0.0.1:3198`. Przed uruchomieniem sprawdzono, czy port jest wolny. Końcowa wersja kodu domenowego: `a8c5e09`; odsyłacz do uzupełnienia danych sprawdzono po przebudowaniu aplikacji ze zmianą w interfejsie.
 
-| Affected route | Result | Observed behavior |
+| Sprawdzana trasa | Wynik | Zaobserwowane działanie |
 |---|---|---|
-| `/` | PASS | Root served and rendered |
-| `/recipes` | PASS | Real synthetic owner login and publication catalog |
-| `/investment-scenarios` | PASS | Weekly creation/save/run/reopen from the integrated pass; empty/new workspace and comparison selection |
-| `/investment-scenarios/[scenarioKey]` | PASS | Historical v1/v2 readback, clone/save, keyboard Enter run, editable calendar/stale report, qualified month/outlay and source reasons |
-| `/investment-scenarios/comparisons/[comparisonKey]` | PASS | Real recomputation of two saved revisions, immutable save/reopen, 60-month vs incomplete variant, corrective navigation and protected-data clearing on logout |
+| `/` | Powodzenie | Serwer zwrócił stronę główną, a przeglądarka ją wyświetliła |
+| `/recipes` | Powodzenie | Logowanie przez rzeczywisty formularz na syntetyczne konto właściciela i wyświetlenie katalogu publikacji |
+| `/investment-scenarios` | Powodzenie | W teście zintegrowanym utworzono, zapisano, uruchomiono i ponownie otwarto scenariusz tygodniowy; sprawdzono pusty i nowy obszar roboczy oraz wybór wariantów do porównania |
+| `/investment-scenarios/[scenarioKey]` | Powodzenie | Odczyt historycznych wersji v1/v2, utworzenie i zapis kopii, uruchomienie klawiszem Enter, edycja kalendarza i oznaczenie nieaktualnego raportu, ocena miesiąca i nakładów wraz z uzasadnieniem wskazującym źródła |
+| `/investment-scenarios/comparisons/[comparisonKey]` | Powodzenie | Rzeczywiste przeliczenie dwóch zapisanych rewizji, zapis i ponowne otwarcie niezmiennego porównania, wariant ze zwrotem po 60 miesiącach i wariant niekompletny, przejście do uzupełnienia danych oraz usunięcie chronionych danych z widoku po wylogowaniu |
 
-Final 390/768/1440 widths and 200% CSS zoom again matched document widths with no horizontal page overflow; screenshots above were refreshed. Reduced motion preserved all information. Keyboard Tab produced a visible focus indicator; keyboard Enter executed the run. No application page errors/new flow-attributable console errors were observed; an expired token from the prior disposable database produced the expected initial unauthorized request before fresh login. No external human verification was needed. No route was skipped. Browser harnesses were terminated after checks and their temporary databases removed; no watch process is left holding this session open.
+W końcowym sprawdzeniu szerokości 390/768/1440 oraz powiększenia CSS 200% szerokość dokumentu ponownie odpowiadała szerokości widoku, bez poziomego przewijania całej strony. Powyższe zrzuty ekranu zaktualizowano. Ograniczenie ruchu nie usuwało żadnych informacji. Po naciśnięciu Tab widoczny był wskaźnik fokusu; Enter uruchamiał obliczenia. Nie zaobserwowano błędów stron aplikacji ani nowych błędów konsoli związanych ze sprawdzanym przebiegiem. Wygasły token z poprzedniej jednorazowej bazy spowodował oczekiwaną odmowę dostępu przy początkowym żądaniu przed ponownym zalogowaniem. Nie była potrzebna zewnętrzna weryfikacja przez człowieka. Nie pominięto żadnej trasy. Po kontrolach zakończono procesy testów przeglądarkowych i usunięto ich tymczasowe bazy. Żaden proces monitorujący nie utrzymuje tej sesji otwartej.
 
-No remaining review finding is accepted as deferred debt. Hosted PR/CI results belong to the shipping record, and actual-account/data release remains the repository/service owner's decision under P0.
+Żadnej uwagi z przeglądu nie odłożono jako długu technicznego. Wyniki PR/CI w środowisku hostingowym należą do dokumentacji wydania. O dopuszczeniu rzeczywistych kont i danych nadal decyduje właściciel repozytorium lub usługi zgodnie z P0.

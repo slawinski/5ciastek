@@ -1,5 +1,5 @@
 ---
-title: Manual Workforce Schedules - Plan
+title: Ręczne układanie grafików zespołu — plan
 type: feat
 date: 2026-12-03
 artifact_contract: ce-unified-plan/v1
@@ -7,233 +7,277 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-# Manual Workforce Schedules - Plan
+<a id="manual-workforce-schedules---plan"></a>
 
-## Goal Capsule
+# Ręczne układanie grafików zespołu — plan
 
-- **Objective:** Kierownik może przygotować, ponownie otworzyć i opublikować grafik zespołu oraz zmienić go lub anulować bez utraty poprzedniej treści.
-- **Means:** A bounded TASK-WRK-001 workspace on the installed Next/Payload/custom SQLite stack, using immutable schedule snapshots and publication/cancellation receipts (KTD1–KTD7).
-- **Authority:** `docs/product-plan.md` → `docs/projects/workforce.md#task-wrk-001` → `docs/specs/workforce.md` → `docs/engineering-assurance.md` and `docs/design-system.md`.
-- **Selection:** WRK follows the completed bounded sales-admission increment under the ranking in `docs/plans/2026-11-27-1647-feat-approved-production-plans-plan.md`. Caller reports PR59 merged at `0d2d5d6523be1347361c76f0605b45cc8aff83df`; this is base provenance, not a new verification receipt. No additional OPS increment is included.
-- **Execution profile:** Five dependent units, one connected manual scheduling increment. Host owns implementation and evidence; this artifact contains planned checks, not passed results. No branch/worktree/publication instructions are implied.
-- **Stop conditions:** Stop if the installed adapter cannot establish atomicity, immutable snapshots cannot preserve history, or source evidence invalidates the bounded contract. Actual-worker use additionally requires WRK-REQ-020 and applicable P0 approval by the responsible deployment/privacy/legal owners.
+<a id="goal-capsule"></a>
+
+## Cel w skrócie
+
+- **Cel:** Kierownik może przygotować, ponownie otworzyć i opublikować grafik zespołu oraz zmienić go lub anulować bez utraty poprzedniej treści.
+- **Sposób realizacji:** Ekran pracy w zakresie TASK-WRK-001, zbudowany na zainstalowanym stosie Next/Payload z własnym adapterem SQLite, wykorzystuje niezmienne migawki grafiku i potwierdzenia publikacji oraz anulowania (KTD1–KTD7).
+- **Dokumenty rozstrzygające:** `docs/product-plan.md` → `docs/projects/workforce.md#task-wrk-001` → `docs/specs/workforce.md` → `docs/engineering-assurance.md` i `docs/design-system.md`.
+- **Wybór zadania:** Zgodnie z kolejnością w `docs/plans/2026-11-27-1647-feat-approved-production-plans-plan.md` prace nad WRK następują po zakończeniu wyznaczonego etapu przyjmowania danych sprzedaży. Według informacji od zlecającego PR59 scalono w `0d2d5d6523be1347361c76f0605b45cc8aff83df`; wskazuje to pochodzenie wersji bazowej, ale nie jest nowym potwierdzeniem weryfikacji. Zakres nie obejmuje kolejnego etapu OPS.
+- **Organizacja prac:** Pięć zależnych od siebie etapów obejmuje cały przebieg ręcznego układania grafiku. Wykonawca wdraża zmiany, przeprowadza zaplanowane sprawdzenia i dokumentuje wyniki. Plan nie poleca tworzenia gałęzi ani drzewa roboczego ani publikowania zmian.
+- **Warunki wstrzymania prac:** Wstrzymać prace, jeśli zainstalowany adapter nie zapewnia atomowości, niezmienne migawki nie pozwalają zachować historii lub ustalenia ze źródeł podważają przyjęty zakres kontraktu. Użycie danych rzeczywistych pracowników wymaga ponadto spełnienia WRK-REQ-020 i odpowiednich zgód P0 osób odpowiedzialnych za wdrożenie, prywatność i kwestie prawne.
 
 ---
 
-## Product Contract
+<a id="product-contract"></a>
 
-### Summary
+## Kontrakt produktowy
+
+<a id="summary"></a>
+
+### Podsumowanie
 
 Jeden interfejs obsługuje ręczny grafik dla 1, 2, 5 i większej liczby osób.
 Zapis szkicu, publikacja, zmiana, anulowanie, historia i widoki dnia/tygodnia/miesiąca są odrębnymi, widocznymi czynnościami.
 
-### Problem Frame
+<a id="problem-frame"></a>
+
+### Opis problemu
 
 Zapisane ilości produkcji i import sprzedaży nie odpowiadają na pytanie, kto ma przyjść i kiedy.
 Kierownik potrzebuje trwałej wersji grafiku, którą można odczytać podczas przygotowania następcy, bez utożsamiania planu z obecnością lub zgodnością prawną.
 
-### Requirements
+<a id="requirements"></a>
 
-**People and manual planning**
+### Wymagania
 
-- R1. Kierownik opisuje osoby przez stabilne identyfikatory, role, formę współpracy, dostępność i jawne kwalifikacje, używając tych samych modeli i formularzy dla 1/2/5/N osób. Usunięcie osoby z następnego szkicu nie usuwa jej z historii. Sources: WRK-REQ-002/003; WRK-AC-002.
-- R2. Ręczna zmiana wskazuje istniejącą osobę, jednoznaczny dodatni przedział i przerwy wewnątrz zmiany; błędy wskazują pole bez częściowego zapisu. Nie wymaga planu PLN. Sources: WRK-REQ-004/023; WRK-AC-002/019.
-- R3. Grafik ma dostępny widok dnia, tygodnia i miesiąca z lokalnymi datami, godzinami i przerwami; podane powiązania opisowe pozycji pozostają widoczne bez integracji PLN. Sources: WRK-REQ-004; WRK-AC-002; design-system UI policy.
+**Osoby i planowanie ręczne**
 
-**Time and qualification**
+- R1. Kierownik opisuje osoby przez stabilne identyfikatory, role, formę współpracy, dostępność i jawne kwalifikacje, używając tych samych modeli i formularzy dla 1/2/5/N osób. Usunięcie osoby z następnego szkicu nie usuwa jej z historii. Źródła: WRK-REQ-002/003; WRK-AC-002.
+- R2. Ręczna zmiana wskazuje istniejącą osobę, jednoznaczny dodatni przedział i przerwy wewnątrz zmiany; błędy wskazują pole bez częściowego zapisu. Nie wymaga planu PLN. Źródła: WRK-REQ-004/023; WRK-AC-002/019.
+- R3. Grafik ma dostępny widok dnia, tygodnia i miesiąca z lokalnymi datami, godzinami i przerwami; podane powiązania opisowe pozycji pozostają widoczne bez integracji PLN. Źródła: WRK-REQ-004; WRK-AC-002; zasady interfejsu w systemie projektowym.
 
-- R4. Czas przyjmuje lokalną datę/godzinę, strefę zakładu domyślnie Europe/Warsaw i jawny offset; luka DST jest błędem, powtórzenie wymaga wyboru wystąpienia. Zmiana strefy wyświetlania nie zmienia zapisanych chwil ani upływu czasu. Sources: WRK-REQ-007; WRK-AC-004/005.
-- R5. Wynik pokazuje godziny planowane netto na osobę i razem bez podwajania nakładających się zmian oraz odrębnie kwalifikuje znaną dostępność i płatne planowane godziny. Nieznana dostępność, kwalifikacja, reguła płatności lub zastosowanie prawa pozostają jawnie niezweryfikowane. Sources: WRK-REQ-003/006/008/020; planned portion of WRK-AC-006.
+**Czas i warunki jego rozliczania**
 
-**Lifecycle, access and failures**
+- R4. Czas przyjmuje lokalną datę/godzinę, strefę zakładu domyślnie Europe/Warsaw i jawny offset; luka DST jest błędem, powtórzenie wymaga wyboru wystąpienia. Zmiana strefy wyświetlania nie zmienia zapisanych chwil ani upływu czasu. Źródła: WRK-REQ-007; WRK-AC-004/005.
+- R5. Wynik pokazuje godziny planowane netto na osobę i razem bez podwajania nakładających się zmian oraz odrębnie kwalifikuje znaną dostępność i płatne planowane godziny. Nieznana dostępność, kwalifikacja, reguła płatności lub zastosowanie prawa pozostają jawnie niezweryfikowane. Źródła: WRK-REQ-003/006/008/020; część WRK-AC-006 dotycząca planu.
 
-- R6. Publikacja wiąże konkretną zapisaną wersję; nowy szkic nie zastępuje publikacji. Zmiana i anulowanie zachowują poprzednią treść, autora, czas i historię, a anulowanie także powód. Sources: WRK-REQ-005; WRK-AC-003.
-- R7. Serwer odmawia nieuprawnionego odczytu i zapisu na każdej dostępnej ścieżce; konflikt wersji, ponowienie i awaria nie mogą częściowo zmienić publikacji ani dawać fałszywego sukcesu. Odczyty nie zapisują faktów domenowych. Sources: WRK-REQ-014/021; WRK-AC-011/017.
-- R8. Polski interfejs zapewnia formularze osób/dostępności/umiejętności oraz zmian/przerw, odrębne przyciski publikacji i anulowania, odczyt tylko do podglądu historii i publikacji oraz stany pusty, oczekiwanie, błąd pola, odmowa i awaria źródła. Source: design-system UI/accessibility policy; TASK-WRK-001 flow.
-- R9. ShiftPlan nie tworzy WorkSession, LaborSegment, płac ani formalnej ewidencji; dane rzeczywistych osób wymagają zewnętrznej oceny WRK-REQ-020. Nie wolno wymyślać norm ani deklarować zgodności. Sources: WRK-REQ-001/020; boundary portion of WRK-AC-001/012.
+**Cykl życia, dostęp i awarie**
 
-### Key Flows and Acceptance Examples
+- R6. Publikacja wiąże konkretną zapisaną wersję; nowy szkic nie zastępuje publikacji. Zmiana i anulowanie zachowują poprzednią treść, autora, czas i historię, a anulowanie także powód. Źródła: WRK-REQ-005; WRK-AC-003.
+- R7. Serwer odmawia nieuprawnionego odczytu i zapisu na każdej dostępnej ścieżce; konflikt wersji, ponowienie i awaria nie mogą częściowo zmienić publikacji ani dawać fałszywego sukcesu. Odczyty nie zapisują faktów domenowych. Źródła: WRK-REQ-014/021; WRK-AC-011/017.
+- R8. Polski interfejs zapewnia formularze osób/dostępności/umiejętności oraz zmian/przerw, odrębne przyciski publikacji i anulowania, odczyt tylko do podglądu historii i publikacji oraz stany pusty, oczekiwanie, błąd pola, odmowa i awaria źródła. Źródło: zasady interfejsu i dostępności w systemie projektowym; przebieg TASK-WRK-001.
+- R9. ShiftPlan nie tworzy WorkSession, LaborSegment, płac ani formalnej ewidencji; dane rzeczywistych osób wymagają zewnętrznej oceny WRK-REQ-020. Nie wolno wymyślać norm ani deklarować zgodności. Źródła: WRK-REQ-001/020; część WRK-AC-001/012 określająca granice zastosowania.
+
+<a id="key-flows-and-acceptance-examples"></a>
+
+### Główne przebiegi pracy i przykłady akceptacyjne
 
 - F1. Osoby → zmiany/przerwy → zapis → ponowne otwarcie → dzień/tydzień/miesiąc (R1–R5, R8).
 - F2. Publikacja G/v1 → szkic następcy → odczyt nadal oficjalnego G/v1 → publikacja następcy albo jawne anulowanie aktualnego grafiku → historia (R6–R9).
-- AE1. **Covers R1–R3, R6, R8.** Ten sam ekran zapisuje tydzień właściciela, potem 2 i 5 osób; usunięcie jednej w następcy nie zmienia G/v1. Dwie rozłączne zmiany po 8 h dają 16 osobogodzin.
-- AE2. **Covers R4.** Warszawskie noce 22:00–06:00: 2026-03-28/29 = 7 h, 2026-10-24/25 = 9 h, 2026-11-17/18 = 8 h przed przerwami. 2026-03-29 02:30 jest błędem; 2026-10-25 02:30 wymaga +02:00 lub +01:00.
-- AE3. **Covers R2, R5.** Nieistniejąca osoba, koniec przed początkiem i przerwa poza zmianą blokują zapis. 06:00–14:00 z 30 min przerwy daje 7,5 h planu netto; płatność zależy od jawnej reguły, nigdy od samej długości przerwy.
-- AE4. **Covers R6, R7.** Publikacja v1, zapis v2 i anulowanie v1 pozostawiają szkic v2 i historyczną treść v1; ponowienie starej udanej publikacji nie przywraca jej do stanu aktualnego.
-- AE5. **Covers R6–R9.** Konkurencyjne publikacje/anulowania, odmowa sesji i rzeczywisty błąd COMMIT nie zmieniają poprzedniego spójnego odczytu ani nie pokazują sukcesu.
+- AE1. **Obejmuje R1–R3, R6, R8.** Ten sam ekran zapisuje tydzień właściciela, potem 2 i 5 osób; usunięcie jednej w następcy nie zmienia G/v1. Dwie rozłączne zmiany po 8 h dają 16 osobogodzin.
+- AE2. **Obejmuje R4.** Warszawskie noce 22:00–06:00: 2026-03-28/29 = 7 h, 2026-10-24/25 = 9 h, 2026-11-17/18 = 8 h przed przerwami. 2026-03-29 02:30 jest błędem; 2026-10-25 02:30 wymaga +02:00 lub +01:00.
+- AE3. **Obejmuje R2, R5.** Nieistniejąca osoba, koniec przed początkiem i przerwa poza zmianą blokują zapis. 06:00–14:00 z 30 min przerwy daje 7,5 h planu netto; płatność zależy od jawnej reguły, nigdy od samej długości przerwy.
+- AE4. **Obejmuje R6, R7.** Publikacja v1, zapis v2 i anulowanie v1 pozostawiają szkic v2 i historyczną treść v1; ponowienie starej udanej publikacji nie przywraca jej do stanu aktualnego.
+- AE5. **Obejmuje R6–R9.** Konkurencyjne publikacje/anulowania, odmowa sesji i rzeczywisty błąd COMMIT nie zmieniają poprzedniego spójnego odczytu ani nie pokazują sukcesu.
 
-### Scope Boundaries and Coverage Qualification
+<a id="scope-boundaries-and-coverage-qualification"></a>
 
-This is the bounded manual Worker/ShiftPlan portion of TASK-WRK-001, including actual operator forms and lifecycle, not only persistence.
-No WorkSession, LaborSegment, actual attendance, absence/leave recorder, solver, recommendations, PLN adapter, costs, payroll, global HR registry or app-account/Worker mapping is included.
-Optional manual position labels carry no claim of validated production-plan linkage.
-No export is provided. WRK-AC-012 is addressed only by the explicit formal-use boundary and external release gate, not claimed in full.
-WRK-AC-006 covers only planned break/pay qualification; plan-versus-actual comparison remains TASK-WRK-004. WRK-AC-001 proves separation only, not operational labor/cost calculations. WRK-AC-011 proves server denial for this scheduling surface, not absent export/leave workflows.
-WRK-AC-002/003/004/005/017/019 have direct bounded evidence targets; the WorkSession half of AC-004 remains outside this increment.
+### Granice zakresu i stopień pokrycia kryteriów
 
-Automatic retries/offline sync, a calendar widget dependency and a generic event store are considered and not built: explicit retry, accessible lists and domain receipts meet this flow without adding synchronization or DEC-002 scope.
-Reconsider only on a separately evidenced operator need.
+Plan obejmuje część TASK-WRK-001 poświęconą ręcznej pracy z Worker/ShiftPlan, w tym rzeczywiste formularze dla operatora i cały cykl życia grafiku, a nie tylko zapis danych.
+Poza zakresem są WorkSession, LaborSegment, faktyczna obecność, rejestr nieobecności i urlopów, algorytm automatycznego układania grafików, rekomendacje, adapter PLN, koszty, płace, globalny rejestr kadrowy i powiązanie kont aplikacji z Worker.
+Opcjonalne etykiety pozycji wprowadzane ręcznie nie potwierdzają zweryfikowanego powiązania z planem produkcji.
+Nie przewidziano eksportu. WRK-AC-012 uwzględniono jedynie przez jawne ograniczenie formalnego zastosowania i zewnętrzny warunek dopuszczenia do wydania; nie deklaruje się pełnej realizacji kryterium.
+W ramach WRK-AC-006 uwzględniono tylko sposób traktowania planowanych przerw i ich odpłatności; porównanie planu z wykonaniem pozostaje w TASK-WRK-004. WRK-AC-001 potwierdza jedynie rozdzielenie obszarów, nie operacyjne wyliczenia pracy ani kosztów. WRK-AC-011 potwierdza odmowę dostępu przez serwer w obrębie grafiku, nie w nieobjętych planem procesach eksportu i obsługi urlopów.
+Dla WRK-AC-002/003/004/005/017/019 przewidziano bezpośrednie dowody w wyznaczonym zakresie; część AC-004 dotycząca WorkSession pozostaje poza tym etapem.
 
----
-
-## Planning Contract
-
-### Assumptions
-
-These are unconfirmed engineering choices from the caller's proposed direction, pressure-tested against the installed patterns; they are not session-settled decisions.
-
-- AS1. Existing `administrator` represents installation manager and alone can read/save/publish/cancel all schedules. Baker/editor/anonymous have no workforce access. This avoids inferring worker identity from a login; delegated worker/self-service permissions require separate scope.
-- AS2. Worker definitions are embedded snapshots in each schedule revision, not a mutable global people collection. Preserve Worker IDs across revisions of that schedule; identifiers do not establish an installation-wide HR identity or identity across independently created schedules.
-- AS3. Availability is either unknown or explicitly supplied known intervals; known empty intervals mean known unavailable. Skills have explicit confirmed/absent/unknown state and no requirement inference. Unknown engagement is accepted and visibly unqualified.
-- AS4. Calendar filtering selects shifts intersecting displayed local dates. Totals remain whole-schedule totals labeled `Cały grafik`; no selected-period aggregate or timezone-midnight conversion is promised.
-
-### Key Technical Decisions
-
-- KTD1. **Extend the installed application, not the stale generic stack sentence.** `package.json` establishes Next 16.4.6, Payload 3.94.2, React 19.3.1 and Zod 4; `src/db/sqlite.ts` supplies the local-file durable adapter. No stack migration or additional library is required (R1–R9).
-- KTD2. **Two append-only, non-locking collections.** Add `workforce-plan-versions` and `workforce-publications`, both with `lockDocuments: false`. Revisions carry schedule key, increasing version, prior revision, schema version, immutable body, actor, recording time, request key and fingerprint. Body holds plant zone, Worker snapshots, stable ShiftPlan/break IDs and entered/UTC time values. Roles and engagement are separate fields; engagement categories are owner/employment/contract/other/unknown. Publication receipts carry schedule key, increasing sequence, kind publish/cancel, previous receipt, exact revision and actor/time; cancellation also references the current publish receipt and reason. Derive status instead of mutating history (R1, R6; AS2).
-- KTD3. **Own actor-bound serialized transaction.** Follow the PLN service's request-threading pattern, but authorize AS1 independently. All command reads/writes share the authenticated request, private module-local Symbol authority and active transaction. Require non-null BEGIN, re-read head/current receipt inside the transaction and return success only after COMMIT. Busy BEGIN/stale uniqueness races are retryable conflicts; failed COMMIT is an unconfirmed persistence failure. Preserve command identity for explicit retry (R7).
-- KTD4. **Bind commands to state and content.** Save expects head and current receipt, including explicit absence; publish expects head revision and current receipt; cancel expects current published receipt and observed head, allowing a successor draft. Request uniqueness is actor + command kind + request key, fingerprinting normalized full command including bases and target. Recheck present actor authority before replay. Matching committed retries return original result plus separately read current state; mismatched keys conflict. An already published revision returns its original publish receipt without appending/reactivating it, even under a fresh request key. Republishing after supersession/cancellation requires a newly saved revision. A fresh cancel requires the still-current publish; original cancel retries remain harmless (R6, R7).
-- KTD5. **Set algebra over frozen instants.** Validate all intervals as half-open, end later than start; unique IDs, existing Worker references and contained positive breaks are server invariants. Round-trip local time + chosen offset through the IANA zone following `src/features/production-plans/deadline.ts`, then freeze UTC plus entered values. Per Worker, union shifts first and subtract the union of every declared break, so overlapping shifts cannot fill a break. Sum these net intervals for planned hours. Intersect with unioned known availability for verified available overlap; unknown availability yields unknown verified overlap, not zero or full availability. Report known outside-availability time separately. Paid planned time is gross shift union minus unioned explicitly unpaid breaks; unknown payment or contradictory overlapping paid/unpaid declarations yields unknown. Skills and unresolved legal applicability stay visible qualifications, not invented legal checks (R2, R4, R5).
-- KTD6. **Protect every persistence surface.** Collection read ACL implements AS1 for list/ID/populated/history/body reads. Service-authorized creates additionally require the private Symbol and transaction; immutable hooks reject update/delete, including access-bypassing Local API without genuine authority. User operations explicitly enforce access and use the actual cookie session, never input actor/role. Protect audit-linked user deletion in `src/collections/recipes.ts` without adding Worker-account relations. GraphQL remains disabled (R7).
-- KTD7. **Additive migration only.** Unique indexes cover schedule/version, schedule/receipt-sequence, per-collection actor/kind/request identity and one publish per revision (publish-only constraint, not cancellation's revision reference). Persist cancellation against the same revision without colliding with that publish uniqueness. Generate matching SQL/types/schema snapshot, then exclude unrelated legacy foreign-key regeneration from the new delta and snapshot. Do not edit historical migrations. Preserve legacy recipe/scenario/PLN/sales records on a populated copy (R6, R7).
-
-Mutable Worker records were rejected because current edits would complicate historical readback; AS2 accepts deliberate per-schedule duplication instead of introducing a registry.
-Mutable publication flags were rejected in favor of the existing immutable-receipt pattern. No competing mechanism needs a bake-off: local patterns and the bounded user flow determine the choice.
-
-### High-Level Technical Design
-
-**Data flow (KTD1–KTD3, KTD6):** typed forms → session-authenticated actions → workforce service → authenticated transaction → immutable collections; permission-filtered snapshot DTOs return through the service to calendar/history. Generic UI primitives stay shared; workforce forms/calendar stay feature-local.
-
-**Lifecycle (KTD2, KTD4):** unsaved → saved draft v1 → publish receipt v1 → saved draft v2 while v1 remains official → publish v2 or cancel official v1. A cancellation leaves no official schedule until a new revision is explicitly published. Every old body/receipt remains readable to the authorized manager.
-
-**Transaction sequence (KTD3, KTD4):** authenticate/validate → BEGIN IMMEDIATE → lookup request replay → verify fingerprint/current authority or expected bases/target → append → COMMIT → acknowledge. Any failure before confirmed COMMIT returns an error; no partial success.
-
-**Command decision table (KTD4):** matching replay returns original fact; changed fingerprint conflicts; stale expected head/receipt conflicts; publish of an old already-published revision returns its original fact without a write; valid fresh transition appends. Highest committed receipt determines official state: publish gives that pinned revision, cancel gives no current publication. Highest draft version never substitutes for this receipt.
-
-**Temporal projection (KTD5, AS4):** frozen instant intervals → per-person union/subtraction → schedule totals and qualified overlap/pay outputs; independently, format endpoints in selected display zone and filter by local date intersection. Date comparison uses formatted endpoint dates and excludes an end exactly at local midnight; it does not invent a local-midnight instant for date boundaries. Whole-schedule totals remain independent of calendar filtering.
-
-### Source Trace and Impact
-
-Single-pass static trace: `src/features/production-plans/service.ts` creates an actor request, starts the durable transaction, threads it through Local API reads/appends, checks replay/head and commits before returning. `access.ts` and `src/collections/production-plans.ts` protect immutable writes; do not copy their baker permissions or global Symbol registry into workforce.
-`src/db/sqlite.ts` owns dedicated BEGIN IMMEDIATE connections and propagates COMMIT failures. This establishes a testable seam, not proof of the new service.
-`src/collections/recipes.ts` already blocks user deletion when sales/PLN audit references exist; extend that narrowly for workforce.
-No workforce producer was found in the targeted feature/module searches. No configured packs or matching solutions store supplied additional constraints.
-
-[Payload transactions](https://payloadcms.com/docs/database/transactions) and [Local API access](https://payloadcms.com/docs/local-api/access-control) support shared request context and explicit access enforcement. Context7 has no indexed 3.94.2 version and served current docs; documentation defaults do not prove this custom v3 SQLite adapter. Keep explicit access and real-DB atomicity proof rather than assuming stock SQLite transactions.
-
-Personal data includes Worker names/labels, availability, role, skills, engagement and actor audit references. Worker snapshots and aggregate-underlying bodies are private under AS1. Do not collect medical reasons or send data to AI/external recipients.
-Implementer owns access/integrity/migration proof; deployment controller and responsible workforce/legal owner own actual-data purpose, legal basis, minimization, retention, rights and WRK-REQ-020 decisions. Append-only application controls are not indefinite-retention authority.
-Migration changes require backup/restore proof; no RPO/RTO, retention interval, labor norm, payroll interpretation or compliance certification is invented.
+Rozważono automatyczne ponawianie i synchronizację offline, zależność od widżetu kalendarza oraz uniwersalny magazyn zdarzeń. Nie przewidziano ich budowy: jawne ponowienie, dostępne listy i potwierdzenia domenowe wystarczają do obsługi tego przebiegu bez dodawania synchronizacji ani rozszerzania zakresu DEC-002.
+Do tych rozwiązań należy wrócić tylko wtedy, gdy pojawi się odrębnie udokumentowana potrzeba operatora.
 
 ---
 
-## Implementation Units
+<a id="planning-contract"></a>
 
-### U1. Define snapshots, interval arithmetic and validation
+## Kontrakt planistyczny
 
-**Goal:** A single typed Worker/ShiftPlan schema yields reproducible time and qualification outputs.
-**Requirements:** R1–R5, R9; F1; AE1–AE3. **Dependencies:** Installed stack and existing explicit-offset pattern.
-**Files:** Create `src/features/workforce/schema.ts`, `time.ts`, `intervals.ts`, `snapshot.ts` and adjacent `schema.test.ts`, `time.test.ts`, `intervals.test.ts`, `snapshot.test.ts`; add `src/tests/fixtures/workforce.ts`.
-**Approach:** Implement KTD5 and AS2/AS3; separate untrusted form commands from server-owned frozen snapshots. Preserve IDs while editing and include optional manual position labels. Do not import investment/PLN domain schemas as workforce models.
-**Patterns:** `src/features/production-plans/deadline.ts`, `schema.ts`, `snapshot.ts`.
-**Test scenarios:**
-1. Covers AE1/AE3. 1/2/5 people use one schema; missing/duplicate Worker, ShiftPlan or break IDs and dangling references fail at the correct field.
-2. Covers AE2. Prove Warsaw 7/9/8 h nights, spring gap rejection, both autumn offsets and unchanged duration after presentation-zone change; reject impossible dates/zones/offsets.
-3. Covers AE3. Reject zero/reversed intervals and external breaks; 8 h minus 30 min is 7.5 h net, with paid/unpaid/unknown results distinguished.
-4. Overlapping 06:00–10:00 and 08:00–12:00 shifts give 6 h gross, not 8; a 09:00–09:30 break in either removes that half-hour from net despite the overlap.
-5. Union overlapping availability before intersection; known empty availability gives zero verified overlap, unknown remains unknown. Paid/unpaid overlap contradiction and unknown break payment yield unknown paid result; explicit paid breaks do not reduce paid hours.
-**Verification:** Pure cases establish interval semantics and field paths without any attendance or legal-rule engine.
+<a id="assumptions"></a>
 
-### U2. Persist immutable revisions and publication/cancellation receipts
+### Założenia
 
-**Goal:** Save/publish/cancel/read preserve one coherent official state and historical bodies.
-**Requirements:** R1, R2, R6, R7, R9; F1/F2; AE1, AE4/AE5. **Dependencies:** U1.
-**Files:** Create `src/features/workforce/access.ts`, `service.ts`, `src/collections/workforce.ts`, `src/tests/workforce.integration.test.ts`; modify `src/payload.config.ts`, `src/collections/recipes.ts`, `payload-types.ts`, `src/migrations/index.ts`; add one timestamped workforce migration `.ts` and matching `.json` snapshot under `src/migrations/` (timestamp assigned at generation).
-**Approach:** Implement KTD2–KTD4/KTD6/KTD7. Provide consistent list/head/current/pinned/history DTOs, with original retry result distinct from current state. Do not couple to scenario/PLN authorization helpers.
-**Execution note:** Establish real SQLite contention and failed-COMMIT proof early; mocked transaction callbacks cannot validate this boundary.
-**Patterns:** `src/features/production-plans/service.ts`, `src/tests/production-plans.integration.test.ts`, `src/db/sqlite.ts`, existing sales audit-deletion hook.
-**Test scenarios:**
-1. Covers AE1/AE4. Save/publish v1, save v2 removing a person, reopen v1 unchanged; cancel v1 while v2 exists and retain both bodies, receipt actor/time/reason and no official version.
-2. Re-publishing the cancelled v1 requires a newly saved revision; an existing never-published head v2 may be published after re-reading the cancellation receipt. Replay old save/publish/cancel returns original identity without reactivation. Fresh key for an already published revision does not append another receipt; reused key with altered content/base/kind handling follows KTD4 uniqueness.
-3. Covers AE5. Independent writers racing save/save, publish/publish and publish/cancel yield one committed transition and explicit stale/busy conflict. A stale cancellation cannot cancel a successor publication.
-4. Covers AE5. Inject pre-commit failure and real busy COMMIT; independent connection sees no partial transition, same-key retry commits at most once after recovery, and BEGIN unavailable fails closed.
-5. Deny anonymous/baker/editor read/write, forged JSON/context, direct/bulk update/delete and bypassed unauthorized Local API appends; genuine admin service succeeds. User deletion with workforce audit links is blocked for single/bulk paths.
-6. Repeated list/current/pinned/history reads add no records; cancelling twice under new keys cannot create repeated cancellation facts; rollback preserves previous receipt chain.
-**Verification:** Real migrated temporary DB, independent connections and immutable row counts establish atomicity, uniqueness and read-only history.
+Poniższe założenia to niepotwierdzone wybory techniczne wynikające z propozycji zlecającego. Skonfrontowano je z wzorcami stosowanymi w zainstalowanej aplikacji, ale nie rozstrzygnięto ich w tej sesji.
 
-### U3. Expose actual-session commands and error contracts
+- AS1. Istniejąca rola `administrator` reprezentuje kierownika danej instalacji i jako jedyna pozwala odczytywać, zapisywać, publikować i anulować wszystkie grafiki. Piekarz, redaktor i użytkownik anonimowy nie mają dostępu do modułu zespołu. Nie trzeba więc wnioskować o tożsamości pracownika na podstawie loginu; delegowanie uprawnień pracownikom i samoobsługa wymagają odrębnego zakresu prac.
+- AS2. Definicje Worker są migawkami osadzonymi w każdej wersji grafiku, a nie globalną kolekcją osób podlegającą edycji. Należy zachować identyfikatory Worker między wersjami danego grafiku; nie określają one tożsamości kadrowej w całej instalacji ani tożsamości osoby w niezależnie utworzonych grafikach.
+- AS3. Dostępność jest nieznana albo określona przez jawnie podane przedziały; znana, pusta lista przedziałów oznacza potwierdzony brak dostępności. Dla każdej umiejętności jawnie wskazuje się jej potwierdzenie, brak lub brak wiedzy (confirmed/absent/unknown); nie wyprowadza się z tego wymagań. Nieznana forma współpracy jest dopuszczalna i musi być widoczna jako nieokreślona.
+- AS4. Filtr kalendarza wybiera zmiany przypadające choćby częściowo na wyświetlane daty lokalne. Sumy zawsze dotyczą całego grafiku i mają etykietę `Cały grafik`; plan nie przewiduje sum dla wybranego okresu ani przeliczania lokalnej północy na chwilę w danej strefie.
 
-**Goal:** Browser calls receive safe, actor-filtered results and actionable Polish errors.
-**Requirements:** R2, R6–R8; F1/F2; AE3–AE5. **Dependencies:** U2.
-**Files:** Create `src/features/workforce/workforce.actions.ts`, `validation.ts`, `workforce.actions.test.ts`, `validation.test.ts`.
-**Approach:** Follow `src/features/production-plans/plan.actions.ts` for cookie-session authentication, delegating to the workforce service. Map field/denied/conflict/source/persistence outcomes without exposing Worker bodies or internal exceptions. Keep stable command identity on ambiguous failure.
-**Test scenarios:**
-1. Submitted actor/role cannot replace the actual session; unauthenticated/expired/downgraded sessions deny all commands and reads.
-2. Covers AE3. Worker/time/break field paths serialize to useful errors; no client-supplied UTC or totals bypass server validation.
-3. Covers AE5. Source failure is not an empty schedule; unconfirmed write is not saved/published. Old successful retry identifies both original result and different current state.
-**Verification:** Action contract tests establish safe serialization; actual HTTP/session evidence belongs to U5.
+<a id="key-technical-decisions"></a>
 
-### U4. Deliver typed people/shift forms and calendar/history workspace
+### Kluczowe decyzje techniczne
 
-**Goal:** Manager completes F1/F2 without editing JSON.
-**Requirements:** R1–R9; AE1–AE5. **Dependencies:** U3.
-**Files:** Create `src/features/workforce/components/WorkforceWorkspace.tsx`, `WorkerForm.tsx`, `ShiftForm.tsx`, `ScheduleCalendar.tsx`, `WorkforceWorkspace.module.css`, `WorkforceWorkspace.test.tsx`, `ScheduleCalendar.test.tsx`; create `src/app/(app)/workforce/page.tsx`, `src/app/(app)/workforce/[scheduleKey]/page.tsx`; modify `src/components/Header/index.tsx` and `src/tests/navigation-modal.test.tsx`.
-**Approach:** Reuse PageLayout/InputField/Button and CSS tokens. Worker forms expose role, engagement, confirmed/absent/unknown skills and known/unknown availability with interval rows. Shift forms expose person, local endpoints/zone/offset, breaks/type/payment and optional position labels. Calendar uses accessible day/week/month lists under AS4. Present editable draft, read-only official and pinned history separately, with explicit publish and reason-required cancel controls. Display qualifications beside whole-schedule totals. Stable row keys and response-generation guards protect navigation and edits.
-**Test scenarios:**
-1. Covers AE1. Real form interactions add 1→2→5 people, shifts and breaks, save/reopen/publish, create successor/remove person, and retain official/history readback.
-2. Covers AE4. Cancel official while successor exists; history keeps content/reason/actor, unsaved edits cannot be published, historic view has no mutation controls.
-3. Covers AE2/AE3. Offset choice, field association/focus, cross-midnight day/week/month intersection and end-at-midnight exclusion work; filter changes do not relabel whole-schedule totals as selected-day totals.
-4. Covers AE5. Pending/empty/denied/source/write failures are distinct, preserve form data and request identity as appropriate; stale response A cannot replace schedule B or overwrite newer edits.
-5. Keyboard completes people, availability, skills, shift/break editing and lifecycle; labels/status remain understandable without color/motion. Non-admin navigation/control hiding accompanies server denial, not substitutes for it.
-**Verification:** Meaningful component interactions plus actual screen review in U5; no JSON-only editor or calendar redesign dependency.
+- KTD1. **Rozbudować zainstalowaną aplikację zgodnie z jej faktycznym stosem, nie z nieaktualnym opisem ogólnym.** `package.json` wskazuje Next 16.4.6, Payload 3.94.2, React 19.3.1 i Zod 4; `src/db/sqlite.ts` dostarcza adapter trwałego zapisu w pliku lokalnym. Nie trzeba migrować stosu ani dodawać biblioteki (R1–R9).
+- KTD2. **Dwie kolekcje bez blokowania dokumentów, umożliwiające tylko dopisywanie.** Dodać `workforce-plan-versions` i `workforce-publications`, obie z ustawieniem `lockDocuments: false`. Każda wersja zawiera klucz grafiku, rosnący numer wersji, odwołanie do poprzedniej wersji, wersję schematu, niezmienną treść, autora, czas zapisu, klucz żądania i jego odcisk. Treść obejmuje strefę zakładu, migawki Worker, stabilne identyfikatory ShiftPlan i przerw oraz czas w postaci wprowadzonej przez użytkownika i w UTC. Rola i forma współpracy to osobne pola; kategorie współpracy to owner/employment/contract/other/unknown. Potwierdzenia publikacji zawierają klucz grafiku, rosnący numer kolejny, rodzaj operacji publish/cancel, odwołania do poprzedniego potwierdzenia i konkretnej wersji, autora oraz czas; anulowanie dodatkowo wskazuje potwierdzenie bieżącej publikacji i powód. Stan należy wyznaczać z zapisów, bez modyfikowania historii (R1, R6; AS2).
+- KTD3. **Własna transakcja powiązana z użytkownikiem, z szeregowaniem zapisów.** Zastosować wzorzec przekazywania żądania z usługi PLN, ale niezależnie sprawdzać uprawnienia według AS1. Wszystkie odczyty i zapisy polecenia korzystają z tego samego uwierzytelnionego żądania, prywatnego znacznika uprawnień Symbol dostępnego tylko w module oraz aktywnej transakcji. BEGIN musi zwrócić wartość inną niż null; wewnątrz transakcji trzeba ponownie odczytać najnowszą wersję i bieżące potwierdzenie, a sukces zwrócić dopiero po COMMIT. Zajętość bazy przy BEGIN i naruszenie unikalności wskutek równoległego zapisu na nieaktualnej podstawie to konflikty, po których można ponowić próbę; błąd COMMIT oznacza awarię zapisu bez potwierdzenia jego wyniku. Zachować tożsamość polecenia na potrzeby jawnego ponowienia (R7).
+- KTD4. **Powiązać polecenia ze stanem i treścią.** Zapis wymaga wskazania oczekiwanej najnowszej wersji i bieżącego potwierdzenia, w tym jawnego wskazania ich braku. Publikacja wymaga wskazania oczekiwanej najnowszej wersji i bieżącego potwierdzenia; anulowanie — potwierdzenia aktualnej publikacji i zaobserwowanej najnowszej wersji, którą może już być szkic następcy. O unikalności żądania decydują łącznie użytkownik, rodzaj polecenia i klucz żądania. Odcisk wylicza się z całego znormalizowanego polecenia wraz ze stanem wyjściowym i celem. Przed odtworzeniem wyniku ponownie sprawdzić aktualne uprawnienia użytkownika. Zgodne ponowienie zatwierdzonego polecenia zwraca pierwotny wynik oraz osobno odczytany stan bieżący; użycie tego samego klucza przy niezgodności powoduje konflikt. Dla wersji już opublikowanej zwraca się pierwotne potwierdzenie publikacji bez dopisywania go i bez przywracania publikacji, nawet przy nowym kluczu żądania. Ponowna publikacja po zastąpieniu lub anulowaniu wymaga zapisu nowej wersji. Nowe polecenie anulowania musi dotyczyć wciąż aktualnej publikacji; ponowienie pierwotnego anulowania nie wywołuje dodatkowych skutków (R6, R7).
+- KTD5. **Działania na zbiorach przedziałów o utrwalonych granicach czasowych.** Sprawdzać wszystkie przedziały jako lewostronnie domknięte i prawostronnie otwarte, z końcem późniejszym niż początek. Serwer wymaga unikalnych identyfikatorów, odwołań do istniejących rekordów Worker i przerw o dodatniej długości mieszczących się w zmianie. Zgodnie ze wzorcem `src/features/production-plans/deadline.ts` sprawdzić czas lokalny i wybrane przesunięcie przez przeliczenie w obie strony w strefie IANA, a następnie utrwalić UTC wraz z wprowadzonymi wartościami. Dla każdej osoby najpierw wyznaczyć sumę przedziałów zmian, a potem odjąć sumę wszystkich zadeklarowanych przerw, tak aby nakładająca się zmiana nie wypełniła przerwy. Zsumować długości przedziałów netto, aby uzyskać planowane godziny. Ich część wspólna z sumą znanych przedziałów dostępności daje potwierdzony czas pracy przypadający na dostępność. Przy nieznanej dostępności czas ten jest nieznany; nie przyjmuje się ani zera, ani pełnej dostępności. Osobno podać znany czas poza dostępnością. Planowany czas płatny to suma przedziałów zmian brutto pomniejszona o sumę przedziałów przerw jawnie niepłatnych. Nieznana odpłatność lub sprzeczne deklaracje dla pokrywających się przerw płatnych i niepłatnych oznaczają wynik nieznany. Informacje o umiejętnościach i nierozstrzygniętym zastosowaniu prawa muszą być widoczne jako zastrzeżenia do wyniku; nie należy na ich podstawie tworzyć pozornych kontroli prawnych (R2, R4, R5).
+- KTD6. **Chronić wszystkie ścieżki dostępu do danych.** Reguły odczytu kolekcji (ACL) egzekwują AS1 przy pobieraniu list, rekordów po ID, rozwiniętych powiązań, historii i treści. Tworzenie rekordów przez uprawnioną usługę wymaga dodatkowo prywatnego znacznika Symbol i transakcji; mechanizmy chroniące niezmienność odrzucają aktualizację i usuwanie, także przy wywołaniach Local API omijających kontrolę dostępu bez rzeczywistych uprawnień. Operacje użytkownika jawnie sprawdzają uprawnienia na podstawie rzeczywistej sesji z ciasteczka, nigdy na podstawie użytkownika lub roli z danych wejściowych. W `src/collections/recipes.ts` zabezpieczyć przed usunięciem użytkowników powiązanych z historią audytową, bez dodawania relacji Worker–konto. GraphQL pozostaje wyłączony (R7).
+- KTD7. **Migracja wyłącznie rozszerzająca schemat.** Indeksy unikalne obejmują pary grafik/wersja i grafik/numer kolejny potwierdzenia, kombinację użytkownik/rodzaj/klucz żądania w każdej kolekcji oraz jedną publikację na wersję (ograniczenie dotyczy tylko publikacji, nie odwołania do wersji przy anulowaniu). Zapisać anulowanie dla tej samej wersji bez naruszania unikalności publikacji. Wygenerować zgodne ze sobą SQL, typy i migawkę schematu, a następnie wykluczyć z nowego zestawu zmian i migawki niezwiązaną z zadaniem przebudowę dotychczasowych kluczy obcych. Nie edytować historycznych migracji. Sprawdzić na kopii z danymi, że zachowano dotychczasowe rekordy receptur, scenariuszy, PLN i sprzedaży (R6, R7).
 
-### U5. Prove the connected runtime, migration and restoration
+Odrzucono modyfikowalne rekordy Worker, ponieważ bieżące zmiany utrudniałyby odczyt historii. AS2 świadomie dopuszcza powielenie danych dla każdego grafiku zamiast wprowadzania rejestru.
+Zamiast modyfikowalnych flag publikacji wybrano stosowany już wzorzec niezmiennych potwierdzeń. Nie trzeba porównywać konkurencyjnych implementacji: o wyborze przesądzają lokalne wzorce i określony przebieg pracy użytkownika.
 
-**Goal:** Record reproducible synthetic evidence for the entire bounded flow.
-**Requirements:** R1–R9; F1/F2; AE1–AE5. **Dependencies:** U4.
-**Files:** Extend `src/tests/workforce.integration.test.ts`; create `scripts/workforce-smoke.ts`, `src/tests/fixtures/workforce-smoke.ts`, `docs/architecture/workforce.md`, `docs/verification/workforce.md`; modify `package.json`, `docs/index.md` and only TASK-WRK-001 in `docs/projects/workforce.md`.
-**Approach:** Follow `scripts/production-plans-smoke.ts` and `scripts/operational-balances-smoke.ts` for owned disposable targets and cookie-authenticated actions/REST. Add proposed `test:workforce:production` script. Back up a populated pre-WRK copy, migrate, save/publish/cancel, restore into another owned target and read in a separate process. Keep historical migration SQL unchanged and inspect generated delta/snapshot for unrelated FK rebuilds.
-**Test scenarios:**
-1. Covers AE1/AE4. Built UI/action flow creates 1→2→5, saves/reopens, publishes, creates next draft, cancels and reads pinned/history after restart; do not substitute seeded snapshot JSON for form evidence.
-2. Covers AE5. HTTP missing/invalid/expired session, baker/editor actions and REST list/ID/depth/populated/body/direct/bulk mutation deny without disclosure. Test authority downgrade while a form remains open.
-3. Populated migration and restored process preserve recipe publications, scenario/comparison, PLN and sales admissions alongside workforce bodies and receipt chain; user deletion cannot erase audit history. Test migration failure only on an identified isolated target.
-4. Phone/tablet/desktop, high zoom, keyboard/focus and reduced motion expose usable forms, calendar, qualifications, explicit lifecycle controls and error states.
-**Verification:** Evidence names exact SHA/environment, actual commands/results, failures and omissions; recovery includes readback, not only dump success. TASK-WRK-001 remains in-progress with qualified release gates until all applicable evidence/approvals exist.
+<a id="high-level-technical-design"></a>
+
+### Zarys rozwiązania technicznego
+
+**Przepływ danych (KTD1–KTD3, KTD6):** typowane formularze → akcje uwierzytelnione na podstawie sesji → usługa grafików → uwierzytelniona transakcja → niezmienne kolekcje. Obiekty DTO migawek, filtrowane zgodnie z uprawnieniami, wracają przez usługę do widoków kalendarza i historii. Podstawowe komponenty interfejsu pozostają wspólne; formularze i kalendarz grafiku należą do modułu zespołu.
+
+**Cykl życia (KTD2, KTD4):** niezapisany grafik → zapisany szkic v1 → potwierdzenie publikacji v1 → zapisany szkic v2 przy nadal oficjalnej v1 → publikacja v2 albo anulowanie oficjalnej v1. Po anulowaniu nie ma oficjalnego grafiku aż do jawnej publikacji nowej wersji. Kierownik z uprawnieniami nadal może odczytać treść każdej poprzedniej wersji i każde potwierdzenie.
+
+**Przebieg transakcji (KTD3, KTD4):** uwierzytelnienie i walidacja → BEGIN IMMEDIATE → sprawdzenie, czy żądanie jest ponowieniem → weryfikacja odcisku i aktualnych uprawnień albo oczekiwanego stanu wyjściowego i celu → dopisanie rekordu → COMMIT → potwierdzenie wyniku. Każde niepowodzenie przed potwierdzonym COMMIT skutkuje błędem; nie ma częściowego sukcesu.
+
+**Reguły rozstrzygania poleceń (KTD4):** zgodne ponowienie zwraca pierwotnie zapisany fakt; zmiana odcisku powoduje konflikt, podobnie jak nieaktualna oczekiwana wersja lub potwierdzenie. Próba publikacji starej, już opublikowanej wersji zwraca pierwotny fakt bez zapisu; poprawne nowe przejście dopisuje rekord. O stanie oficjalnym decyduje zatwierdzone potwierdzenie o najwyższym numerze: publish wskazuje przypisaną do niego wersję, cancel oznacza brak bieżącej publikacji. Szkic o najwyższym numerze nigdy nie zastępuje tego potwierdzenia.
+
+**Wyliczanie i prezentacja czasu (KTD5, AS4):** przedziały o utrwalonych chwilach początku i końca → sumy i różnice zbiorów dla każdej osoby → sumy dla grafiku oraz wyniki dotyczące dostępności i odpłatności z odpowiednimi zastrzeżeniami. Niezależnie od tych obliczeń należy przedstawiać początek i koniec w wybranej strefie wyświetlania i wybierać przedziały przecinające daną datę lokalną. Przy porównywaniu dat korzysta się z lokalnej daty obu końców i wyłącza koniec przypadający dokładnie o lokalnej północy; nie wyznacza się sztucznie chwili odpowiadającej północy na granicy dat. Sumy dla całego grafiku są niezależne od filtrów kalendarza.
+
+<a id="source-trace-and-impact"></a>
+
+### Ustalenia z analizy źródeł i skutki zmian
+
+Jednorazowa analiza statyczna przebiegu: `src/features/production-plans/service.ts` tworzy żądanie powiązane z użytkownikiem, rozpoczyna transakcję trwałego zapisu, przekazuje ją przy odczytach i dopisywaniu przez Local API, sprawdza ponowienie i najnowszą wersję, a przed zwróceniem wyniku zatwierdza transakcję. `access.ts` i `src/collections/production-plans.ts` chronią niezmienność zapisów; nie należy kopiować do modułu zespołu uprawnień piekarza ani globalnego rejestru Symbol.
+`src/db/sqlite.ts` zarządza wydzielonymi połączeniami dla BEGIN IMMEDIATE i przekazuje błędy COMMIT. Wskazuje to miejsce, w którym można przeprowadzić test, ale nie dowodzi poprawności nowej usługi.
+`src/collections/recipes.ts` już blokuje usuwanie użytkownika, jeśli istnieją odwołania audytowe w sprzedaży lub PLN; należy rozszerzyć tę ochronę tylko o odwołania z modułu zespołu.
+W przeszukanych funkcjach i modułach nie znaleziono kodu wytwarzającego dane zespołu. Ani skonfigurowane pakiety, ani odpowiadające temu zadaniu zasoby bazy rozwiązań nie wskazały dodatkowych ograniczeń.
+
+[Transakcje w Payload](https://payloadcms.com/docs/database/transactions) i [kontrola dostępu w Local API](https://payloadcms.com/docs/local-api/access-control) pozwalają współdzielić kontekst żądania i jawnie egzekwować uprawnienia. Context7 nie ma w indeksie wersji 3.94.2 i udostępnił bieżącą dokumentację; opisane w niej ustawienia domyślne nie dowodzą, jak działa ten własny adapter SQLite dla v3. Należy jawnie sprawdzać uprawnienia i wykazać atomowość na rzeczywistej bazie, zamiast zakładać standardowe działanie transakcji SQLite.
+
+Dane osobowe obejmują nazwy i etykiety osób Worker, ich dostępność, role, umiejętności, formy współpracy oraz odwołania audytowe do użytkowników wykonujących operacje. Zgodnie z AS1 migawki Worker i treść rekordów będących podstawą wyliczeń zbiorczych są prywatne. Nie zbierać przyczyn medycznych ani nie wysyłać danych do systemów AI lub odbiorców zewnętrznych.
+Wykonawca odpowiada za dowody kontroli dostępu, integralności i poprawności migracji. Administrator danych danego wdrożenia oraz osoby odpowiedzialne za sprawy pracownicze i prawne odpowiadają za określenie celu i podstawy prawnej przetwarzania rzeczywistych danych, ich minimalizację, retencję, realizację praw osób i decyzje dotyczące WRK-REQ-020. Ograniczenie aplikacji do dopisywania rekordów nie stanowi podstawy do bezterminowego przechowywania danych.
+Zmiany migracyjne wymagają dowodu wykonania i odtworzenia kopii zapasowej; nie przyjmuje się bez podstaw wartości RPO/RTO, okresu retencji, norm pracy, interpretacji płacowych ani certyfikacji zgodności.
 
 ---
 
-## Verification Contract
+<a id="implementation-units"></a>
 
-No application tests/builds are executed by this planning run. The implementation verification budget is one focused pass per unit, one final required suite/build pass, one new built-server smoke, one populated migration/restore drill and one browser matrix. Repeat only for changes, failures or unresolved evidence; this budget never waives a required case.
+## Etapy realizacji
 
-| Check | Implementation command/method | Evidence |
+<a id="u1-define-snapshots-interval-arithmetic-and-validation"></a>
+
+### U1. Zdefiniowanie migawek, działań na przedziałach i walidacji
+
+**Cel:** Jeden typowany schemat Worker/ShiftPlan zapewnia powtarzalne wyliczenia czasu i ocenę warunków, od których zależy wynik.
+**Wymagania:** R1–R5, R9; F1; AE1–AE3. **Zależności:** Zainstalowany stos i istniejący wzorzec jawnego podawania przesunięcia czasu.
+**Pliki:** Utworzyć `src/features/workforce/schema.ts`, `time.ts`, `intervals.ts`, `snapshot.ts` oraz obok nich `schema.test.ts`, `time.test.ts`, `intervals.test.ts`, `snapshot.test.ts`; dodać `src/tests/fixtures/workforce.ts`.
+**Sposób realizacji:** Wdrożyć KTD5 i AS2/AS3; oddzielić niezaufane polecenia z formularzy od niezmiennych migawek tworzonych przez serwer. Zachować identyfikatory podczas edycji i uwzględnić opcjonalne, ręcznie wprowadzane etykiety pozycji. Nie importować schematów domen inwestycji ani PLN jako modeli zespołu.
+**Wzorce:** `src/features/production-plans/deadline.ts`, `schema.ts`, `snapshot.ts`.
+**Scenariusze testowe:**
+1. Obejmuje AE1/AE3. Ten sam schemat obsługuje 1/2/5 osób; brak lub powtórzenie identyfikatora Worker, ShiftPlan lub przerwy oraz odwołanie do nieistniejącego rekordu powodują błąd przy właściwym polu.
+2. Obejmuje AE2. Potwierdzić długość warszawskich zmian nocnych 7/9/8 h, odrzucenie czasu w wiosennej luce, obsługę obu jesiennych przesunięć i niezmienny czas trwania po zmianie strefy wyświetlania; odrzucać niemożliwe daty, strefy i przesunięcia.
+3. Obejmuje AE3. Odrzucać przedziały zerowe i odwrócone oraz przerwy poza zmianą; 8 h minus 30 min daje 7,5 h netto, z rozróżnieniem przerwy płatnej, niepłatnej i o nieznanej odpłatności.
+4. Nakładające się zmiany 06:00–10:00 i 08:00–12:00 dają 6 h brutto, nie 8; przerwa 09:00–09:30 w którejkolwiek z nich odejmuje pół godziny od czasu netto mimo nakładania się zmian.
+5. Przed wyznaczeniem części wspólnej połączyć nakładające się przedziały dostępności. Potwierdzony brak dostępności daje zerowy potwierdzony czas wspólny; przy nieznanej dostępności wynik pozostaje nieznany. Sprzeczne deklaracje odpłatności nakładających się przerw oraz nieznana odpłatność przerwy dają nieznany czas płatny; przerwy jawnie płatne nie zmniejszają liczby płatnych godzin.
+**Weryfikacja:** Testy czystych funkcji sprawdzają znaczenie przedziałów i ścieżki pól bez mechanizmu ewidencji obecności ani reguł prawnych.
+
+<a id="u2-persist-immutable-revisions-and-publicationcancellation-receipts"></a>
+
+### U2. Trwały zapis niezmiennych wersji i potwierdzeń publikacji oraz anulowania
+
+**Cel:** Zapis, publikacja, anulowanie i odczyt zachowują jeden spójny stan oficjalny i treść historycznych wersji.
+**Wymagania:** R1, R2, R6, R7, R9; F1/F2; AE1, AE4/AE5. **Zależności:** U1.
+**Pliki:** Utworzyć `src/features/workforce/access.ts`, `service.ts`, `src/collections/workforce.ts`, `src/tests/workforce.integration.test.ts`; zmienić `src/payload.config.ts`, `src/collections/recipes.ts`, `payload-types.ts`, `src/migrations/index.ts`; dodać jedną migrację modułu zespołu w pliku `.ts` i odpowiadającą jej migawkę `.json` w `src/migrations/` (znacznik czasu nadać przy generowaniu).
+**Sposób realizacji:** Wdrożyć KTD2–KTD4/KTD6/KTD7. Zapewnić spójne obiekty DTO dla listy, najnowszej wersji, bieżącej publikacji, wskazanej wersji i historii; przy ponowieniu wyraźnie odróżnić pierwotny wynik od bieżącego stanu. Nie uzależniać rozwiązania od funkcji pomocniczych autoryzacji scenariuszy ani PLN.
+**Uwaga wykonawcza:** Na wczesnym etapie wykazać skutki rzeczywistej rywalizacji o dostęp do SQLite i nieudanego COMMIT; atrapy funkcji zwrotnych transakcji nie pozwalają sprawdzić tego zachowania.
+**Wzorce:** `src/features/production-plans/service.ts`, `src/tests/production-plans.integration.test.ts`, `src/db/sqlite.ts` oraz istniejący mechanizm blokady usuwania ze względu na historię audytową sprzedaży.
+**Scenariusze testowe:**
+1. Obejmuje AE1/AE4. Zapisać i opublikować v1, zapisać v2 po usunięciu osoby i ponownie otworzyć niezmienioną v1. Anulować v1 przy istniejącej v2; sprawdzić zachowanie obu treści, autora, czasu i powodu w potwierdzeniu oraz brak oficjalnej wersji.
+2. Ponowna publikacja anulowanej v1 wymaga zapisu nowej wersji; istniejącą najnowszą v2, jeśli jeszcze jej nie publikowano, można opublikować po ponownym odczycie potwierdzenia anulowania. Ponowienie dawnego zapisu, publikacji lub anulowania zwraca pierwotny identyfikator bez przywracania publikacji. Nowy klucz dla wersji już opublikowanej nie powoduje dopisania potwierdzenia; przy ponownym użyciu klucza ze zmienioną treścią, podstawą lub rodzajem polecenia obowiązują reguły unikalności KTD4.
+3. Obejmuje AE5. Niezależne procesy rywalizujące o zapis w parach zapis/zapis, publikacja/publikacja i publikacja/anulowanie dają jedno zatwierdzone przejście i jawny konflikt nieaktualnego stanu lub zajętości bazy. Nieaktualne anulowanie nie może anulować późniejszej publikacji.
+4. Obejmuje AE5. Wywołać awarię przed zatwierdzeniem i rzeczywisty błąd zajętości przy COMMIT. Niezależne połączenie nie widzi częściowego przejścia, ponowienie z tym samym kluczem po usunięciu awarii skutkuje co najwyżej jednym zatwierdzeniem, a przy niedostępnym BEGIN operacja jest odrzucana.
+5. Odmówić odczytu i zapisu użytkownikowi anonimowemu, piekarzowi i redaktorowi; odrzucać sfałszowany JSON lub kontekst, bezpośrednie i zbiorcze aktualizacje i usunięcia oraz nieuprawnione dopisywanie przez Local API z pominięciem kontroli dostępu. Wywołanie usługi przez rzeczywistego administratora ma się powieść. Powiązania audytowe z modułem zespołu blokują usunięcie użytkownika zarówno pojedynczo, jak i zbiorczo.
+6. Wielokrotne odczyty listy, bieżącej publikacji, wskazanej wersji i historii nie dodają rekordów. Dwukrotne anulowanie z nowymi kluczami nie może utworzyć powtórnych wpisów o anulowaniu; wycofanie transakcji zachowuje poprzedni łańcuch potwierdzeń.
+**Weryfikacja:** Rzeczywista tymczasowa baza po migracji, niezależne połączenia i sprawdzenie liczby niezmiennych wierszy pozwalają wykazać atomowość, unikalność i dostęp do historii wyłącznie do odczytu.
+
+<a id="u3-expose-actual-session-commands-and-error-contracts"></a>
+
+### U3. Udostępnienie poleceń powiązanych z rzeczywistą sesją i określenie postaci błędów
+
+**Cel:** Przeglądarka otrzymuje bezpieczne wyniki filtrowane zgodnie z uprawnieniami użytkownika oraz polskie komunikaty błędów wskazujące, co można zrobić.
+**Wymagania:** R2, R6–R8; F1/F2; AE3–AE5. **Zależności:** U2.
+**Pliki:** Utworzyć `src/features/workforce/workforce.actions.ts`, `validation.ts`, `workforce.actions.test.ts`, `validation.test.ts`.
+**Sposób realizacji:** Wzorując się na `src/features/production-plans/plan.actions.ts`, uwierzytelniać sesję na podstawie ciasteczka i przekazywać operacje usłudze grafików. Rozróżniać błędy pola, odmowę dostępu, konflikt, awarię źródła i błąd zapisu bez ujawniania treści Worker ani wewnętrznych wyjątków. Zachować tożsamość polecenia, jeśli wynik zapisu jest niepewny.
+**Scenariusze testowe:**
+1. Użytkownik ani rola przesłani w żądaniu nie mogą zastąpić rzeczywistej sesji; brak uwierzytelnienia, wygaśnięcie sesji lub utrata wymaganych uprawnień skutkują odmową wszystkich poleceń i odczytów.
+2. Obejmuje AE3. Ścieżki pól Worker, czasu i przerw są przekazywane w komunikatach pozwalających zlokalizować błąd; podane przez klienta wartości UTC ani sumy nie omijają walidacji serwera.
+3. Obejmuje AE5. Awaria źródła nie oznacza pustego grafiku; niepotwierdzony zapis nie oznacza zapisania ani opublikowania grafiku. Ponowienie dawnej, udanej operacji wskazuje zarówno pierwotny wynik, jak i różniący się od niego stan bieżący.
+**Weryfikacja:** Testy kontraktu akcji sprawdzają bezpieczną serializację; dowody z rzeczywistych żądań HTTP i sesji należą do U5.
+
+<a id="u4-deliver-typed-peopleshift-forms-and-calendarhistory-workspace"></a>
+
+### U4. Przygotowanie typowanych formularzy osób i zmian oraz ekranu kalendarza i historii
+
+**Cel:** Kierownik przechodzi przez F1/F2 bez edytowania JSON.
+**Wymagania:** R1–R9; AE1–AE5. **Zależności:** U3.
+**Pliki:** Utworzyć `src/features/workforce/components/WorkforceWorkspace.tsx`, `WorkerForm.tsx`, `ShiftForm.tsx`, `ScheduleCalendar.tsx`, `WorkforceWorkspace.module.css`, `WorkforceWorkspace.test.tsx`, `ScheduleCalendar.test.tsx`; utworzyć `src/app/(app)/workforce/page.tsx`, `src/app/(app)/workforce/[scheduleKey]/page.tsx`; zmienić `src/components/Header/index.tsx` i `src/tests/navigation-modal.test.tsx`.
+**Sposób realizacji:** Wykorzystać istniejące PageLayout/InputField/Button i tokeny CSS. Formularze Worker pozwalają podać rolę, formę współpracy, stan umiejętności (confirmed/absent/unknown) i dostępność (znana lub nieznana) z wierszami przedziałów. W formularzu zmiany podaje się osobę, lokalny początek i koniec, strefę, przesunięcie, przerwy wraz z rodzajem i odpłatnością oraz opcjonalne etykiety pozycji. Kalendarz zgodnie z AS4 przedstawia dostępne listy dla dnia, tygodnia i miesiąca. Osobno pokazać edytowalny szkic, oficjalny grafik tylko do odczytu i podgląd wskazanej wersji historycznej. Zapewnić wyraźne przyciski publikacji i anulowania, a przy anulowaniu wymagać powodu. Obok sum dla całego grafiku pokazać warunki i ograniczenia wyliczeń. Stabilne klucze wierszy i sprawdzanie, do której generacji żądania należy odpowiedź, chronią nawigację oraz wprowadzone zmiany.
+**Scenariusze testowe:**
+1. Obejmuje AE1. W rzeczywistych formularzach zwiększyć liczbę osób 1→2→5, dodać zmiany i przerwy, zapisać, ponownie otworzyć i opublikować grafik, utworzyć następcę i usunąć osobę. Sprawdzić, że nadal można odczytać oficjalną wersję i historię.
+2. Obejmuje AE4. Anulować oficjalny grafik, gdy istnieje szkic następcy; historia zachowuje treść, powód i autora, nie można opublikować niezapisanych zmian, a widok historyczny nie udostępnia operacji modyfikujących.
+3. Obejmuje AE2/AE3. Sprawdzić wybór przesunięcia, powiązanie błędu z polem i przeniesienie na nie fokusu, uwzględnianie zmian przechodzących przez północ w widokach dnia, tygodnia i miesiąca oraz wyłączenie końca przypadającego o północy. Zmiana filtra nie może opisać sum dla całego grafiku jako sum dla wybranego dnia.
+4. Obejmuje AE5. Rozróżnić oczekiwanie, brak danych, odmowę dostępu, awarię źródła i błąd zapisu; stosownie do sytuacji zachować dane formularza i tożsamość żądania. Spóźniona odpowiedź dotycząca grafiku A nie może zastąpić grafiku B ani nadpisać nowszych zmian.
+5. Za pomocą klawiatury można edytować osoby, dostępność, umiejętności, zmiany i przerwy oraz przejść przez cały cykl życia grafiku; etykiety i informacje o stanie pozostają zrozumiałe bez koloru i animacji. Ukrycie nawigacji i przycisków przed użytkownikami bez roli administratora uzupełnia odmowę dostępu przez serwer, lecz jej nie zastępuje.
+**Weryfikacja:** Sprawdzić interakcje z komponentami odpowiadające pracy użytkownika oraz rzeczywisty ekran w U5; rozwiązanie nie może ograniczać się do edytora JSON ani wymagać przeprojektowania kalendarza.
+
+<a id="u5-prove-the-connected-runtime-migration-and-restoration"></a>
+
+### U5. Sprawdzenie działania całego systemu, migracji i odtworzenia danych
+
+**Cel:** Udokumentować powtarzalne próby na danych syntetycznych dla całego przebiegu pracy w ustalonym zakresie.
+**Wymagania:** R1–R9; F1/F2; AE1–AE5. **Zależności:** U4.
+**Pliki:** Rozszerzyć `src/tests/workforce.integration.test.ts`; utworzyć `scripts/workforce-smoke.ts`, `src/tests/fixtures/workforce-smoke.ts`, `docs/architecture/workforce.md`, `docs/verification/workforce.md`; zmienić `package.json`, `docs/index.md`, a w `docs/projects/workforce.md` wyłącznie wpis TASK-WRK-001.
+**Sposób realizacji:** Wzorując się na `scripts/production-plans-smoke.ts` i `scripts/operational-balances-smoke.ts`, używać własnych jednorazowych środowisk testowych oraz akcji i żądań REST uwierzytelnianych ciasteczkiem. Dodać proponowany skrypt `test:workforce:production`. Wykonać kopię zapasową bazy zawierającej dane sprzed WRK, przeprowadzić migrację, zapis, publikację i anulowanie, odtworzyć dane w innym własnym środowisku testowym i odczytać je w osobnym procesie. Zachować historyczny SQL migracji bez zmian i sprawdzić wygenerowaną różnicę oraz migawkę pod kątem niezwiązanej z zadaniem przebudowy kluczy obcych.
+**Scenariusze testowe:**
+1. Obejmuje AE1/AE4. W zbudowanej aplikacji przejść przez interfejs i akcje: zwiększyć liczbę osób 1→2→5, zapisać grafik, ponownie go otworzyć, opublikować, utworzyć następny szkic, anulować publikację i po ponownym uruchomieniu odczytać wskazaną wersję oraz historię. Wstępne wczytanie migawki JSON nie zastępuje dowodu działania formularzy.
+2. Obejmuje AE5. Sprawdzić odmowę bez ujawniania danych przy żądaniach HTTP bez sesji, z sesją nieprawidłową lub wygasłą oraz przy akcjach piekarza i redaktora. Sprawdzić ją również w REST dla listy, odczytu po ID, głębokości rozwijania relacji, rozwiniętych rekordów, treści oraz bezpośrednich i zbiorczych operacji modyfikujących. Przetestować odebranie uprawnień przy otwartym formularzu.
+3. Po migracji bazy zawierającej dane i po odtworzeniu ich w osobnym procesie nadal można odczytać publikacje receptur, scenariusze i porównania, PLN oraz przyjęte dane sprzedaży, a także treść grafików i łańcuch potwierdzeń. Usunięcie użytkownika nie może wymazać historii audytowej. Awarię migracji testować wyłącznie we wskazanym, odizolowanym środowisku.
+4. Sprawdzić na telefonie, tablecie i komputerze, przy dużym powiększeniu, obsłudze klawiaturą z widocznym fokusem oraz ograniczeniu animacji, czy można korzystać z formularzy i kalendarza, odczytać zastrzeżenia do wyliczeń i stany błędów oraz użyć wyraźnych przycisków obsługi cyklu życia grafiku.
+**Weryfikacja:** Dokumentacja dowodów podaje dokładny SHA, środowisko, rzeczywiście wykonane polecenia, wyniki, niepowodzenia i pominięcia. Próba odzyskania obejmuje odczyt odtworzonych danych, nie tylko pomyślne wykonanie zrzutu. TASK-WRK-001 pozostaje w stanie in-progress z wyszczególnionymi warunkami wydania, dopóki nie będą dostępne wszystkie wymagane dowody i zgody.
+
+---
+
+<a id="verification-contract"></a>
+
+## Kontrakt weryfikacyjny
+
+Podczas opracowywania planu nie uruchamia się testów ani kompilacji aplikacji. Na weryfikację wdrożenia przewiduje się jeden ukierunkowany przebieg sprawdzeń na etap, jeden końcowy przebieg wymaganego zestawu testów i kompilacji, jeden nowy test podstawowego działania zbudowanego serwera, jedną próbę migracji i odtworzenia bazy zawierającej dane oraz jedną serię prób w przeglądarce według macierzy. Próby powtarzać tylko po zmianach, niepowodzeniach lub gdy dowody nie rozstrzygają wyniku; przewidziany nakład nie zwalnia z żadnego wymaganego przypadku.
+
+| Sprawdzenie | Polecenie lub metoda na etapie wdrożenia | Dowód |
 |---|---|---|
-| Reproducible baseline | Node from `.node-version`, lockfile install when needed | No unrelated dependency churn |
-| Domain/actions/components | Focused new test files during units; final `npm run test` | U1/U3/U4 and existing regressions |
-| Static | `npm run lint`, `npm run typecheck` | No introduced failures |
-| Persistence | `npm run test:integration` | U2/U5 real race, COMMIT, deletion and recovery cases |
-| Runtime | `npm run build`; proposed `npm run test:workforce:production` | Genuine authenticated actions and REST denials |
-| Shared regressions | Existing production/scenario/plan/sales smoke scripts once against disposable targets | Auth, collections and additive schema remain compatible |
-| Security | `npm run security` | Assess findings under assurance; documented owner/justification/review date for deviations |
-| UI | Browser interaction matrix in U5 | Actual screen evidence, not component tests alone |
-| Recovery | Populated copy migration and separate-process restored readback | Historical values/relations preserved |
+| Odtwarzalny stan początkowy | Wersja Node z `.node-version`, w razie potrzeby instalacja według pliku blokady zależności | Brak niezwiązanych z zadaniem zmian zależności |
+| Domena, akcje i komponenty | W poszczególnych etapach uruchamiać nowe, ukierunkowane pliki testowe; na końcu `npm run test` | U1/U3/U4 oraz dotychczasowe testy regresji |
+| Analiza statyczna | `npm run lint`, `npm run typecheck` | Brak nowych błędów |
+| Trwałość zapisu | `npm run test:integration` | Rzeczywiste przypadki rywalizacji o zapis, COMMIT, usuwania i odzyskiwania z U2/U5 |
+| Działanie aplikacji | `npm run build`; proponowane `npm run test:workforce:production` | Rzeczywiste uwierzytelnione akcje i odmowy dostępu w REST |
+| Regresje w obszarach wspólnych | Jednorazowe uruchomienie istniejących skryptów sprawdzających podstawowe działanie produkcji, scenariuszy, planów i sprzedaży w jednorazowych środowiskach | Uwierzytelnianie, kolekcje i rozszerzony schemat zachowują zgodność |
+| Bezpieczeństwo | `npm run security` | Ocena wyników według zasad zapewnienia jakości i bezpieczeństwa; dla każdego odstępstwa wskazać osobę odpowiedzialną, uzasadnienie i datę przeglądu |
+| Interfejs użytkownika | Macierz interakcji w przeglądarce w U5 | Dowody z rzeczywistego ekranu, nie tylko testy komponentów |
+| Odzyskiwanie | Migracja kopii zawierającej dane i odczyt po odtworzeniu w odrębnym procesie | Zachowanie historycznych wartości i relacji |
 
-Trace: U1/U4 → WRK-AC-002/004/005/019 and planned part of AC-006; U2/U3/U5 → AC-003/011/017; U4/U5 → design-system acceptance. AC-001/006/011/012 claims remain qualified under Scope Boundaries. No `release:validate` script or independent review result is assumed.
+Powiązania: U1/U4 → WRK-AC-002/004/005/019 oraz część AC-006 dotycząca planu; U2/U3/U5 → AC-003/011/017; U4/U5 → kryteria akceptacji systemu projektowego. Dla AC-001/006/011/012 obowiązują zastrzeżenia z sekcji „Granice zakresu i stopień pokrycia kryteriów”. Nie zakłada się istnienia skryptu `release:validate` ani wyniku niezależnego przeglądu.
 
 ---
 
-## Definition of Done
+<a id="definition-of-done"></a>
 
-- F1/F2 and AE1–AE5 have actual executable/browser evidence, including same-model 1/2/5, cancellation with a successor draft and historical readback.
-- All requested validation, access, retry/concurrency, COMMIT, populated migration and independent restore cases pass or have an explicit reviewed disposition; skipped checks are not passed.
-- No mutable publication flag, partial publication, false success, stale-response overwrite or historical Worker-body dependency remains.
-- Only TASK-WRK-001 records delivery state and evidence. Keep in-progress while applicable review/release gates remain; do not mark the entire canonical AC-006/012 delivered.
-- Architecture/evidence document data classes, actor matrix, trust boundary, migration/recovery and actual-worker approval ownership without inventing legal/retention rules.
-- Diff contains this bounded workforce flow and required evidence; remove abandoned implementation attempts and uncontrolled test artifacts.
+## Kryteria ukończenia
 
-### Deferred Implementation Details and External Gates
+- F1/F2 i AE1–AE5 mają dowody z rzeczywiście wykonanych prób i interakcji w przeglądarce, w tym obsługi 1/2/5 osób tym samym modelem, anulowania przy istniejącym szkicu następcy i odczytu historycznej treści.
+- Wszystkie wymagane przypadki walidacji, dostępu, ponowień i współbieżności, COMMIT, migracji bazy z danymi i niezależnego odtworzenia zakończyły się powodzeniem lub mają jawne rozstrzygnięcie poddane przeglądowi; pominiętej próby nie uznaje się za zaliczoną.
+- Nie występują modyfikowalne flagi publikacji, częściowe publikacje, fałszywe komunikaty sukcesu, nadpisywanie danych przez spóźnioną odpowiedź ani zależność od treści rekordu Worker przy odczycie historii.
+- Stan realizacji i dowody zapisuje się wyłącznie w TASK-WRK-001. Pozostawić stan in-progress, dopóki pozostają warunki przeglądu lub wydania do spełnienia; nie oznaczać całych kanonicznych kryteriów AC-006/012 jako zrealizowanych.
+- Dokumentacja architektury i dowodów opisuje klasy danych, macierz uprawnień użytkowników, granicę zaufania, migrację i odzyskiwanie oraz odpowiedzialność za zgodę na użycie danych rzeczywistych pracowników, bez wymyślania reguł prawnych ani okresów retencji.
+- Zestaw zmian obejmuje opisany przebieg pracy z grafikiem i wymagane dowody; należy usunąć pozostałości porzuconych prób wdrożenia i niekontrolowane artefakty testowe.
 
-Migration timestamp/SQL names and a collision-free disposable smoke port are execution details, not product decisions.
-Validate generated v3 lock/index/schema behavior against the installed package while implementing U2; if the KTD7 publish-only uniqueness cannot be expressed directly, implement the same constraint in the additive migration and matching snapshot rather than weakening cancellation/history.
-The Bake Along reuse contract in TASK-WRK-001 applies only if that feature is reused; this flow reuses authentication, primitives and persistence, not Bake Along scheduling semantics.
-Actual-worker purpose, legal applicability, retention, rights handling, operational handover and deployment approval remain external WRK-REQ-020/ASS-005 gates. Synthetic delivery neither waits for real worker data nor claims permission to use it.
+<a id="deferred-implementation-details-and-external-gates"></a>
+
+### Odłożone szczegóły wdrożenia i warunki zewnętrzne
+
+Znacznik czasu migracji, nazwy w SQL i wybór wolnego portu do jednorazowego testu podstawowego działania to szczegóły wykonawcze, a nie decyzje produktowe.
+W U2 sprawdzić na zainstalowanym pakiecie działanie wygenerowanych blokad, indeksów i schematu dla v3. Jeśli unikalności ograniczonej do publikacji z KTD7 nie da się wyrazić bezpośrednio, zaimplementować to samo ograniczenie w migracji rozszerzającej i odpowiadającej jej migawce, zamiast osłabiać gwarancje dotyczące anulowania lub historii.
+Warunki ponownego użycia Bake Along w TASK-WRK-001 obowiązują tylko w razie użycia tej funkcji; opisany przepływ wykorzystuje istniejące uwierzytelnianie, podstawowe komponenty i mechanizmy zapisu, ale nie reguły planowania Bake Along.
+Określenie celu użycia danych rzeczywistych pracowników, ocena zastosowania prawa, retencja, realizacja praw osób, przekazanie do eksploatacji i zatwierdzenie wdrożenia pozostają zewnętrznymi warunkami WRK-REQ-020/ASS-005. Realizacja na danych syntetycznych nie wymaga czekania na dane rzeczywistych pracowników ani nie daje zgody na ich użycie.

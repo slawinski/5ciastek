@@ -8,7 +8,7 @@ Utworzono: 2026-12-05
 
 Firma przechodzi od oceny inwestycji w piekarnię, przez prowadzenie rentownego zakładu i automatyczną obserwację produkcji, do sprzedaży technologii piekarniom oraz wejścia do kolejnych branż. KopiecOS jest narzędziem tej drogi. Firma, działająca piekarnia i produkt technologiczny mają odrębne wyniki ekonomiczne.
 
-Nazwy **Kopczyk → Kopiec → Kurhan → Kofun → Kaldera** oznaczają osiągnięcia przedsiębiorstwa, nie wersje aplikacji, pakiety funkcji ani daty premier. Każda nazwa odpowiada innemu pytaniu, na które firma musi przedstawić dowody.
+Nazwy **Kopczyk → Kopiec → Kurhan → Kofun → Kaldera** oznaczają osiągnięcia przedsiębiorstwa. O uznaniu każdego etapu decydują dowody dotyczące działalności firmy, niezależnie od wersji aplikacji, pakietu funkcji czy daty premiery.
 
 Dokument zapisuje kierunek uzgodniony z założycielem. [Kontrakt kamieni milowych](company-milestones.md) określa bramki, przykłady akceptacji i luki. Nie przedstawiono tu dowodów osiągnięcia żadnego kamienia. Nieustalone progi pozostają otwarte; samo przyjęcie mapy nie rozstrzyga ich wartości.
 
@@ -25,16 +25,16 @@ Dokument zapisuje kierunek uzgodniony z założycielem. [Kontrakt kamieni milowy
 ## Logika rozwoju
 
 1. **Kopczyk ogranicza ryzyko decyzji inwestycyjnej.** Ujawnia wymagany poziom sprzedaży, ograniczenia produkcji i brakujące dane przed wydaniem kapitału. Nie wymusza otwarcia piekarni, jeśli wynik jest niekorzystny.
-2. **Kopiec konfrontuje założenia z działalnością.** Powstają rzeczywiste dane o sprzedaży, pracy, stratach i kosztach. Różnice względem modelu są materiałem do decyzji, nie powodem do przepisywania dawnych założeń.
-3. **Kurhan usuwa rutynową pracę przy pozyskiwaniu danych.** Pozwala oceniać rzeczywistą produkcję bez utrzymywania równoległego ręcznego rejestru. CV, ML, algorytmy i czujniki dobiera się do potrzeb obserwacji i decyzji, nie jako listę technologii do zainstalowania.
-4. **Kofun zamienia wewnętrznie sprawdzoną technologię w skalowalną ofertę.** Wymaga sprzedaży, wdrażania, utrzymania i obsługi sprzętu w cudzych warunkach, nie tylko rozwijania funkcji.
+2. **Kopiec weryfikuje założenia na podstawie działalności.** Powstają rzeczywiste dane o sprzedaży, pracy, stratach i kosztach. Różnice względem modelu służą kolejnym decyzjom. Dawne założenia pozostają w zapisie.
+3. **Kurhan usuwa rutynową pracę przy pozyskiwaniu danych.** Pozwala oceniać rzeczywistą produkcję bez utrzymywania równoległego ręcznego rejestru. CV, ML, algorytmy i czujniki dobiera się do potrzeb obserwacji i decyzji.
+4. **Kofun zamienia wewnętrznie sprawdzoną technologię w skalowalną ofertę.** Oprócz rozwoju funkcji wymaga sprzedaży, wdrażania, utrzymania i obsługi sprzętu u klientów.
 5. **Kaldera sprawdza przenoszalność poza pierwotną branżę.** Firma wybiera sąsiedni rynek na podstawie problemu klienta i dowodów handlowych. Nie zakłada z góry uniwersalnego systemu dla każdej produkcji.
 
 Kolejność opisuje narastanie dowodów. Rozmowy z klientami, badania sprzętu czy rozpoznanie sąsiednich branż mogą zacząć się wcześniej. Nie trzeba czekać z całą pracą do formalnego osiągnięcia poprzedniego kamienia. Nie wolno jednak zastępować brakującego dowodu wcześniejszego etapu sukcesem późniejszego eksperymentu.
 
 ## Jak zakres aplikacji wspiera rozwój firmy
 
-[Plan produktu](product-plan.md) pozostaje jedynym przeglądem portfela oprogramowania. [Projekty](projects/README.md) pozostają jedynym miejscem stanów zadań. Ta mapa określa **dlaczego** firma wybiera dany przyrost; nie przenosi tu backlogu ani stanu implementacji.
+[Plan produktu](product-plan.md) zawiera jedyny przegląd portfela oprogramowania. Listę zadań i stan ich realizacji prowadzi się w [projektach](projects/README.md). Mapa wyjaśnia, dlaczego firma wybiera dany przyrost.
 
 | Obszar portfela | Wkład w drogę firmy | Czego sam nie potwierdza |
 |---|---|---|
@@ -52,10 +52,10 @@ Do oceny etapu wybiera się funkcje i przepływy potrzebne do uzyskania określo
 ## Zasady inwestowania wysiłku
 
 - **Najpierw dowód dla decyzji.** Przyrost ma określone zastosowanie, odbiorcę, koszt utrzymania i sposób oceny wartości zgodnie z [zasadami wyboru projektów](product-plan.md#selection-guidance).
-- **Dane ręczne są pełnoprawnym początkiem.** Dla Kopczyka i Kopca wymagają źródła i kontekstu, nie automatyzacji dla samej automatyzacji.
+- **Dane zbierane ręcznie wystarczają na początek.** Dla Kopczyka i Kopca trzeba udokumentować ich źródło i kontekst.
 - **Nie ukrywamy kosztu eksperymentu.** Wynik piekarni, nakłady technologiczne oraz wynik całej firmy muszą dać się rozróżnić i uzgodnić. Sposób podziału wspólnych kosztów pozostaje do ustalenia.
 - **Wewnętrzny sukces nie zastępuje rynku.** Kurhan dowodzi działania we własnym zakładzie; Kofun wymaga niezależnych płacących klientów; Kaldera wymaga zastosowań poza piekarnictwem.
-- **Kamienie są warunkowe, nie nieuchronne.** Nieopłacalny wariant, nierzetelna automatyzacja lub brak popytu na technologię uzasadniają zmianę zakresu, odłożenie inwestycji albo zatrzymanie kierunku.
+- **Przejście dalej zależy od wyników.** Nieopłacalny wariant, nierzetelna automatyzacja lub brak popytu na technologię uzasadniają zmianę zakresu, odłożenie inwestycji albo zatrzymanie prac w danym kierunku.
 - **Nie ma obowiązku odejścia od piekarni.** Kofun zmienia główny kierunek biznesu. Utrzymanie, delegowanie, sprzedaż lub zamknięcie własnej piekarni wymaga osobnej decyzji; żadna z tych opcji nie została wybrana.
 
 ## Jak używać mapy

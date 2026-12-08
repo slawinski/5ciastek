@@ -1,12 +1,18 @@
-# Recipes
+<a id="recipes"></a>
 
-## Purpose-and-scope
+# Receptury
+
+<a id="purpose-and-scope"></a>
+
+## Cel i zakres
 
 Piekarz ma odczytać zatwierdzoną recepturę i ilości potrzebne dla wybranej liczby sztuk. Uprawniony redaktor tworzy i publikuje receptury; administrator zarządza dostępem. Samo zalogowanie nie nadaje prawa edycji. Odbiorca API otrzymuje tylko dane dostępne dla jego uprawnień.
 
 MVP-0 obejmuje surowce, samodzielne warianty, szkic, publikację, historię, katalog i deterministyczne skalowanie. Nie obejmuje wykonania partii, magazynu, cen, prognozy popytu, zapisu planu ani przeliczania czasu fermentacji. Późniejsze rozszerzenia wspólnego ciasta i zaawansowanej hydracji pozostają osobnym zakresem REC-REQ-013; nie są warunkiem MVP-0. Uzysk rzeczywisty i straty są obserwacjami [EVT-REQ-012](production-records.md#evt-req-012), nie automatyczną zmianą receptury.
 
-## Actors-data-and-authority
+<a id="actors-data-and-authority"></a>
+
+## Uczestnicy, dane i ich wiążące źródła
 
 Surowiec ma stabilny identyfikator, nazwę i klasyfikację potrzebną do obliczeń, w szczególności mąka, woda, sól, zakwas/zaczyn lub dodatek. Receptura ma tożsamość, nazwę, opcjonalny kod, wersję, status, pełną listę surowców z bazowymi masami w g, dodatni całkowity uzysk w sztukach oraz opis produktu i uporządkowane etapy procesu. Instrukcje etapów, notatki i podane orientacyjne czasy/temperatury służą odczytowi; nie są pomiarem wykonania ani modelem fermentacji. Zdjęcia są opcjonalne, nie bramkują katalogu.
 
@@ -14,11 +20,15 @@ Wyjścia to zatwierdzona wersja, lista i szczegóły katalogu, eksport zachowuj�
 
 Źródłem wartości historycznych jest opublikowana wersja, nie bieżący rekord surowca. [Archiwum](../migrations/spec-library/source-baseline.json) zachowuje historyczne #3/#14/#15/#17 i komentarze; nie jest bieżącą specyfikacją. [Rejestr](README.md) ustala granice właścicieli.
 
-## Lifecycle-and-invariants
+<a id="lifecycle-and-invariants"></a>
+
+## Cykl życia i niezmienniki
 
 Redaktor zapisuje i edytuje szkic, następnie jawnie publikuje zatwierdzoną wersję. Dalsza edycja szkicu nie zmienia wcześniejszej publikacji. Odczyt historyczny wskazuje konkretną wersję; katalog nie zastępuje jej nieopublikowanymi zmianami. Niekompletny wariant może pozostać szkicem, lecz nie może przejść do publikacji ani skalowania. Odczyt, filtr i przeliczenie nie są poleceniami zapisu. Nieudany zapis lub publikacja nie daje potwierdzenia zatwierdzenia.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### REC-REQ-001
 
@@ -80,7 +90,9 @@ Uprawniony odbiorca eksportu musi otrzymać receptury testowego zestawu bez utra
 
 Uprawniony redaktor musi móc znaleźć recepturę po nazwie w narzędziu edycji i odczytać jej wcześniej opublikowaną wersję. Wynik musi wskazywać wersję; odczyt historii nie zastępuje jej bieżącym szkicem.
 
-## Acceptance
+<a id="acceptance"></a>
+
+## Akceptacja
 
 ### REC-AC-001
 
@@ -142,13 +154,17 @@ Sprawdza REC-REQ-003, REC-REQ-008, REC-REQ-011. Brak kompozycji 1 kg zakwasu daj
 
 Sprawdza REC-REQ-001, REC-REQ-013. Dla późniejszego wariantu z deklarowaną wspólną bazą i dodatkiem redaktor odczytuje pełny skład oraz pochodzenie bazy i dodatku po ponownym otwarciu. Gdy nie określono sposobu kompozycji albo wkładu mąki/wody, system nie przedstawia niekompletnego wariantu jako pełnego ani dokładnej hydracji. Dotychczasowa publikacja samodzielnego wariantu pozostaje niezmieniona. Dowód implementacji tego scenariusza wymaga uprzedniego uzgodnienia wskazanych decyzji rozszerzenia.
 
-## Examples
+<a id="examples"></a>
+
+## Przykłady
 
 ### REC-EX-001
 
 REC-REQ-002/REC-REQ-008 i REC-AC-010 ustalają przykład: 4000 g / 5 szt. = 800 g; mnożniki 2/3/4/6 dają 8/12/16/24 kg. REC-REQ-009/REC-REQ-010 i REC-AC-013 pokazują, że 1 kg zakwasu 100% wnosi 0,5 kg mąki raz. Są to liczby ilustracyjne, nie wybór trwałej precyzji.
 
-## Dependencies-and-readiness
+<a id="dependencies-and-readiness"></a>
+
+## Zależności i gotowość
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
@@ -157,10 +173,10 @@ REC-REQ-002/REC-REQ-008 i REC-AC-010 ustalają przykład: 4000 g / 5 szt. = 800 
 | implementation-prerequisite | REC-REQ-007 | Działający katalog przed integracją kontrolek skalowania w katalogu; sama funkcja licząca może być badana osobno | demonstration |
 | contract-input | PLN-REQ-001 | Granica zapisu/zatwierdzenia planu; nie blokuje kalkulatora | start |
 | optional-adapter | EVT-REQ-012 | Późniejszy odczyt rzeczywistego uzysku i strat, bez zmiany historii | demonstration |
-| release-gate | REC-REQ-006 | Kontrole dostępu i ochrony danych według engineering assurance przed danymi rzeczywistymi | release |
+| release-gate | REC-REQ-006 | Kontrole dostępu i ochrony danych zgodnie z polityką zapewnienia jakości technicznej przed danymi rzeczywistymi | release |
 
 [DEC-001](../decisions.md#dec-001) została zatwierdzona przez użytkownika 2026-11-24. Trwały zapis, walidacja publikacji i zależne obliczenia REC-REQ-001–003/008–011 muszą stosować tę regułę; jej zatwierdzenie nie jest dowodem implementacji.
 
 [TASK-REC-001](../projects/recipes.md#task-rec-001) określa docelową architekturę, a [TASK-REC-002](../projects/recipes.md#task-rec-002) obejmuje migrację przed zależnym dostarczeniem MVP-0. Zadania zachowują wymaganie wspólnego projektu Next.js/Payload, prawdziwej bazy i zatwierdzonej wersji przez API/Local API. Nie jest to polecenie zmiany obecnego stosu w ramach dokumentacji ani wybór wersji lub bazy.
 
-[Design system](../design-system.md) jest właścicielem brutalistycznych tokenów, wspólnych komponentów i dostępności katalogu/kalkulatora; nie tworzy się lokalnego motywu. [Engineering assurance](../engineering-assurance.md) zachowuje kontrole dostępu, retencji, wersjonowania, backup/migracji i testu odtworzenia przed rzeczywistymi danymi. Przyszły dowód musi objąć walidację, uprawnienia, listę/pusty stan/szczegóły/błędy API i wszystkie presety. Wygenerowanie panelu ani zatwierdzenie tej specyfikacji nie dowodzi wykonania tych kontroli. Otwarte reguły rozszerzenia REC-REQ-013 określa [DEC-003](../decisions.md#dec-003); nie wolno przez nie blokować MVP-0 ani przywracać łańcucha „pełny recorder przed scenariuszem inwestycyjnym”.
+[System projektowania interfejsu](../design-system.md) jest właścicielem brutalistycznych tokenów, wspólnych komponentów i dostępności katalogu/kalkulatora; nie tworzy się lokalnego motywu. [Zapewnienie jakości technicznej](../engineering-assurance.md) zachowuje kontrole dostępu, retencji, wersjonowania, kopii zapasowych, migracji i testu odtworzenia przed rzeczywistymi danymi. Przyszły dowód musi objąć walidację, uprawnienia, listę/pusty stan/szczegóły/błędy API i wszystkie presety. Wygenerowanie panelu ani zatwierdzenie tej specyfikacji nie dowodzi wykonania tych kontroli. Otwarte reguły rozszerzenia REC-REQ-013 określa [DEC-003](../decisions.md#dec-003); nie wolno przez nie blokować MVP-0 ani przywracać łańcucha „pełny recorder przed scenariuszem inwestycyjnym”.

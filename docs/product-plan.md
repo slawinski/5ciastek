@@ -1,10 +1,12 @@
 # Plan produktu KoPieC OS
 
-## Purpose
+<a id="purpose"></a>
 
-Właściciel ocenia warunki otwarcia małej piekarni przed najmem i zakupem wyposażenia. Dalsze projekty mają zwiększać marżę i powtarzalność jakości oraz ograniczać straty, braki, nadgodziny i operacyjną pracę właściciela. To jeden portfel rezultatów, nie drugi rejestr wykonania.
+## Cel planu
 
-Wymagania biznesowe i interfejsu określa [16 specyfikacji](specs/README.md#capability-registry), wykonanie jest śledzone w sekcjach zadań w [projektach](projects/README.md), a otwarte wybory biznesowe opisuje [rejestr decyzji](decisions.md). GitHub i [archiwum 50 źródeł](migrations/spec-library/source-baseline.json) są materiałem historycznym. [Rejestr pokrycia źródeł](migrations/spec-library/coverage.md) wyjaśnia migrację wymagań, nie potwierdza implementacji. Polski jest językiem biznesu i interfejsu; angielski służy identyfikatorom i wytycznym inżynierskim.
+Właściciel ocenia warunki otwarcia małej piekarni przed najmem i zakupem wyposażenia. Portfel obejmuje także projekty, które mają zwiększać marżę i powtarzalność jakości oraz ograniczać straty, braki, nadgodziny i operacyjną pracę właściciela.
+
+Wymagania biznesowe i interfejsu określa [16 specyfikacji](specs/README.md#capability-registry), wykonanie jest śledzone w sekcjach zadań w [projektach](projects/README.md), a otwarte wybory biznesowe opisuje [rejestr decyzji](decisions.md). GitHub i [archiwum 50 źródeł](migrations/spec-library/source-baseline.json) są materiałem historycznym. [Rejestr pokrycia źródeł](migrations/spec-library/coverage.md) wyjaśnia migrację wymagań, nie potwierdza implementacji. Teksty interfejsu i całą dokumentację, w tym opisy biznesowe i wytyczne inżynierskie, piszemy po polsku. Kod, identyfikatory, adresy URL i inne literały techniczne zachowujemy w oryginalnej postaci.
 
 ## MVP-0
 
@@ -36,7 +38,9 @@ Odległości fizyczne, kongestia, dopasowanie lokalu, projekt budowlany, szczeg�
 
 [Przegląd decyzji](projects/owner-assistant.md#task-ast-006) pomaga właścicielowi porównać własne założenie z ręcznie dodanymi, ocenionymi źródłami i z wynikiem konkretnego zapisanego przebiegu. Właściciel zapisuje hipotezę i plan pomiaru we własnej piekarni. To lokalny fundament fazy 1, użyteczny bez AI. Pozyskiwanie dokumentów i ekstrakcja przez dostawcę oraz nauka z rzeczywistych wyników dochodzą [w późniejszych zadaniach AST](projects/owner-assistant.md#task-ast-007). Jest to opcjonalna zdolność produktu, nie warunek ani dowód osiągnięcia kamienia milowego firmy.
 
-## Independent-projects
+<a id="independent-projects"></a>
+
+## Niezależne projekty
 
 Nie ma obowiązkowych dużych wydań MVP-3/MVP-4, które trzeba ukończyć kolejno w całości. Wszystkie zdolności pozostają zaplanowane; niezależne przyrosty wybiera się według dostępnych danych i wartości biznesowej.
 
@@ -48,7 +52,7 @@ Nie ma obowiązkowych dużych wydań MVP-3/MVP-4, które trzeba ukończyć kolej
 | [OPS](projects/operational-balances.md) | Sprzedaż, zwroty, niedostępność towaru i tygodniowy bilans, śledzalny koszt SKU, FEFO oraz MRP z zatwierdzonego planu i ręczna akceptacja zakupów. |
 | [MAP](projects/flow-map.md) | Deterministyczny zestaw danych testowych i sterowanie odtwarzaniem, jeden mechanizm rysowania mapy i jedna alternatywna lista oraz geometria służąca prezentacji. Później dochodzą dane rzeczywiste, ocena aktualności, agregaty i odtwarzanie historii. |
 | [DEM](projects/demand.md) | Dane ocenzurowane, metoda bazowa, korekty i przekazanie propozycji. Ocena krocząca w kolejnych oknach czasowych korzysta wyłącznie z wcześniejszych danych; dodatkowo pozostaje osobny test. ML dopiero po wykazaniu przewagi nad metodą bazową. |
-| [OPT](projects/optimization.md) | Harmonogram wyznaczany przez solver ograniczeń, konflikty na osi Gantta i ręczna akceptacja; wykorzystanie zasobów, porównanie planu z wykonaniem i warianty. Obliczeń harmonogramu nie wykonuje LLM. |
+| [OPT](projects/optimization.md) | Algorytm wyznacza harmonogram na podstawie ograniczeń, bez udziału LLM. Wykres Gantta pokazuje konflikty, a użytkownik ręcznie zatwierdza harmonogram. Zakres obejmuje też wykorzystanie zasobów, porównanie planu z wykonaniem oraz warianty. |
 | [FER](projects/fermentation.md) | Kontekst i historia fermentacji, model bazowy, kalibracja, niepewność i ocena nowych partii przez piekarza. |
 | [QLT](projects/quality-monitoring.md) | Jedno krytyczne urządzenie, alarmy, usterki i działania korygujące; raport powiązany z procedurą i decyzja człowieka. Opcjonalna analiza obrazu (CV) wymaga odrębnych warunków dopuszczenia. |
 | [B2B](projects/b2b-orders.md) | Formularz lub e-mail i ręczna weryfikacja, następnie historia, produkcja, wydanie i dokumenty. Później dochodzą pełne integracje oceny zdolności i raport klienta. |
@@ -56,13 +60,17 @@ Nie ma obowiązkowych dużych wydań MVP-3/MVP-4, które trzeba ukończyć kolej
 | [INV — rozwój](projects/investment-scenarios.md#task-inv-006) | Warianty dodatkowej osoby, zmiany, miesiarki, retardera, pieca, drugiego sklepu i B2B: CAPEX/OPEX, przepływy pieniężne z horyzontem oceny, próg rentowności i trzy zakresy założeń. Porównanie obejmuje co najmniej dwa wykonalne warianty i nie jest warunkiem oceny otwarcia. |
 | [ASS](projects/engineering-assurance.md) | Dostęp, integralność i odtwarzanie danych, prywatność i prawo oraz dowody weryfikacji i egzekwowanie warunków wydania odpowiednio do ryzyka. To wymagania przekrojowe, nie końcowy moduł ani deklaracja certyfikacji. |
 
-## Selection-guidance
+<a id="selection-guidance"></a>
+
+## Kryteria wyboru projektów
 
 Przed wyborem przyrostu porównaj koszt stworzenia, utrzymania i szkolenia z mierzalną oszczędnością czasu, unikniętymi stratami lub wzrostem wkładu kontrybucyjnego bądź marży. Wskaż dane potrzebne do pomiaru, okres i podstawę porównania oraz warunki ukończenia (DoD). Nie zbieraj danych bez zastosowania. Preferuj proste, odwracalne rozwiązanie użyteczne dla pracownika.
 
-Brak docelowych procentów oszczędności i terminów jest celowy: wynik ma pochodzić z danych, nie z deklaracji. Jest to jeden wspólny obowiązek przy wyborze projektów, nie wymóg budowy szesnastu osobnych kalkulatorów zwrotu z inwestycji (ROI).
+Na tym etapie nie określamy docelowych procentów oszczędności ani terminów. Przy wyborze każdego projektu stosujemy tę samą zasadę: ocenę opieramy na danych. Osobne kalkulatory zwrotu z inwestycji (ROI) dla wszystkich szesnastu projektów są zbędne.
 
-## Delivery-guidance
+<a id="delivery-guidance"></a>
+
+## Zasady realizacji zadań
 
 Wybierz zadanie o ograniczonym zakresie, przeczytaj jego REQ/AC, decyzje i politykę, sprawdź rzeczywisty kod oraz zależności, a następnie przygotuj plan techniczny i dowody akceptacji. Dostarcz i poddaj przeglądowi jeden przyrost. Bieżący stan wykonania zapisuje się wyłącznie w sekcji zadania. Domyślny `not-started` oznacza brak niezależnego dowodu ukończenia, a nie dowód braku jakiegokolwiek kodu. Gotowość specyfikacji nie oznacza ukończenia funkcji.
 

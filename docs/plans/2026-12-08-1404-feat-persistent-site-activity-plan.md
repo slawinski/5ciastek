@@ -1,5 +1,5 @@
 ---
-title: Persistent Site Activity - Plan
+title: Trwały rejestr aktywności zakładu – plan
 type: feat
 date: 2026-12-08
 artifact_contract: ce-unified-plan/v1
@@ -7,172 +7,216 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-# Persistent Site Activity - Plan
+<a id="persistent-site-activity---plan"></a>
 
-## Goal Capsule
+# Trwały rejestr aktywności zakładu – plan
 
-- **Objective:** A baker can reopen a synthetic batch card and trust it to show which activity commands actually committed, even after losing the response or restarting the app.
-- **Means:** Protected app pages and one transactional stream per site in the existing owned SQLite sandbox (KTD1–KTD4).
-- **Authority:** [TASK-OBS-001](../projects/production-recording.md#task-obs-001) sets delivery scope; [EVT](../specs/production-records.md), [PRC](../specs/process-execution.md), [REC](../specs/recipes.md), [DEC-002](../decisions.md#dec-002) and [assurance](../engineering-assurance.md#ass-integrity) govern behavior and release. This plan covers only the first synthetic slice.
-- **Stop conditions:** Stop if the target is unconfirmed, if the adapter cannot keep the full operation on one transaction, or if proof requires changing the approved partition or accepting real data. Do not silently downgrade atomicity or permissions.
-- **Execution profile:** The implementer delivers and verifies the bounded slice; the caller owns shipping and any separate approval for real use.
+<a id="goal-capsule"></a>
 
----
+## Cel w skrócie
 
-## Product Contract
-
-### Summary
-
-Add a protected synthetic batch list and card with create, start, stop, phase transition and anonymous person-count commands. Pin creation to an existing published recipe and reopen a versioned projection of committed activity history.
-
-### Problem Frame
-
-The public map fixture demonstrates process playback, not durable confirmation. A baker who loses a response on one device needs to tell whether a transition happened, without repeating it or showing a half-transition on another device.
-
-### Actors
-
-- A1. A synthetic operator records batches and activities in granted sites.
-- A2. A synthetic viewer reads granted batches but cannot write. A signed-in account without an applicable grant has no recorder access.
-
-### Key Decisions
-
-- **DEC-002: one durable ordered stream per site, with atomic command groups and replay at complete-command boundaries** (session-settled: user-approved — chosen over per-batch streams and a global stream: shared dependencies need a common site order, without ordering independent sites together). Governs R1, R2, R6.
-
-### Requirements
-
-**Durable confirmation**
-
-- R1. Persist versioned event envelopes ordered by server-assigned site sequence, with contiguous positions for each command and distinct occurrence and recording times ([EVT-REQ-001](../specs/production-records.md#evt-req-001), EVT-REQ-004; EVT-AC-001/002).
-- R2. Validate permissions, expected dependency versions and invariants before committing a whole command and its receipt. An authorized identical retry by the same actor within the site returns the original receipt before any stale-version rejection; changed content with that key conflicts (EVT-REQ-008; EVT-AC-003/006/007).
-- R3. Allow only manual-origin actions in a confirmed, owned, synthetic-only target. Enforce server-side role, site and view scope for every read, write and receipt; simulation remains isolated (EVT-REQ-007; EVT-AC-006).
-
-**Activity and card**
-
-- R4. Create an unstarted batch from a permitted exact publication and positive planned piece count, deriving any displayed planned mass from the frozen baseline (EVT-REQ-003; EVT-AC-001; REC-REQ-001/002, DEC-001 only where applicable). Preserve the publication identity and values after edits or republication.
-- R5. Record a named phase or task, its stop, a same-instant phase transition and integer nonnegative count changes. Keep nested work separate from passive elapsed time and label anonymous labor as declared, not unique attendance or allocated cost (EVT-REQ-004–006/010 in activity scope; EVT-AC-002/004/005/007/009 in scope; PRC-REQ-001/004/006–007; WRK-REQ-001).
-- R6. Reopen or refresh a read-only, scope-bound snapshot of complete commands and show confirmed history, active activities, elapsed time and labor separately. Readback must not append anything or infer transfers, equipment occupation or actual yield (EVT-REQ-009/014–015; EVT-AC-008/012/016 in scope).
-
-### Acceptance Examples
-
-- AE1. Covers R1, R2, R5. At 08:45 a transition completes autolyse and starts bulk. A reader sees both or neither. If the reply is lost after commit, the same authorized command returns the same receipt and no extra events even after restart.
-- AE2. Covers R1, R2, R3, R6. Two writers stop the same activity at the same expected version; one commits and the other conflicts after rechecking. A newer write on an unrelated batch does not stale the first batch. A different site has its own sequence and cannot use the first site's card, receipt or read point without the applicable grant.
-- AE3. Covers R4, R5, R6. Create 20 planned pieces from v1, publish v2, then reopen the v1 card. Folding for 5 minutes with one person during bulk yields 5 person-minutes without ending bulk; shaping for 10 minutes with one and 20 with two yields 50 person-minutes.
-
-### Scope Boundaries
-
-- No real accounts or data, individual worker identity, approved-plan execution link, stock writes, production KPIs, automatic device input, scheduling policy or food-safety decisions. No generic event CRUD or public stream. A synthetic use of the manual command path is labeled synthetic; it is not a MAP simulation import.
-- **Deferred to follow-up work:** corrections (OBS-002), transfers/losses (OBS-003), resource claims (OBS-004), observed yield, full observation context and reporting, full real-data release evidence, MAP LIVE and durable shift REPLAY (MAP-002/003). Prove activity projection parity in isolation only; no renderer, fixture schema, live adapter or transport changes. Quantity, correction and resource clauses of the linked ACs remain unproved.
+- **Cel:** Piekarz może ponownie otworzyć kartę syntetycznej partii i sprawdzić, które polecenia dotyczące aktywności rzeczywiście zatwierdzono, nawet po utracie odpowiedzi lub ponownym uruchomieniu aplikacji.
+- **Środki:** Chronione strony aplikacji i po jednym strumieniu transakcyjnym na zakład w istniejącym, kontrolowanym przez nas środowisku testowym SQLite (KTD1–KTD4).
+- **Podstawa:** [TASK-OBS-001](../projects/production-recording.md#task-obs-001) określa zakres dostawy; [EVT](../specs/production-records.md), [PRC](../specs/process-execution.md), [REC](../specs/recipes.md), [DEC-002](../decisions.md#dec-002) oraz [zasady zapewnienia jakości i bezpieczeństwa](../engineering-assurance.md#ass-integrity) określają zachowanie systemu i warunki wydania. Plan obejmuje tylko pierwszy etap prac na danych syntetycznych.
+- **Warunki przerwania prac:** Przerwij, jeśli nie potwierdzono środowiska docelowego, adapter nie może wykonać całej operacji w jednej transakcji lub weryfikacja wymaga zmiany zatwierdzonego podziału danych albo dopuszczenia rzeczywistych danych. Nie osłabiaj po cichu gwarancji atomowości ani kontroli uprawnień.
+- **Podział odpowiedzialności:** Wykonawca dostarcza i weryfikuje funkcje w wyznaczonym zakresie; zlecający odpowiada za wydanie i uzyskanie odrębnej zgody na ewentualne rzeczywiste użycie.
 
 ---
 
-## Planning Contract
+<a id="product-contract"></a>
 
-### Assumptions
+## Kontrakt produktowy
 
-- The workspace will be named `/production-records`. Fixtures will supply two labeled sites, synthetic publications and separate site-scoped operator/viewer grants. This is a local allowlist, not a tenancy or production role model. One grant can cover the batch list for its site; a batch card further narrows that view. No global access for administrators.
-- Use explicit batch identity as the expected-version scope for this slice, with stable activity IDs inside the batch. Commands have no cross-site dependencies. No generic resumer is needed: provide the DEC-002 snapshot alternative on every authorized refresh, retaining the scoped complete-command position in the server read model.
+<a id="summary"></a>
 
-### Key Technical Decisions
+### Opis
 
-- KTD1. **Reuse the owned-file guard and dedicated write transaction.** At `fd00909`, `src/payload.config.ts` uses `src/db/sqlite.ts`; the adapter opens a dedicated libSQL connection with `BEGIN IMMEDIATE` and closes it on commit/rollback. This matches [SQLite transaction isolation](https://www.sqlite.org/isolation.html). Fit the recorder to it rather than add a driver, mutex, second database or global adapter change. The file's writer lock also serializes unrelated sites physically; it does not define semantic ordering or expected versions across them. Short snapshot reads may use the same transaction wrapper in this sandbox to avoid inconsistent multi-query reads; they never mutate business state. Verify same-session reads and writes explicitly, including the adapter's missing-session failure path.
-- KTD2. **Persist append-only groups and envelopes, not mutable snapshots.** A command record owns `(site, actor, requestKey)`, a versioned canonical fingerprint and an immutable receipt with event IDs and inclusive sequence bounds. Events have unique IDs and unique `(site, sequence)`, and link to their group. Use the latest committed group end for the selected site as the allocation point, starting at zero; consume positions only on commit. Group, all events and receipt commit together. Batch revisions advance once per affected batch per command and come from its committed history, not the site head. Index the site/group and site/batch reads. The locked transaction and DB constraints, not process memory, enforce integrity. Keep the synthetic ledger small; no projection cache, outbox or asynchronous writer until a measured need exists.
-- KTD3. **Keep session, role, site and publication checks at the server boundary.** Use shared sign-in as navigation only. Follow `src/features/quality-journal/access.ts` for confirmed canonical local file, private owned directory/database and transaction-bound request authority. Recheck target, current user and grant in the same live transaction before touching receipt/history. Follow its opaque service grant and explicitly enforced Local API access. New collections are hidden from admin UI and deny generic access, updates and deletes; prove hooks also reject app-service bypasses. An allowlisted baker may operate and an allowlisted administrator may view, following the existing synthetic pattern, not a global permission change. Resolve site and granted batch scope on the server; request IDs are selectors, never claims of authority. Scope every lookup and authorize affected batch data before returning any receipt, including mismatches. Reuse the publication collection's access check and validate the specific site's synthetic publication allowlist before selecting by exact ID. Do not accept client-supplied actor, source or frozen recipe values.
-- KTD4. **Serve one scoped snapshot, without incremental transport.** Fold committed groups in sequence, validating version, size/order and linkage before exposing the projection. Read the matching site high-water mark and batch data coherently in the same snapshot. The internal read point binds site, view, current grant scope and last complete position; do not expose raw site counters, other batch IDs or hidden activity in client DTOs. Never accept a client read point as authority. An interrupted or superseded response leaves the last confirmed state intact; a fresh authorized snapshot replaces it, not merges it. A changed scope requires a new snapshot; if lost entirely, clear previous protected data. The local timer is display-only, uses the committed start and may not synthesize events.
-- KTD5. **Keep command intent stable across delivery failures.** Canonicalize the validated command including kind, target, occurred time, expected revision and semantic payload. Retain the same key and payload during ambiguous delivery; never refresh the expected version on an automatic retry. Recheck permissions before comparing fingerprints. Distinguish invalid input, denial, domain conflict and unavailable/unconfirmed storage. An attempt blocked by the database writer lock gets a bounded retry from a new transaction or an explicit retryable response, never a fabricated stale conflict or success. Return a new receipt only after commit has succeeded. Authenticated read failure is not an empty batch list.
+Dodaj chronioną listę i kartę syntetycznych partii z poleceniami tworzenia partii, rozpoczynania i kończenia aktywności, przechodzenia między fazami oraz zmiany liczby osób bez podawania ich tożsamości. Przy tworzeniu powiąż partię na stałe z istniejącą publikacją receptury. Po ponownym otwarciu pokaż wersjonowaną projekcję zatwierdzonej historii aktywności.
 
-### High-Level Technical Design
+<a id="problem-frame"></a>
 
-**Write data flow:** cookie-authenticated action → owned-target and site gate → locked transaction with fresh actor and scoped receipt lookup → pinned publication or current batch fold → append command group and event envelopes → commit → receipt → authorized snapshot refresh.
+### Opis problemu
 
-**Write branches:** deny before revealing history; replay an identical authorized receipt; conflict on changed content or a stale affected batch; otherwise append all events or roll back. An ambiguous reply requires reconciliation, not a second intent.
+Publiczna mapa odtwarza proces na danych przykładowych. Rejestrator potrzebuje trwałego potwierdzenia zapisu: jeśli piekarz nie otrzyma odpowiedzi na jednym urządzeniu, musi móc sprawdzić na drugim, czy przejście między fazami zapisano w całości, bez ponawiania operacji.
 
-**Activity lifecycle:** create batch with no activity → start named phase/task → active with zero or more contiguous count changes → completed. A transition completes the old phase and starts the next at one boundary. Nested work does not close its phase. Stop cannot predate the start or latest segment boundary; reject out-of-order count changes in the affected operation rather than rewriting confirmed segments.
+<a id="actors"></a>
 
-**Stored shape:** site → ordered command groups → contiguous event positions; each event points to its affected batch and, where applicable, activity. A batch's creation event pins the exact publication and the derived planned quantity basis. Receipt identity is orthogonal to event identity.
+### Uczestnicy
 
-**Read data flow:** same-site list/card scope → one committed read image → fold complete groups by sequence → filtered DTO and internal read point. If an unknown schema or inconsistent group is found, return a source error rather than skip or partially show it.
+- A1. Operator z kontem syntetycznym rejestruje partie i aktywności w zakładach, do których ma uprawnienia.
+- A2. Osoba z syntetycznym kontem do odczytu może przeglądać udostępnione jej partie, ale nie może zapisywać zmian. Samo zalogowanie bez odpowiednich uprawnień nie daje dostępu do rejestratora.
 
-### Baseline and Impact
+<a id="key-decisions"></a>
 
-- `src/features/auth/session.server.ts` checks sign-in, not recorder permissions. `src/features/quality-journal/access.ts` also checks the configured adapter URL and re-reads the role in the transaction. Reuse this boundary, not the journal's `expectedHead` semantics: a site head is not a batch version.
-- `src/collections/recipes.ts` already has immutable `Publications` with `versionKey`, audience and frozen snapshot; a baker sees baker-audience publications. `src/features/recipes/scaling.ts` computes from that snapshot using existing precision. Do not look up the latest recipe on card reopen or widen publication read access.
-- The configured collections contain no recorder. Existing `src/migrations/index.ts`, `scripts/migrate.mjs`, quality-journal integration and `scripts/quality-journal-smoke.ts` give migration, sandbox and proof patterns, not OBS runtime evidence. Keep schema changes additive and leave recipe editing, shared sign-in and public MAP behavior unchanged. The synthetic grant includes account IDs for audit provenance, not employee identity for labor segments.
+### Kluczowe decyzje
 
----
+- **DEC-002: jeden trwały, uporządkowany strumień na zakład, z atomowymi grupami zdarzeń polecenia i odtwarzaniem wyłącznie do granic pełnych poleceń** (decyzja uzgodniona w trakcie sesji i zatwierdzona przez użytkownika — zamiast osobnych strumieni dla partii lub jednego globalnego wybrano wspólną kolejność w zakładzie ze względu na współdzielone zależności, bez narzucania kolejności między niezależnymi zakładami). Dotyczy R1, R2, R6.
 
-## Implementation Units
+<a id="requirements"></a>
 
-### U1. Recorder command semantics and card projection
+### Wymagania
 
-- **Goal:** Define the versioned activity-only contract and deterministic projection.
-- **Requirements:** R1, R4–R6. **Dependencies:** none.
-- **Files:** Create `src/features/production-records/schema.ts`, `src/features/production-records/projection.ts`, `src/features/production-records/commands.ts`, `src/features/production-records/projection.test.ts`.
-- **Approach:** Use strict command and stored event schemas with explicit `phase`/`task` type, occurrence time with offset, separate persisted server recording time, and active/passive/support classification per PRC. Count starts at one for active work by default; passive may be zero. Compute closed segments and time from timestamps without depending on wall clock in the fold. Use an explicit as-of value for running displays. Surface contextual gaps and distinguish plan from observation.
-- **Patterns to follow:** `src/features/recipes/scaling.ts` for frozen inputs and `src/features/quality-journal/projection.ts` for a pure view; do not adopt MAP-specific topology or import contracts.
-- **Test scenarios:**
-  - Covers AE3. Check 45 minutes of autolyse at zero steady labor, 5 person-minutes folding during bulk, and 50 person-minutes shaping with count changes. Include 30 minutes at count two → 60 person-minutes.
-  - A 23:00–01:00 interval with the same offset yields 120 minutes. A late independent fact preserves occurrence time and does not change sequence order.
-  - Reject stop without start, duplicate start of the same run, stop before start or latest count boundary, fractional/negative counts, and unnamed activity; none produce events.
-  - Compare normalized manual and equivalent synthetic activity inputs in memory. Confirm equal activity/labor projection, separate parallel declarations and no fabricated transfer, equipment state or actual yield.
-- **Verification:** Deterministic results from versioned envelopes; invalid sequencing and unknown versions cannot become partial views.
+**Trwałe potwierdzenie**
 
-### U2. Persist command groups and enforce scoped access
+- R1. Zapisuj wersjonowane koperty zdarzeń według numerów sekwencyjnych nadawanych przez serwer w obrębie zakładu. Zdarzenia jednego polecenia muszą zajmować kolejne pozycje bez luk. Rozróżniaj czas wystąpienia i czas zapisu ([EVT-REQ-001](../specs/production-records.md#evt-req-001), EVT-REQ-004; EVT-AC-001/002).
+- R2. Przed zatwierdzeniem całego polecenia wraz z pokwitowaniem sprawdź uprawnienia, oczekiwane wersje zależności i niezmienniki. Jeśli ten sam uprawniony użytkownik ponawia identyczne polecenie w tym samym zakładzie, zwróć pierwotne pokwitowanie, zanim odrzucisz żądanie z powodu nieaktualnej wersji; zmiana treści przy tym samym kluczu oznacza konflikt (EVT-REQ-008; EVT-AC-003/006/007).
+- R3. Dopuszczaj wyłącznie działania inicjowane ręcznie, w potwierdzonym środowisku pod naszą kontrolą, przeznaczonym tylko na dane syntetyczne. Przy każdym odczycie, zapisie i udostępnieniu pokwitowania sprawdzaj po stronie serwera rolę, zakład i zakres widoku; symulacja pozostaje odizolowana (EVT-REQ-007; EVT-AC-006).
 
-- **Goal:** Commit and read complete groups through the confirmed SQLite target.
-- **Requirements:** R1–R4, R6. **Dependencies:** U1.
-- **Files:** Create `src/collections/production-records.ts`, `src/features/production-records/access.ts`, `src/features/production-records/service.ts`, `src/tests/production-records.integration.test.ts` and the next additive migration under `src/migrations/`; update `src/migrations/index.ts`, `src/payload.config.ts` and `payload-types.ts`.
-- **Approach:**
-  1. Register group/event collections and constraints per KTD2. Bind every access-controlled call to the transaction and scoped grant per KTD3; reject an absent or closed transaction session.
-  2. Resolve and freeze the allowed publication identity, label/version and computed quantity basis when creating a batch. Store the integer planned pieces; if retaining computed grams, use the canonical DEC-001 representation from the existing scaler, not JS float arithmetic.
-  3. Attach versioned readback per KTD4 and classify failures per KTD5. Smoke the migration path on an owned baseline copy as well as a fresh sandbox. Do not run sandbox resets or migrations on unconfirmed targets.
-- **Patterns to follow:** `src/features/quality-journal/access.ts`, `src/features/quality-journal/service.ts`, `src/tests/quality-journal.integration.test.ts`, and `src/db/sqlite.ts`.
-- **Test scenarios:**
-  - Covers AE1. Inject failure after the first event insert and before receipt/group commit; a separate reader after rollback finds neither event, no receipt and unchanged position/revision. Retry with the same key commits both consecutive events. A reader arriving mid-write sees a complete old/new state or a retryable read failure, never one event of the pair.
-  - Covers AE2. Coordinate two independent SQLite connections or app processes at the same batch revision. Hold one writer, observe contention in the other, release the first and let the second re-enter with unchanged intent; the second conflicts and no extra position is consumed. In a separate race both independent batches commit at distinct positions even with unchanged pre-race batch revisions.
-  - Use the same key in two granted sites and under two different granted authors; assert independent key scopes. Attempt foreign batch/publication/read point, withdrawn grant, changed role, unauthenticated access or viewer write; assert non-disclosure and unchanged ledger/receipts. Same-key changed content conflicts only after authorization.
-  - Attempt live-table CRUD through generic REST/Local API as signed-in admin/operator without the service grant; it denies. Simulation/import, invalid publication/draft, wrong target and missing transaction fail closed. Verify receipt replay does not run publication/command effects again.
-  - Covers AE3. Pin v1, then edit and publish v2; a fresh read still shows v1 and its planned quantity. Additive migration preserves existing publication and protected baseline rows.
-- **Verification:** Independent DB readback confirms positions, versions, receipts and both site partitions; no test relies on an in-memory repository or a single connection for race evidence.
+**Aktywność i karta partii**
 
-### U3. Protected synthetic batch workspace
+- R4. Twórz nierozpoczętą partię na podstawie konkretnej dozwolonej publikacji i dodatniej planowanej liczby sztuk. Jeśli wyświetlasz planowaną masę, wylicz ją z utrwalonych danych bazowych (EVT-REQ-003; EVT-AC-001; REC-REQ-001/002, DEC-001 tylko w odpowiednim zakresie). Zachowaj identyfikator i wartości publikacji mimo późniejszej edycji lub ponownej publikacji.
+- R5. Rejestruj nazwaną fazę lub zadanie, zakończenie tej aktywności, przejście między fazami w tej samej chwili oraz zmiany liczby osób na nieujemne wartości całkowite. Oddzielaj pracę wykonywaną w ramach fazy od czasu biernego oczekiwania. Anonimowy nakład pracy oznaczaj jako deklarowany; nie przedstawiaj go jako liczby różnych osób obecnych przy pracy ani jako przypisanego kosztu (EVT-REQ-004–006/010 w zakresie aktywności; EVT-AC-002/004/005/007/009 w odpowiednim zakresie; PRC-REQ-001/004/006–007; WRK-REQ-001).
+- R6. Po ponownym otwarciu lub odświeżeniu udostępniaj migawkę tylko do odczytu, ograniczoną do uprawnionego zakresu i obejmującą wyłącznie pełne polecenia. Pokazuj osobno potwierdzoną historię, trwające aktywności, czas, który upłynął, i nakład pracy. Odczyt nie może niczego dopisywać ani służyć do wnioskowania o transferach, zajętości sprzętu czy rzeczywistym uzysku (EVT-REQ-009/014–015; EVT-AC-008/012/016 w odpowiednim zakresie).
 
-- **Goal:** Make the bounded recorder usable without Payload Admin.
-- **Requirements:** R2–R6. **Dependencies:** U2.
-- **Files:** Create `src/app/(app)/production-records/page.tsx`, `src/app/(app)/production-records/[siteId]/[batchId]/page.tsx`, `src/features/production-records/record.actions.ts`, `src/features/production-records/record.actions.test.ts`, `src/features/production-records/BatchCard.tsx` and `src/features/production-records/BatchCard.module.css`.
-- **Approach:** Use the shared login with safe return path. Use request-scoped server reads and feature actions. Do not share or persist protected projections in a client or server cache across users or sites. Show site/batch on each operation, Polish text states, publication, planned pieces, running activity/elapsed time, history and labor; label absent equipment/actual amounts `Brak danych`. Expose the five commands only to operators. Use confirmation-only updates, with the original pending key/payload retained across an in-page network interruption. If the page reloads, fetch confirmed history and do not silently generate a replacement command; make unconfirmed submissions distinguishable from accepted history.
-- **Patterns to follow:** `src/features/auth/session.server.ts`, `src/features/quality-journal/journal.actions.ts`, [design system](../design-system.md).
-- **Test scenarios:**
-  - An authorized viewer can reopen a known card without write controls; a direct mutation still denies. Anonymous deep links enter shared sign-in; wrong-site or grantless sessions see no batch or recipe data.
-  - Covers AE1, AE3. Enter autolyse → bulk plus folding → shaping on a synthetic card. Reopen the history and retain v1. A dropped response shows an unconfirmed state until same-intent retry or authorized readback. A failed refresh does not show success or empty data.
-  - On phone and tablet, use keyboard and visible focus, verify large named actions, readable errors and distinct loading/empty/pending states, and confirm the display timer advances without ledger writes. A start labeled `Wypiek` leaves occupancy and actual quantities unknown.
-- **Verification:** Signed-in app read/write matches the integration contract without leaking storage, role or site authority into client-controlled fields.
+<a id="acceptance-examples"></a>
 
-### U4. Fault and restart evidence on the built app
+### Przykłady akceptacyjne
 
-- **Goal:** Prove the integrity and access boundary through independent processes and actual cookie-backed routes.
-- **Requirements:** R1–R6. **Dependencies:** U2, U3.
-- **Files:** Create `scripts/production-records-smoke.ts`, `docs/verification/production-recording.md` and `docs/architecture/production-recording.md`; update `package.json` for the scoped smoke and `docs/projects/production-recording.md#task-obs-001` for verified receipt only.
-- **Approach:** Use an owned temporary directory and loopback built server, synthetic grants and migration fixture. Control failure timing in the harness, not through an externally reachable production fault endpoint. Record hashes or counts plus stable receipt fields, not account secrets or raw cookies. During unavailability, keep actions unconfirmed and reconcile authorized history before re-entering intent. Treat restart against the original file and a separately verified restore as different proofs.
-- **Patterns to follow:** `scripts/quality-journal-smoke.ts` and `scripts/production-plans-smoke.ts` for owned target, cookie and independent readback.
-- **Test scenarios:**
-  - Covers AE1. Drop the reply after an independently observed commit. Advance the same batch revision with a separate authorized command. Stop the original server, start a new process on the same file and send the original key/body with a fresh authorized session. Verify identical event IDs, bounds, original revision and recorded time despite the newer batch version, then verify changed payload conflicts. Separately kill before commit with one staged event and prove nothing survives.
-  - Covers AE2. Run two authenticated writers with distinct keys at the same revision and observe exactly one committed terminal change. Run the independent-batch and second-site cases against the same SQLite file to distinguish serialization from partition semantics.
-  - Verify anonymous, wrong-role, revoked and wrong-site page/action/direct persistence access, including stolen or stale read identifiers. Before/after snapshots prove no unauthorized mutation. Public MAP remains fixture-only and cannot read or alter OBS rows.
-  - Restore a verified SQLite backup into another confirmed isolated target with matching synthetic grant setup; independently verify v1 provenance, complete transition, scoped history and replayable receipt. Do not label same-file restart alone as backup/restore.
-- **Verification:** Distinguish executed unit, integration, built HTTP, browser and restore evidence by SHA and environment; list failures and skips without advancing deferred task state.
+- AE1. Obejmuje R1, R2, R5. O 08:45 przejście kończy autolizę i rozpoczyna fermentację w masie. Odczyt pokazuje oba zdarzenia albo żadne. Jeśli po zatwierdzeniu odpowiedź zaginie, ponowienie tego samego polecenia z odpowiednimi uprawnieniami zwraca to samo pokwitowanie bez dodatkowych zdarzeń, nawet po ponownym uruchomieniu.
+- AE2. Obejmuje R1, R2, R3, R6. Dwóch użytkowników kończy tę samą aktywność, podając tę samą oczekiwaną wersję; jedno polecenie zostaje zatwierdzone, a drugie po ponownym sprawdzeniu kończy się konfliktem. Nowszy zapis dotyczący niezależnej partii nie unieważnia wersji pierwszej partii. Drugi zakład ma własną sekwencję; bez odpowiednich uprawnień nie można w nim skorzystać z karty, pokwitowania ani punktu odczytu pierwszego zakładu.
+- AE3. Obejmuje R4, R5, R6. Utwórz partię z planem 20 sztuk na podstawie v1, opublikuj v2, a następnie ponownie otwórz kartę v1. Składanie ciasta przez jedną osobę przez 5 minut podczas fermentacji w masie daje 5 osobominut i nie kończy fermentacji; formowanie przez 10 minut przez jedną osobę, a potem przez 20 minut przez dwie osoby daje 50 osobominut.
+
+<a id="scope-boundaries"></a>
+
+### Granice zakresu
+
+- Zakres nie obejmuje rzeczywistych kont ani danych, tożsamości poszczególnych pracowników, powiązania z realizacją zatwierdzonego planu, zapisów magazynowych, produkcyjnych KPI, automatycznego pobierania danych z urządzeń, zasad harmonogramowania ani decyzji dotyczących bezpieczeństwa żywności. Nie udostępniaj ogólnego interfejsu CRUD zdarzeń ani publicznego strumienia. Użycie ręcznej ścieżki poleceń na danych syntetycznych oznaczaj jako syntetyczne; nie jest to import symulacji MAP.
+- **Do dalszych prac:** korekty (OBS-002), transfery i straty (OBS-003), rezerwacje zasobów (OBS-004), zaobserwowany uzysk, pełny kontekst obserwacji i raportowanie, komplet dowodów wymaganych do wydania na rzeczywistych danych, MAP LIVE i trwałe odtwarzanie zmiany w trybie REPLAY (MAP-002/003). Wykaż równoważność projekcji aktywności wyłącznie w izolacji; nie zmieniaj mechanizmu renderowania, schematu danych przykładowych, adaptera danych na żywo ani transportu. Postanowienia przywołanych kryteriów akceptacji dotyczące ilości, korekt i zasobów pozostają niezweryfikowane.
 
 ---
 
-## Verification Contract
+<a id="planning-contract"></a>
 
-- Baseline and regression gates for implementation: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:integration`, `npm run build`, `npm run security`. Verify the new integration file is selected by the integration runner. Use existing recipe integration and quality-journal tests to protect unchanged access/persistence paths.
-- Run the planned `npm run test:production-records:production` against an explicitly confirmed disposable target after a build. Include MAP isolation, the browser checks in U3, and readback after denied and interrupted actions. Do not run fault or reset work against an ordinary development or real database.
-- Record exact exercised clauses of EVT-AC-001–009/012/016 and PRC/WRK references. Identify excluded correction, resource, quantity, context and live clauses instead of marking whole criteria passed. ASS-004 receives only the applicable synthetic failure evidence. P0/P1 and any applicable P2 or legal/operational review remain separate release gates.
+## Ustalenia planistyczne
+
+<a id="assumptions"></a>
+
+### Założenia
+
+- Obszar roboczy będzie dostępny pod nazwą `/production-records`. Dane testowe będą obejmować dwa oznaczone zakłady, syntetyczne publikacje i osobno nadane uprawnienia operatora oraz osoby przeglądającej w obrębie zakładu. To lokalna lista dozwolonych dostępów, a nie model izolacji klientów ani produkcyjny model ról. Jedno uprawnienie może obejmować listę partii danego zakładu; karta partii dodatkowo zawęża ten widok. Administratorzy nie mają dostępu globalnego.
+- W tym etapie określaj zakres oczekiwanej wersji przez jawny identyfikator partii; aktywności w partii mają stałe identyfikatory. Polecenia nie mają zależności między zakładami. Ogólny mechanizm wznawiania nie jest potrzebny: przy każdym uprawnionym odświeżeniu udostępniaj przewidzianą w DEC-002 alternatywę w postaci migawki, a w serwerowym modelu odczytu zachowuj pozycję pełnego polecenia dla danego zakresu.
+
+<a id="key-technical-decisions"></a>
+
+### Kluczowe decyzje techniczne
+
+- KTD1. **Wykorzystaj istniejącą kontrolę własności pliku i wydzieloną transakcję zapisu.** W rewizji `fd00909` plik `src/payload.config.ts` korzysta z `src/db/sqlite.ts`; adapter otwiera wydzielone połączenie libSQL z `BEGIN IMMEDIATE` i zamyka je po zatwierdzeniu lub wycofaniu transakcji. Jest to zgodne z [izolacją transakcji w SQLite](https://www.sqlite.org/isolation.html). Dostosuj rejestrator do tego rozwiązania, zamiast dodawać sterownik, muteks, drugą bazę danych czy zmieniać globalnie adapter. Blokada zapisu pliku wymusza fizycznie kolejny zapis również dla niezależnych zakładów, ale nie określa między nimi kolejności w sensie biznesowym ani oczekiwanych wersji. Krótkie odczyty migawek mogą w tym środowisku testowym korzystać z tej samej obsługi transakcji, aby wyniki kilku zapytań były spójne; nigdy nie zmieniają stanu biznesowego. Sprawdź wprost odczyty i zapisy w tej samej sesji oraz obsługę przez adapter błędu braku sesji.
+- KTD2. **Utrwalaj grupy i koperty zdarzeń wyłącznie przez dopisywanie, zamiast zapisywać modyfikowalne migawki.** Do rekordu polecenia należą `(site, actor, requestKey)`, wersjonowany kanoniczny odcisk treści oraz niezmienne pokwitowanie z identyfikatorami zdarzeń i obiema granicami sekwencji włącznie. Zdarzenia mają unikatowe identyfikatory i unikatowe pary `(site, sequence)` oraz wskazują swoją grupę. Punktem wyjścia przy przydzielaniu pozycji jest koniec ostatniej zatwierdzonej grupy wybranego zakładu, początkowo zero; pozycje są zużywane dopiero przy zatwierdzeniu. Zatwierdzaj razem grupę, wszystkie zdarzenia i pokwitowanie. Rewizja każdej partii objętej poleceniem rośnie raz na polecenie i wynika z zatwierdzonej historii partii, a nie z ostatniej pozycji zakładu. Dodaj indeksy dla odczytów według zakładu i grupy oraz zakładu i partii. Integralność zapewniają transakcja z blokadą i ograniczenia bazy, a nie pamięć procesu. Utrzymuj niewielki rejestr syntetyczny; nie dodawaj pamięci podręcznej projekcji, skrzynki nadawczej ani asynchronicznego zapisu, dopóki pomiary nie wykażą takiej potrzeby.
+- KTD3. **Sprawdzaj sesję, rolę, zakład i publikację po stronie serwera.** Wspólne logowanie służy wyłącznie do nawigacji. Wzoruj się na `src/features/quality-journal/access.ts` przy potwierdzaniu kanonicznego pliku lokalnego, prywatnego katalogu i bazy pod naszą kontrolą oraz uprawnień żądania powiązanych z transakcją. Przed dostępem do pokwitowania lub historii ponownie sprawdź środowisko docelowe, bieżącego użytkownika i jego uprawnienia w tej samej aktywnej transakcji. Zastosuj ten sam wzorzec nieprzezroczystego uprawnienia usługi i jawnej kontroli dostępu w Local API. Ukryj nowe kolekcje w panelu administracyjnym i zablokuj dostęp ogólny, aktualizowanie oraz usuwanie; wykaż, że mechanizmy przechwytujące odrzucają również próby obejścia zabezpieczeń przez usługę aplikacji. Piekarz z listy uprawnionych może wykonywać operacje, a administrator z tej listy może przeglądać dane, zgodnie z istniejącym wzorcem syntetycznym i bez globalnej zmiany uprawnień. Ustalaj zakład i zakres udostępnionych partii na serwerze; identyfikatory w żądaniu służą do wyboru danych i nie poświadczają uprawnień. Ogranicz zakres każdego wyszukiwania i sprawdź dostęp do danych partii przed zwróceniem jakiegokolwiek pokwitowania, również w razie niezgodności. Użyj istniejącej kontroli dostępu do kolekcji publikacji i przed wyborem według dokładnego identyfikatora sprawdź listę publikacji syntetycznych dozwolonych dla danego zakładu. Nie przyjmuj od klienta tożsamości wykonawcy, źródła ani utrwalonych wartości receptury.
+- KTD4. **Udostępniaj jedną migawkę ograniczoną do danego zakresu, bez przesyłania przyrostów.** Odtwarzaj stan z zatwierdzonych grup w kolejności sekwencji; przed udostępnieniem projekcji sprawdź wersję, rozmiar, kolejność i powiązania. W tej samej migawce odczytaj spójnie ostatnią zatwierdzoną pozycję odpowiedniego zakładu i dane partii. Wewnętrzny punkt odczytu wiąże zakład, widok, bieżący zakres uprawnień i ostatnią pozycję pełnego polecenia; w DTO dla klienta nie ujawniaj surowych liczników zakładu, identyfikatorów innych partii ani ukrytych aktywności. Nigdy nie traktuj punktu odczytu od klienta jako podstawy dostępu. Przerwana lub wyparta przez nowszą odpowiedź nie narusza ostatniego potwierdzonego stanu; świeża, autoryzowana migawka zastępuje ten stan, a nie scala się z nim. Zmiana zakresu wymaga nowej migawki; całkowita utrata dostępu wymaga wyczyszczenia poprzednich chronionych danych. Lokalny licznik czasu służy tylko do wyświetlania, korzysta z zatwierdzonego czasu rozpoczęcia i nie może generować zdarzeń.
+- KTD5. **Zachowuj pierwotną intencję polecenia mimo problemów z dostarczeniem.** Sprowadzaj zweryfikowane polecenie do postaci kanonicznej, uwzględniając rodzaj, cel, czas wystąpienia, oczekiwaną rewizję i treść istotną dla operacji. Gdy wynik dostarczenia jest niepewny, zachowaj ten sam klucz i treść; przy automatycznym ponowieniu nigdy nie aktualizuj oczekiwanej wersji. Przed porównaniem odcisków treści ponownie sprawdź uprawnienia. Rozróżniaj błędne dane wejściowe, odmowę dostępu, konflikt reguł domenowych oraz niedostępny lub niepotwierdzony magazyn danych. Gdy blokada zapisu bazy uniemożliwia operację, zastosuj ograniczone ponawianie w nowej transakcji lub zwróć wyraźną informację o możliwości ponowienia; nie zgłaszaj fikcyjnego konfliktu wersji ani sukcesu. Nowe pokwitowanie zwróć dopiero po pomyślnym zatwierdzeniu. Błąd odczytu po uwierzytelnieniu nie oznacza pustej listy partii.
+
+<a id="high-level-technical-design"></a>
+
+### Zarys rozwiązania technicznego
+
+**Przepływ danych przy zapisie:** akcja uwierzytelniona za pomocą ciasteczka → kontrola własności środowiska docelowego i dostępu do zakładu → transakcja z blokadą, ponownym sprawdzeniem wykonawcy i wyszukaniem pokwitowania w dozwolonym zakresie → przypisana publikacja lub odtworzenie bieżącego stanu partii → dopisanie grupy polecenia i kopert zdarzeń → zatwierdzenie → pokwitowanie → odświeżenie migawki po sprawdzeniu uprawnień.
+
+**Możliwe wyniki zapisu:** odmów dostępu przed ujawnieniem historii; przy uprawnionym powtórzeniu identycznego polecenia zwróć pierwotne pokwitowanie; zgłoś konflikt przy zmienionej treści lub nieaktualnej wersji partii objętej poleceniem; w pozostałych przypadkach dopisz wszystkie zdarzenia albo wycofaj transakcję. Przy niejednoznacznej odpowiedzi ustal rzeczywisty wynik zamiast tworzyć drugie polecenie.
+
+**Cykl życia aktywności:** utworzenie partii bez aktywności → rozpoczęcie nazwanej fazy lub zadania → trwanie aktywności bez zmiany liczby osób lub z kolejnymi zmianami wyznaczającymi przyległe odcinki czasu → zakończenie. Przejście kończy poprzednią fazę i rozpoczyna następną w tej samej chwili. Praca wykonywana w ramach fazy nie zamyka tej fazy. Zakończenie nie może poprzedzać rozpoczęcia ani ostatniej granicy odcinka; odrzucaj zmiany liczby osób naruszające chronologię danej operacji, zamiast nadpisywać potwierdzone odcinki.
+
+**Struktura zapisu:** zakład → uporządkowane grupy poleceń → kolejne pozycje zdarzeń bez luk; każde zdarzenie wskazuje partię, której dotyczy, i w stosownych przypadkach aktywność. Zdarzenie utworzenia partii utrwala konkretną publikację i wyprowadzoną z niej podstawę planowanych ilości. Identyfikator pokwitowania jest niezależny od identyfikatora zdarzenia.
+
+**Przepływ danych przy odczycie:** zakres listy lub karty w obrębie jednego zakładu → jeden obraz zatwierdzonych danych → odtworzenie stanu z pełnych grup według sekwencji → odfiltrowany DTO i wewnętrzny punkt odczytu. W przypadku nieznanego schematu lub niespójnej grupy zwróć błąd źródła danych, zamiast pomijać dane lub pokazywać je częściowo.
+
+<a id="baseline-and-impact"></a>
+
+### Stan wyjściowy i wpływ zmian
+
+- `src/features/auth/session.server.ts` sprawdza zalogowanie, ale nie uprawnienia do rejestratora. `src/features/quality-journal/access.ts` sprawdza również skonfigurowany URL adaptera i ponownie odczytuje rolę w transakcji. Wykorzystaj tę kontrolę dostępu, ale nie przejmuj znaczenia `expectedHead` z dziennika: ostatnia pozycja zakładu nie jest wersją partii.
+- `src/collections/recipes.ts` zawiera już niezmienne `Publications` z `versionKey`, grupą odbiorców i utrwaloną migawką; piekarz widzi publikacje przeznaczone dla piekarzy. `src/features/recipes/scaling.ts` wykonuje obliczenia na podstawie tej migawki z dotychczasową precyzją. Nie wyszukuj najnowszej receptury przy ponownym otwarciu karty ani nie rozszerzaj dostępu do odczytu publikacji.
+- W skonfigurowanych kolekcjach nie ma rejestratora. Istniejące `src/migrations/index.ts`, `scripts/migrate.mjs`, integracja dziennika jakości i `scripts/quality-journal-smoke.ts` dostarczają wzorców migracji, środowiska testowego i weryfikacji, ale nie dowodzą działania OBS. Zmiany schematu mogą tylko dodawać nowe elementy; pozostaw bez zmian edycję receptur, wspólne logowanie i działanie publicznej MAP. Uprawnienie syntetyczne zawiera identyfikatory kont, aby można było ustalić pochodzenie wpisu na potrzeby audytu, a nie identyfikować pracowników w odcinkach pracy.
 
 ---
 
-## Definition of Done
+<a id="implementation-units"></a>
 
-- U1–U4 pass their applicable checks and the evidence names the target class, code revision, outcome and any skipped checks. No untested proof is marked complete.
-- A synthetic operator can create, transition, change count and reopen the same pinned card. A viewer can read only the granted scope. Rollback, timeout, restart, and competing writers preserve complete groups and recovery of the original receipt without duplicate effects.
-- No generic write route, reset fallback, runtime fault-injection endpoint, real-data path, new global decision or changes to the public MAP demo. Remove abandoned attempts and temporary state. Keep repository task state evidence-based and leave the wider OBS/ASS/MAP work undelivered.
+## Etapy implementacji
+
+<a id="u1-recorder-command-semantics-and-card-projection"></a>
+
+### U1. Znaczenie poleceń rejestratora i projekcja karty
+
+- **Cel:** Zdefiniować wersjonowany kontrakt obejmujący wyłącznie aktywności oraz deterministyczną projekcję.
+- **Wymagania:** R1, R4–R6. **Zależności:** brak.
+- **Pliki:** Utwórz `src/features/production-records/schema.ts`, `src/features/production-records/projection.ts`, `src/features/production-records/commands.ts`, `src/features/production-records/projection.test.ts`.
+- **Sposób realizacji:** Zastosuj ścisłe schematy poleceń i zapisanych zdarzeń. Podawaj jawnie typ `phase`/`task`, czas wystąpienia z przesunięciem względem UTC, osobno utrwalany czas zapisu na serwerze oraz klasyfikację według PRC (aktywność czynna, bierna lub pomocnicza). Przy pracy czynnej początkowa liczba osób domyślnie wynosi jeden; przy aktywności biernej może wynosić zero. Przy odtwarzaniu stanu wyznaczaj zamknięte odcinki i czas ich trwania ze znaczników czasu, niezależnie od bieżącego wskazania zegara. Przy wyświetlaniu trwających aktywności jawnie podawaj moment, na który obliczane są wartości. Wskazuj braki w kontekście i odróżniaj plan od obserwacji.
+- **Wzorce:** `src/features/recipes/scaling.ts` dla utrwalonych danych wejściowych i `src/features/quality-journal/projection.ts` dla widoku obliczanego bez efektów ubocznych; nie przejmuj topologii ani kontraktów importu specyficznych dla MAP.
+- **Scenariusze testowe:**
+  - Obejmuje AE3. Sprawdź 45 minut autolizy bez stałego zaangażowania pracownika, 5 osobominut składania podczas fermentacji w masie oraz 50 osobominut formowania przy zmieniającej się liczbie osób. Uwzględnij 30 minut przy dwóch osobach → 60 osobominut.
+  - Przedział 23:00–01:00 przy tym samym przesunięciu względem UTC daje 120 minut. Niezależne zdarzenie zgłoszone z opóźnieniem zachowuje czas wystąpienia i nie zmienia kolejności sekwencji.
+  - Odrzuć zakończenie bez rozpoczęcia, powtórne rozpoczęcie tego samego przebiegu, zakończenie przed rozpoczęciem lub przed ostatnią zmianą liczby osób, ułamkową lub ujemną liczbę osób i aktywność bez nazwy; żaden z tych przypadków nie tworzy zdarzeń.
+  - Porównaj w pamięci znormalizowane dane aktywności wprowadzone ręcznie z równoważnymi danymi syntetycznymi. Potwierdź zgodność projekcji aktywności i nakładu pracy, odrębność równoległych deklaracji oraz brak fikcyjnych transferów, stanu sprzętu czy rzeczywistego uzysku.
+- **Weryfikacja:** Wersjonowane koperty dają deterministyczne wyniki; nieprawidłowa kolejność i nieznane wersje nie mogą prowadzić do wyświetlenia częściowego widoku.
+
+<a id="u2-persist-command-groups-and-enforce-scoped-access"></a>
+
+### U2. Utrwalanie grup poleceń i egzekwowanie zakresu dostępu
+
+- **Cel:** Zatwierdzać i odczytywać pełne grupy w potwierdzonej docelowej bazie SQLite.
+- **Wymagania:** R1–R4, R6. **Zależności:** U1.
+- **Pliki:** Utwórz `src/collections/production-records.ts`, `src/features/production-records/access.ts`, `src/features/production-records/service.ts`, `src/tests/production-records.integration.test.ts` oraz kolejną migrację rozszerzającą schemat w `src/migrations/`; zaktualizuj `src/migrations/index.ts`, `src/payload.config.ts` i `payload-types.ts`.
+- **Sposób realizacji:**
+  1. Zarejestruj kolekcje grup i zdarzeń oraz ograniczenia zgodnie z KTD2. Każde wywołanie podlegające kontroli dostępu powiąż z transakcją i uprawnieniem o określonym zakresie zgodnie z KTD3; odrzuć je, jeśli sesji transakcji nie ma lub jest zamknięta.
+  2. Przy tworzeniu partii ustal i utrwal identyfikator dozwolonej publikacji, jej etykietę i wersję oraz obliczoną podstawę ilościową. Zapisz planowaną liczbę sztuk jako liczbę całkowitą; jeśli zapisujesz obliczoną masę w gramach, użyj kanonicznej reprezentacji DEC-001 z istniejącego mechanizmu skalowania, a nie arytmetyki zmiennoprzecinkowej JS.
+  3. Dodaj wersjonowany odczyt zgodnie z KTD4 i klasyfikuj błędy zgodnie z KTD5. Wykonaj podstawowy test migracji zarówno na kontrolowanej przez nas kopii stanu wyjściowego, jak i w świeżym środowisku testowym. Nie uruchamiaj resetów środowiska testowego ani migracji na niepotwierdzonych bazach.
+- **Wzorce:** `src/features/quality-journal/access.ts`, `src/features/quality-journal/service.ts`, `src/tests/quality-journal.integration.test.ts` i `src/db/sqlite.ts`.
+- **Scenariusze testowe:**
+  - Obejmuje AE1. Wywołaj awarię po wstawieniu pierwszego zdarzenia, ale przed zatwierdzeniem pokwitowania i grupy; po wycofaniu transakcji niezależny odczyt nie znajduje żadnego z obu zdarzeń ani pokwitowania, a pozycja i rewizja pozostają bez zmian. Ponowienie z tym samym kluczem zatwierdza oba zdarzenia na kolejnych pozycjach. Odczyt rozpoczęty w trakcie zapisu pokazuje kompletny stary albo nowy stan lub zwraca błąd umożliwiający ponowienie; nigdy nie pokazuje tylko jednego zdarzenia z pary.
+  - Obejmuje AE2. Zsynchronizuj dwa niezależne połączenia SQLite lub procesy aplikacji na tej samej rewizji partii. Wstrzymaj pierwszego zapisującego z zajętą blokadą, zaobserwuj w drugim rywalizację o blokadę, zwolnij pierwszego i pozwól drugiemu podjąć kolejną próbę z niezmienioną intencją; drugie polecenie kończy się konfliktem i nie zużywa dodatkowej pozycji. W osobnym teście wyścigu zapisy dwóch niezależnych partii zostają zatwierdzone na różnych pozycjach, mimo że polecenia nadal podają rewizje partii sprzed wyścigu.
+  - Użyj tego samego klucza w dwóch zakładach objętych uprawnieniami oraz na kontach dwóch różnych uprawnionych autorów; potwierdź niezależność zakresów klucza. Spróbuj użyć cudzej partii, publikacji lub punktu odczytu, uzyskać dostęp po cofnięciu uprawnienia, zmianie roli lub bez uwierzytelnienia oraz wykonać zapis z konta tylko do odczytu; sprawdź, że dane nie zostały ujawnione, a rejestr i pokwitowania nie uległy zmianie. Zmieniona treść z tym samym kluczem skutkuje konfliktem dopiero po sprawdzeniu uprawnień.
+  - Jako zalogowany administrator lub operator bez uprawnienia usługi spróbuj wykonać operacje CRUD na używanych tabelach przez ogólny interfejs REST lub Local API; oczekiwana jest odmowa. Próby symulacji lub importu, nieprawidłowa publikacja lub wersja robocza, niewłaściwa baza i brak transakcji muszą blokować operację. Sprawdź, że ponowne zwrócenie pokwitowania nie powtarza skutków publikacji ani polecenia.
+  - Obejmuje AE3. Przypisz v1, następnie zmień recepturę i opublikuj v2; nowy odczyt nadal pokazuje v1 i jej planowaną ilość. Migracja rozszerzająca schemat zachowuje istniejącą publikację i chronione rekordy stanu wyjściowego.
+- **Weryfikacja:** Niezależny odczyt z bazy potwierdza pozycje, wersje, pokwitowania i obie partycje zakładowe; żaden test nie opiera dowodu zachowania przy wyścigu na repozytorium w pamięci ani na jednym połączeniu.
+
+<a id="u3-protected-synthetic-batch-workspace"></a>
+
+### U3. Chroniony obszar pracy z partiami syntetycznymi
+
+- **Cel:** Umożliwić korzystanie z rejestratora w wyznaczonym zakresie bez panelu Payload Admin.
+- **Wymagania:** R2–R6. **Zależności:** U2.
+- **Pliki:** Utwórz `src/app/(app)/production-records/page.tsx`, `src/app/(app)/production-records/[siteId]/[batchId]/page.tsx`, `src/features/production-records/record.actions.ts`, `src/features/production-records/record.actions.test.ts`, `src/features/production-records/BatchCard.tsx` i `src/features/production-records/BatchCard.module.css`.
+- **Sposób realizacji:** Użyj wspólnego logowania z bezpieczną ścieżką powrotu. Odczyty wykonuj na serwerze w zakresie danego żądania, a operacje realizuj przez akcje rejestratora. Nie współdziel ani nie przechowuj chronionych projekcji w pamięci podręcznej klienta lub serwera wspólnej dla różnych użytkowników lub zakładów. Przy każdej operacji pokazuj zakład i partię. Wyświetlaj opisy stanów po polsku, publikację, planowaną liczbę sztuk, trwającą aktywność i czas od jej rozpoczęcia, historię oraz nakład pracy; brak informacji o sprzęcie lub rzeczywistych ilościach oznaczaj jako `Brak danych`. Udostępnij pięć poleceń wyłącznie operatorom. Aktualizuj dane dopiero po potwierdzeniu; przy przerwie w połączeniu bez przeładowania strony zachowuj pierwotny klucz i treść oczekującego polecenia. Po przeładowaniu strony pobierz potwierdzoną historię i nie generuj po cichu zastępczego polecenia; odróżniaj niepotwierdzone zgłoszenia od zatwierdzonej historii.
+- **Wzorce:** `src/features/auth/session.server.ts`, `src/features/quality-journal/journal.actions.ts`, [system projektowy](../design-system.md).
+- **Scenariusze testowe:**
+  - Uprawniona osoba z dostępem do odczytu może ponownie otworzyć znaną kartę, ale nie widzi kontrolek zapisu; bezpośrednia próba zmiany również kończy się odmową. Wejście bez zalogowania przez odsyłacz do konkretnej strony prowadzi do wspólnego logowania; w sesjach bez uprawnień lub z dostępem do niewłaściwego zakładu nie widać danych partii ani receptur.
+  - Obejmuje AE1, AE3. Na karcie syntetycznej wprowadź kolejno: autoliza → fermentacja w masie ze składaniem → formowanie. Otwórz ponownie historię i sprawdź, że karta zachowała v1. Po utracie odpowiedzi stan pozostaje niepotwierdzony do czasu ponowienia tego samego polecenia lub odczytu po sprawdzeniu uprawnień. Nieudane odświeżenie nie może pokazywać sukcesu ani pustych danych.
+  - Na telefonie i tablecie sprawdź obsługę klawiaturą i widoczność fokusu, duże i opisane przyciski akcji, czytelność błędów oraz rozróżnialność stanów ładowania, braku danych i oczekiwania na potwierdzenie. Potwierdź, że licznik na ekranie odmierza czas bez zapisów w rejestrze. Rozpoczęcie aktywności oznaczonej `Wypiek` nie dostarcza informacji o zajętości sprzętu ani rzeczywistych ilościach.
+- **Weryfikacja:** Odczyt i zapis w aplikacji po zalogowaniu są zgodne z kontraktem integracyjnym; pola kontrolowane przez klienta nie mogą decydować o dostępie do magazynu danych, roli ani zakładu.
+
+<a id="u4-fault-and-restart-evidence-on-the-built-app"></a>
+
+### U4. Weryfikacja zbudowanej aplikacji w razie awarii i ponownego uruchomienia
+
+- **Cel:** Wykazać integralność danych i skuteczność kontroli dostępu za pomocą niezależnych procesów i rzeczywistych tras aplikacji uwierzytelnianych ciasteczkiem.
+- **Wymagania:** R1–R6. **Zależności:** U2, U3.
+- **Pliki:** Utwórz `scripts/production-records-smoke.ts`, `docs/verification/production-recording.md` i `docs/architecture/production-recording.md`; w `package.json` dodaj ukierunkowany test podstawowy, a w `docs/projects/production-recording.md#task-obs-001` odnotuj wyłącznie zweryfikowany wynik.
+- **Sposób realizacji:** Użyj kontrolowanego przez nas katalogu tymczasowego, zbudowanego serwera dostępnego na interfejsie pętli zwrotnej, syntetycznych uprawnień i danych testowych do migracji. Moment awarii kontroluj w środowisku testowym, a nie przez dostępny z zewnątrz produkcyjny punkt końcowy do wywoływania awarii. Zapisuj skróty lub liczebności oraz stałe pola pokwitowań, bez sekretów kont ani surowych ciasteczek. W czasie niedostępności pozostaw akcje niepotwierdzone; zanim ponownie wprowadzisz polecenie, ustal jego wynik na podstawie historii dostępnej zgodnie z uprawnieniami. Ponowne uruchomienie na pierwotnym pliku i odtworzenie z niezależnie zweryfikowanej kopii traktuj jako dwa odrębne dowody.
+- **Wzorce:** `scripts/quality-journal-smoke.ts` i `scripts/production-plans-smoke.ts` pokazują, jak korzystać z kontrolowanego środowiska docelowego, ciasteczka i niezależnego odczytu.
+- **Scenariusze testowe:**
+  - Obejmuje AE1. Po niezależnym zaobserwowaniu zatwierdzenia przerwij dostarczenie odpowiedzi. Zwiększ rewizję tej samej partii osobnym uprawnionym poleceniem. Zatrzymaj pierwotny serwer, uruchom nowy proces na tym samym pliku i wyślij pierwotny klucz i treść żądania w nowej sesji z odpowiednimi uprawnieniami. Sprawdź, że mimo nowszej wersji partii identyfikatory zdarzeń, granice sekwencji, pierwotna rewizja i czas zapisu są identyczne; następnie potwierdź konflikt przy zmienionej treści. W osobnym teście przerwij proces po wstawieniu jednego zdarzenia, ale przed zatwierdzeniem, i wykaż, że nic nie zostało utrwalone.
+  - Obejmuje AE2. Uruchom dwa uwierzytelnione zapisy z różnymi kluczami przy tej samej rewizji i sprawdź, że zatwierdzono dokładnie jedną zmianę kończącą aktywność. Przeprowadź scenariusze z niezależnymi partiami i z drugim zakładem na tym samym pliku SQLite, aby odróżnić szeregowanie zapisów od zasad podziału danych na partycje.
+  - Sprawdź dostęp do stron, akcji i bezpośrednio do warstwy zapisu bez logowania, z niewłaściwą rolą, po cofnięciu uprawnień i dla niewłaściwego zakładu, również z przejętymi lub nieaktualnymi identyfikatorami odczytu. Migawki sprzed próby i po niej mają wykazać brak nieuprawnionych zmian. Publiczna MAP nadal korzysta wyłącznie z danych przykładowych i nie może odczytywać ani zmieniać rekordów OBS.
+  - Odtwórz zweryfikowaną kopię zapasową SQLite w innym, potwierdzonym i odizolowanym środowisku z odpowiadającą mu konfiguracją syntetycznych uprawnień; niezależnie sprawdź pochodzenie danych z v1, kompletność przejścia, historię w granicach uprawnień i możliwość ponownego uzyskania pokwitowania. Samego restartu na tym samym pliku nie uznawaj za test wykonania i odtworzenia kopii zapasowej.
+- **Weryfikacja:** Osobno udokumentuj wykonane testy jednostkowe, integracyjne, testy HTTP zbudowanej aplikacji, testy w przeglądarce i test odtworzenia z kopii. Dla każdego dowodu podaj SHA i środowisko; wymień niepowodzenia i pominięcia, nie zmieniając statusu odroczonych zadań na bardziej zaawansowany.
+
+---
+
+<a id="verification-contract"></a>
+
+## Zasady weryfikacji
+
+- Kontrole stanu wyjściowego i regresji dla implementacji: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:integration`, `npm run build`, `npm run security`. Sprawdź, czy mechanizm uruchamiania testów integracyjnych wybiera nowy plik testowy. Za pomocą istniejących testów integracyjnych receptur i testów dziennika jakości sprawdź, czy dotychczasowe ścieżki dostępu i zapisu nadal działają bez zmian.
+- Po zbudowaniu aplikacji uruchom planowane `npm run test:production-records:production` na wyraźnie potwierdzonym środowisku jednorazowym. Uwzględnij izolację MAP, kontrole w przeglądarce z U3 oraz odczyt po odrzuconych i przerwanych akcjach. Nie wywołuj awarii ani nie wykonuj resetów na zwykłej bazie deweloperskiej ani na rzeczywistej bazie.
+- Odnotuj dokładnie, które postanowienia EVT-AC-001–009/012/016 i przywołanych wymagań PRC/WRK zostały sprawdzone. Wskaż wyłączone postanowienia dotyczące korekt, zasobów, ilości, kontekstu i pracy na żywo, zamiast uznawać całe kryteria za spełnione. Do ASS-004 przypisz wyłącznie właściwe dowody z prób awarii na danych syntetycznych. P0/P1 oraz wszelkie mające zastosowanie P2 i przeglądy prawne lub operacyjne pozostają odrębnymi warunkami wydania.
+
+---
+
+<a id="definition-of-done"></a>
+
+## Kryteria ukończenia
+
+- U1–U4 przechodzą właściwe dla nich kontrole, a dokumentacja wyników określa klasę środowiska docelowego, rewizję kodu, wynik i wszelkie pominięte kontrole. Niczego nie oznaczaj jako potwierdzone bez przeprowadzenia testu.
+- Operator z kontem syntetycznym może utworzyć partię, wykonać przejście między fazami, zmienić liczbę osób i ponownie otworzyć tę samą kartę powiązaną z konkretną publikacją. Osoba z dostępem do odczytu widzi tylko udostępniony jej zakres. Po wycofaniu transakcji, przekroczeniu czasu oczekiwania, restarcie i przy rywalizujących zapisach grupy pozostają kompletne, a pierwotne pokwitowanie można odzyskać bez powielania skutków polecenia.
+- Nie ma ogólnej trasy zapisu, awaryjnego resetu, punktu końcowego do wywoływania awarii podczas działania aplikacji, ścieżki dla rzeczywistych danych, nowej decyzji globalnej ani zmian w publicznej demonstracji MAP. Usuń pozostałości porzuconych prób i stan tymczasowy. Aktualizuj status zadań w repozytorium na podstawie dowodów; szersze prace OBS/ASS/MAP pozostają niezrealizowane.

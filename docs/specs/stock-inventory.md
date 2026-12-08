@@ -1,12 +1,18 @@
-# STK — Stock and inventory
+<a id="stk--stock-and-inventory"></a>
 
-## Purpose and scope
+# STK — Zapasy i gospodarka magazynowa
+
+<a id="purpose-and-scope"></a>
+
+## Cel i zakres
 
 Właściciel, magazynier lub uprawniony pracownik uzgadnia ilości surowców, półproduktów (WIP) i wyrobów. Właściciel wariantu inwestycyjnego stosuje ten sam bilans do jawnie zadanych danych. Celem jest zapewnienie materiału do planu bez fikcyjnej dostępności, nadmiernych zapasów i strat.
 
 Zakres operacyjny obejmuje partie, FEFO, alerty i propozycje zakupów z zatwierdzonego planu. Zakres scenariusza obejmuje zadane stany, dostawy, zużycie, gotowość, przeniesienie i odpad; nie wymaga pełnego magazynu, POS, MRP ani rzeczywistych zakupów. Zapis faktów produkcyjnych należy do [EVT](production-records.md#evt-req-001), ograniczenia procesu do [PRC](process-execution.md#prc-req-001), handel do [SAL](sales-returns.md), a kwalifikacja powtarzalności miesiąca do [ECO](economics-investment.md#eco-req-002).
 
-## Inputs and outputs
+<a id="inputs-and-outputs"></a>
+
+## Dane wejściowe i wyniki
 
 Wejście stanowi wskazany SKU/składnik/półprodukt, partia i jej pochodzenie, lokalizacja, okres z jawnymi granicami czasu i strefą, ilość i jednostka (g, kg lub szt.), czas ruchu, jego identyfikator, typ i kierunek. Dodatkowe dane to dostawca i jego partia, data przydatności, dopuszczenie do użycia/sprzedaży, historyczna cena zakupu, wersja receptury, uzysk, strata z powodem, terminy dostaw, zapas bezpieczeństwa, minimalna ilość zamówienia i czas dostawy. Nieznana wartość pozostaje brakiem; zero oznacza znane zero.
 
@@ -14,11 +20,15 @@ Wyjście to bilans ruchów i stan końcowy w tej samej jednostce, rozdział fizy
 
 Źródłem rzeczywistych stanów są przyjęcia, potwierdzone ruchy i jawne korekty, nie start operacji, prognoza ani animacja. Scenariusz oznacza źródło każdego wejścia jako zmierzone, oszacowane albo brakujące zgodnie z [SCN-REQ-001](scenarios-comparison.md#scn-req-001). Ceny i ilości zachowują źródło i datę; późniejszy odczyt nie udaje aktualnej inwentaryzacji.
 
-## Lifecycle and invariants
+<a id="lifecycle-and-invariants"></a>
+
+## Cykl życia i niezmienniki
 
 Materiał przechodzi przez przyjęcie, dostępność lub odrębny stan niedopuszczony, zużycie/transfer, WIP, gotowy wyrób oraz wydanie, przeniesienie albo odpad. Przyjęcie fizyczne nie stanowi dopuszczenia. Podział/łączenie nie tworzy materiału. Korekty wykonania podlegają [EVT-REQ-002](production-records.md#evt-req-002). Propozycja zakupów przechodzi do akceptacji człowieka; zatwierdzenie planu nie jest zakupem, a zatwierdzenie zakupu nie jest przyjęciem dostawy.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### STK-REQ-001
 
@@ -74,7 +84,7 @@ Dla wskazanego planu i okresu system musi pokazać alerty brakujących surowców
 
 ### STK-REQ-014
 
-Przy zapisie, korekcie lub zatwierdzeniu system musi sprawdzić uprawnienie aktora zgodnie z [polityką assurance](../engineering-assurance.md#nieprzekraczalne-warunki). Odmowa, błąd odczytu/zapisu albo konflikt wersji musi pozostawić ostatni potwierdzony stan bez komunikatu powodzenia; widok musi odróżnić brak danych od znanego zera.
+Przy zapisie, korekcie lub zatwierdzeniu system musi sprawdzić uprawnienie aktora zgodnie z [polityką zapewnienia jakości technicznej](../engineering-assurance.md#nieprzekraczalne-warunki). Odmowa, błąd odczytu/zapisu albo konflikt wersji musi pozostawić ostatni potwierdzony stan bez komunikatu powodzenia; widok musi odróżnić brak danych od znanego zera.
 
 ### STK-REQ-015
 
@@ -82,9 +92,11 @@ Na żądanie właściciela zestawienie magazynowe za wskazany okres musi pokaza�
 
 ### STK-REQ-016
 
-Przy prezentacji bilansu, braków lub błędów system musi stosować [design system](../design-system.md#3-zasady-budowy-i-rozwijania-biblioteki) i polski tekst, tak aby stan liczbowy, brak danych i błąd były czytelne bez samego koloru lub ruchu.
+Przy prezentacji bilansu, braków lub błędów system musi stosować [system projektowania interfejsu](../design-system.md#3-zasady-budowy-i-rozwijania-biblioteki) i polski tekst, tak aby stan liczbowy, brak danych i błąd były czytelne bez samego koloru lub ruchu.
 
-## Acceptance criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 ### STK-AC-001
 
@@ -130,7 +142,9 @@ Dotyczy [STK-REQ-007](#stk-req-007), [STK-REQ-015](#stk-req-015). Tydzień otwie
 
 Dotyczy [STK-REQ-013](#stk-req-013), [STK-REQ-015](#stk-req-015), [STK-REQ-016](#stk-req-016). Właściciel otwiera zestawienie: 2 niedobory, zapas 10 kg po 4 PLN/kg, odpis przeterminowany 1 kg po tej samej cenie i 30 minut pracy zakupowej. Raport pokazuje 2, 40 PLN, 1 kg/4 PLN i 30 minut. Usunięcie ceny lub czasu daje tekstowy brak odpowiedniego KPI. Bez progu krótkiego terminu nadal widać daty i tekst o brakującej podstawie alertu; po wyłączeniu kolorów liczba 0, brak i błąd pozostają rozróżnialne.
 
-## Dependencies and readiness
+<a id="dependencies-and-readiness"></a>
+
+## Zależności i gotowość
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
@@ -140,6 +154,6 @@ Dotyczy [STK-REQ-013](#stk-req-013), [STK-REQ-015](#stk-req-015), [STK-REQ-016](
 | contract-input | [EVT-REQ-001](production-records.md#evt-req-001), [EVT-REQ-002](production-records.md#evt-req-002) | Rzeczywiste ruchy i korekty, gdy użyto tego źródła | release |
 | optional-adapter | [WRK-REQ-001](workforce.md#wrk-req-001) | Integracja obsady przekazuje zatwierdzony plan, nie zastępuje jego właściciela | demonstration |
 | contract-input | [SCN-REQ-001](scenarios-comparison.md#scn-req-001) | Jawne izolowane wejścia wariantu zamiast gotowych integracji magazynu/POS | demonstration |
-| release-gate | [Assurance](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania), [design system](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Dostęp, walidacja, historia, współbieżność, odtworzenie i dowody według danych/ryzyka; nie dowód zainstalowania kontroli | release |
+| release-gate | [Zapewnienie jakości technicznej](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania), [system projektowania interfejsu](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Dostęp, walidacja, historia, współbieżność, odtworzenie i dowody według danych/ryzyka; nie dowód zainstalowania kontroli | release |
 
 Zapis mas stosuje przyjętą [DEC-001](../decisions.md#dec-001). Zapis i odtwarzanie zależne od kolejności strumienia faktów wymagają rozstrzygnięcia [DEC-002](../decisions.md#dec-002); nie blokuje to izolowanych przykładów liczbowych. Progi alertów, konwersje, daty i parametry dostaw są wejściami konkretnego zastosowania. Gotowość dokumentu nie potwierdza wdrożenia magazynu ani zakupów.

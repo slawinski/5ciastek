@@ -4,7 +4,7 @@
 
 Roboczy zakres: mała piekarnia w Polsce, produkcja i detal, potencjalne B2B. Adres, podmiot, forma działalności i ostateczne produkty są nieznane. Odczytano wskazane materiały GIS/PIP w dniu audytu. Bezpośrednie próby EUR-Lex nie zwróciły treści aktów. **Nie potwierdzono kompletności aktualnego stanu prawnego na 2026-12-08 ani zastosowania wszystkich wyjątków.** Poniżej rozdzielamy obowiązki opisane przez organ, projektowe warunki dopuszczenia i obszary do kwalifikacji. Źródło poradnikowe nie zastępuje aktu ani decyzji organu.
 
-`REQ-AUD-*` jest lokalnym rejestrem audytu, nie nową specyfikacją aplikacji. „Nieznane” w kolumnie dowodu nie oznacza potwierdzonego naruszenia.
+Identyfikatory `REQ-AUD-*` należą wyłącznie do lokalnego rejestru audytu. „Nieznane” w kolumnie dowodu oznacza, że audyt nie rozstrzyga, czy warunek spełniono.
 
 ## Macierz wymogów i zastosowania
 
@@ -45,9 +45,9 @@ Kategorie do rozpoznania po DEC-AUD-001: środki własne, kredyt/leasing sprzęt
 |---|---|---|---|---|
 | Wnioskodawca, MŚP, region, sektor, historia | Regulamin DO UZUPEŁNIENIA | Rejestry/status podmiotu | Nieznane | Najpierw ustalić podmiot i nabór |
 | Moment rozpoczęcia, efekt zachęty i kwalifikowalne wydatki | Regulamin/umowa DO UZUPEŁNIENIA | Daty zobowiązań, oferty, zamówienia | Nieznane | Sprawdzić przed zaliczką i wiążącym zamówieniem |
-| Wkład, VAT, refundacja/zaliczka | Regulamin/instrukcja DO UZUPEŁNIENIA | Źródła finansowania i cash flow | Nieznane | Policzyć scenariusz bez dotacji i opóźnienie wypłaty |
+| Wkład, VAT, refundacja/zaliczka | Regulamin/instrukcja DO UZUPEŁNIENIA | Źródła finansowania i przepływy pieniężne | Nieznane | Policzyć scenariusz bez dotacji i opóźnienie wypłaty |
 | Pomoc publiczna/de minimis, podwójne finansowanie, zakupy | Właściwe przepisy i dokumenty naboru | Historia pomocy, alokacja faktur | Nieznane | Nie przenosić zasad między programami |
 | Kryteria obowiązkowe/punktowe | Rzeczywista tabela oceny | Załączniki | Nieznane | Dopiero wtedy liczyć punkty |
 | Wskaźniki, trwałość, DNSH, dostępność i zasady horyzontalne | Wymagania właściwego naboru | Mierniki, odpowiedzialność, plan utrzymania | Nieznane | Stosować wyłącznie w obowiązującym zakresie |
 
-Nie zawarto tu procentu dofinansowania, kwoty limitu, daty naboru ani okresu trwałości jako reguły projektu. Finansowanie ma wspierać ekonomicznie uzasadniony wariant, nie zastępować dowodu jego potrzeby.
+Procent dofinansowania, limit kwotowy, data naboru i okres trwałości pozostają nieustalone dla projektu. Finansowanie dobierać do wariantu, którego potrzebę i uzasadnienie ekonomiczne wykazano osobno.

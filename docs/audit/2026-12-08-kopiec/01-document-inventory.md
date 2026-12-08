@@ -2,32 +2,32 @@
 
 ## Granica materiałów
 
-FAKT: zbadano lokalny katalog projektu, listę plików śledzonych i nieignorowanych, historię ostatnich ośmiu commitów oraz wskazane dokumenty. Podstawa wersji: HEAD `e99bbd30fbda8e39696cc2aaf7b8ca166eae1b18` **plus stan roboczy zastany 2026-12-08**. Nie włączano baz aplikacji, sekretów, zależności, artefaktów buildów i innych worktree do materiału biznesowego. Nie uzyskano dostępu do prywatnego dossier właściciela poza tym checkoutem.
+Zbadano lokalny katalog projektu, listę plików śledzonych i nieignorowanych, osiem ostatnich rewizji Git oraz wskazane dokumenty. Podstawa wersji: HEAD `e99bbd30fbda8e39696cc2aaf7b8ca166eae1b18` **plus stan roboczy zastany 2026-12-08**. Materiał biznesowy nie obejmował baz aplikacji, sekretów, zależności, plików wynikowych kompilacji ani innych katalogów roboczych Git. Nie uzyskano dostępu do prywatnej dokumentacji właściciela poza tą kopią roboczą.
 
-`F` = pełny odczyt przez prowadzącego lub pomocniczy przegląd; `C` = częściowy odczyt; `I` = inwentaryzacja nazwy/położenia, bez analizy treści. Pomocnicze przeglądy były kontekstami agentowymi, nie opiniami osób z uprawnieniami. Status pliku w Git nie jest statusem zatwierdzenia biznesowego. Datę wersji, której dokument nie podaje, oznaczamy „stan roboczy 2026-12-08”, nie wymyśloną datą zatwierdzenia.
+`F` = pełny odczyt przez prowadzącego lub pomocniczy przegląd; `C` = częściowy odczyt; `I` = inwentaryzacja nazwy i położenia bez analizy treści. Przeglądy pomocnicze wykonali agenci; opinie osób z uprawnieniami pozostają poza zakresem. Status pliku w Git nie określa zatwierdzenia biznesowego. Jeśli dokument nie podaje daty wersji, stosujemy oznaczenie „stan roboczy 2026-12-08”.
 
 ## Rejestr głównych dokumentów
 
-Ścieżki względem korzenia repozytorium. Role są właścicielami zakresów albo proponowanymi opiekunami, nie potwierdzonymi nominacjami osobowymi.
+Ścieżki podano względem katalogu głównego repozytorium. Role wskazują odpowiedzialność za zakres lub proponowaną opiekę nad nim. Obsady tych ról nie potwierdzono.
 
 | ID | Ścieżka; zakres odczytu | Cel / odbiorca / opiekun | Status, wersja i zależności |
 |---|---|---|---|
-| DOC-001 | `docs/company-roadmap.md`; F | Kierunek firmy; właściciel i finansujący; założyciel | Utworzono 2026-12-05; nieśledzony; deklaruje uzgodniony kierunek, nie osiągnięcia; DOC-002/003 |
+| DOC-001 | `docs/company-roadmap.md`; F | Kierunek firmy; właściciel i finansujący; założyciel | Utworzono 2026-12-05; nieśledzony; zapis uzgodnionego kierunku. Warunki uznania osiągnięć opisuje DOC-002; zob. też DOC-003 |
 | DOC-002 | `docs/company-milestones.md`; F | Warunki uznania etapów; decydent i sprawdzający; założyciel | 2026-12-05; nieśledzony; parametry otwarte; DOC-001 i specyfikacje |
-| DOC-003 | `docs/product-plan.md`; F | Portfel aplikacji; właściciel produktu; produkt | Zmieniony lokalnie; nie jest trackerem; DOC-010–012 |
+| DOC-003 | `docs/product-plan.md`; F | Portfel aplikacji; właściciel produktu; produkt | Zmieniony lokalnie. Stan realizacji opisują dokumenty DOC-010–012 |
 | DOC-004 | `docs/kopczyk-evidence.md`; F | Źródła i próby; właściciel/piekarz; opiekun dowodów | Rewizja 1, 2026-12-07; nieśledzony; brak dostępnej kopii przywołanego promptu; DOC-002/006 |
-| DOC-005 | `docs/kopiecos-stan-i-kryteria.md`; F | Objaśnienie dla właściciela i finansów; produkt | Nieśledzony; streszczenie prób 25–27.11; DOC-013/014, nie samodzielny dowód |
-| DOC-006 | `docs/specs/economics-investment.md`; F | Rachunek ekonomiczny; finanse i implementator; ECO | Kontrakt, nie rzeczywisty model; REC/PRC/STK/SCN; nieaktualne odwołanie DEC-001 |
-| DOC-007 | `docs/specs/process-execution.md`; F | Czasy i zasoby; technolog/implementator; PRC | Kontrakt zadanej kolejności, nie pełny DES; SCN/EVT |
+| DOC-005 | `docs/kopiecos-stan-i-kryteria.md`; F | Objaśnienie dla właściciela i finansów; produkt | Nieśledzony; streszcza próby 25–27.11 na podstawie DOC-013/014 |
+| DOC-006 | `docs/specs/economics-investment.md`; F | Rachunek ekonomiczny; finanse i implementator; ECO | Reguły obliczeń do zastosowania w modelu rzeczywistej inwestycji; REC/PRC/STK/SCN; nieaktualne odwołanie DEC-001 |
+| DOC-007 | `docs/specs/process-execution.md`; F | Czasy i zasoby; technolog/implementator; PRC | Kontrakt ograniczony do zadanej kolejności; pełny DES poza zakresem; SCN/EVT |
 | DOC-008 | `docs/specs/scenarios-comparison.md`; F | Warianty i kwalifikacja; właściciel/implementator; SCN | Zmieniony lokalnie; REC/PRC/STK/ECO |
 | DOC-009 | `docs/decisions.md`; F | Decyzje kontraktowe; implementator; decydent domenowy | Zmieniony; DEC-001 przyjęta 2026-11-24, pozostałe otwarte |
 | DOC-010 | `docs/specs/README.md`; F | Rejestr właścicieli zachowania; produkt/inżynier | Wtórne statusy decyzji wymagają uzgodnienia z DOC-009 |
-| DOC-011 | `docs/projects/README.md`; F | Jedyny model rejestru wykonania; zespół | Zadania, nie stan osiągnięć firmy |
+| DOC-011 | `docs/projects/README.md`; F | Jedyny model rejestru wykonania; zespół | Zakres ograniczony do zadań projektowych |
 | DOC-012 | `docs/projects/investment-scenarios.md`; F | Dostarczenie INV; zespół | Zmieniony; INV-001–005 in-progress, INV-006 not-started; częściowo stare opisy dowodów |
 | DOC-013 | `docs/verification/mvp-one.md`; F | Historia weryfikacji; implementator/sprawdzający | Historyczny raport syntetyczny; nie powtórzono kontroli |
 | DOC-014 | `docs/verification/mvp-two.md`; F | Historia weryfikacji; implementator/sprawdzający | Późniejsze sekcje z 2026-11-27 zastępują wcześniejsze PENDING |
-| DOC-015 | `docs/specs/recipes.md`; F | Publikacje i skalowanie; piekarz/redaktor | Zmieniony; pełny skład i uzysk, nie zatwierdzona karta bezpieczeństwa SKU |
-| DOC-016 | `docs/specs/stock-inventory.md`; F | Partie, FEFO i bilans; operacje | Wymagania, nie potwierdzenie wdrożenia magazynu |
+| DOC-015 | `docs/specs/recipes.md`; F | Publikacje i skalowanie; piekarz/redaktor | Zmieniony; obejmuje pełny skład i uzysk. Karta bezpieczeństwa SKU wymaga osobnego zatwierdzenia |
+| DOC-016 | `docs/specs/stock-inventory.md`; F | Partie, FEFO i bilans; operacje | Wymagania magazynowe. Wdrożenie wymaga osobnego potwierdzenia |
 | DOC-017 | `docs/specs/sales-returns.md`; F | Sprzedaż, refund, brak produktu; sprzedaż | Wymagania; brak historii lokalnej sprzedaży w materiale |
 | DOC-018 | `docs/specs/workforce.md`; F | Grafik/obecność/nakład; kierownik | Wymagania; prawo i faktyczne zatrudnienie do oceny osobno |
 | DOC-019 | `docs/specs/quality-monitoring.md`; F | Monitoring i decyzje; bezpieczeństwo żywności | Wymaga rzeczywistej procedury zakładu; nie jest HACCP zakładu |
@@ -37,20 +37,20 @@ FAKT: zbadano lokalny katalog projektu, listę plików śledzonych i nieignorowa
 | DOC-023 | `docs/engineering-assurance.md`; F | Warunki danych/wydania; właściciel usługi | Zmieniony; polityka nie dowodzi wdrożenia kontroli |
 | DOC-024 | `docs/plans/2026-12-05-1809-company-roadmap-adoption-plan.md`; F | Przyjęcie mapy; założyciel | Nieśledzony; nie stan osiągnięć |
 | DOC-025 | `docs/index.md`; F | Nawigacja i inżynieria; wykonawca | Zmieniony; sprzeczność DEC-001 i instrukcji stosu |
-| DOC-026 | `README.md`; F | Punkt wejścia; wszyscy | Zmieniony; streszczenie, nie konkurencyjny kontrakt |
+| DOC-026 | `README.md`; F | Punkt wejścia; wszyscy | Zmieniony; streszcza informacje z właściwych dokumentów |
 | DOC-027 | `PRODUCT.md`; F | Wskazówka dla narzędzi projektowych | Zmieniony; odsyła do portfela, brak własnych liczb biznesowych |
 | DOC-028 | `AGENTS.md`; F | Instrukcje wykonania; agenci/opiekun repo | Nieaktualny opis stosu względem indeksu i zadań |
 | DOC-029 | `docs/projects/recipes.md`; C: 1–65 | Dostarczenie receptur; produkt | Zmieniony; opisuje wdrożoną migrację i pozostałą weryfikację |
-| DOC-030 | `docs/migrations/spec-library/source-baseline.json`; C: wyniki wyszukiwania | Archiwum issues; historyk wymagań | Historyczne źródła i komentarze; nie aktualny backlog ani pełny odczyt |
+| DOC-030 | `docs/migrations/spec-library/source-baseline.json`; C: wyniki wyszukiwania | Archiwum zgłoszeń; osoba badająca pochodzenie wymagań | Historyczne źródła i komentarze. Przejrzano jedynie wyniki wyszukiwania |
 | DOC-031 | `docs/verification/mvp-two-desktop.png`; F: obraz | Obraz porównania; sprawdzający | Widać dwa warianty, przypięte ID i brak najmu; obraz nie potwierdza rachunku niżej poza kadrem |
 | DOC-032 | `src/features/economics-investment/required-sales.ts`; F | Pomocnicza kontrola rachunku | Odczyt przez przegląd wykonalności, bez zmiany kodu |
 | DOC-033 | `src/features/economics-investment/month.ts`; F | Jak powstaje kwalifikowany miesiąc | Jak wyżej; nie pełny audyt kodu |
 | DOC-034 | `src/features/economics-investment/investment.ts`; F | Prosty zwrot | Jak wyżej |
-| DOC-035 | Przesłany `KoPieC_prompt_audyt_dokumentacji.md`; F | Zlecenie i standard audytu | Upload 2026-12-08; nie dowód biznesowy |
+| DOC-035 | Przesłany `KoPieC_prompt_audyt_dokumentacji.md`; F | Zlecenie i standard audytu | Przesłano 2026-12-08. Materiał określa sposób przeprowadzenia audytu |
 
 ## Pozostałe materiały wykryte — zakres I
 
-Poniższe pliki nie są oznaczone jako przeanalizowane. To ograniczenie pokrycia, nie stwierdzenie ich zbędności. Opiekun dla specyfikacji/projektów: właściciel odpowiedniej zdolności; dla planów/raportów: autor i opiekun dokumentacji. Wersja: lokalny stan audytu; status biznesowego zatwierdzenia nieznany. Ich zależności ustala indeks, nie niniejsza lista.
+Poniższe pliki zinwentaryzowano bez analizy treści. Opiekun specyfikacji i projektów to właściciel odpowiedniej zdolności; za plany i raporty odpowiadają autor oraz opiekun dokumentacji. Wersja odpowiada lokalnemu stanowi z dnia audytu. Status zatwierdzenia biznesowego jest nieznany. Zależności opisuje indeks.
 
 | Grupa | Ścieżki / zbiór plików | Cel i odbiorca |
 |---|---|---|
@@ -84,10 +84,10 @@ Ocena systemowa **3/5**: mocne identyfikatory, odrębne kontrakty i historia; ob
 
 | Odbiorca | Co już może wykorzystać | Co musi otrzymać dodatkowo / czego nie udostępniać zbędnie |
 |---|---|---|
-| Właściciel | Kierunek, warunki sukcesu, jawne braki | Jednostronicowa decyzja i lokalne dane; nie cały backlog jako plan uruchomienia |
+| Właściciel | Kierunek, warunki sukcesu, jawne braki | Jednostronicowa decyzja i lokalne dane do planu uruchomienia. Lista zadań produktu ma odrębne zastosowanie |
 | Pracownik | Model receptury i partii | Krótka zatwierdzona karta operacyjna; bez wyników prywatnych finansów właściciela |
 | Technolog/projektant | Rozdział czasów, zasobów i jakości | Menu, rzut, media, warunki procesu; bez niepotrzebnych danych klientów |
 | Bank/leasing/inwestor | Logika etapów i rachunku | Oferty, przepływy, kapitał, zabezpieczenia i dowody popytu; receptury tylko w niezbędnym zakresie |
 | Organ/instytucja finansująca | Wskazanie odpowiedzialności | Konkretne załączniki właściwe procedurze; bez sekretów aplikacji i nadmiarowych danych osobowych |
 
-Nie wykazano „documentation theater” jako intencji. Istnieje ryzyko, że rozbudowane kontrakty zostaną odebrane jako gotowość zakładu. Najlepszą korektą jest dołączenie małego pakietu dowodów, a nie mnożenie polityk.
+Nie wykazano „documentation theater” jako intencji. Rozbudowane kontrakty mogą sprawiać wrażenie, że zakład jest gotowy. Najlepszą korektą jest dołączenie krótkiego pakietu dowodów.

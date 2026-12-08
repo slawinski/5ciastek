@@ -2,7 +2,7 @@
 
 ## Status pakietu
 
-Przygotowano wszystkie 14 nazwanych rezultatów 00–13. **Komplet plików nie oznacza kompletnego potwierdzenia due diligence.** Zakończono analizę dostępnej podstawy decyzyjnej w opisanym zakresie; pozostają jawne luki odczytu, badań i walidacji terenowej. Raport nie jest zatwierdzonym biznesplanem ani opinią prawną/techniczną osoby z uprawnieniami.
+Przygotowano wszystkie 14 dokumentów 00–13 i zakończono analizę dostępnej podstawy decyzyjnej w opisanym zakresie. **Część materiałów nadal wymaga odczytu, badań i weryfikacji terenowej.** Zatwierdzenie biznesplanu oraz opinie prawne i techniczne osób z uprawnieniami pozostają poza zakresem raportu.
 
 ## Przebieg krytyczny po własnych wnioskach
 
@@ -17,7 +17,7 @@ Przygotowano wszystkie 14 nazwanych rezultatów 00–13. **Komplet plików nie o
 | Przepisy aktualne i właściwe | Częściowo: odczytano materiały organów, brak pełnego przeglądu aktualnych aktów i konkretnego zastosowania; macierz 06 wskazuje granice |
 | Finansowanie publiczne | Brak wskazanego naboru; nie obliczano punktów ani kwalifikowalności |
 | Triangulacja i przypadki | Metody wsparte różnymi źródłami; ilościowe założenia lokalne niezweryfikowane. Cztery firmy, bez potwierdzonej rentowności; cel 3/3/2 niezrealizowany |
-| Literatura/media | Jeden DOI tylko bibliograficznie; podcast show notes oznaczony METADATA ONLY; bez deklaracji odczytu książek/audio |
+| Literatura/media | Jeden DOI sprawdzono bibliograficznie. Dla podcastu odczytano metadane i opis odcinka. Książki i nagrania pozostają poza zadeklarowanym zakresem odczytu |
 | Znaczenie P0 | Brak potwierdzonego obecnego naruszenia; warunki konieczne sprzedaży nadal blokują odpowiedni etap bez dowodów |
 | Własność źródeł i stan zadań | Propozycje zmian oddzielone; brak automatycznego done, bramek i decyzji właściciela |
 | Testy aplikacji | Nie uruchomiono ponownie. Historyczne raporty traktowane jako raporty, nie świeży PASS |
@@ -28,8 +28,8 @@ Przygotowano wszystkie 14 nazwanych rezultatów 00–13. **Komplet plików nie o
 
 - Spójność — osobny kontekst agentowy, zakończony: ustalenia FND-008–012. Prowadzący sprawdził główne pary sprzecznych zapisów; ustalenia o tym samym skutku połączono.
 - Wykonalność — osobny kontekst, zakończony: ograniczenia PRC/SCN/ECO, rachunki i historyczne dowody aplikacji; wykorzystano w 04 i FND-001–003/009.
-- Sens biznesowy, proporcjonalność i analiza podważająca — trzy perspektywy w jednym osobnym kontekście, zakończone. Nie są trzema niezależnymi opiniami. Nie znaleziono uzasadnienia do wymuszenia pełnego solvera lub kolejnych modułów.
-- Nie wykonano odrębnego cross-model review ani opinii zewnętrznych ekspertów. Nie przypisano zwiększonej pewności samemu powtórzeniu wniosku przez agentów. Nie uruchamiano oddzielnego audytu bezpieczeństwa kodu ani UI; biznesowe warunki użycia danych zachowują DOC-023.
+- Zasadność biznesową, proporcjonalność i próbę podważenia założeń oceniono wspólnie w jednym przeglądzie. Nie znaleziono uzasadnienia do wymagania pełnego mechanizmu optymalizacji ani kolejnych modułów.
+- Nie przeprowadzono odrębnego przeglądu przez inny model ani nie zasięgnięto opinii zewnętrznych ekspertów. Powtórzenie wniosku przez agentów nie zwiększyło przypisanej mu pewności. Nie przeprowadzono osobnego audytu bezpieczeństwa kodu ani interfejsu. Biznesowe warunki użycia danych określa DOC-023.
 
 Odrzucone nadinterpretacje: brak dokumentu = niewykonana czynność; zaakceptowana reguła = wdrożona kontrola; rosnąca firma = rentowna; sprzedaż firmy = porażka; dobry tydzień = powtarzalny miesiąc; istniejący kod = formalnie osiągnięty kamień. Nie żądamy dziś zamknięcia odległych ROADMAP-GAP.
 
@@ -46,7 +46,7 @@ Kontrola Git po zapisie: `git diff --check` zakończyła się bez błędów; `gi
 3. Wykonać pomiary, pilotaż i model płynności; dopiero wtedy ocenić wykonalność liczbowo.
 4. Zweryfikować aktualne akty, właściwość organów i zakres działalności przed sprzedażą; odczyt strony urzędowej nie zamyka tej pracy.
 5. Jeśli potrzebny jest audyt literalnie każdego archiwalnego materiału, dokończyć zakres I/C z 01. Obecny raport nie przedstawia go jako wykonanego.
-6. Rozszerzyć porównywalną próbę sukcesów, zamknięć i zmian modelu po wyborze lokalnego segmentu; nie używać obecnych przypadków jako statystycznego benchmarku.
+6. Po wyborze lokalnego segmentu rozszerzyć próbę porównywalnych sukcesów, zamknięć i zmian modelu. Obecne przypadki służą wyłącznie do porównań jakościowych.
 
 ## Siedem odpowiedzi dla właściciela
 
@@ -56,4 +56,4 @@ Kontrola Git po zapisie: `git diff --check` zakończyła się bez błędów; `gi
 4. **Decyzje dziś:** ograniczony budżet walidacji, role i konkretny wariant. **Później:** najem, istotne zakupy, deklaracja zwrotu i skalowanie.
 5. **Najbliższy etap:** warunkowa próba Kopczyka; nie formalne przyznanie Kopca.
 6. **Największa wartość:** cele/limity, lokalny rynek, pełny proces, oferty/lokal, zgodność próby, przepływy, ciągłość i uzgodnienie dokumentów — kolejność 12.
-7. **Dla finansującego:** konkretny wnioskodawca i wariant, źródła kosztów/popytu, spójne P&L i cash flow, kapitał i warunki inwestycji oraz pakiet wymagany przez dany instrument. Dobra narracja technologiczna tego nie zastąpi.
+7. **Dla finansującego:** konkretny wnioskodawca i wariant, źródła danych o kosztach i popycie, uzgodniony rachunek zysków i strat (P&L) oraz przepływy pieniężne, kapitał i warunki inwestycji, a także dokumenty wymagane przez dany instrument.

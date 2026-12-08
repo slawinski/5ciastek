@@ -1,6 +1,6 @@
 # Przykłady referencyjne domen
 
-To pochodne przykłady do czytania razem z kanonicznym właścicielem kontraktu, nie nowe wymagania, wykonywalne zestawy testowe ani dowód wdrożenia. Każdy odnośnik wskazuje kwalifikowane REQ/AC. Tabele są niezależne: nie tworzą jednej scenariuszowej bazy danych. Zacznij od [portfela](product-plan.md) i [ograniczonego zadania](projects/README.md); zobacz też [słownik](domain/glossary.md), [zasady specyfikacji](specification-style.md) i [decyzje](decisions.md). GitHub zachowuje wyłącznie pochodzenie historyczne.
+Przykłady ilustrują reguły z odpowiednich specyfikacji. Czytaj je razem z wymaganiami i kryteriami akceptacji wskazanymi w tabelach pełnymi identyfikatorami REQ/AC. Przykłady nie wprowadzają nowych wymagań, nie są wykonywalnymi zestawami testowymi ani nie dowodzą wdrożenia. Każda tabela jest niezależna: dane z różnych tabel nie składają się na jeden scenariusz. Zacznij od [portfela](product-plan.md) i [zadania o określonym zakresie](projects/README.md); zobacz też [słownik](domain/glossary.md), [zasady specyfikacji](specification-style.md) i [decyzje](decisions.md). GitHub służy wyłącznie do ustalenia historycznego pochodzenia materiału.
 
 ## Receptury, skalowanie i procenty piekarskie
 
@@ -79,11 +79,11 @@ To pochodne przykłady do czytania razem z kanonicznym właścicielem kontraktu,
 |---|---|---|---|
 | Stan 10, przyjęta produkcja 20, wydania sprzedaży 15 | 10 + 20 − 15 = 15 szt. | Wydania brutto; zwroty są osobnymi ruchami. | [STK-REQ-001](specs/stock-inventory.md#stk-req-001), [STK-AC-001](specs/stock-inventory.md#stk-ac-001) |
 | Z 15 szt. przyjęto fizycznie 2 niesprzedawalne zwroty | Fizyczny 17, dostępny do sprzedaży 15. Odpis 2 → fizyczny 15. | Odpad odejmowany raz, bez drugiego pomniejszenia sprzedaży; dopuszczenie do sprzedaży według procedury zakładu. | [STK-REQ-002](specs/stock-inventory.md#stk-req-002), [STK-AC-002](specs/stock-inventory.md#stk-ac-002), [SAL-AC-002](specs/sales-returns.md#sal-ac-002) |
-| Sam refund; ponowiony import zwrotu | Refund nie zmienia fizycznego stanu; ponowienie nie dodaje ruchu ponownie. | Zwrot pieniędzy nie jest fizycznym przyjęciem produktu. | [STK-AC-002](specs/stock-inventory.md#stk-ac-002), [SAL-AC-002](specs/sales-returns.md#sal-ac-002) |
+| Sam zwrot pieniędzy; ponowny import tego samego zwrotu | Zwrot pieniędzy nie zmienia fizycznego stanu magazynowego. Ponowny import nie tworzy drugiego ruchu magazynowego. | Zwrot pieniędzy nie oznacza fizycznego przyjęcia produktu. | [STK-AC-002](specs/stock-inventory.md#stk-ac-002), [SAL-AC-002](specs/sales-returns.md#sal-ac-002) |
 
 ## Polskie stany interfejsu
 
-Zachowano teksty wskazane w dawnych AC, z odnośnikami do kanonicznych właścicieli zachowania. Odrębnie oznaczono propozycje **ilustracyjne, nieprzyjęte jako obowiązujące brzmienie UI**. Tabela jest pochodna: nie zastępuje kanonicznego kontraktu ani nie stanowi zlecenia tłumaczenia aplikacji. [Design system](design-system.md#ui-accessibility) pozostaje właścicielem zasad komponentów i dostępności.
+Tabela zachowuje teksty z dawnych kryteriów akceptacji i odsyła do specyfikacji, które określają wymagane zachowanie. Osobno oznaczono **przykładowe komunikaty, których brzmienie nie jest obowiązkowe**. Tabela nie zastępuje tych specyfikacji ani nie stanowi zlecenia tłumaczenia aplikacji. Zasady dotyczące komponentów i dostępności określa [system projektowy](design-system.md#ui-accessibility).
 
 | Stan / wejście | Tekst lub obserwacja | Kwalifikacja | Kanoniczny właściciel / AC |
 |---|---|---|---|

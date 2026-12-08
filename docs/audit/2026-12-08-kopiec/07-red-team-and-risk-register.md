@@ -1,10 +1,12 @@
-# 07 — Red Team i ryzyka
+# 07 — Analiza założeń i ryzyk
 
-## Pre-mortem
+<a id="pre-mortem"></a>
+
+## Scenariusz porażki
 
 HIPOTEZA: po 12–36 miesiącach projekt nie osiągnął celu. Najbardziej spójny mechanizm na podstawie obecnych luk: kalkulator poprawnie policzył zbyt optymistyczny popyt i niepełny tydzień pracy; najem i adaptacja związały kapitał, a rozruch zużył rezerwę. Właściciel uzupełniał brakujące godziny i gotówkę, księgując część pracy jako R&D. Późniejsze funkcje technologiczne zwiększały zajętość, nie usuwały głównego ograniczenia sprzedaży i marży.
 
-To scenariusz do obalenia dowodami, nie prognoza ani opis wykonanych działań. Dokumentacja sama zabrania wielu z tych błędów; nie wykazano jeszcze skuteczności kontroli w terenie.
+Scenariusz służy do sprawdzenia, czy dowody pozwalają wykluczyć opisany przebieg. Dokumentacja przewiduje zabezpieczenia przed wieloma z tych błędów. Ich skuteczność w terenie pozostaje niepotwierdzona.
 
 ## Rejestr ryzyk
 
@@ -20,10 +22,10 @@ Prawdopodobieństwo wszystkich zdarzeń: **nieoszacowane** — brak lokalnej cz�
 | RSK-006 / FND-007 | Awaria pieca/chłodzenia, energii lub dostawy → utrata partii i przychodu | Wysoka; przed startem i alarm; stan serwisu, termin dostawy, temperatura | Serwis, alternatywy, zapas wynikający z trwałości; bezpieczne przerwanie i kontakt z klientami | Operacje; alternatywa może być niedostępna; brak testu ciągłości |
 | RSK-007 / FND-007 | B2B zwiększa obrót, ale wypiera detal i zamraża pieniądze → niższy wynik i większa luka | Wysoka przy ekspansji; przed kontraktem; wkład/min oraz przeterminowane należności | Pełny koszt kanału, limit kredytu i koncentracji; zmienić warunki lub odmówić nowego zobowiązania | Sprzedaż/finanse; ryzyko odbiorcy pozostaje; brak umów |
 | RSK-008 / FND-006 | R&D ukrywa koszt piekarni → fałszywy dowód samodzielności Kopca | Wysoka; przed okresem oceny; nieuzgodnione transfery kosztów/godzin | Stała metoda alokacji, trzy uzgodnione wyniki; skorygować ocenę, nie przepisywać dawnych kryteriów | Finanse; spór o alokację pozostaje; ROADMAP-GAP-003 otwarta |
-| RSK-009 / DOC-002:79–97 | Automatyczna obserwacja wymaga stałych ręcznych korekt → koszt większy niż korzyść | Wysoka dla Kurhanu; próba referencyjna; interwencje/partię i czas korekt | Niezależny ground truth i awarie; prostsze źródło lub odroczenie | Walidacja; zmiana warunków pogarsza model; brak próby |
+| RSK-009 / DOC-002:79–97 | Automatyczna obserwacja wymaga stałych ręcznych korekt → koszt większy niż korzyść | Wysoka dla Kurhanu; próba referencyjna; interwencje/partię i czas korekt | Niezależny pomiar odniesienia i próba awarii; prostsze źródło lub odroczenie | Walidacja; zmiana warunków pogarsza model; brak próby |
 | RSK-010 / DOC-002:105–121 | Każde wdrożenie technologii wymaga założyciela → biznes usługowy z pozorną marżą produktu | Wysoka dla Kofuna; następne wdrożenie; godziny wsparcia/klienta, rezygnacje | Pełny rachunek kohorty i wdrożenie przez inną osobę; zawęzić ofertę | Biznes technologiczny; ryzyko rynku pozostaje; brak zewnętrznych dowodów |
 | RSK-011 / DOC-002:129–141 | Nowa branża wymusza osobny produkt → rozproszenie i utrata środków | Wysoka dla Kaldery; przed ekspansją; koszt adaptacji i utrzymania | Wybór jednej domeny, płatny test i ponowne użycie; zatrzymać kierunek | Produkt; specyfika domeny pozostaje; brak wybranej branży |
-| RSK-012 / FND-008–012 | Stare statusy i rozproszona proweniencja prowadzą do niewłaściwej pracy | Średnia; przed planowaniem; sprzeczne decyzje/raporty | Uzgodnić odsyłacze i zatwierdzenia, zachować historię; użyć właściciela kontraktu | Dokumentacja; ponowny drift możliwy; rozbieżności potwierdzono tekstowo |
+| RSK-012 / FND-008–012 | Nieaktualne statusy i rozproszone źródła ustaleń prowadzą do wyboru niewłaściwych prac | Średnia; przed planowaniem; sprzeczne decyzje lub raporty | Uzgodnić odsyłacze i zatwierdzenia z właścicielem kontraktu; zachować historię | Dokumentacja; rozbieżności mogą wrócić; potwierdzono je w tekście |
 
 ## Pięć tez do obalenia
 
@@ -37,4 +39,4 @@ Prawdopodobieństwo wszystkich zdarzeń: **nieoszacowane** — brak lokalnej cz�
 
 ## Najlepszy argument za projektem
 
-Kontrakty już odróżniają hipotezę od wykonania, nie wymagają ukończenia całego systemu i dopuszczają wynik „nie otwierać”. To obniża koszt uczenia się. Własny zakład może dostarczyć wartościowych danych i być samodzielnym biznesem nawet bez Kofuna. Negatywna ocena byłaby zbyt surowa, gdyby założyciel miał poza repozytorium wiarygodne wyniki sprzedaży, dostęp do odpowiedniego procesu/lokalu i zabezpieczoną płynność. Wtedy należy **włączyć te dowody i przeliczyć ocenę**, nie automatycznie odrzucać obecną roadmapę.
+Kontrakty odróżniają hipotezę od wykonania, pozwalają ocenić wariant przed ukończeniem całego systemu i dopuszczają wynik „nie otwierać”. To obniża koszt sprawdzenia założeń. Własny zakład może dostarczyć wartościowych danych i być samodzielnym biznesem nawet bez Kofuna. Jeżeli założyciel ma poza repozytorium wiarygodne wyniki sprzedaży, dostęp do odpowiedniego procesu i lokalu oraz zabezpieczoną płynność, należy **włączyć te dowody i przeliczyć ocenę** przed decyzją o kierunku rozwoju.

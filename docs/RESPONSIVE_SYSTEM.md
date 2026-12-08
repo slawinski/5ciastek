@@ -1,10 +1,14 @@
-# Responsive Breakpoints & PostCSS
+<a id="responsive-breakpoints--postcss"></a>
 
-This project uses `postcss-custom-media` to enable maintainable, variable-based breakpoints. 
+# Progi szerokości ekranu i PostCSS
 
-## Variable Definitions
-All shared breakpoints are defined in:
-`src/media-queries.css`
+W projekcie definiujemy progi szerokości za pomocą zmiennych obsługiwanych przez `postcss-custom-media`. Dzięki temu łatwiej je aktualizować.
+
+<a id="variable-definitions"></a>
+
+## Definicje zmiennych
+
+Wszystkie wspólne progi są zdefiniowane w pliku `src/media-queries.css`:
 
 ```css
 @custom-media --tablet (min-width: 768px);
@@ -17,8 +21,11 @@ All shared breakpoints are defined in:
 @custom-media --compact (max-width: 640px);
 ```
 
-## How to Use
-Instead of hardcoding pixel values like `@media (min-width: 1024px)`, use the custom media variables:
+<a id="how-to-use"></a>
+
+## Jak stosować progi
+
+Zamiast wpisywać szerokość w pikselach bezpośrednio w regule, jak w `@media (min-width: 1024px)`, użyj nazwy zdefiniowanego progu:
 
 ```css
 /* In any .module.css file */
@@ -33,5 +40,8 @@ Instead of hardcoding pixel values like `@media (min-width: 1024px)`, use the cu
 }
 ```
 
-## Why?
-Native CSS variables (`--var`) cannot be used in media queries. This PostCSS plugin allows us to use a similar syntax that is processed at build time, ensuring consistency across the entire codebase.
+<a id="why"></a>
+
+## Dlaczego używamy wtyczki?
+
+Natywnych zmiennych CSS (`--var`) nie można używać w warunkach zapytań medialnych. Wtyczka PostCSS obsługuje podobną składnię i przetwarza ją podczas budowania aplikacji. Dzięki temu w całym projekcie obowiązują te same progi.

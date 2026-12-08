@@ -1,3 +1,5 @@
-# 5ciastek — Gemini entry
+<a id="5ciastek--gemini-entry"></a>
 
-Follow [AGENTS.md](AGENTS.md) for the shared engineering entry and documentation route. This file adds no tool-specific mandates.
+# 5ciastek — instrukcje dla Gemini
+
+Wspólne wytyczne techniczne i kolejność czytania dokumentacji znajdziesz w [AGENTS.md](AGENTS.md). Dla Gemini nie ma dodatkowych wymagań.

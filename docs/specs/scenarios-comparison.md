@@ -1,24 +1,34 @@
-# Scenarios and comparison
+<a id="scenarios-and-comparison"></a>
 
-## Purpose and actors
+# Scenariusze i ich porównanie
+
+<a id="purpose-and-actors"></a>
+
+## Cel i uczestnicy
 
 Właściciel planowanej piekarni definiuje warianty i podejmuje decyzję przed najmem oraz zakupem wyposażenia. Dostawca obserwacji istniejącej piekarni przekazuje kontekst pomiarów; może nim być właściciel. Piekarz i sprzedawca są rolami zasobów, nie obowiązkowymi kontami, ewidencją obecności ani listą płac. Wariant odniesienia obejmuje właściciela-piekarza i osobnego sprzedawcę. Nie istnieje jeszcze prognoza sprzedaży.
 
 MVP-1 odpowiada na ograniczone, ale połączone pytanie inwestycyjne: ręcznie wprowadzone pomiary ze źródłem → zapis wariantu → ograniczony przebieg → zdolność i terminy → interpretacja finansowa z ograniczeniami. Nie narzuca limitu jednego produktu. MVP-2 rozszerza ten przepływ o realistyczny miks produktów, reprezentatywny tydzień, bilanse, okna przydatności, powtarzalność miesiąca, nakład i porównanie. Rejestrator, mapa, POS, MRP, pełny solver, model fermentacji i asystent nie są wspólną bramką tych wydań.
 
-## Data and authority
+<a id="data-and-authority"></a>
+
+## Dane i ich wiążące źródła
 
 Wejście: identyfikatory opublikowanych wersji receptur i skalowanie według [REC-REQ-001](recipes.md#rec-req-001) i [REC-REQ-002](recipes.md#rec-req-002); produkty, proporcje sprzedaży, ilości w g/kg/szt., ceny w PLN z podstawą kosztową, kalendarz produkcji i sprzedaży, wyposażenie z pojemnością/jednostką i dostępnością, dostępność ról w godzinach, kontekst czasów w minutach i osobominutach, stany początkowe, dostawy, straty, przydatność, koszty i jawne obciążenia właściciela. Źródło i zakres czasowy należą do wartości, nie tylko do całego raportu. Pomiary można dostarczyć ręcznie bez aplikacji rejestrującej. Dane z innej skali/maszyny nie stają się pomiarem docelowego zakładu.
 
 Wyjście: zapisany wariant i identyfikacja wejść przebiegu, chronologia badanej kolejności, oczekiwanie/konflikty, ilości gotowe w terminie, wymagane godziny właściciela względem dostępności, wyniki ekonomiczne właściciela ECO oraz odrębne listy nieweryfikowalnych ograniczeń. Kg i sztuki nie są zamienne bez przeliczenia właściciela STK. Rysunek referencyjny (chleby, drożdżówki, croissanty, bagietki, bułki; miesiarka 40–60 l, retarder, garownia, piec 2–3 komory, konwekcyjny, stoły, regały, chłodzenie, laminacja) nie zatwierdza wydajności, lokalu ani obowiązku codziennej produkcji każdej kategorii.
 
-## Lifecycle and boundaries
+<a id="lifecycle-and-boundaries"></a>
+
+## Cykl życia i granice zakresu
 
 Właściciel przygotowuje wariant, zapisuje go, otwiera ponownie i uruchamia przebieg na określonych wejściach. Zmiana parametrów wymaga ponownego obliczenia; stary wynik pozostaje wynikiem dawnych wejść, nie aktualnego formularza. Porównanie wskazuje dokładnie porównywane wejścia i wyniki. Dane hipotetyczne nigdy nie stają się zatwierdzonym planem ani faktem wykonania. Braki pozwalają zachować wyniki częściowe, lecz nie pozwalają potwierdzić zależnego wniosku. Błąd zapisu/odczytu nie jest sukcesem.
 
 Poza pierwszą oceną: fizyczne odległości, trasy, kongestia, dopasowanie lokalu i projekt budowlany; szczegółowe finansowanie/rozruch miesiąc po miesiącu, spłaty i sezonowość; automatyczne projektowanie optymalnego biznesu lub prognozowanie popytu; pełne operacyjne ERP, kadry, płace, księgowość, zakupy do dostawców; sensory, sterowanie, kamery i AI. Szerszy rozwój działającej firmy pozostaje osobnym zakresem, nie nową bramką otwarcia.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### SCN-REQ-001
 
@@ -98,17 +108,19 @@ Raport musi oddzielić ocenę operacyjną badanego planu, spełnienie celu finan
 
 ### SCN-REQ-020
 
-Przy zapisie, odczycie i uruchomieniu system musi zweryfikować uprawnienie i poprawność wejść zgodnie z [polityką assurance](../engineering-assurance.md). Odmowa, nieprawidłowa jednostka/ilość, sprzeczne parametry lub błąd zapisu/odczytu muszą być widoczne bez fałszywego potwierdzenia i bez częściowej zmiany rzeczywistych danych. Ponowienie zapisu musi podlegać polityce integralności; nie wolno zbierać tożsamości pracowników tylko dla symulacji.
+Przy zapisie, odczycie i uruchomieniu system musi zweryfikować uprawnienie i poprawność wejść zgodnie z [polityką zapewnienia jakości technicznej](../engineering-assurance.md). Odmowa, nieprawidłowa jednostka/ilość, sprzeczne parametry lub błąd zapisu/odczytu muszą być widoczne bez fałszywego potwierdzenia i bez częściowej zmiany rzeczywistych danych. Ponowienie zapisu musi podlegać polityce integralności; nie wolno zbierać tożsamości pracowników tylko dla symulacji.
 
 ### SCN-REQ-021
 
-System musi prezentować parametry, wyniki, braki i błędy po polsku zgodnie ze [słownikiem](../domain/glossary.md) i [design systemem](../design-system.md), z obsługą klawiatury, widocznym focusem i odczytem na telefonie/tablecie bez polegania wyłącznie na kolorze lub ruchu.
+System musi prezentować parametry, wyniki, braki i błędy po polsku zgodnie ze [słownikiem](../domain/glossary.md) i [systemem projektowania interfejsu](../design-system.md), z obsługą klawiatury, widocznym focusem i odczytem na telefonie/tablecie bez polegania wyłącznie na kolorze lub ruchu.
 
 ### SCN-REQ-022
 
 Dla późniejszego rozwoju działającej firmy właściciel musi móc porównać warianty kolejnej osoby, zmiany, miesiarki, retardera, pieca, drugiego sklepu i zwiększenia B2B. Raport musi zachować źródła liczb i rozróżniać wariant pesymistyczny, bazowy i optymistyczny z przedziałem niepewności oraz wynikami CAPEX/OPEX, cash flow i progu rentowności według [ECO-REQ-016](economics-investment.md#eco-req-016). Nie wolno przedstawiać estymacji LLM jako wyliczenia. Ocena trafności wymaga porównania z późniejszym wynikiem rzeczywistym, nie samego demo.
 
-## Acceptance criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 Liczby poza celem właściciela i zakresem jego dostępności są ilustracyjne, nie cenami, regułami podatkowymi ani zatwierdzoną precyzją mas.
 
@@ -196,9 +208,11 @@ Sprawdza [SCN-REQ-022](#scn-req-022), [SCN-REQ-018](#scn-req-018). Dla działaj�
 
 Sprawdza [SCN-REQ-002](#scn-req-002), [SCN-REQ-003](#scn-req-003), [SCN-REQ-004](#scn-req-004), [SCN-REQ-006](#scn-req-006), [SCN-REQ-007](#scn-req-007), [SCN-REQ-008](#scn-req-008), [SCN-REQ-010](#scn-req-010), [SCN-REQ-011](#scn-req-011), [SCN-REQ-013](#scn-req-013), [SCN-REQ-015](#scn-req-015), [SCN-REQ-019](#scn-req-019). Właściciel ręcznie wpisuje pochodzące z istniejącej piekarni pomiary dla receptur A v1 i B v1 z datą, skalą i maszyną: A ma 20 szt., B 12 szt.; praca piekarza A 05:45–06:00, B 06:00–06:15. Jawne czasy wypieku bez ciągłego zajęcia człowieka wynoszą A 30 min, B 20 min. W wariancie piec mieści 20 szt., A piecze się 06:00–06:30, B jest gotowe do wsadu 06:15 z ręcznie dostarczonym oknem maksymalnie 45 min ze źródłem. Właściciel zapisuje i ponownie otwiera ten wariant z osobnym sprzedawcą 07:00–15:00. Przebieg wykazuje czekanie B 15 min i wypiek 06:30–06:50, a nie jednoczesny wsad 32 szt.; znana praca piekarza to 30 min, nie 50 min pasywnego wypieku. Dla jawnie założonej sprzedaży całości po gotowości, cen A/B 20/5 PLN i pełnych kosztów zmiennych 10/2 PLN za sztukę wynik ECO daje 460 PLN przychodu, 224 PLN kosztu zmiennego i 236 PLN wkładu. Przy osobno przypisanych kosztach dnia 100 PLN oraz sprzedawcy 80 PLN pokazuje 56 PLN przed obciążeniami/dochodem właściciela. Brak kwalifikacji miesiąca i podatków pozostawia cel 6 000 PLN netto oraz zwrot niezweryfikowane. Raport wskazuje zakres podanych pomiarów i nie udaje potwierdzenia całej wydajności zakładu ani popytu. Demonstracja nie używa rejestratora ani limitu jednego produktu; liczby i technologia są przykładowe.
 
-## Dependencies and readiness
+<a id="dependencies-and-readiness"></a>
 
-| Type | Target | Scope / condition | Phase |
+## Zależności i gotowość
+
+| Typ | Cel | Zakres / warunek | Faza |
 |---|---|---|---|
 | contract-input | REC-REQ-001, REC-REQ-002 | Wersje i skalowanie jako wejścia; brak zgody na edycję historii | start |
 | contract-input | PRC-REQ-001, PRC-REQ-002, PRC-REQ-003 | Wspólna semantyka wykonania i ręcznie dostarczone okna | start |
@@ -207,6 +221,6 @@ Sprawdza [SCN-REQ-002](#scn-req-002), [SCN-REQ-003](#scn-req-003), [SCN-REQ-004]
 | implementation-prerequisite | SCN-REQ-009, SCN-REQ-012, SCN-REQ-016, SCN-REQ-017, SCN-REQ-018 | Pełne mieszane porównanie MVP-2 wymaga właściwych bilansów, okien, kwalifikacji i ekonomii | demonstration |
 | optional-adapter | EVT-REQ-001, WRK-REQ-001, PLN-REQ-001 | Rejestrator, dostępność operacyjna i plan; nie blokują ręcznych źródłowych pomiarów | demonstration |
 | optional-adapter | MAP-REQ-003 | Mapa nie zastępuje raportu i nie blokuje oceny liczbowej | demonstration |
-| release-gate | SCN-REQ-020, SCN-REQ-021 | Assurance i UI według danych/ryzyka; syntetyczne demo nie potwierdza wydania na rzeczywistych danych | release |
+| release-gate | SCN-REQ-020, SCN-REQ-021 | Kontrole techniczne i interfejsowe odpowiednie do danych i ryzyka; syntetyczne demo nie potwierdza wydania na rzeczywistych danych | release |
 
 Do obliczeń na utrwalanych masach stosuje się [zatwierdzoną regułę precyzji](../decisions.md#dec-001). Integracja trwałego strumienia wymaga rozstrzygnięcia DEC-002 na granicy współbieżności/odtwarzania. Konwencja kolejności i mechanizm przebiegu są przedmiotem planu implementacji, nie wyborem algorytmu w tej specyfikacji. Brak kosztu/okna/pomiaru to brak konkretnego wejścia, nie globalna decyzja o cenie lub technologii. Gotowość dokumentu nie oznacza implementacji ani empirycznej wiarygodności.

@@ -1,5 +1,5 @@
 ---
-title: Approved Production Plans - Plan
+title: Zatwierdzone plany produkcji — plan realizacji
 type: feat
 date: 2026-11-27
 deepened: 2026-11-27
@@ -8,35 +8,47 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-# Approved Production Plans - Plan
+<a id="approved-production-plans---plan"></a>
 
-## Goal Capsule
+# Zatwierdzone plany produkcji — plan realizacji
 
-- **Objective:** Piekarz może ponownie otworzyć zapisane ilości i terminy produkcji, a kierownik może wskazać jedną zatwierdzoną wersję bez utraty poprzedniej.
-- **Means:** Deliver the complete `TASK-PLN-001` flow using pinned recipe publications and PLN-owned immutable revisions/approval receipts (KTD1–KTD5).
-- **Authority:** `docs/product-plan.md` → `docs/projects/production-planning.md#task-pln-001` → `docs/specs/production-plans.md`, REC-REQ-001/002 and DEC-001 → `docs/engineering-assurance.md` and `docs/design-system.md`. This plan projects those contracts; it does not replace them or track task state.
-- **Execution profile:** One bounded increment, five dependent implementation units. Use the installed application architecture. Planning evidence is static; no implementation or application checks were executed to create this plan.
-- **Delivery owner:** The invoking workflow owns implementation, code review, browser evidence and eventual publication. The current `feat/mvp-two-investment-comparison` branch is research context only; implementation/publication requires its own isolated branch or worktree from a deliberately selected base.
-- **Stop conditions:** Stop for a missing publication/scaling prerequisite, an inability to prove atomic approval on the installed adapter, or evidence contradicting the canonical contract. Actual-data release requires P0 evidence and the deployment owner's approval. Do not settle DEC-002 or widen this increment to event recording.
+<a id="goal-capsule"></a>
+
+## Cel w skrócie
+
+- **Cel:** Piekarz może ponownie otworzyć zapisane ilości i terminy produkcji, a kierownik może wskazać jedną zatwierdzoną wersję bez utraty poprzedniej.
+- **Sposób realizacji:** Zrealizuj cały przebieg `TASK-PLN-001`, korzystając z przypiętych publikacji receptur oraz niezmiennych rewizji i potwierdzeń zatwierdzenia, za które odpowiada PLN (KTD1–KTD5).
+- **Dokumenty wiążące:** `docs/product-plan.md` → `docs/projects/production-planning.md#task-pln-001` → `docs/specs/production-plans.md`, REC-REQ-001/002 i DEC-001 → `docs/engineering-assurance.md` i `docs/design-system.md`. Plan przekłada te kontrakty na prace do wykonania; nie zastępuje ich ani nie służy do śledzenia stanu zadania.
+- **Tryb realizacji:** Jeden przyrost o określonym zakresie, pięć zależnych od siebie etapów implementacji. Wykorzystaj architekturę zainstalowanej aplikacji. Plan opiera się na analizie statycznej; podczas jego opracowywania nie wykonywano prac implementacyjnych ani nie sprawdzano działania aplikacji.
+- **Odpowiedzialność za dostarczenie:** Za implementację, przegląd kodu, zebranie dowodów z przeglądarki i późniejszą publikację odpowiada proces zlecający pracę. Bieżąca gałąź `feat/mvp-two-investment-comparison` służy wyłącznie jako materiał do analizy; implementacja i publikacja wymagają osobnej, izolowanej gałęzi lub drzewa roboczego utworzonego ze świadomie wybranej podstawy.
+- **Warunki wstrzymania prac:** Wstrzymaj prace, jeśli brakuje warunku koniecznego do publikacji lub skalowania, nie można wykazać atomowości zatwierdzenia na zainstalowanym adapterze albo dowody przeczą wiążącemu kontraktowi. Wydanie do użytku z rzeczywistymi danymi wymaga dowodów P0 i zgody osoby odpowiedzialnej za wdrożenie. Nie rozstrzygaj DEC-002 ani nie rozszerzaj przyrostu o rejestrowanie zdarzeń.
 
 ---
 
-## Product Contract
+<a id="product-contract"></a>
 
-### Summary
+## Kontrakt produktowy
 
-Przyrost obejmuje zapis i ponowny odczyt szkicu planu z opublikowanej receptury, ilością i terminem, a następnie jawne zatwierdzenie konkretnej wersji.
-Historia i odczyt aktualnej zatwierdzonej wersji pozostają dostępne podczas edycji następcy.
+<a id="summary"></a>
 
-### Problem Frame
+### Podsumowanie
+
+Piekarz zapisuje w szkicu planu opublikowaną recepturę, ilość i termin, a potem może ponownie otworzyć szkic. Kierownik jawnie zatwierdza wybraną wersję.
+Podczas edycji kolejnej wersji nadal można otworzyć historię i obowiązującą zatwierdzoną wersję.
+
+<a id="problem-frame"></a>
+
+### Opis problemu
 
 Istnieją katalog, historyczne publikacje i przeliczanie receptur, ale wynik kalkulatora nie jest zapisanym planem pracy.
 Brak trwałego wskazania ilości, terminu i zatwierdzonej wersji wymusza ponowne przepisywanie danych oraz utrudnia późniejsze użycie planu przez inne zdolności.
 Portfel dopuszcza niezależne przyrosty, więc podstawowy plan nie musi czekać na rejestrator, prognozę lub solver.
 
-### Requirements
+<a id="requirements"></a>
 
-These plan-local IDs bind only the selected task's coverage. Canonical behavior remains at the cited owner.
+### Wymagania
+
+Poniższe identyfikatory obowiązują tylko w tym planie i określają zakres wybranego zadania. Wiążący opis zachowania pozostaje we wskazanym dokumencie źródłowym.
 
 **Zapis i historia**
 
@@ -55,7 +67,9 @@ These plan-local IDs bind only the selected task's coverage. Canonical behavior 
 - R7. Zatwierdzenie nie oznacza wykonalności, nie tworzy wykonanej partii, nie publikuje grafiku i nie wysyła zakupu. Źródło: PLN-REQ-001; PLN-AC-002; REC-REQ-012.
 - R8. Ekrany planu mają polskie opisy, odrębne stany szkicu i zatwierdzenia oraz dostępny formularz na telefonie, tablecie i desktopie. Źródło: `docs/design-system.md#ui-accessibility` i dowody wspólne `docs/projects/README.md#common-evidence`.
 
-### Actors and Flows
+<a id="actors-and-flows"></a>
+
+### Uczestnicy i przebiegi pracy
 
 - A1. Piekarz przygotowuje szkic i sprawdza masy oraz termin.
 - A2. Kierownik zatwierdza wskazaną zapisaną treść.
@@ -63,320 +77,360 @@ These plan-local IDs bind only the selected task's coverage. Canonical behavior 
 - F1. Wybór publikacji → ilość i termin → podgląd skalowania → zapis szkicu → ponowne otwarcie (R1, R4, R6, R8).
 - F2. Odczyt zapisanej wersji → jawne zatwierdzenie → edycja następcy → odczyt nadal aktualnej poprzedniej → zatwierdzenie następcy → historia obu wersji (R2, R3, R5, R7).
 
-### Acceptance Examples
+<a id="acceptance-examples"></a>
 
-- AE1. **Covers R1, R4; PLN-AC-001.** Publikacja v1, 20 sztuk, `2026-11-22T06:00:00+01:00`, `Europe/Warsaw`: po ponownym otwarciu identyfikatory, termin i masy są takie same także po późniejszej publikacji receptury v2.
-- AE2. **Covers R2, R3, R7; PLN-AC-002.** Po zatwierdzeniu P/v1=20 szkic P/v2=30 nie zmienia odczytu odbiorcy; zatwierdzenie v2 udostępnia 30 i zachowuje historyczne 20 bez skutków operacyjnych.
-- AE3. **Covers R4; PLN-AC-003.** 0, −1 i 1,5 sztuki, receptura szkicowa, `2026-03-29 02:30 Europe/Warsaw` oraz `2026-10-25 02:30` bez wybranego wystąpienia są odrzucone z błędem pola.
-- AE4. **Covers R5; PLN-AC-006.** Powtórzone zatwierdzenie tej samej treści zwraca ten sam wynik; konkurencyjne próby na tej samej podstawie nie ustanawiają dwóch wersji aktualnych.
-- AE5. **Covers R6; PLN-AC-007.** Przy aktualnej P/v1 rzeczywisty błąd COMMIT zatwierdzenia v2 pozostawia P/v1 i nie pokazuje sukcesu; ponowne otwarcie historii nie zapisuje wersji.
+### Przykłady akceptacyjne
 
-### Scope Boundaries
+- AE1. **Zakres: R1, R4; PLN-AC-001.** Publikacja v1, 20 sztuk, `2026-11-22T06:00:00+01:00`, `Europe/Warsaw`: po ponownym otwarciu identyfikatory, termin i masy są takie same także po późniejszej publikacji receptury v2.
+- AE2. **Zakres: R2, R3, R7; PLN-AC-002.** Po zatwierdzeniu P/v1=20 szkic P/v2=30 nie zmienia odczytu odbiorcy; zatwierdzenie v2 udostępnia 30 i zachowuje historyczne 20 bez skutków operacyjnych.
+- AE3. **Zakres: R4; PLN-AC-003.** 0, −1 i 1,5 sztuki, receptura szkicowa, `2026-03-29 02:30 Europe/Warsaw` oraz `2026-10-25 02:30` bez wybranego wystąpienia są odrzucone z błędem pola.
+- AE4. **Zakres: R5; PLN-AC-006.** Powtórzone zatwierdzenie tej samej treści zwraca ten sam wynik; konkurencyjne próby na tej samej podstawie nie ustanawiają dwóch wersji aktualnych.
+- AE5. **Zakres: R6; PLN-AC-007.** Przy aktualnej P/v1 rzeczywisty błąd COMMIT zatwierdzenia v2 pozostawia P/v1 i nie pokazuje sukcesu; ponowne otwarcie historii nie zapisuje wersji.
 
-The increment is all of `TASK-PLN-001`, not only storage or a form. It includes draft editing, approval, pinned/current readback, errors, permissions and recovery evidence.
+<a id="scope-boundaries"></a>
 
-Non-goals: execution events, solver, shift publication, attendance, financial calculations and purchasing. Approval is not a feasibility check (R7).
-Automatic background retry and offline synchronization were considered and are not built: explicit retry with stable request identity satisfies R5/R6, while no recorder/offline contract applies. Reconsider only for a separately selected workflow with a demonstrated connectivity need.
-A separate company/tenant model and a new manager role are not built: use the explicit authorization assumption below for this installation. Reconsider when an actual deployment requires multi-company or delegated approval scope.
+### Granice zakresu
 
-#### Deferred to Follow-Up Work
+Przyrost obejmuje całe `TASK-PLN-001`, a nie tylko zapis danych lub formularz. Obejmuje edycję szkicu, zatwierdzenie, odczyt wersji przypiętej i aktualnej, obsługę błędów, uprawnienia i dowody odtworzenia danych.
 
-`TASK-PLN-002` owns proposal intake, draft-analysis adapters, SKU-required exports and MRP handoff (PLN-REQ-005/006, PLN-AC-004/005). Preserve optional SKU as a genuine absence in this increment, without claiming these integrations.
-All other independent projects remain candidates for a later selection; the priority assessment below is not a commitment to implement them together.
+Poza zakresem są zdarzenia wykonania, solver, publikacja zmian roboczych, obecność, obliczenia finansowe i zakupy. Zatwierdzenie nie jest sprawdzeniem wykonalności (R7).
+Rozważono automatyczne ponawianie w tle i synchronizację offline, ale nie będą one realizowane: jawne ponowienie ze stałą tożsamością żądania spełnia R5/R6, a żaden kontrakt rejestratora ani pracy offline nie ma tu zastosowania. Wróć do tego wyłącznie dla osobno wybranego przebiegu pracy, jeśli zostanie wykazana potrzeba wynikająca z warunków łączności.
+Nie powstanie osobny model firm lub najemców ani nowa rola kierownika: dla tej instalacji zastosuj poniższe jawne założenie dotyczące uprawnień. Wróć do tej kwestii, gdy rzeczywiste wdrożenie będzie wymagało obsługi wielu firm lub delegowania uprawnień do zatwierdzania.
+
+<a id="deferred-to-follow-up-work"></a>
+
+#### Prace odłożone na później
+
+Za przyjmowanie propozycji, adaptery analizy szkiców, eksporty wymagające SKU i przekazanie do MRP odpowiada `TASK-PLN-002` (PLN-REQ-005/006, PLN-AC-004/005). W tym przyroście brak opcjonalnego SKU ma pozostać rzeczywistym brakiem wartości; nie deklaruj realizacji tych integracji.
+Wszystkie pozostałe niezależne projekty można wybrać później; poniższa ocena priorytetów nie zobowiązuje do ich wspólnej realizacji.
 
 ---
 
-## Planning Contract
+<a id="planning-contract"></a>
 
-### Portfolio Priority and Selection
+## Kontrakt planistyczny
 
-Select **TASK-PLN-001 first**. It has direct worker utility, one inspected implementation prerequisite and no unresolved domain decision at its boundary. It also supplies the approved-plan identity needed by later WRK, MRP, OPT and B2B handoffs.
+<a id="portfolio-priority-and-selection"></a>
 
-The user delegated priority judgment. “Implement independent projects” is interpreted as choosing and delivering one complete increment under `docs/product-plan.md#delivery-guidance`, rather than starting thirteen partial projects. This resolves the breadth directive against the repository's explicit delivery rule.
+### Priorytety portfela i wybór zadania
 
-The ordering below balances user value, current readiness, dependency leverage, implementation/maintenance burden and training burden. It is a dated judgment, not numeric ROI or a second task-state register. Task sections remain the source of delivery state.
+**W pierwszej kolejności wybierz TASK-PLN-001**. Zadanie przynosi bezpośrednią korzyść pracownikowi, ma jedną sprawdzoną zależność implementacyjną, a jego zakres nie wymaga rozstrzygnięcia żadnej otwartej decyzji domenowej. Zapewnia też tożsamość zatwierdzonego planu potrzebną do późniejszego przekazywania danych do WRK, MRP, OPT i B2B.
 
-| Order | Project / next candidate | Value and cost judgment | Readiness / prerequisite evidence |
+Użytkownik powierzył wybór priorytetów agentowi. Polecenie „Zrealizuj niezależne projekty” oznacza tu wybór i dostarczenie jednego pełnego przyrostu zgodnie z `docs/product-plan.md#delivery-guidance`, a nie rozpoczęcie trzynastu projektów po części. Takie odczytanie szerokiego polecenia uwzględnia jawną zasadę dostarczania obowiązującą w repozytorium.
+
+Poniższa kolejność uwzględnia wartość dla użytkownika, obecną gotowość, znaczenie dla projektów zależnych oraz nakład pracy na implementację, utrzymanie i szkolenia. Jest to ocena na dzień opracowania planu, a nie liczbowy wskaźnik zwrotu z inwestycji ani drugi rejestr stanu zadań. Źródłem informacji o stanie realizacji pozostają opisy zadań.
+
+| Kolejność | Projekt / kandydat do realizacji | Ocena wartości i kosztów | Gotowość / dowody spełnienia warunków wstępnych |
 |---|---|---|---|
-| 1 | PLN / TASK-PLN-001 | High: stop re-entering approved production quantities; moderate persistence/UI cost, familiar recipe-based workflow | REC-005 publication/scaling code exists; DEC-001 accepted. No need for DEM/OPT/OBS. Inspecting `src/payload.config.ts` and routes found no PLN producer. |
-| 2 | ASS / controls scoped to PLN | High: protect the new authoritative plan; mandatory proportionate work inside this increment, not a separate release epic | ASS-001/002/003/006 govern risk, access, recovery and evidence. Global enforcement/legal approval cannot be inferred from files or green CI. Complete external activation only with the appropriate owner/access. |
-| 3 | OPS / TASK-OPS-001, one CSV source | High: physical/commercial balance exposes waste and stockouts and feeds DEM; greater mapping/reconciliation and operator-training cost than PLN | Source transaction identity, SKU, net/gross meaning, opening stock and trading hours must be selected. No supplied real source was verified; manual conforming facts are permitted. OPS-003's DEC-001 wording is stale against its decision owner, not a portfolio-wide blocker. |
-| 4 | WRK / TASK-WRK-001 | High: visible availability supports fewer staffing conflicts; broader calendar/DST/UI and training surface | Manual scheduling is independent of PLN/OPT, but real people, break-payment rules and legal applicability need sourced inputs. Bake Along is not evidence of operational availability. |
-| 5 | B2B / TASK-B2B-001 | High if contracts exist: protect orders and reduce transcription; moderate commercial validation and support burden | Manual form/verification is eligible without solver or DEC-004/005 resolution. No actual contract/MOQ/price source was supplied, so cannot claim immediate commercial return. |
-| 6 | MAP / TASK-MAP-001 | Medium: understandable demonstration and reusable renderer; no real-data prerequisites, but substantial graph/control/accessibility scope | Explicitly fixture-ready without DEC-002 or live backend. It must include A/B/C/D, playback, geometry, renderer, list and JSON together; a drawing-only slice is not the task. |
-| 7 | INV-development / TASK-INV-006 | High strategic value but broader cash-flow/uncertainty model and verification cost than the selected worker flow | Existing INV comparison code is useful groundwork. TASK-INV-005 remains in-progress with caller-owned built-server/browser gates, and growth adds seven families plus three assumption cases, not merely another comparison screen. |
-| 8 | OBS / TASK-OBS-001 | High future value: sourced measurements can improve estimates; mobile capture and persistent concurrency add burden | DEC-002 explicitly blocks persistent envelope/order/concurrency. REC publication is present, but no authority was given to invent stream semantics. This moves OBS behind currently buildable work, not behind every project forever. |
-| 9 | DEM / TASK-DEM-001 then baseline | High after source quality exists; audit/censoring and evaluation maintenance cost | Needs classified hourly history and availability; OPS-001 or an independent real source is required for actual-data release. Synthetic series cannot prove demand or savings. |
-| 10 | FER / TASK-FER-001 | Medium until own-batch observations exist; collection/training burden precedes predictive value | Existing `src/features/fermentation/` calculators do not establish versioned batch observations or baker judgments. Readiness depends on sourced context and readiness/defect definitions; prediction is separate. |
-| 11 | OPT / TASK-OPT-001 | Potentially high but expensive solver integration, objective choice and validation | Operational connected demonstration requires PLN-001 and WRK-001. No solver package is selected; INV's supplied-order evaluator is not a constraint solver. |
-| 12 | AST / TASK-AST-001 | Medium after operational measures exist; a mostly empty dashboard has low present value | Sources of actual sales/waste/labor/margin are not verified. Read-only panel can precede AI, but three exact questions/provider/redaction require later scoped choices. No new agent surface is needed for PLN. |
-| 13 | QLT / TASK-QLT-001 | Potentially high avoided-loss value when a device risk is established; hardware/procedure and ongoing calibration cost | No critical device, source, plant procedure, threshold profile or responsible approver was supplied. Fixture readiness does not make a real alarm system ready. |
+| 1 | PLN / TASK-PLN-001 | Wysoka wartość: koniec ponownego wpisywania zatwierdzonych ilości produkcyjnych; umiarkowany koszt trwałego zapisu i interfejsu, znany sposób pracy z recepturą | Istnieje kod publikacji i skalowania REC-005; przyjęto DEC-001. DEM/OPT/OBS nie są potrzebne. Przegląd `src/payload.config.ts` i tras nie wykazał źródła wytwarzającego dane PLN. |
+| 2 | ASS / zabezpieczenia w zakresie PLN | Wysoka wartość: ochrona nowego, wiążącego planu; obowiązkowe prace proporcjonalne do ryzyka w ramach tego przyrostu, a nie osobne duże zadanie wydawnicze | ASS-001/002/003/006 określają zasady dotyczące ryzyka, dostępu, odtwarzania i dowodów. Pliki ani pozytywny wynik CI nie potwierdzają egzekwowania zasad w całym systemie ani zgody prawnej. Aktywację zewnętrzną zakończ wyłącznie z udziałem właściwej osoby i przy odpowiednich uprawnieniach. |
+| 3 | OPS / TASK-OPS-001, jedno źródło CSV | Wysoka wartość: bilans fizyczny i handlowy ujawnia straty i braki zapasów oraz dostarcza danych DEM; mapowanie, uzgadnianie danych i szkolenie operatorów kosztują więcej niż w PLN | Trzeba ustalić tożsamość transakcji źródłowej, SKU, znaczenie wartości netto i brutto, stan początkowy zapasów oraz godziny handlu. Nie zweryfikowano żadnego dostarczonego rzeczywistego źródła; dopuszczalne są zgodne z wymaganiami fakty wprowadzone ręcznie. Wzmianka o DEC-001 w OPS-003 jest nieaktualna względem wiążącego zapisu decyzji, ale nie blokuje całego portfela. |
+| 4 | WRK / TASK-WRK-001 | Wysoka wartość: widoczność dostępności pomaga ograniczyć konflikty obsady; szerszy zakres obsługi kalendarza, zmian czasu, interfejsu i szkoleń | Ręczne układanie grafiku jest niezależne od PLN/OPT, ale dane rzeczywistych osób, zasady płatności za przerwy i ustalenie, które przepisy mają zastosowanie, wymagają udokumentowanych źródeł. Bake Along nie stanowi dowodu dostępności pracowników do pracy. |
+| 5 | B2B / TASK-B2B-001 | Wysoka wartość, jeśli istnieją umowy: ochrona zamówień i mniej przepisywania; umiarkowany nakład na weryfikację handlową i wsparcie | Formularz ręczny i weryfikację można wdrożyć bez solvera i bez rozstrzygania DEC-004/005. Nie dostarczono rzeczywistego źródła umowy, minimalnej wielkości zamówienia (MOQ) ani ceny, więc nie można deklarować natychmiastowego zwrotu handlowego. |
+| 6 | MAP / TASK-MAP-001 | Średnia wartość: zrozumiała demonstracja i mechanizm renderowania do ponownego użycia; rzeczywiste dane nie są warunkiem wstępnym, ale obsługa grafu, sterowania i dostępności wymaga znacznej pracy | Zadanie wprost dopuszcza gotowe dane testowe bez DEC-002 i działającego zaplecza. Musi obejmować łącznie A/B/C/D, odtwarzanie, geometrię, renderowanie, listę i JSON; sam rysunek nie realizuje zadania. |
+| 7 | Rozwój INV / TASK-INV-006 | Wysoka wartość strategiczna, ale model przepływów pieniężnych i niepewności jest szerszy, a weryfikacja droższa niż w wybranym przebiegu pracy pracownika | Istniejący kod porównań INV stanowi przydatną podstawę. TASK-INV-005 nadal jest w toku; za sprawdzenie zbudowanego serwera i przeglądarki odpowiada proces zlecający. Rozszerzenie dodaje siedem rodzin i trzy warianty założeń, a nie tylko kolejny ekran porównania. |
+| 8 | OBS / TASK-OBS-001 | Wysoka wartość w przyszłości: pomiary o znanym pochodzeniu mogą poprawić oszacowania; dodatkowy nakład wiąże się z rejestracją mobilną i obsługą współbieżności przy trwałym zapisie | DEC-002 wprost blokuje ustalenia dotyczące struktury trwale zapisywanych zdarzeń, ich kolejności i współbieżności. Publikacja REC istnieje, ale nie udzielono upoważnienia do samodzielnego określenia semantyki strumienia. Dlatego OBS ustępuje pracom możliwym do wykonania teraz, a nie każdemu projektowi na zawsze. |
+| 9 | DEM / TASK-DEM-001, następnie wariant bazowy | Wysoka wartość po uzyskaniu odpowiedniej jakości danych źródłowych; koszty audytu, obsługi danych cenzurowanych i utrzymania oceny wyników | Potrzebne są sklasyfikowane dane historyczne w podziale na godziny i dane o dostępności; wydanie dla rzeczywistych danych wymaga OPS-001 lub niezależnego rzeczywistego źródła. Szeregi syntetyczne nie dowodzą popytu ani oszczędności. |
+| 10 | FER / TASK-FER-001 | Średnia wartość do czasu zebrania obserwacji własnych partii; zbieranie danych i szkolenie wymagają nakładu pracy, zanim pojawi się wartość prognostyczna | Istniejące kalkulatory w `src/features/fermentation/` nie zapewniają wersjonowanych obserwacji partii ani ocen piekarza. Gotowość zależy od udokumentowanego kontekstu i definicji gotowości oraz wad; prognozowanie stanowi osobne zagadnienie. |
+| 11 | OPT / TASK-OPT-001 | Potencjalnie wysoka wartość, lecz integracja solvera, wybór funkcji celu i weryfikacja są kosztowne | Demonstracja działania połączonych modułów w warunkach operacyjnych wymaga PLN-001 i WRK-001. Nie wybrano pakietu solvera; mechanizm oceny podanej kolejności w INV nie jest solverem ograniczeń. |
+| 12 | AST / TASK-AST-001 | Średnia wartość po udostępnieniu miar operacyjnych; niemal pusty panel ma dziś małą wartość | Nie zweryfikowano źródeł rzeczywistych danych o sprzedaży, stratach, pracy i marży. Panel tylko do odczytu może powstać przed AI, lecz dokładne brzmienie trzech pytań, wybór dostawcy i zasady usuwania danych wrażliwych wymagają późniejszych ustaleń o określonym zakresie. PLN nie potrzebuje nowego interfejsu dla agenta. |
+| 13 | QLT / TASK-QLT-001 | Potencjalnie duża wartość unikniętych strat po ustaleniu ryzyka związanego z urządzeniem; koszty sprzętu, procedur i regularnej kalibracji | Nie wskazano urządzenia krytycznego, źródła, procedury zakładowej, profilu progów ani osoby odpowiedzialnej za zatwierdzenie. Gotowość do testów na danych przykładowych nie oznacza gotowości rzeczywistego systemu alarmowego. |
 
-OBS can rise immediately after DEC-002 is resolved; B2B or QLT can rise when a real contract or critical-device need is available. Re-rank after the selected increment's review using actual data rather than treating the table as a mandatory sequence.
+Priorytet OBS może wzrosnąć zaraz po rozstrzygnięciu DEC-002; priorytet B2B lub QLT może wzrosnąć, gdy pojawi się rzeczywista umowa lub potrzeba dotycząca urządzenia krytycznego. Po przeglądzie wybranego przyrostu ponownie oceń kolejność na podstawie rzeczywistych danych, zamiast uznawać tabelę za obowiązującą sekwencję.
 
-### Value Measurement
+<a id="value-measurement"></a>
 
-The PLN value hypothesis is less time spent transcribing quantities/recipe versions/deadlines and fewer mistakes about the current approved version. It is not an observed saving.
-Use one representative operating week of the same planning workflow before and one after adoption, with source task notes and a count of plans/items to make workload differences visible. If no real operation is available, report synthetic usability only.
-Record preparation/reopening/approval time, transcription corrections and instances where a worker chose the wrong version. Include build effort, maintenance incidents and onboarding/support time in the comparison. Do not set a savings percentage, invented wage or calendar deadline.
-The implementation DoD below proves the flow; a business benefit claim needs the deployment owner's comparable observations and cost basis.
+### Pomiar wartości
 
-### Assumptions
+Hipoteza wartości PLN zakłada skrócenie czasu przepisywania ilości, wersji receptur i terminów oraz mniej pomyłek przy wskazywaniu aktualnej zatwierdzonej wersji. Nie jest to zaobserwowana oszczędność.
+Porównaj ten sam przebieg planowania w dwóch reprezentatywnych tygodniach pracy: jednym przed wdrożeniem i jednym po nim. Dołącz źródłowe notatki z zadań oraz liczbę planów i pozycji, aby uwidocznić różnice w obciążeniu pracą. Jeśli nie można obserwować rzeczywistej pracy, podaj wyłącznie wyniki oceny użyteczności w warunkach syntetycznych.
+Zapisuj czas przygotowania, ponownego otwarcia i zatwierdzenia, poprawki po przepisaniu danych oraz przypadki wyboru niewłaściwej wersji przez pracownika. Uwzględnij w porównaniu nakład na budowę rozwiązania, incydenty utrzymaniowe oraz czas wdrażania użytkowników i udzielania wsparcia. Nie wyznaczaj procentu oszczędności, fikcyjnej stawki wynagrodzenia ani terminu kalendarzowego.
+Poniższe kryteria ukończenia implementacji potwierdzają działanie procesu; wykazanie korzyści biznesowej wymaga porównywalnych obserwacji i podstawy kosztowej od osoby odpowiedzialnej za wdrożenie.
 
-These are explicit, unvalidated agent bets under the user's autonomous priority authority, not session-settled feature decisions.
+<a id="assumptions"></a>
 
-- AS1. Map the business manager to existing `administrator`. A `baker` may create/read/revise their own plans; an administrator may read/revise/approve plans in this single installation. An `editor` without either operational role has no PLN rights. Anonymous users have none. Publication authorization still applies to every returned snapshot. This is a conservative initial actor matrix, not a new global role hierarchy.
-- AS2. Use an explicitly entered IANA plant zone with no guessed default. The synthetic acceptance fixture uses Europe/Warsaw. The form requires local date/time plus an explicit numeric offset, including selection of the occurrence in the autumn overlap; this avoids introducing an unverified timezone-conversion package.
-- AS3. Pinned/current readback within the plan workspace and domain service is the bounded “recipient” demonstration. No actual MRP/B2B integration or export is required by TASK-PLN-001.
-- AS4. The before/after operating-week comparison is a proposed measurement basis, not an agreed business threshold or proof of adoption. Do not delay synthetic delivery waiting for an actual operating bakery.
+### Założenia
 
-### Key Technical Decisions
+Są to jawne, niezweryfikowane założenia agenta, któremu użytkownik powierzył samodzielny wybór priorytetów, a nie decyzje o funkcjonalności uzgodnione podczas sesji.
 
-- KTD1. **Use the installed Next/Payload architecture, without another migration.** `package.json`, `src/payload.config.ts` and `docs/architecture/mvp-zero.md` establish Next 16.4.6, Payload 3.94.2 and the local-file SQLite boundary. The generic current-stack sentence in `AGENTS.md` predates these artifacts; the selected task's provider and accepted architecture are already implemented. Do not revive TanStack Start routes or alter dependencies to reconcile that sentence.
-- KTD2. **PLN owns two append-only collections: revisions and approval receipts.** Each saved revision has plan ID, increasing version, prior revision, creator, author, request identity, schema version, frozen item body and publication references. Each receipt references the exact revision, approver, prior approval and a monotonic approval number. Unique plan/version, plan/approval-number and approved-revision constraints protect histories; request-key uniqueness is scoped by actor and command kind. Current approval is the highest committed receipt, not the newest draft. Superseded is derived from the approval chain without rewriting old bodies (R1–R3).
-- KTD3. **Use a PLN-specific authenticated transaction boundary over the existing durable adapter.** Do not call the scenario transaction helper: it hardcodes administrator-owner authorization. All revision/source/approval reads and writes in one command share the same authenticated request and transaction. Fail closed if begin returns no transaction; success is returned only after commit. The serialized writer must re-read expected draft head and expected current approval inside the transaction. Classify a rejected writer-lock acquisition or stale uniqueness race as a visible retryable conflict, not success or a claim that the business content is invalid. A failed COMMIT remains an unconfirmed persistence failure; retain command identity for explicit retry (R5/R6).
-- KTD4. **Commands are bound to exact content and optimistic versions.** Save carries expected latest saved version and a stable request key. Approve carries the selected saved revision and expected current approval identity, including an explicit initial absence. Check for a conflicting reused key first, then recheck caller/source permission before returning any committed result. An already approved target returns its original receipt even under a new request key or different authorized approver; no second receipt is appended. For a new approval, require the selected revision to be the latest saved head and the expected approval to match. A retry of an old successful approval after a successor exists returns the old receipt without making it current. Other stale head/base attempts fail with a visible conflict and no write (R2, R5).
-- KTD5. **Reuse REC snapshots and `scaleRecipe`; never trust submitted masses.** Resolve the selected publication with actor access, parse its snapshot and compute masses server-side on save. Persist the publication/version identity, original snapshot and computed decimal-string g values with the item; unit switching only formats those values. Approved readback uses stored values, not today's recipe. Preserve REC's known-mass/missing-composition qualifications instead of failing a usable weighing list or fabricating percentages (R1/R4).
-- KTD6. **Validate the submitted instant against the submitted zone.** Adapt the explicit-offset round-trip pattern in `src/features/investment-scenarios/values.ts` locally for a deadline, rather than importing an investment schema or elapsed-hour helper. Validate the calendar date, offset, IANA zone and local round trip together. Store canonical UTC instant plus zone and entered occurrence/offset for reproducible readback; two valid autumn occurrences remain different instants (R1/R4; AS2).
-- KTD7. **Enforce the AS1 matrix at collection and service boundaries.** Local API user operations explicitly disable access bypass and retain the authenticated actor. Use a server-only PLN write authority, following the non-JSON-forgeable symbol pattern in scenario access, plus collection hooks preventing direct update/delete and client-created approval records. Collection read filtering must cover lists, IDs, relationship population and stored bodies, including source-publication permissions; a service-only check cannot protect REST. Reject all unauthorized mutations before state changes (R5/R6).
+- AS1. Przypisz funkcję kierownika do istniejącej roli `administrator`. Osoba z rolą `baker` może tworzyć, odczytywać i zmieniać własne plany; administrator może odczytywać, zmieniać i zatwierdzać plany w tej jednej instalacji. Osoba z rolą `editor`, która nie ma żadnej z tych ról operacyjnych, nie ma uprawnień PLN. Użytkownicy anonimowi również ich nie mają. Przy zwracaniu każdej migawki nadal obowiązują uprawnienia do publikacji. Jest to ostrożnie dobrana początkowa macierz uprawnień, a nie nowa globalna hierarchia ról.
+- AS2. Wymagaj jawnego wpisania strefy zakładu według IANA; nie zgaduj wartości domyślnej. Syntetyczne dane testów akceptacyjnych wykorzystują Europe/Warsaw. Formularz wymaga lokalnej daty i godziny oraz jawnego przesunięcia liczbowego względem UTC, w tym wyboru wystąpienia powtarzającej się jesienią godziny. Pozwala to uniknąć wprowadzania niesprawdzonego pakietu do przeliczania stref czasowych.
+- AS3. Demonstracja dla „odbiorcy” ogranicza się do odczytu wersji przypiętej i aktualnej w obszarze pracy z planem i w usłudze domenowej. TASK-PLN-001 nie wymaga rzeczywistej integracji z MRP/B2B ani eksportu.
+- AS4. Porównanie tygodni pracy przed wdrożeniem i po nim jest proponowaną podstawą pomiaru, a nie uzgodnionym progiem biznesowym ani dowodem przyjęcia rozwiązania. Nie opóźniaj dostarczenia przyrostu z danymi syntetycznymi w oczekiwaniu na dostęp do działającej piekarni.
 
-KTD2 is preferred over mutable approved flags/current pointers because it reuses the inspected immutable-history pattern and makes supersession/read-only proof simpler. A generic event store would depend on DEC-002 and add unrelated ordering policy. No bake-off is warranted: no consequential mechanism remains open that needs competing implementations to evaluate.
+<a id="key-technical-decisions"></a>
 
-Payload's current documentation is moving toward v4: its Local API defaults differ from installed v3, and generic SQLite documentation does not establish this repository's custom transaction guarantees. KTD3/KTD7 deliberately use explicit access settings and the inspected adapter, with real commit-failure proof required in U2/U5. Do not rely on documentation defaults or replace the adapter with the stock implementation.
+### Kluczowe decyzje techniczne
 
-### High-Level Technical Design
+- KTD1. **Wykorzystaj zainstalowaną architekturę Next/Payload bez kolejnej migracji.** `package.json`, `src/payload.config.ts` i `docs/architecture/mvp-zero.md` wskazują Next 16.4.6, Payload 3.94.2 i ograniczenie bazy SQLite do lokalnego pliku. Ogólna wzmianka o bieżącym stosie w `AGENTS.md` jest starsza niż te materiały; dostawca danych dla wybranego zadania i przyjęta architektura są już zaimplementowane. Nie przywracaj tras TanStack Start ani nie zmieniaj zależności dla zgodności z tym zdaniem.
+- KTD2. **PLN odpowiada za dwie kolekcje, do których można wyłącznie dopisywać: rewizje i potwierdzenia zatwierdzenia.** Każda zapisana rewizja zawiera identyfikator planu, rosnący numer wersji, odniesienie do poprzedniej rewizji, twórcę planu, autora rewizji, tożsamość żądania, wersję schematu, utrwaloną treść pozycji i odwołania do publikacji. Każde potwierdzenie wskazuje konkretną rewizję, osobę zatwierdzającą i poprzednie zatwierdzenie oraz ma rosnący numer zatwierdzenia. Historię chronią ograniczenia unikalności par plan/wersja i plan/numer zatwierdzenia oraz zatwierdzonej rewizji; klucz żądania jest unikalny w obrębie użytkownika i rodzaju polecenia. O aktualnym zatwierdzeniu decyduje utrwalone potwierdzenie o najwyższym numerze, a nie najnowszy szkic. Status wersji zastąpionej wynika z łańcucha zatwierdzeń, bez zmieniania dawnej treści (R1–R3).
+- KTD3. **Wykonuj operacje PLN w uwierzytelnionej transakcji właściwej dla tej domeny, korzystając z istniejącego adaptera trwałego zapisu.** Nie wywołuj funkcji pomocniczej transakcji scenariuszy: sprawdza ona na stałe uprawnienia administratora będącego właścicielem. Wszystkie odczyty i zapisy rewizji, źródeł i zatwierdzeń w jednym poleceniu korzystają z tego samego uwierzytelnionego żądania i tej samej transakcji. Jeśli próba rozpoczęcia transakcji jej nie zwróci, przerwij operację; sukces można zgłosić dopiero po zatwierdzeniu transakcji. W ramach serializacji zapisów operacja zapisująca musi ponownie odczytać wewnątrz transakcji najnowszą rewizję szkicu i aktualne zatwierdzenie, by porównać je z oczekiwanymi. Odmowę uzyskania blokady zapisu lub naruszenie unikalności wskutek wyścigu na nieaktualnych danych zgłoś jako widoczny konflikt z możliwością ponowienia, a nie sukces czy błąd treści biznesowej. Po błędzie COMMIT trwały zapis pozostaje niepotwierdzony; zachowaj tożsamość polecenia na potrzeby jawnego ponowienia (R5/R6).
+- KTD4. **Powiąż polecenia z konkretną treścią i stosuj optymistyczną kontrolę wersji.** Polecenie zapisu zawiera oczekiwaną ostatnią zapisaną wersję i stabilny klucz żądania. Polecenie zatwierdzenia wskazuje wybraną zapisaną rewizję i oczekiwaną tożsamość aktualnego zatwierdzenia, w tym jawnie wskazuje jego początkowy brak. Najpierw sprawdź, czy ponowne użycie klucza nie powoduje konfliktu, a przed zwróceniem jakiegokolwiek utrwalonego wyniku ponownie sprawdź uprawnienia wywołującego, w tym dostęp do źródła. Dla zatwierdzonej już rewizji zwróć pierwotne potwierdzenie, nawet przy nowym kluczu żądania lub innej uprawnionej osobie zatwierdzającej; nie dopisuj drugiego potwierdzenia. Nowe zatwierdzenie wymaga, aby wybrana rewizja była ostatnią zapisaną, a aktualne zatwierdzenie odpowiadało oczekiwanemu. Ponowienie dawnego udanego zatwierdzenia po powstaniu następcy zwraca dawne potwierdzenie, ale nie przywraca mu statusu aktualnego. Inne próby oparte na nieaktualnej rewizji lub podstawie zatwierdzenia kończą się widocznym konfliktem bez zapisu (R2, R5).
+- KTD5. **Korzystaj z migawek REC i `scaleRecipe`; nie ufaj przesłanym masom.** Przy zapisie pobierz wybraną publikację z uwzględnieniem uprawnień użytkownika, odczytaj strukturę jej migawki i oblicz masy na serwerze. Wraz z pozycją zapisz tożsamość publikacji i wersji, oryginalną migawkę oraz obliczone wartości w gramach jako dziesiętne ciągi znaków; przełączenie jednostki zmienia tylko sposób wyświetlania. Przy odczycie zatwierdzonej wersji korzystaj z zapisanych wartości, a nie z dzisiejszej receptury. Zachowaj stosowane w REC rozróżnienie między znaną masą a brakującym składem, zamiast odrzucać użyteczną listę do odważania lub wymyślać wartości procentowe (R1/R4).
+- KTD6. **Sprawdź zgodność przesłanej chwili z przesłaną strefą czasową.** Dostosuj lokalnie do terminu wzorzec z `src/features/investment-scenarios/values.ts`, który używa jawnego przesunięcia i sprawdza wynik przeliczenia z powrotem na czas lokalny. Nie importuj schematu inwestycji ani funkcji obliczającej liczbę godzin, które upłynęły. Łącznie sprawdzaj datę kalendarzową, przesunięcie, strefę IANA i wynik przeliczenia odwrotnego. Zapisuj kanoniczną chwilę w UTC wraz ze strefą i podanym wystąpieniem godziny/przesunięciem, aby odczyt był powtarzalny; dwa prawidłowe jesienne wystąpienia tej samej godziny pozostają różnymi chwilami (R1/R4; AS2).
+- KTD7. **Egzekwuj macierz AS1 na poziomie kolekcji i usługi.** W operacjach użytkownika przez Local API jawnie wyłącz pomijanie kontroli dostępu i zachowaj tożsamość uwierzytelnionego użytkownika. Przyznaj prawo zapisu PLN wyłącznie po stronie serwera, na wzór symbolu używanego przy dostępie do scenariuszy, którego nie można podrobić w JSON. Dodaj do kolekcji procedury blokujące bezpośrednią aktualizację i usuwanie oraz tworzenie zatwierdzeń przez klientów. Filtrowanie odczytów kolekcji według uprawnień musi obejmować listy, odczyty po identyfikatorze, rozwijanie relacji i zapisaną treść, z uwzględnieniem uprawnień do publikacji źródłowej; sprawdzanie wyłącznie w usłudze nie ochroni REST. Odrzucaj wszystkie nieuprawnione modyfikacje przed zmianą stanu (R5/R6).
 
-**Component/data-flow sketch — KTD1, KTD3, KTD5, KTD7**
+KTD2 jest lepszym wyborem niż zmienne flagi zatwierdzenia lub wskaźniki aktualnej wersji, ponieważ wykorzystuje sprawdzony w kodzie wzorzec niezmiennej historii i ułatwia wykazanie, która wersja zastąpiła poprzednią oraz że odczyt niczego nie zmienia. Ogólny magazyn zdarzeń zależałby od DEC-002 i wprowadzałby niezwiązane z zadaniem zasady porządkowania. Nie ma potrzeby porównywania konkurencyjnych implementacji: nie pozostał żaden istotny nierozstrzygnięty mechanizm, którego ocena tego wymaga.
 
-| Stage | Input → output | Boundary |
+Bieżąca dokumentacja Payload przechodzi na v4: opisane w niej ustawienia domyślne Local API różnią się od ustawień zainstalowanej v3, a ogólna dokumentacja SQLite nie potwierdza gwarancji niestandardowej obsługi transakcji w tym repozytorium. KTD3/KTD7 celowo przewidują jawne ustawienia dostępu i użycie sprawdzonego w kodzie adaptera; U2/U5 wymagają dowodu z rzeczywistym błędem zatwierdzenia transakcji. Nie polegaj na ustawieniach domyślnych z dokumentacji ani nie zastępuj adaptera implementacją standardową.
+
+<a id="high-level-technical-design"></a>
+
+### Zarys projektu technicznego
+
+**Schemat komponentów i przepływu danych — KTD1, KTD3, KTD5, KTD7**
+
+| Etap | Wejście → wyjście | Granica odpowiedzialności |
 |---|---|---|
-| Plan workspace | User selection → validated command | Untrusted browser; computed preview is not authoritative |
-| Server action | Cookie session → actor-bound service call | No caller-supplied actor, creator or approval right |
-| PLN service | Command + publication → frozen revision or approval receipt | One transaction; source and expected-version checks |
-| PLN collections / durable SQLite | Guarded append → committed records | Indexes and hooks; no direct update/delete |
-| Read projection | Committed revisions + receipts → pinned/current/history DTO | Permission filtering before serialization; no writes |
+| Obszar pracy z planem | Wybór użytkownika → zweryfikowane polecenie | Przeglądarka nie jest zaufana; wyliczony podgląd nie jest wiążący |
+| Akcja serwerowa | Sesja z pliku cookie → wywołanie usługi w imieniu użytkownika | Wywołujący nie wskazuje użytkownika, twórcy ani prawa do zatwierdzenia |
+| Usługa PLN | Polecenie + publikacja → niezmienna rewizja lub potwierdzenie zatwierdzenia | Jedna transakcja; sprawdzenie źródła i oczekiwanej wersji |
+| Kolekcje PLN / trwały zapis w SQLite | Kontrolowane dopisanie → utrwalone rekordy | Indeksy i procedury kolekcji; bez bezpośredniej aktualizacji i usuwania |
+| Projekcja do odczytu | Utrwalone rewizje + potwierdzenia → DTO wersji przypiętej, aktualnej lub historii | Filtrowanie według uprawnień przed serializacją; bez zapisów |
 
-**Lifecycle sketch — R2/R3 and KTD2**
+**Schemat cyklu życia — R2/R3 i KTD2**
 
-| Existing state | User action | Visible result |
+| Stan początkowy | Działanie użytkownika | Widoczny wynik |
 |---|---|---|
-| No saved plan | Save 20 | Saved draft P/v1, no approved version |
-| Draft P/v1 | Approve P/v1 | Current approved P/v1=20 |
-| Approved P/v1 | Save successor 30 | Draft P/v2 alongside current P/v1 |
-| Current P/v1 + draft P/v2 | Approve P/v2 | Current P/v2=30; P/v1 still readable as superseded |
-| Any saved state | Open pinned/history | Same records and versions; no mutation |
+| Brak zapisanego planu | Zapisz 20 | Zapisany szkic P/v1, brak zatwierdzonej wersji |
+| Szkic P/v1 | Zatwierdź P/v1 | Aktualna zatwierdzona wersja P/v1=20 |
+| Zatwierdzona P/v1 | Zapisz następcę z ilością 30 | Szkic P/v2 obok aktualnej P/v1 |
+| Aktualna P/v1 + szkic P/v2 | Zatwierdź P/v2 | Aktualna P/v2=30; P/v1 nadal dostępna do odczytu jako zastąpiona |
+| Dowolny zapisany stan | Otwórz przypiętą wersję lub historię | Te same rekordy i wersje; bez modyfikacji |
 
-**Approval protocol sketch — KTD3/KTD4**
+**Schemat protokołu zatwierdzania — KTD3/KTD4**
 
-1. Authenticate the caller and validate command shape.
-2. Begin the PLN transaction, then resolve an existing request receipt or validate the expected head/base.
-3. Check permissions and the saved target, append one approval receipt and commit.
-4. Return the committed receipt and separately identify the current approved version; on failure return an error and retain the prior current version.
+1. Uwierzytelnij wywołującego i sprawdź strukturę polecenia.
+2. Rozpocznij transakcję PLN, a następnie odszukaj istniejące potwierdzenie żądania lub sprawdź zgodność ostatniej rewizji i podstawy zatwierdzenia z oczekiwanymi.
+3. Sprawdź uprawnienia i zapisaną rewizję wskazaną do zatwierdzenia, dopisz jedno potwierdzenie zatwierdzenia i zatwierdź transakcję.
+4. Zwróć utrwalone potwierdzenie i osobno wskaż aktualną zatwierdzoną wersję; w razie niepowodzenia zwróć błąd i zachowaj dotychczasową wersję aktualną.
 
-**Command decision sketch — R4–R6**
+**Schemat rozstrzygania poleceń — R4–R6**
 
-1. Invalid input or denied actor/source → field error or denial, no append.
-2. Matching committed request → original result, no append.
-3. Mismatched request or stale head/approval → conflict, no append.
-4. Valid command → append and commit; failed write/commit → rollback and visible failure.
+1. Nieprawidłowe dane lub brak uprawnień użytkownika bądź dostępu do źródła → błąd pola albo odmowa, bez dopisania rekordu.
+2. Żądanie zgodne z już utrwalonym → pierwotny wynik, bez dopisania rekordu.
+3. Niezgodne żądanie albo nieaktualna ostatnia rewizja lub podstawa zatwierdzenia → konflikt, bez dopisania rekordu.
+4. Prawidłowe polecenie → dopisanie rekordu i zatwierdzenie transakcji; błąd zapisu lub zatwierdzenia transakcji → wycofanie transakcji i widoczny błąd.
 
-**Frozen-data sketch — KTD2/KTD5**
+**Schemat utrwalania danych — KTD2/KTD5**
 
-Authorized publication snapshot → server-scaled item body → immutable saved revision → approval receipt referencing that revision → current/pinned readback from the saved body.
-Neither a newer recipe publication nor a new draft replaces an arrow's historical input.
+Migawka publikacji dostępnej zgodnie z uprawnieniami → treść pozycji po przeliczeniu na serwerze → niezmienna zapisana rewizja → potwierdzenie zatwierdzenia wskazujące tę rewizję → odczyt aktualnej lub przypiętej wersji z zapisanej treści.
+Ani nowsza publikacja receptury, ani nowy szkic nie zastępują danych historycznie użytych na którymkolwiek z tych przejść.
 
-### Behavior Trace and Research Evidence
+<a id="behavior-trace-and-research-evidence"></a>
 
-A single-pass source trace establishes the reusable boundaries, not a runtime guarantee:
+### Przebieg działania i dowody z analizy
 
-- `src/features/recipes/components/Catalog.tsx` loads authenticated publications, selects history and calls `scaleRecipe` for a read-only preview. `src/collections/recipes.ts` freezes publication snapshots and restricts their reads; no plan is created.
-- `src/features/recipes/scaling.ts` parses the historical snapshot, derives targets from its base and returns exact rounded decimal strings through `precision.ts`. Missing starter composition retains weighing masses and qualifies analytics.
-- `src/features/investment-scenarios/scenario.actions.ts` authenticates from server headers and delegates to services. `service.ts` threads a request/transaction through source reads and immutable writes, checks request fingerprints and expected revisions, and commits before returning.
-- `src/db/sqlite.ts` owns a dedicated local-file client, starts an immediate write transaction and exposes commit failures. Scenario collection ACLs and symbols are domain-specific and cannot simply authorize baker plan saves.
-- `src/tests/investment-scenarios.integration.test.ts` contains independent-connection durability checks, actual busy-COMMIT injection, competing writers and restore cases. Their source demonstrates a suitable test pattern; it does not prove a future PLN implementation or a test result in this run.
+Jednokrotne prześledzenie kodu źródłowego wskazuje elementy możliwe do ponownego użycia i granice ich odpowiedzialności; nie daje gwarancji działania w uruchomionej aplikacji:
 
-No production-plan feature, collection or route was found by targeted source search. The recipe project records link implementation evidence but still retain caller-owned review/release qualifications. No matching solutions store or configured packs provided additional evidence.
+- `src/features/recipes/components/Catalog.tsx` wczytuje publikacje w kontekście uwierzytelnionego użytkownika, pozwala wybrać wersję z historii i wywołuje `scaleRecipe`, aby przygotować podgląd tylko do odczytu. `src/collections/recipes.ts` utrwala niezmienne migawki publikacji i ogranicza ich odczyt; nie powstaje plan.
+- `src/features/recipes/scaling.ts` odczytuje strukturę historycznej migawki, wyprowadza wartości docelowe z jej wartości bazowych i za pośrednictwem `precision.ts` zwraca dokładne zapisy tekstowe zaokrąglonych liczb dziesiętnych. Przy braku składu zakwasu masy do odważania pozostają dostępne, a wyniki analityczne są opatrzone zastrzeżeniem.
+- `src/features/investment-scenarios/scenario.actions.ts` uwierzytelnia użytkownika na podstawie nagłówków po stronie serwera i przekazuje obsługę usługom. `service.ts` przekazuje to samo żądanie i transakcję przez odczyty źródeł i zapisy niezmiennych rekordów, sprawdza odciski żądań i oczekiwane rewizje oraz zatwierdza transakcję przed zwróceniem wyniku.
+- `src/db/sqlite.ts` zarządza osobnym klientem bazy w pliku lokalnym, rozpoczyna transakcję z natychmiastową rezerwacją zapisu i ujawnia błędy zatwierdzenia transakcji. Listy kontroli dostępu i symbole kolekcji scenariuszy są właściwe dla ich domeny; nie można po prostu użyć ich do autoryzacji zapisu planów przez piekarza.
+- `src/tests/investment-scenarios.integration.test.ts` zawiera testy trwałości z niezależnym połączeniem, wymuszenie rzeczywistego błędu COMMIT przy zajętej bazie, testy konkurujących zapisów i przypadki odtworzenia. Kod tych testów pokazuje odpowiedni wzorzec; nie dowodzi poprawności przyszłej implementacji PLN ani uzyskania wyniku testu podczas tej analizy.
 
-External implementation guidance: [Payload transactions](https://payloadcms.com/docs/database/transactions) supports sharing the active request across nested operations; [Local API access control](https://payloadcms.com/docs/local-api/access-control) distinguishes explicit access enforcement from bypass. Both inform KTD3/KTD7, subject to the installed-version/custom-adapter qualifications above.
+Ukierunkowane przeszukanie kodu nie wykazało funkcji, kolekcji ani trasy do obsługi planów produkcji. Dokumentacja projektu receptur zawiera odnośniki do dowodów implementacji, ale nadal zastrzega, że za przegląd i dopuszczenie do wydania odpowiada proces zlecający. Nie znaleziono dodatkowych dowodów w odpowiednim zbiorze rozwiązań ani w skonfigurowanych pakietach.
 
-### System-Wide Impact and Risk Ownership
+Zewnętrzne wytyczne implementacyjne: [Transakcje w Payload](https://payloadcms.com/docs/database/transactions) opisują współdzielenie aktywnego żądania przez zagnieżdżone operacje; [Kontrola dostępu w Local API](https://payloadcms.com/docs/local-api/access-control) odróżnia jawne egzekwowanie kontroli dostępu od jej pomijania. Oba źródła uzasadniają KTD3/KTD7 z uwzględnieniem powyższych zastrzeżeń dotyczących zainstalowanej wersji i niestandardowego adaptera.
 
-Data is internal/business-sensitive plan content plus personal account/audit references. Domain owner: PLN. Implementer owns the threat/control/test mapping; deployment/release owner approves real use and backup/retention decisions. No worker identity list, new customer data or AI recipient is introduced.
+<a id="system-wide-impact-and-risk-ownership"></a>
 
-| Risk / entry point | Required control / evidence | Accountable role |
+### Wpływ na cały system i odpowiedzialność za ryzyko
+
+Dane obejmują wewnętrzną, wrażliwą biznesowo treść planów oraz odwołania do osób w danych kont i zapisach audytowych. Za domenę odpowiada PLN. Osoba wdrażająca rozwiązanie w kodzie przypisuje zabezpieczenia i testy do zagrożeń; osoba odpowiedzialna za wdrożenie lub wydanie zatwierdza rzeczywiste użycie oraz decyzje dotyczące kopii zapasowych i retencji. Nie wprowadza się wykazu tożsamości pracowników, nowych danych klientów ani odbiorcy danych w postaci AI.
+
+| Ryzyko / punkt wejścia | Wymagane zabezpieczenie / dowód | Odpowiedzialność |
 |---|---|---|
-| Forged action, direct REST or Local API append | AS1/KTD7 actor matrix; anonymous, editor, baker-approve, other-baker and forged-context denials | Implementer; release owner reviews |
-| Stored snapshot leaks a private publication | Apply publication authorization to list/detail/populated relationships and body serialization; downgrade and private-source tests | Implementer |
-| Lost acknowledgement, competing managers, stale drafts | KTD3/KTD4; actual database race/commit-failure and same-key retry tests, independent connection readback | Implementer |
-| New migration damages existing recipes/scenarios | Additive schema, migration on populated copy, rollback/recovery drill with unchanged legacy readback | Implementer; recovery owner approves target |
-| Account lifecycle changes audit/approval meaning | Do not infer authority from stored role or today's role of an author; retain stable IDs. Account deletion must not silently cascade plan history; verify existing user-delete behavior with new relations | Implementer; deployment owner governs retention |
-| Wrong DST occurrence or guessed timezone | KTD6/AS2; spring gap, autumn offset and invalid-zone tests | Implementer |
-| False approval/feasibility impression | R7/R8 labels and real UI readback; no side-effect producer calls | Implementer; domain reviewer |
-| Actual-account/data use without deployment evidence | P0 under ASS-002/003/005/006; privacy purpose/retention, restore and activated release checks remain deployment gates | Deployment/release owner |
+| Sfałszowana akcja, bezpośrednie dopisanie przez REST lub Local API | Macierz uprawnień AS1/KTD7; odmowy dla anonimowego użytkownika, redaktora, piekarza próbującego zatwierdzać, innego piekarza i sfałszowanego kontekstu | Osoba implementująca; przegląd po stronie osoby odpowiedzialnej za wydanie |
+| Ujawnienie prywatnej publikacji przez zapisaną migawkę | Sprawdzanie uprawnień do publikacji przy odczycie list, szczegółów i rozwiniętych relacji oraz przy serializacji treści; testy obniżenia uprawnień i prywatnego źródła | Osoba implementująca |
+| Utracone potwierdzenie odbioru, konkurencyjne działania kierowników, nieaktualne szkice | KTD3/KTD4; testy rzeczywistego wyścigu zapisów i błędu zatwierdzenia transakcji w bazie oraz ponowienia z tym samym kluczem, odczyt przez niezależne połączenie | Osoba implementująca |
+| Nowa migracja uszkadza istniejące receptury lub scenariusze | Rozszerzenie schematu, migracja kopii z danymi, próba wycofania zmian i odtworzenia z potwierdzeniem niezmienionego odczytu wcześniejszych danych | Osoba implementująca; osoba odpowiedzialna za odtwarzanie zatwierdza środowisko docelowe |
+| Zmiany w cyklu życia konta zmieniają znaczenie zapisów audytowych lub zatwierdzeń | Nie wywódź uprawnień z zapisanej roli ani z obecnej roli autora; zachowaj stabilne identyfikatory. Usunięcie konta nie może po cichu kaskadowo usuwać historii planu; sprawdź istniejącą obsługę usuwania użytkowników z nowymi relacjami | Osoba implementująca; zasady retencji określa osoba odpowiedzialna za wdrożenie |
+| Błędne wystąpienie godziny przy zmianie czasu lub odgadnięta strefa czasowa | KTD6/AS2; testy wiosennej luki czasowej, jesiennego przesunięcia i nieprawidłowej strefy | Osoba implementująca |
+| Mylne wrażenie, że plan zatwierdzono lub że jest wykonalny | Etykiety zgodne z R7/R8 i odczyt w rzeczywistym interfejsie; brak wywołań mechanizmów wywołujących skutki operacyjne | Osoba implementująca i recenzent domenowy |
+| Użycie rzeczywistych kont lub danych bez dowodów wdrożeniowych | P0 zgodnie z ASS-002/003/005/006; określenie celu przetwarzania danych i ich retencji, odtworzenie oraz aktywne kontrole wydania pozostają warunkami wdrożenia | Osoba odpowiedzialna za wdrożenie lub wydanie |
 
-P1 event recording and P2 device/AI/food-safety approvals are not triggered by this synthetic plan workflow. Access/integrity/recovery obligations still apply. No retention period, labor norm, RPO/RTO or legal approval is invented.
+Ten przebieg pracy z planem na danych syntetycznych nie uruchamia wymogów P1 dotyczących rejestrowania zdarzeń ani zatwierdzeń P2 dotyczących urządzeń, AI lub bezpieczeństwa żywności. Nadal obowiązują wymagania dotyczące dostępu, integralności i odtwarzania. Nie przyjmuje się bez podstaw okresu retencji, normy pracy, RPO/RTO ani zgody prawnej.
 
-### Implementation Constraints and Deferred Details
+<a id="implementation-constraints-and-deferred-details"></a>
 
-U1 → U2 → U3 → U4 → U5 delivers one flow. Unit boundaries are implementation packets, not independently complete product releases.
-Exact migration timestamp, generated Payload types/import-map changes if required by the toolchain, SQL names and test-port assignment are implementation-time details. Do not change historical migrations or regenerate unrelated artifacts.
-At implementation launch, confirm the selected base includes the inspected REC/scenario architecture. Pending MVP-2 publication is not permission to ship the unrelated comparison branch or to claim its remaining checks passed.
+### Ograniczenia implementacji i szczegóły pozostawione na później
+
+U1 → U2 → U3 → U4 → U5 składają się na jeden przebieg pracy. Etapy wyznaczają pakiety prac implementacyjnych, a nie osobne, kompletne wydania produktu.
+Dokładny znacznik czasu migracji, ewentualne zmiany generowanych typów Payload i mapy importów wymagane przez narzędzia, nazwy w SQL oraz wybór portu testowego ustal podczas implementacji. Nie zmieniaj historycznych migracji ani nie generuj ponownie niezwiązanych artefaktów.
+Na początku implementacji potwierdź, że wybrana wersja bazowa zawiera przeanalizowaną architekturę REC i scenariuszy. Oczekiwanie na publikację MVP-2 nie upoważnia do wydania niezwiązanej gałęzi porównań ani do uznania jej pozostałych kontroli za zaliczone.
 
 ---
 
-## Implementation Units
+<a id="implementation-units"></a>
 
-### U1. Define the plan input and snapshot contract
+## Etapy implementacji
 
-**Goal:** Validated plan items use existing REC arithmetic and explicit instants.
+<a id="u1-define-the-plan-input-and-snapshot-contract"></a>
 
-**Requirements:** R1, R4; F1; AE1, AE3. **Dependencies:** Existing REC publication/scaling provider.
+### U1. Określenie kontraktu danych wejściowych i migawki planu
 
-**Files:** Create `src/features/production-plans/schema.ts`, `src/features/production-plans/deadline.ts`, `src/features/production-plans/snapshot.ts` and corresponding `schema.test.ts`, `deadline.test.ts`, `snapshot.test.ts` alongside them. Add `src/tests/fixtures/production-plans.ts`.
+**Cel:** Zweryfikowane pozycje planu wykorzystują istniejące obliczenia REC i jednoznacznie wskazują chwilę w czasie.
 
-**Approach:** Define browser command input separately from server-owned saved bodies. Apply KTD5/KTD6 and AS2. Preserve stable item IDs when changing quantity or deadline, with explicit absence of optional SKU. Bind command schemas to expected versions/request identity for U2.
+**Wymagania:** R1, R4; F1; AE1, AE3. **Zależności:** Istniejący mechanizm publikacji i skalowania REC.
 
-**Patterns to follow:** REC `schema.ts`, `scaling.ts`, `precision.ts`; the offset round-trip in investment `values.ts`, without moving the investment domain into PLN.
+**Pliki:** Utwórz `src/features/production-plans/schema.ts`, `src/features/production-plans/deadline.ts`, `src/features/production-plans/snapshot.ts` oraz obok nich odpowiednie testy: `schema.test.ts`, `deadline.test.ts`, `snapshot.test.ts`. Dodaj `src/tests/fixtures/production-plans.ts`.
 
-**Test scenarios:**
-1. Covers AE1. A valid publication for 20 yields reproducible frozen item identity and decimal-string masses.
-2. Covers AE3. 0, −1, 1.5, unsafe integer and missing publication inputs identify the item/field without a saved body.
-3. Covers AE3. Reject Warsaw spring-gap 02:30 and autumn 02:30 without offset; accept +02:00 and +01:00 autumn occurrences as distinct instants.
-4. Reject invalid calendar dates, unknown zones and offsets inconsistent with the zone; changing display zone does not change the saved instant.
-5. Missing starter composition preserves known weighing masses and existing REC qualifications; 10→30→10 uses the same publication base.
+**Sposób realizacji:** Zdefiniuj dane wejściowe poleceń z przeglądarki oddzielnie od zapisywanej treści, za którą odpowiada serwer. Zastosuj KTD5/KTD6 i AS2. Przy zmianie ilości lub terminu zachowaj stabilne identyfikatory pozycji; jawnie reprezentuj brak opcjonalnego SKU. Na potrzeby U2 powiąż schematy poleceń z oczekiwanymi wersjami i tożsamością żądania.
 
-**Verification:** Unit cases establish the serializable contract and no second mass engine. Database source failure is covered in U2, not replaced by a schema mock.
+**Wzorce do wykorzystania:** `schema.ts`, `scaling.ts`, `precision.ts` z REC; sprawdzenie przesunięcia przez przeliczenie w obie strony w inwestycyjnym `values.ts`, bez przenoszenia domeny inwestycji do PLN.
 
-### U2. Persist revisions and atomic approvals with actor access
+**Scenariusze testowe:**
+1. Zakres: AE1. Dla prawidłowej publikacji i ilości 20 wynik obejmuje niezmienną, odtwarzalną tożsamość pozycji i masy zapisane jako dziesiętne ciągi znaków.
+2. Zakres: AE3. Dla 0, −1, 1.5, liczby całkowitej spoza bezpiecznego zakresu lub braku publikacji błąd wskazuje pozycję i pole; treść nie zostaje zapisana.
+3. Zakres: AE3. Odrzuć godzinę 02:30 w wiosennej luce czasowej w Warszawie oraz jesienną godzinę 02:30 bez przesunięcia; zaakceptuj jesienne wystąpienia z przesunięciami +02:00 i +01:00 jako różne chwile.
+4. Odrzuć nieprawidłowe daty kalendarzowe, nieznane strefy i przesunięcia niezgodne ze strefą; zmiana strefy wyświetlania nie zmienia zapisanej chwili.
+5. Przy braku składu zakwasu zachowane są znane masy do odważania i dotychczasowe zastrzeżenia REC; w sekwencji 10→30→10 podstawą jest stale ta sama publikacja.
 
-**Goal:** Save/approve/read commands obey the frozen-history and current-version contract on real SQLite.
+**Weryfikacja:** Testy jednostkowe potwierdzają kontrakt umożliwiający serializację i wykorzystanie jednego mechanizmu obliczania mas. Błąd źródła w bazie danych sprawdza U2; atrapa schematu nie zastępuje tego testu.
 
-**Requirements:** R1–R7; F1/F2; AE1–AE5. **Dependencies:** U1.
+<a id="u2-persist-revisions-and-atomic-approvals-with-actor-access"></a>
 
-**Files:** Create `src/features/production-plans/access.ts`, `src/features/production-plans/service.ts`, `src/collections/production-plans.ts`, `src/tests/production-plans.integration.test.ts`; register in `src/payload.config.ts`. Add a new timestamped `production_plans` migration and snapshot under `src/migrations/`, updating `src/migrations/index.ts`. Adjust `src/collections/recipes.ts` only if the existing Users lifecycle permits cascade/history loss through the new relations.
+### U2. Trwały zapis rewizji i atomowe zatwierdzanie z kontrolą uprawnień użytkownika
 
-**Approach:**
-1. Implement KTD2–KTD4 over the existing adapter, with database uniqueness as well as expected-version checks.
-2. Implement KTD7/AS1 across collection reads, server-controlled appends and immutable history. Keep source authorization effective for stored snapshots and relationship population.
-3. Provide list, selected-revision/history and current-approved read models. Distinguish no approval from failed retrieval. Derive supersession without write-on-read.
-4. Generate an additive migration, preserving preexisting recipes and scenarios and defining non-cascading audit relations.
+**Cel:** Polecenia zapisu, zatwierdzenia i odczytu w rzeczywistej bazie SQLite spełniają kontrakt niezmiennej historii i aktualnej wersji.
 
-**Execution note:** Establish the real database approval-race and failed-COMMIT cases early; mocks cannot validate the selected persistence boundary.
+**Wymagania:** R1–R7; F1/F2; AE1–AE5. **Zależności:** U1.
 
-**Patterns to follow:** Scenario service/collection access structure and `src/tests/investment-scenarios.integration.test.ts`; do not reuse its administrator-only authorization helper.
+**Pliki:** Utwórz `src/features/production-plans/access.ts`, `src/features/production-plans/service.ts`, `src/collections/production-plans.ts`, `src/tests/production-plans.integration.test.ts`; zarejestruj kolekcje w `src/payload.config.ts`. Dodaj nową migrację `production_plans` ze znacznikiem czasu i migawkę w `src/migrations/`, aktualizując `src/migrations/index.ts`. Zmień `src/collections/recipes.ts` tylko wtedy, gdy dotychczasowa obsługa cyklu życia kont w kolekcji Users dopuszcza kaskadowe usuwanie lub utratę historii za pośrednictwem nowych relacji.
 
-**Test scenarios:**
-1. Covers AE1. Create an actual publication, save 20 and read from an independent connection; republish/edit its recipe and verify unchanged saved values.
-2. Covers AE2. Approve v1, save v2=30, read current v1, then approve v2 and read v1 as superseded with identical stored content. Pinned v1 read still returns 20.
-3. Covers AE4. Concurrent approval of the same target/request commits once. Different competing content based on the same approval permits one current result; the loser receives an explicit conflict.
-4. Covers AE4. Duplicate save/approve returns the committed identity; changed content/base under the same key conflicts. A fresh key for an already approved revision also returns its original receipt. An old approval retry after v2 does not restore v1 as current.
-5. Covers AE5. Inject a failure after append and a real busy COMMIT during approval; independent reads show no partial receipt/current change. Retrying the original command after recovery commits once.
-6. Deny anonymous/editor commands, baker approval, another baker's plan read/edit, forged authority/context, direct/bulk collection writes and immutable-history mutation. Include REST-facing collection access with depth/population and field bodies, not only service calls.
-7. Missing/denied publication or scaling failure aborts the save without zero masses. A role downgrade or source denial must not expose a previously stored private publication through any read surface.
-8. Two stale draft saves cannot silently overwrite; old/unsaved approval targets fail without changing current approval. Repeated list/history/current reads add no rows.
-9. Saving/approving changes only PLN records and required technical metadata, not recipe publications, scenario data or any operational producer. Deleting an audit-linked account cannot erase version/approval evidence silently.
-10. Writer-lock contention before append returns a retryable conflict; a failed COMMIT returns unconfirmed persistence failure. Neither path reports approval, and explicit same-command retry after recovery creates at most one receipt.
+**Sposób realizacji:**
+1. Zaimplementuj KTD2–KTD4 z użyciem istniejącego adaptera; oprócz sprawdzania oczekiwanej wersji wymuś unikalność w bazie danych.
+2. Zastosuj KTD7/AS1 do odczytów kolekcji, dopisywania rekordów pod kontrolą serwera i niezmiennej historii. Egzekwuj uprawnienia do źródła także dla zapisanych migawek i przy rozwijaniu relacji.
+3. Udostępnij modele odczytu listy, wybranej rewizji, historii i aktualnej zatwierdzonej wersji. Odróżniaj brak zatwierdzenia od błędu pobierania. Ustalaj, czy wersja została zastąpiona, bez zapisywania czegokolwiek przy odczycie.
+4. Wygeneruj migrację rozszerzającą schemat, zachowując istniejące receptury i scenariusze oraz definiując relacje audytowe bez usuwania kaskadowego.
 
-**Verification:** A migrated temporary database and independent connection prove R1–R7, including durable writes after contention. The integration suite is picked up by the existing integration glob, which excludes these files from Vitest.
+**Wskazówka wykonawcza:** Już na początku przygotuj w rzeczywistej bazie przypadki wyścigu przy zatwierdzaniu i błędu COMMIT; atrapy nie pozwalają zweryfikować działania wybranej warstwy trwałego zapisu.
 
-### U3. Expose authenticated plan actions and safe readback
+**Wzorce do wykorzystania:** Struktura usługi scenariuszy i kontroli dostępu do jej kolekcji oraz `src/tests/investment-scenarios.integration.test.ts`; nie używaj funkcji autoryzacji dopuszczającej wyłącznie administratora.
 
-**Goal:** The browser receives actor-filtered results and actionable errors from the PLN service.
+**Scenariusze testowe:**
+1. Zakres: AE1. Utwórz rzeczywistą publikację, zapisz ilość 20 i odczytaj ją przez niezależne połączenie; po edycji i ponownej publikacji receptury sprawdź, że zapisane wartości się nie zmieniły.
+2. Zakres: AE2. Zatwierdź v1, zapisz v2=30, odczytaj aktualną v1, a następnie zatwierdź v2 i odczytaj v1 jako zastąpioną, z identyczną zapisaną treścią. Odczyt przypiętej v1 nadal zwraca 20.
+3. Zakres: AE4. Równoczesne zatwierdzenia tej samej rewizji tym samym żądaniem skutkują jednym trwałym zapisem. Gdy odmienne treści konkurują na podstawie tego samego zatwierdzenia, tylko jeden wynik staje się aktualny; druga próba kończy się jawnym konfliktem.
+4. Zakres: AE4. Powtórzenie zapisu lub zatwierdzenia zwraca utrwaloną tożsamość; zmiana treści lub podstawy przy tym samym kluczu powoduje konflikt. Użycie nowego klucza dla już zatwierdzonej rewizji również zwraca jej pierwotne potwierdzenie. Ponowienie dawnego zatwierdzenia po zatwierdzeniu v2 nie przywraca v1 jako aktualnej.
+5. Zakres: AE5. Wymuś błąd po dopisaniu rekordu, a także rzeczywisty błąd COMMIT z powodu zajętej bazy podczas zatwierdzania planu; niezależne odczyty nie wykazują częściowego potwierdzenia ani zmiany aktualnej wersji. Ponowienie pierwotnego polecenia po przywróceniu działania skutkuje jednym trwałym zapisem.
+6. Odrzucaj polecenia anonimowych użytkowników i redaktorów, zatwierdzenie przez piekarza, odczyt i edycję planu innego piekarza, podrobione uprawnienia lub kontekst, bezpośrednie i zbiorcze zapisy do kolekcji oraz modyfikacje niezmiennej historii. Poza wywołaniami usługi sprawdź dostęp do kolekcji przez REST z uwzględnieniem głębokości, rozwijania relacji i treści pól.
+7. Brak publikacji, brak dostępu do niej lub błąd skalowania przerywa zapis; nie zapisuj zerowych mas. Po obniżeniu uprawnień lub odmowie dostępu do źródła żaden sposób odczytu nie może ujawnić wcześniej zapisanej prywatnej publikacji.
+8. Dwie próby zapisu szkicu na nieaktualnej podstawie nie mogą po cichu nadpisać danych; próby zatwierdzenia nieaktualnej lub niezapisanej rewizji kończą się błędem bez zmiany aktualnego zatwierdzenia. Wielokrotne odczyty listy, historii i aktualnej wersji nie dodają wierszy.
+9. Zapis i zatwierdzenie zmieniają wyłącznie rekordy PLN i niezbędne metadane techniczne; nie zmieniają publikacji receptur, danych scenariuszy ani żadnego źródła danych operacyjnych. Usunięcie konta powiązanego z zapisami audytowymi nie może po cichu usunąć dowodów wersji lub zatwierdzenia.
+10. Rywalizacja o blokadę zapisu przed dopisaniem rekordu skutkuje konfliktem z możliwością ponowienia; błąd COMMIT oznacza błąd trwałego zapisu z niepotwierdzonym wynikiem. W żadnym przypadku nie zgłaszaj zatwierdzenia planu; jawne ponowienie tego samego polecenia po przywróceniu działania tworzy najwyżej jedno potwierdzenie.
 
-**Requirements:** R1–R6, R8; F1/F2. **Dependencies:** U2.
+**Weryfikacja:** Tymczasowa baza po migracji i niezależne połączenie pozwalają wykazać spełnienie R1–R7, w tym trwałość zapisu po ustąpieniu konfliktu dostępu. Nowe testy pasują do istniejącego wzorca ścieżek: są wykrywane jako testy integracyjne i wyłączone z uruchomień Vitest.
 
-**Files:** Create `src/features/production-plans/plan.actions.ts`, `src/features/production-plans/validation.ts`, `src/features/production-plans/validation.test.ts`, `src/features/production-plans/plan.actions.test.ts`.
+<a id="u3-expose-authenticated-plan-actions-and-safe-readback"></a>
 
-**Approach:** Authenticate from server headers using the existing action pattern. Validate commands server-side and map validation/denied/conflict/source/persistence outcomes to Polish results. Return exact saved/approved identities and a separately labeled current approval. Retain retry identity in the client contract until a command result is confirmed; never accept creator/approver claims from input.
+### U3. Udostępnienie uwierzytelnionych akcji planu i bezpiecznego odczytu
 
-**Patterns to follow:** Investment `scenario.actions.ts` and `validation.ts`, with PLN-specific authorization and narrow DTOs.
+**Cel:** Przeglądarka otrzymuje z usługi PLN wyniki przefiltrowane według uprawnień użytkownika oraz błędy wskazujące, co można zrobić.
 
-**Test scenarios:**
-1. Session actor reaches save/approve/read; supplied actor or role fields do not override it.
-2. A failed source read produces an error, not an empty plan or zero mass. Field paths identify the affected item/deadline.
-3. Denied and unexpected failures disclose no private recipe content, credentials or internal exception text.
-4. A successful old retry reports the pinned result distinctly from a newer current approval; no action reports success before service commit.
+**Wymagania:** R1–R6, R8; F1/F2. **Zależności:** U2.
 
-**Verification:** Action tests cover serialization/error contracts. U5 exercises authenticated built-server actions rather than claiming mocked headers prove HTTP/session behavior.
+**Pliki:** Utwórz `src/features/production-plans/plan.actions.ts`, `src/features/production-plans/validation.ts`, `src/features/production-plans/validation.test.ts`, `src/features/production-plans/plan.actions.test.ts`.
 
-### U4. Deliver the connected Polish planning workspace
+**Sposób realizacji:** Uwierzytelniaj na podstawie nagłówków po stronie serwera, zgodnie z istniejącym wzorcem akcji. Sprawdzaj polecenia na serwerze i przekładaj wyniki walidacji, odmowy, konflikty, błędy źródła i trwałego zapisu na komunikaty po polsku. Zwracaj dokładne identyfikatory zapisu lub zatwierdzenia oraz osobno oznaczone aktualne zatwierdzenie. W kontrakcie klienta zachowaj tożsamość żądania do ponowienia, dopóki wynik polecenia nie zostanie potwierdzony; nigdy nie przyjmuj z danych wejściowych deklaracji, kto jest twórcą lub osobą zatwierdzającą.
 
-**Goal:** A baker and manager can complete F1/F2 on actual screens, including failure and read-only states.
+**Wzorce do wykorzystania:** `scenario.actions.ts` i `validation.ts` z domeny inwestycji, z autoryzacją właściwą dla PLN i obiektami DTO o wąskim zakresie.
 
-**Requirements:** R1–R8; F1/F2; AE1–AE5. **Dependencies:** U3.
+**Scenariusze testowe:**
+1. Do operacji zapisu, zatwierdzenia i odczytu trafia tożsamość użytkownika z sesji; przesłane pola użytkownika lub roli jej nie zastępują.
+2. Nieudany odczyt źródła skutkuje błędem, a nie pustym planem czy zerową masą. Ścieżki pól wskazują pozycję lub termin, którego dotyczy błąd.
+3. Odmowy i nieoczekiwane błędy nie ujawniają treści prywatnych receptur, danych uwierzytelniających ani wewnętrznych komunikatów wyjątków.
+4. Udane ponowienie wcześniejszego żądania wyraźnie odróżnia przypięty wynik od nowszego, aktualnego zatwierdzenia; żadna akcja nie zgłasza sukcesu, zanim usługa nie zatwierdzi transakcji.
 
-**Files:** Create `src/features/production-plans/components/PlanWorkspace.tsx`, `PlanWorkspace.module.css`, `PlanWorkspace.test.tsx`; `src/app/(app)/production-plans/page.tsx` and `src/app/(app)/production-plans/[planKey]/page.tsx`. Add navigation in `src/components/Header/index.tsx` and extend `src/tests/navigation-modal.test.tsx` for the new entry.
+**Weryfikacja:** Testy akcji obejmują kontrakty serializacji i błędów. W U5 sprawdź uwierzytelnione akcje na zbudowanym serwerze; atrapy nagłówków nie dowodzą poprawności obsługi HTTP i sesji.
 
-**Approach:**
-1. Reuse PageLayout/InputField/Button and existing tokens/CSS Modules. Select a specific authorized publication in the workspace; show source version, quantity, g/kg masses and qualified missing composition.
-2. Expose saved draft, current approval and historical revision as distinct states. Approval targets the displayed saved identity; unsaved edits cannot masquerade as approved content.
-3. Apply AS1/AS2 to controls and use U3 outcomes for field errors, denials, loading, empty, retry and version-conflict states. Preserve the user's unsaved form on failures and ignore stale responses after plan navigation.
+<a id="u4-deliver-the-connected-polish-planning-workspace"></a>
 
-**Patterns to follow:** Recipe Catalog's publication/history choices and stale-response protection; scenario workspace's action/result separation. The recipe calculator remains read-only.
+### U4. Udostępnienie polskiego interfejsu planowania połączonego z usługą
 
-**Test scenarios:**
-1. Covers AE1/AE2. Select publication, enter 20/deadline, save/reopen, approve, edit 30 and observe current 20 until explicit successor approval.
-2. Covers AE3. Invalid quantity/deadline focuses an associated Polish field error without announcing saved state.
-3. Covers AE5. Source/save/approve failure retains form data and old current version; retry uses the same command identity for the same operation.
-4. Baker cannot approve; history mode has no mutating affordance. Direct action denial is still handled if rights change while open.
-5. Late response for plan A cannot replace plan B or its current approval. Opening history leaves persistent record counts unchanged in U5.
-6. Keyboard can select a publication, fill fields, save, approve and return to history; status is understandable without color or animation.
+**Cel:** Piekarz i kierownik mogą przejść F1/F2 na rzeczywistych ekranach, z uwzględnieniem błędów i stanów tylko do odczytu.
 
-**Verification:** Component interactions plus actual phone/tablet/desktop and high-zoom browser review prove R8. No new shared design library or unrelated navigation redesign is needed.
+**Wymagania:** R1–R8; F1/F2; AE1–AE5. **Zależności:** U3.
 
-### U5. Prove migration, recovery and the built-server flow
+**Pliki:** Utwórz `src/features/production-plans/components/PlanWorkspace.tsx`, `PlanWorkspace.module.css`, `PlanWorkspace.test.tsx` oraz `src/app/(app)/production-plans/page.tsx` i `src/app/(app)/production-plans/[planKey]/page.tsx`. Dodaj pozycję nawigacji w `src/components/Header/index.tsx` i rozszerz o nią `src/tests/navigation-modal.test.tsx`.
 
-**Goal:** The increment has reproducible acceptance evidence, including the runtime boundary and preserved existing data.
+**Sposób realizacji:**
+1. Wykorzystaj PageLayout/InputField/Button oraz istniejące tokeny projektowe i CSS Modules. W obszarze pracy umożliw wybór konkretnej publikacji dostępnej zgodnie z uprawnieniami; pokaż wersję źródła, ilość, masy w g/kg oraz stosowne zastrzeżenie przy braku składu.
+2. Pokaż zapisany szkic, aktualne zatwierdzenie i historyczną rewizję jako odrębne stany. Zatwierdzenie dotyczy zapisanej wersji wskazanej na ekranie; niezapisane zmiany nie mogą wyglądać jak zatwierdzona treść.
+3. Zastosuj AS1/AS2 do kontrolek i wykorzystaj wyniki z U3 do obsługi błędów pól, odmów, wczytywania, braku danych, ponowienia i konfliktów wersji. Po błędzie zachowaj niezapisane dane formularza; po przejściu do innego planu ignoruj spóźnione odpowiedzi.
 
-**Requirements:** R1–R8; AE1–AE5; TASK-PLN-001 release evidence. **Dependencies:** U4.
+**Wzorce do wykorzystania:** Wybór publikacji i wersji historycznych oraz ochrona przed spóźnionymi odpowiedziami w katalogu receptur; oddzielenie akcji od wyniku w obszarze pracy ze scenariuszami. Kalkulator receptur pozostaje narzędziem tylko do odczytu.
 
-**Files:** Extend `src/tests/production-plans.integration.test.ts`; create `scripts/production-plans-smoke.ts` and a narrowly scoped fixture helper under `src/tests/fixtures/production-plans-smoke.ts`; add its script to `package.json`. Create `docs/architecture/production-plans.md` and `docs/verification/production-plans.md`; update only the selected task section in `docs/projects/production-planning.md` with actual receipts and `docs/index.md` with the route/command reference.
+**Scenariusze testowe:**
+1. Zakres: AE1/AE2. Wybierz publikację, wpisz 20 i termin, zapisz i ponownie otwórz plan, zatwierdź go, zmień ilość na 30 i sprawdź, że aktualna ilość wynosi 20 aż do jawnego zatwierdzenia następcy.
+2. Zakres: AE3. Nieprawidłowa ilość lub termin przenosi fokus do powiązanego z polem komunikatu błędu po polsku; interfejs nie ogłasza, że dane zapisano.
+3. Zakres: AE5. Błąd źródła, zapisu lub zatwierdzenia pozostawia dane formularza i dotychczasową wersję aktualną; ponowienie tej samej operacji wykorzystuje tę samą tożsamość polecenia.
+4. Piekarz nie może zatwierdzać; tryb historii nie udostępnia kontrolek modyfikacji. Jeśli uprawnienia zmienią się przy otwartym ekranie, interfejs nadal obsłuży odmowę bezpośredniego wywołania akcji.
+5. Spóźniona odpowiedź dotycząca planu A nie może zastąpić planu B ani jego aktualnego zatwierdzenia. W U5 otwarcie historii nie zmienia liczby trwale zapisanych rekordów.
+6. Za pomocą klawiatury można wybrać publikację, wypełnić pola, zapisać plan, zatwierdzić go i wrócić do historii; stan jest zrozumiały bez koloru i animacji.
 
-**Approach:** Use exclusively owned, temporary synthetic targets and the confirmed migration wrapper. Back up a populated pre-PLN database, migrate a copy, save/approve plans, restore to another isolated target and verify pinned/current/history state in a separate process. The built-server smoke must drive cookie-authenticated actions and REST denials. Document failure history, exact SHA/environment and omissions rather than filling expected results as passed.
+**Weryfikacja:** Testy interakcji z komponentami oraz rzeczywisty przegląd w przeglądarce na telefonie, tablecie i komputerze, również przy dużym powiększeniu, potwierdzają R8. Nie potrzeba nowej wspólnej biblioteki projektowej ani niezwiązanej z zadaniem przebudowy nawigacji.
 
-**Patterns to follow:** `scripts/production-smoke.mjs`, `scripts/investment-scenarios-smoke.ts`, migration/restore tests and `docs/architecture/mvp-zero.md`.
+<a id="u5-prove-migration-recovery-and-the-built-server-flow"></a>
 
-**Test scenarios:**
-1. Covers AE1–AE5. Built app performs genuine publication→save/reopen→approve→successor→history through authenticated actions; independent database readback agrees.
-2. REST list/detail/populated reads and direct/bulk writes obey AS1/KTD7, including invalid token, expired/missing session, editor and other-baker denial. GraphQL stays disabled.
-3. A populated pre-PLN database keeps recipe snapshots and scenario comparison history after migration and restore; PLN revisions/approval chain survive restart with unchanged masses/instants.
-4. Migration failure affects only its confirmed isolated target; restore/rollback instructions never reset an unknown or live DB. Removing the additive schema on a disposable copy preserves legacy data, with loss of PLN data explicit.
-5. Real screens at phone, production tablet and desktop sizes expose errors, focus, history and current version at high zoom; reduced-motion mode preserves all information.
+### U5. Potwierdzenie migracji, odtwarzania i przebiegu pracy na zbudowanym serwerze
 
-**Verification:** The Verification Contract and reviewed evidence establish completion of this task. Business savings, real-data approval and global ASS enforcement remain separate claims requiring their own evidence.
+**Cel:** Przyrost ma powtarzalne dowody spełnienia kryteriów akceptacji, obejmujące działanie uruchomionej aplikacji i zachowanie istniejących danych.
+
+**Wymagania:** R1–R8; AE1–AE5; dowody wymagane do wydania TASK-PLN-001. **Zależności:** U4.
+
+**Pliki:** Rozszerz `src/tests/production-plans.integration.test.ts`; utwórz `scripts/production-plans-smoke.ts` i funkcje pomocnicze wyłącznie do przygotowania danych tego testu w `src/tests/fixtures/production-plans-smoke.ts`; dodaj polecenie uruchomienia skryptu do `package.json`. Utwórz `docs/architecture/production-plans.md` i `docs/verification/production-plans.md`; w `docs/projects/production-planning.md` uzupełnij wyłącznie opis wybranego zadania o rzeczywiste potwierdzenia, a w `docs/index.md` dodaj odniesienie do trasy i polecenia.
+
+**Sposób realizacji:** Używaj tymczasowych środowisk z danymi syntetycznymi, przeznaczonych wyłącznie dla danego testu, oraz zweryfikowanego skryptu uruchamiającego migracje. Wykonaj kopię zapasową bazy zawierającej dane sprzed PLN, przeprowadź migrację na kopii, zapisz i zatwierdź plany, odtwórz dane w innym izolowanym środowisku i w osobnym procesie sprawdź wersję przypiętą, aktualną oraz historię. Test podstawowego działania zbudowanego serwera musi wywoływać akcje uwierzytelnione za pomocą pliku cookie i sprawdzać odmowy przez REST. Udokumentuj historię błędów, dokładny SHA, środowisko i pominięte kontrole; nie wpisuj oczekiwanych wyników jako zaliczonych.
+
+**Wzorce do wykorzystania:** `scripts/production-smoke.mjs`, `scripts/investment-scenarios-smoke.ts`, testy migracji i odtwarzania oraz `docs/architecture/mvp-zero.md`.
+
+**Scenariusze testowe:**
+1. Zakres: AE1–AE5. Zbudowana aplikacja rzeczywiście przechodzi przez publikację → zapis i ponowne otwarcie → zatwierdzenie → następcę → historię za pośrednictwem uwierzytelnionych akcji; niezależny odczyt bazy potwierdza wynik.
+2. Odczyty listy, szczegółów i rozwiniętych relacji oraz bezpośrednie i zbiorcze zapisy przez REST podlegają AS1/KTD7. Sprawdź odmowy przy nieprawidłowym tokenie, wygasłej sesji lub jej braku oraz dla redaktora i innego piekarza. GraphQL pozostaje wyłączony.
+3. Baza z danymi sprzed PLN zachowuje migawki receptur i historię porównań scenariuszy po migracji i odtworzeniu; po ponownym uruchomieniu rewizje PLN i łańcuch zatwierdzeń nadal istnieją, a masy i zapisane chwile nie ulegają zmianie.
+4. Błąd migracji dotyczy wyłącznie potwierdzonego, izolowanego środowiska docelowego; instrukcje odtworzenia i wycofania zmian nigdy nie resetują nieznanej ani używanej operacyjnie bazy. Usunięcie rozszerzenia schematu na jednorazowej kopii zachowuje wcześniejsze dane; wyraźnie zaznacz utratę danych PLN.
+5. Na rzeczywistych ekranach o rozmiarach telefonu, tabletu używanego na produkcji i komputera przy dużym powiększeniu widoczne są błędy, fokus, historia i aktualna wersja; w trybie ograniczonego ruchu wszystkie informacje pozostają dostępne.
+
+**Weryfikacja:** Spełnienie kontraktu weryfikacyjnego i przegląd dowodów potwierdzają ukończenie tego zadania. Oszczędności biznesowe, zgoda na użycie rzeczywistych danych i egzekwowanie zasad ASS w całym systemie wymagają osobnych dowodów.
 
 ---
 
-## Verification Contract
+<a id="verification-contract"></a>
 
-All entries below are planned checks, not results from this planning run. Use Node from `.node-version`, lockfile installation and explicit isolated database/secrets per `docs/index.md`.
+## Kontrakt weryfikacyjny
 
-| Check | Planned command or method | Required outcome |
+Wszystkie pozycje poniżej to zaplanowane kontrole, a nie wyniki uzyskane podczas opracowywania planu. Użyj wersji Node wskazanej w `.node-version`, zainstaluj zależności zgodnie z plikiem blokady wersji i jawnie wskaż izolowaną bazę oraz sekrety zgodnie z `docs/index.md`.
+
+| Kontrola | Planowane polecenie lub metoda | Wymagany wynik |
 |---|---|---|
-| Dependency baseline | `npm ci` | Reproduce installed versions without unrelated lockfile churn |
-| Static validation | `npm run lint`; `npm run typecheck` | No introduced lint/type failure |
-| Domain/component regression | `npm run test` | U1/U3/U4 cases and existing REC/scenario regressions pass; no integration-file double execution |
-| Migrated database behavior | `npm run test:integration` | U2/U5 acceptance, denial, concurrency, actual commit failure and recovery pass on owned temporary DBs |
-| Built runtime | `npm run build` | Whole application builds with the installed stack |
-| Existing HTTP regressions | `npm run test:production`; `npm run test:scenarios:production` after build | Recipe/scenario behavior remains intact |
-| PLN HTTP acceptance | Proposed `npm run test:plans:production` wired in U5 | Cookie-session actions and direct REST denials prove the new flow |
-| Security | `npm run security` | Assess reported vulnerabilities under the assurance policy, with owner/justification/review date for any accepted deviation |
-| UI | Browser review of `/production-plans` and pinned history at phone/tablet/desktop, keyboard, high zoom and reduced motion | R8 with actual screenshots/interactions and explicit omissions |
-| Recovery | Independent-process restored DB readback | Saved bodies, approved pointer projection and legacy records match; dump success alone is insufficient |
-| Release evidence | Review actual CI/check activation with release owner before real use | Exact code SHA, environment, command results and omissions; no claim of enforcement without activation evidence |
+| Bazowe wersje zależności | `npm ci` | Odtworzenie zainstalowanych wersji bez niezwiązanych zmian w pliku blokady wersji |
+| Walidacja statyczna | `npm run lint`; `npm run typecheck` | Brak nowych błędów wykrywanych przez linter lub kontrolę typów |
+| Regresja domeny i komponentów | `npm run test` | Testy U1/U3/U4 i istniejące testy regresji REC i scenariuszy przechodzą; pliki testów integracyjnych nie są wykonywane podwójnie |
+| Działanie bazy po migracji | `npm run test:integration` | Testy akceptacji, odmów, współbieżności, rzeczywistego błędu zatwierdzenia transakcji i odtwarzania z U2/U5 przechodzą na tymczasowych bazach przeznaczonych wyłącznie dla tych testów |
+| Zbudowanie aplikacji | `npm run build` | Cała aplikacja daje się zbudować z użyciem zainstalowanego stosu technologicznego |
+| Istniejące testy regresji HTTP | `npm run test:production`; `npm run test:scenarios:production` po zbudowaniu aplikacji | Działanie receptur i scenariuszy pozostaje bez zmian |
+| Testy akceptacyjne PLN przez HTTP | Proponowane polecenie `npm run test:plans:production`, dodane w U5 | Akcje z sesją opartą na pliku cookie i odmowy bezpośredniego dostępu przez REST potwierdzają nowy przebieg pracy |
+| Bezpieczeństwo | `npm run security` | Ocena zgłoszonych podatności zgodnie z zasadami zapewnienia bezpieczeństwa; dla każdego zaakceptowanego odstępstwa wskazano osobę odpowiedzialną, uzasadnienie i datę przeglądu |
+| Interfejs użytkownika | Przegląd `/production-plans` i przypiętej wersji w historii w przeglądarce na telefonie, tablecie i komputerze, z użyciem klawiatury, dużego powiększenia i ograniczonego ruchu | Spełnienie R8 udokumentowane rzeczywistymi zrzutami ekranu i interakcjami ze wskazaniem pominiętych kontroli |
+| Odtwarzanie | Odczyt odtworzonej bazy z niezależnego procesu | Zgodność zapisanej treści, wyliczonego wskazania aktualnego zatwierdzenia i wcześniejszych rekordów; samo wykonanie zrzutu bazy nie wystarcza |
+| Dowody wydania | Przed rzeczywistym użyciem sprawdź z osobą odpowiedzialną za wydanie, czy CI i kontrole faktycznie są aktywne | Dokładny SHA kodu, środowisko, wyniki poleceń i pominięte kontrole; bez dowodów aktywacji nie można deklarować egzekwowania kontroli |
 
-No `release:validate` script exists in the inspected manifest. Do not invent one or treat its absence as a passed gate. The plan adds no agent tools or prompt-driven behavior, so no behavioral skill evaluation is required.
+W sprawdzonym manifeście nie ma skryptu `release:validate`. Nie wymyślaj go ani nie uznawaj jego braku za zaliczenie kontroli. Plan nie dodaje narzędzi dla agenta ani zachowań sterowanych poleceniami tekstowymi, więc nie wymaga oceny zachowania umiejętności agenta.
 
-Traceability: U1/U2 → PLN-AC-001/003; U2/U4/U5 → PLN-AC-002/006/007; U3/U4/U5 → interface/access/error policy. PLN-AC-004/005 are deliberately not claimed by this increment.
+Powiązania z kryteriami: U1/U2 → PLN-AC-001/003; U2/U4/U5 → PLN-AC-002/006/007; U3/U4/U5 → zasady interfejsu, dostępu i obsługi błędów. W tym przyroście celowo nie deklaruje się spełnienia PLN-AC-004/005.
 
 ---
 
-## Definition of Done
+<a id="definition-of-done"></a>
 
-- All five units satisfy their verification outcomes and F1/F2 run through the real application with synthetic publications, not precomputed plan JSON.
-- R1–R8 and the selected canonical AC have actual, reviewed evidence. Save, approval, pinned history and current-approved readback agree after restart/restore and contention.
-- No unreviewed source/snapshot access bypass, partial approval, silent stale overwrite or confirmed-success-before-COMMIT remains.
-- The selected task section alone records implementation state and receipt links. The priority table and plan acquire no mutable progress state.
-- Architecture/migration/recovery and field/actor/trust/retention applicability are documented proportionately; real-data approval remains the deployment owner's explicit decision.
-- The diff contains only the selected increment and necessary evidence, with abandoned attempts, temporary fixtures outside controlled test paths and dead code removed.
-- Existing `docs/ideation/` work is preserved. Delivery uses a deliberate isolated implementation base; this plan does not authorize publication of the existing MVP-2 branch.
+## Kryteria ukończenia
+
+- Wszystkie pięć etapów osiągnęło wymagane wyniki weryfikacji, a F1/F2 przechodzą przez rzeczywistą aplikację z użyciem syntetycznych publikacji, nie zaś wcześniej wyliczonych planów w JSON.
+- Spełnienie R1–R8 i wybranych wiążących kryteriów akceptacji potwierdzają rzeczywiste dowody poddane przeglądowi. Zapis, zatwierdzenie, historia przypiętej wersji i odczyt aktualnej zatwierdzonej wersji są ze sobą zgodne po ponownym uruchomieniu, odtworzeniu oraz rywalizacji o dostęp do zapisu.
+- Nie pozostał żaden niepoddany przeglądowi sposób ominięcia kontroli dostępu do źródła lub migawki, przypadek częściowego zatwierdzenia, cichego nadpisania na podstawie nieaktualnych danych ani potwierdzenia sukcesu przed COMMIT.
+- Stan implementacji i odnośniki do potwierdzeń są zapisywane wyłącznie w opisie wybranego zadania. Ani tabela priorytetów, ani plan nie służą do aktualizowania postępu prac.
+- Architektura, migracja i odtwarzanie oraz zakres obowiązywania zasad dotyczących pól, uczestników, zaufania i retencji są udokumentowane proporcjonalnie do potrzeb; zgodę na użycie rzeczywistych danych nadal musi jawnie wyrazić osoba odpowiedzialna za wdrożenie.
+- Zestaw zmian obejmuje wyłącznie wybrany przyrost i niezbędne dowody; usunięto pozostałości porzuconych prób, tymczasowe dane testowe spoza kontrolowanych ścieżek testów i martwy kod.
+- Zachowano dotychczasową pracę w `docs/ideation/`. Realizacja wykorzystuje świadomie wybraną, izolowaną podstawę implementacji; ten plan nie upoważnia do publikacji istniejącej gałęzi MVP-2.

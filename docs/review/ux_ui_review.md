@@ -1,33 +1,41 @@
-# UX/UI Review - 5ciastek
+<a id="uxui-review---5ciastek"></a>
+# Przegląd UX/UI — 5ciastek
 
-## Overview
-The project is a mobile-friendly sourdough baking assistant ("5ciastek"). It uses a clean, modern design with a sidebar for navigation and a focused interface for calculators.
+<a id="overview"></a>
+## Omówienie
+„5ciastek” to asystent pieczenia na zakwasie dostosowany do urządzeń mobilnych. Ma przejrzysty, nowoczesny wygląd, boczną nawigację i interfejs skupiony na kalkulatorach.
 
-## Findings
+<a id="findings"></a>
+## Ustalenia
 
-### 1. Accessibility (A11y)
-- **Duplicate IDs:** The `InputField` component defaults to `id="input"`. If multiple fields are used (as in a form), this will cause duplicate IDs in the DOM, breaking accessibility and form labels.
-- **Labels:** Forms use semantic labels correctly associated with inputs.
-- **Icons:** Lucide icons are used, which are generally well-designed and accessible with proper labels.
-- **ARIA:** `aria-label` is used on navigation buttons ("Open menu", "Close menu").
+<a id="1-accessibility-a11y"></a>
+### 1. Dostępność (A11y)
+- **Powtarzające się identyfikatory:** `InputField` ma domyślnie `id="input"`. Przy kilku polach, np. w formularzu, identyfikatory w DOM się powtarzają, co zaburza powiązania etykiet z polami i pogarsza dostępność.
+- **Etykiety:** Formularze używają semantycznych etykiet prawidłowo powiązanych z polami.
+- **Ikony:** Ikony Lucide są na ogół dobrze zaprojektowane i dostępne, o ile mają odpowiednie etykiety.
+- **ARIA:** Przyciski nawigacyjne mają `aria-label` („Open menu”, „Close menu”).
 
-### 2. Layout & Responsiveness
-- **Mobile-First:** The layout is responsive, with a sidebar for smaller screens.
-- **Header:** Simple and centered title, with a burger menu on the left.
-- **Viewport:** Meta tag `width=device-width, initial-scale=1` is correctly set in `__root.tsx`.
+<a id="2-layout--responsiveness"></a>
+### 2. Układ i responsywność
+- **Mobile-first:** Układ jest responsywny; na mniejszych ekranach dostępny jest panel boczny.
+- **Nagłówek:** Prosty, wyśrodkowany tytuł i przycisk menu po lewej stronie z ikoną trzech kresek.
+- **Obszar wyświetlania:** W `__root.tsx` poprawnie ustawiono metatag `width=device-width, initial-scale=1`.
 
-### 3. Interactions
-- **Debouncing:** Temperature input is debounced (500ms), providing a smoother experience by avoiding immediate API calls or heavy calculations on every keystroke.
-- **Feedback:** Error messages are displayed below inputs when validation fails (e.g., in `FermentationCalculator`).
-- **Sidebar:** Implementation handles clicking outside to close, which is a good UX pattern.
+<a id="3-interactions"></a>
+### 3. Interakcje
+- **Debouncing:** Pole temperatury reaguje po 500 ms od ostatniej zmiany. Dzięki temu interfejs działa płynniej: nie wywołuje API ani nie wykonuje kosztownych obliczeń po każdym naciśnięciu klawisza.
+- **Informacja zwrotna:** Po błędzie walidacji komunikat pojawia się pod polem (np. w `FermentationCalculator`).
+- **Panel boczny:** Kliknięcie poza panelem zamyka go, co jest dobrą praktyką UX.
 
-### 4. Visual Design
-- **Styling:** Uses CSS Modules, ensuring scoped and manageable styles.
-- **Icons:** Consistent use of `lucide-react` for navigation and actions.
-- **Theme:** Minimalist design, focusing on utility.
+<a id="4-visual-design"></a>
+### 4. Projekt graficzny
+- **Style:** CSS Modules ograniczają zakres stylów i ułatwiają zarządzanie nimi.
+- **Ikony:** W nawigacji i elementach służących do wykonywania akcji konsekwentnie używana jest biblioteka `lucide-react`.
+- **Motyw:** Minimalistyczny projekt kładzie nacisk na użyteczność.
 
-## Recommendations
-- **Fix InputField ID:** Update `InputField` to require a unique `id` or generate one if not provided.
-- **Enhance Validation:** Provide more granular feedback for all form inputs.
-- **Dark Mode:** Consider implementing a dark mode theme, as it's common in modern web apps.
-- **Empty States:** Ensure there are clear states when no data is available (e.g., in Bake History).
+<a id="recommendations"></a>
+## Zalecenia
+- **Identyfikator pola:** Zmienić `InputField` tak, aby wymagał unikatowego `id` lub generował go, gdy nie został podany.
+- **Walidacja:** Zapewnić dokładniejsze informacje zwrotne dla wszystkich pól formularzy.
+- **Tryb ciemny:** Rozważyć wprowadzenie ciemnego motywu, popularnego we współczesnych aplikacjach internetowych.
+- **Brak danych:** Wyraźnie wskazywać użytkownikowi, kiedy dane nie są dostępne (np. w Bake History).

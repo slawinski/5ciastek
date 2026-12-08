@@ -1,19 +1,29 @@
-# Product
+<a id="product"></a>
+
+# Produkt
 
 <!-- impeccable:product-schema 1 -->
 
-## Platform
+<a id="platform"></a>
+
+## Platforma
 
 web
 
-## Users and purpose
+<a id="users-and-purpose"></a>
 
-Canonical product authority: [product portfolio](docs/product-plan.md). The investment workspace serves the prospective bakery owner evaluating a supplied production day before renting premises or buying equipment.
+## Użytkownicy i cel
 
-## Capabilities and constraints
+Zakres produktu określa [portfel projektów](docs/product-plan.md). Moduł inwestycyjny pomaga przyszłemu właścicielowi piekarni ocenić dzień produkcji na podstawie wprowadzonych danych, zanim wynajmie lokal lub kupi sprzęt.
 
-The approved implementation brief is [MVP-1](docs/plans/2026-11-25-1641-feat-mvp-one-investment-scenario-plan.md). Recipe publications, sourced manual assumptions, saved revisions, chronology, inventory and economics form one connected flow. Partial results retain explicit limitations. Synthetic evidence does not establish actual demand, monthly owner income or payback.
+<a id="capabilities-and-constraints"></a>
 
-## Brand commitments and accessibility
+## Możliwości i ograniczenia
 
-Polish business/UI language, existing neo-brutalist tokens and components, keyboard operation and phone/tablet readability follow [the repository design system](docs/design-system.md). This file is a pointer for design tooling, not another behavioral specification or delivery tracker.
+Zatwierdzony zakres wdrożenia opisuje [plan MVP-1](docs/plans/2026-11-25-1641-feat-mvp-one-investment-scenario-plan.md). Moduł łączy opublikowane receptury, ręcznie wprowadzone założenia ze wskazaniem źródeł, zapisane wersje, chronologię produkcji, stan zapasów i obliczenia ekonomiczne. Przy wynikach częściowych podaje ich ograniczenia. Dane syntetyczne nie potwierdzają rzeczywistego popytu, miesięcznego dochodu właściciela ani okresu zwrotu inwestycji.
+
+<a id="brand-commitments-and-accessibility"></a>
+
+## Zasady marki i dostępność
+
+Stosuj [system projektowy repozytorium](docs/design-system.md): używaj polszczyzny w opisach biznesowych i interfejsie oraz istniejących neobrutalistycznych tokenów i komponentów. Zapewnij obsługę klawiaturą i czytelność na telefonach i tabletach. Ten dokument wskazuje źródła dla narzędzi projektowych; nie służy do specyfikowania zachowania ani śledzenia realizacji.

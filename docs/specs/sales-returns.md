@@ -1,20 +1,30 @@
-# SAL — Sales and returns
+<a id="sal--sales-and-returns"></a>
 
-## Purpose and scope
+# SAL — Sprzedaż i zwroty
+
+<a id="purpose-and-scope"></a>
+
+## Cel i zakres
 
 Sprzedawca lub uprawniony operator importu rejestruje sprzedaż sklepową/B2B; właściciel odczytuje sprzedaż, braki, rabaty i odpad. Celem jest odróżnienie niskiej sprzedaży od ograniczonej dostępności, nie odgadnięcie utraconego popytu. Zdolność obejmuje rzeczywisty raport dzienny SKU i analizę tygodnia. Prognozowanie należy do DEM; wymagana sprzedaż wariantu do [ECO-REQ-007](economics-investment.md#eco-req-007). Gotowy POS i historia sprzedaży nie są warunkiem scenariusza inwestycyjnego.
 
-## Inputs and outputs
+<a id="inputs-and-outputs"></a>
+
+## Dane wejściowe i wyniki
 
 Wejście: stabilny SKU, lokalizacja, tożsamość źródła i pozycji transakcji, data/godzina ze strefą, liczba sztuk, cena PLN/szt., kwota i podstawa rabatu, refund, potwierdzenie fizycznego przyjęcia zwrotu oraz kanał sklep/B2B. Import pochodzi z API/webhooku POS albo CSV; wybór jednej ścieżki nie nakazuje wdrożenia wszystkich. Źródło musi ujawnić, czy dostarcza wydania brutto czy wartości już pomniejszone o zwroty. Zapas, gotowość i dopuszczenie do sprzedaży mają właściciela [STK](stock-inventory.md#stk-req-001).
 
 Wyjście: pozycje sprzedaży z rabatami/refundami, rozliczenie importu, dane do bilansu STK, godzina wyprzedania i okresy braku w godzinach handlowych, liczby niesprzedanych/uszkodzonych/przecenionych sztuk z powodami, raport dzienny oraz godzinowy z dniem tygodnia i sezonem. Raport pokazuje okres, lokalizację i kompletność źródeł. Nieznana dostępność lub luka w imporcie nie oznacza zerowej sprzedaży/popytu.
 
-## Lifecycle and invariants
+<a id="lifecycle-and-invariants"></a>
 
-Pozycja jest odebrana, przypisana do SKU i uzgodniona albo pozostaje błędna/nieuzgodniona. Powtórzenie nie tworzy drugiej transakcji. Sprzedaż, refund i fizyczny zwrot są odrębnymi faktami powiązanymi ze źródłem; zmiana nazwy produktu nie zmienia SKU ani historii. Uzgodniony raport jest odczytem wskazanych źródeł, nie zgodą na zmianę zatwierdzonych zamówień B2B. Korekta zachowuje wcześniejsze źródło i powód według [assurance](../engineering-assurance.md#kontrole-zależne-od-funkcji).
+## Cykl życia i niezmienniki
 
-## Requirements
+Pozycja jest odebrana, przypisana do SKU i uzgodniona albo pozostaje błędna/nieuzgodniona. Powtórzenie nie tworzy drugiej transakcji. Sprzedaż, refund i fizyczny zwrot są odrębnymi faktami powiązanymi ze źródłem; zmiana nazwy produktu nie zmienia SKU ani historii. Uzgodniony raport jest odczytem wskazanych źródeł, nie zgodą na zmianę zatwierdzonych zamówień B2B. Korekta zachowuje wcześniejsze źródło i powód według [zapewnienie jakości technicznej](../engineering-assurance.md#kontrole-zależne-od-funkcji).
+
+<a id="requirements"></a>
+
+## Wymagania
 
 ### SAL-REQ-001
 
@@ -38,7 +48,7 @@ Przy rozliczeniu dnia system musi wykazać niesprzedane, uszkodzone i przecenion
 
 ### SAL-REQ-006
 
-Na żądanie raportu system musi pokazać dziennie per SKU produkcję przyjętą, wydania sprzedaży, zwroty, stockout, odpad i pozostałość z uzgodnieniem do STK oraz sprzedaż godzinową z dniem tygodnia, sezonem i kanałem. Dla wybranego tygodnia musi odróżnić dzień niskiej sprzedaży przy znanej dostępności od dnia ograniczonego stockoutem, nie nazywając sprzedaży pełnym popytem.
+Na żądanie raportu system musi pokazać dziennie per SKU produkcję przyjętą, wydania sprzedaży, zwroty, brak towaru, odpad i pozostałość z uzgodnieniem do STK oraz sprzedaż godzinową z dniem tygodnia, sezonem i kanałem. Dla wybranego tygodnia musi odróżnić dzień niskiej sprzedaży przy znanej dostępności od dnia ograniczonego brakiem towaru, nie nazywając sprzedaży pełnym popytem.
 
 ### SAL-REQ-007
 
@@ -46,9 +56,11 @@ Przy pomiarze jakości danych system musi pokazać odsetek dni z pełnym bilanse
 
 ### SAL-REQ-008
 
-Przy imporcie lub odczycie analitycznym system musi ograniczyć dane klientów do celu i uprawnień zgodnie z [assurance](../engineering-assurance.md#kontrole-zależne-od-funkcji); raport SKU nie wymaga identyfikacji klienta. Odmowa dostępu nie może ujawnić danych ani zmienić sprzedaży. Błąd źródła/zapisu musi być widoczny bez fałszywego sukcesu lub zastąpienia ostatnich danych zerem.
+Przy imporcie lub odczycie analitycznym system musi ograniczyć dane klientów do celu i uprawnień zgodnie z [zapewnienie jakości technicznej](../engineering-assurance.md#kontrole-zależne-od-funkcji); raport SKU nie wymaga identyfikacji klienta. Odmowa dostępu nie może ujawnić danych ani zmienić sprzedaży. Błąd źródła/zapisu musi być widoczny bez fałszywego sukcesu lub zastąpienia ostatnich danych zerem.
 
-## Acceptance criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 ### SAL-AC-001
 
@@ -60,7 +72,7 @@ Dotyczy [SAL-REQ-003](#sal-req-003). Źródło pokazuje 15 wydań brutto, refund
 
 ### SAL-AC-003
 
-Dotyczy [SAL-REQ-004](#sal-req-004), [SAL-REQ-006](#sal-req-006). Sklep działa 08:00–16:00, CH wyprzedano o 12:00, uzupełniono o 14:00. Raport pokazuje 2 godziny braku, jeden początek mimo ponownego odczytu zera o 13:00 i dzień z ograniczoną dostępnością. Dzień z tą samą liczbą sprzedaży i pełną znaną dostępnością ma inną kwalifikację; dzień bez danych dostępności ma stan „brak danych”, nie „brak stockoutu”.
+Dotyczy [SAL-REQ-004](#sal-req-004), [SAL-REQ-006](#sal-req-006). Sklep działa 08:00–16:00, CH wyprzedano o 12:00, uzupełniono o 14:00. Raport pokazuje 2 godziny braku, jeden początek mimo ponownego odczytu zera o 13:00 i dzień z ograniczoną dostępnością. Dzień z tą samą liczbą sprzedaży i pełną znaną dostępnością ma inną kwalifikację; dzień bez danych dostępności ma stan „brak danych”, nie „brak okresu niedostępności”.
 
 ### SAL-AC-004
 
@@ -68,13 +80,15 @@ Dotyczy [SAL-REQ-005](#sal-req-005), [SAL-REQ-006](#sal-req-006). Z 20 gotowych 
 
 ### SAL-AC-005
 
-Dotyczy [SAL-REQ-007](#sal-req-007). Dla 5 dni jednego SKU 4 mają pełny bilans, jeden ma lukę importu. Raport pokazuje kompletność 80%, wskazuje brakujący dzień, udział strat np. 2/20 przyjętych sztuk = 10% dla wskazanego kompletnego zakresu i stockout 120 minut z SAL-AC-003. Nie wypełnia luki zerami.
+Dotyczy [SAL-REQ-007](#sal-req-007). Dla 5 dni jednego SKU 4 mają pełny bilans, jeden ma lukę importu. Raport pokazuje kompletność 80%, wskazuje brakujący dzień, udział strat np. 2/20 przyjętych sztuk = 10% dla wskazanego kompletnego zakresu i brak towaru przez 120 minut z SAL-AC-003. Nie wypełnia luki zerami.
 
 ### SAL-AC-006
 
 Dotyczy [SAL-REQ-008](#sal-req-008). Osoba bez uprawnienia próbuje importować i otworzyć raport z danymi klienta: oba żądania kończą się odmową bez zapisu/ujawnienia. Uprawniony właściciel widzi agregaty SKU bez tożsamości klientów. Awaria POS lub zapisu importu daje komunikat błędu i zakres ostatnich potwierdzonych danych, nie potwierdzenie importu ani zerowy utarg.
 
-## Dependencies and readiness
+<a id="dependencies-and-readiness"></a>
+
+## Zależności i gotowość
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
@@ -82,6 +96,6 @@ Dotyczy [SAL-REQ-008](#sal-req-008). Osoba bez uprawnienia próbuje importować 
 | implementation-prerequisite | [STK-REQ-001](stock-inventory.md#stk-req-001) | Uzgadnianie rzeczywistego stanu w demonstracji bilansu wymaga obsługi użytych ruchów, nie całego magazynu/MRP | demonstration |
 | contract-input | [REC-REQ-001](recipes.md#rec-req-001) | Powiązanie stabilnego SKU z wersją produktu, nie bieżącą nazwą | start |
 | optional-adapter | [EVT-REQ-001](production-records.md#evt-req-001) | Przyjęta rzeczywista produkcja, gdy zasilana rejestratorem; dopuszczalne jawne źródło wejścia | demonstration |
-| release-gate | [Assurance](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania), [design system](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Dostęp, minimalizacja klientów, walidacja, idempotencja, historia, błędy i dowody według ryzyka | release |
+| release-gate | [Zapewnienie jakości technicznej](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania), [system projektowania interfejsu](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Dostęp, minimalizacja klientów, walidacja, idempotencja, historia, błędy i dowody według ryzyka | release |
 
 POS/API/webhook/CSV jest kontraktem wejściowym SAL-REQ-001/002, nie blokadą ekonomii scenariusza. Szczegóły wybranego źródła, jego tożsamości pozycji i reprezentacji netto wymagają sprawdzenia przed użyciem na danych rzeczywistych; brak informacji blokuje uzgodnienie tego źródła. Precyzja mas i strumień faktów pozostają decyzjami właścicieli, gdy adapter ich używa. Ten dokument nie potwierdza działania importu, ochrony danych ani raportów.

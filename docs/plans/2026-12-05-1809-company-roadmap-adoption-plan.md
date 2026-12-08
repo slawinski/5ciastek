@@ -1,5 +1,5 @@
 # Plan przyjęcia mapy rozwoju firmy
-Created: 2026-12-05
+Data utworzenia: 2026-12-05
 
 ## Cel
 
@@ -23,7 +23,7 @@ Używać pięciu kamieni jako stałego punktu odniesienia dla inwestycji i rozwo
 | 3 | Właściciel z finansami | Ustalić podstawę i okres oceny piekarni oraz podział działalności i R&D | Rozstrzygnięcia ROADMAP-GAP-002/003; źródła i metoda pomiaru | Zasady obowiązują przed okresem potwierdzającym Kopiec |
 | 4 | Właściciel procesu z walidacją | Zdefiniować wymagane fakty i granice automatycznej obserwacji | Rozstrzygnięcia ROADMAP-GAP-004/005; niezależny sposób walidacji | Wiadomo, co automatyzować i jak wykazać wiarygodność |
 | 5 | Właściciel produktu | Przenieść wybrany przyrost automatyzacji do właściwego kontraktu zdolności i ograniczonego zadania | Rozstrzygnięcie ROADMAP-GAP-006; spójne REQ/AC u właściciela | Implementacja nie rozszerza po cichu obecnego zakresu EVT |
-| Równolegle, przed skalowaniem | Właściciel biznesu technologicznego | Sprawdzić nabywcę, problem, gotowość do zapłaty i koszt dostarczenia | Rozstrzygnięcia ROADMAP-GAP-007/008/009; dowody handlowe i ekonomiczne | Dogfooding nie zastępuje zewnętrznej walidacji |
+| Równolegle, przed skalowaniem | Właściciel biznesu technologicznego | Sprawdzić nabywcę, problem, gotowość do zapłaty i koszt dostarczenia | Rozstrzygnięcia ROADMAP-GAP-007/008/009; dowody handlowe i ekonomiczne | Korzystanie z własnego produktu nie zastępuje zewnętrznej walidacji |
 | Przed odpowiednim wdrożeniem zewnętrznym | Produkt, utrzymanie i sprzęt | Uzgodnić obsługę klientów i cykl życia sprzętu | Rozstrzygnięcia ROADMAP-GAP-010/011 i odpowiednie kontrakty | Zakres odpowiedzialności oraz koszty są znane przed zobowiązaniem |
 | Przed ekspansją | Właściciel biznesu z ekspertem nowej domeny | Porównać sąsiednie rynki i wybrać ograniczony problem | Rozstrzygnięcia ROADMAP-GAP-012/013 | Istnieją podstawy próby rynkowej, a nie tylko ambicja ogólnej platformy |
 

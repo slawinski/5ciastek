@@ -1,5 +1,5 @@
 ---
-title: Synthetic Owner Dashboard - Plan
+title: Panel właściciela z danymi syntetycznymi — plan
 type: feat
 date: 2026-12-07
 artifact_contract: ce-unified-plan/v1
@@ -7,158 +7,200 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-# Synthetic Owner Dashboard - Plan
+<a id="synthetic-owner-dashboard---plan"></a>
 
-## Goal Capsule
+# Panel właściciela z danymi syntetycznymi — plan
 
-- **Objective:** The owner can tell what is known about the day, where each figure came from, and what was only planned.
-- **Means:** A read-only dashboard backed by permission-scoped synthetic source reports (KTD1–KTD4).
-- **Authority:** [TASK-AST-001](../projects/owner-assistant.md#task-ast-001) sets delivery scope; [AST and its source contracts](../specs/owner-assistant.md) own behavior; repository assurance and design policy govern access and presentation. Grounded on `feat/owner-dashboard` at `bc44535`.
-- **Execution boundary:** Implement only after authorization to proceed. Stop rather than connect a real account/data environment, add an AI call, or claim actual operational evidence. The implementer records synthetic verification; the repository owner retains release approval.
+<a id="goal-capsule"></a>
 
----
+## Cel w skrócie
 
-## Product Contract
-
-### Summary
-
-Add a Polish daily owner dashboard with traceable demo figures and explicit gaps. Show what happened **in the synthetic example** separately from what was planned there.
-
-### Problem Frame
-
-Sales, waste, availability, margin, labor and equipment figures have different source owners and cutoffs. A single unexplained total can turn a permission denial, a missing observation or a planned reservation into an apparent operating result.
-
-### Requirements
-
-**Daily read**
-
-- R1. Show sales, waste, stockout, contribution margin, work, overtime and equipment utilization for a named daily scope, without writes or a dependency on later modules or AI. [AST-REQ-001](../specs/owner-assistant.md#ast-req-001).
-- R2. Give available figures a traceable source and version, date/period and timezone, source-specific as-of time, basis and limitations. Distinguish observed, planned and hypothetical values. [AST-REQ-004](../specs/owner-assistant.md#ast-req-004).
-- R3. Distinguish unknown, unavailable and proved zero. Explicitly label the entire dataset and the observation framing as synthetic, not actual bakery results. [AST-AC-001](../specs/owner-assistant.md#ast-ac-001).
-
-**Disclosure**
-
-- R4. Authorize before retrieving source facts and before presenting figures, including aggregate inputs and citations. Denied data must not be inferable from a subtotal, comparison, or source reference. [AST-REQ-005](../specs/owner-assistant.md#ast-req-005), [AST-AC-005](../specs/owner-assistant.md#ast-ac-005) read-filtering portion only.
-
-### Acceptance Examples
-
-- AE1. **Covers R1, R2, R3.** For 20 June the permitted scope shows 100 units sold, 10 units wasted, 60 min stockout and 12 person-hours, with dated evidence. No costs for the selected period means no margin. No equipment events means unknown observed utilization. No AI, DEM or B2B is needed. [AST-AC-001](../specs/owner-assistant.md#ast-ac-001).
-- AE2. **Covers R2, R3.** Sales coverage through noon, cost coverage through the preceding day, and 75% planned oven utilization are shown with different bases. The cost cutoff does not qualify today's margin. The plan does not fill the observed slot. A source link resolves only to evidence already authorized for this view. [AST-AC-004](../specs/owner-assistant.md#ast-ac-004).
-- AE3. **Covers R4.** A session lacking a source grant cannot discover restricted amounts or source references anywhere in the response. A derived result relying on that source is withheld, not quietly recomputed as a full-scope result. Other granted metrics still work. [AST-AC-005](../specs/owner-assistant.md#ast-ac-005), dashboard only.
-
-### Scope Boundaries
-
-- Only deterministic source fixtures with invented business facts and disposable synthetic accounts. No production DB reads except the existing session mechanism in the synthetic environment; no operational collections, live adapters, imports, exports, public API, raw fixture downloads or new access administration. No provider, prompt, LLM, egress, recommendation, finance engine, or solver.
-- Only day selection within a server-assigned synthetic scope. No multi-day totals, cross-scope picker, disclosure of payroll or B2B contacts, or new chart library. None is needed to verify the daily slice.
-
-#### Deferred to Follow-Up Work
-
-- Actual-source qualification and approval are separate. [TASK-AST-002–005](../projects/owner-assistant.md#task-ast-002) cover questions, handoff, measurement and growth separately. The owner choosing exact question wording is not a decision for this dashboard. [AST-ACCESS](../decisions.md#request-classification) and ASS release gates remain in force.
+- **Cel:** Właściciel może sprawdzić, co wiadomo o danym dniu, skąd pochodzi każda liczba i co było jedynie planem.
+- **Sposób realizacji:** Panel tylko do odczytu korzysta z syntetycznych raportów źródłowych w zakresie przyznanych uprawnień (KTD1–KTD4).
+- **Podstawa ustaleń:** [TASK-AST-001](../projects/owner-assistant.md#task-ast-001) określa zakres prac; [specyfikacja AST i kontrakty źródeł](../specs/owner-assistant.md) określają zachowanie panelu. Obowiązujące w repozytorium zasady zapewnienia jakości i bezpieczeństwa oraz projektowania interfejsu regulują dostęp i sposób prezentacji. Podstawą planu jest stan gałęzi `feat/owner-dashboard` w rewizji `bc44535`.
+- **Granice realizacji:** Implementację rozpocznij dopiero po uzyskaniu zgody. Przerwij pracę, jeśli wymagałaby podłączenia rzeczywistego konta lub środowiska danych, dodania wywołania AI albo przedstawienia przykładu jako dowodu rzeczywistej działalności. Osoba wdrażająca dokumentuje weryfikację na danych syntetycznych; decyzja o wydaniu należy do właściciela repozytorium.
 
 ---
 
-## Planning Contract
+<a id="product-contract"></a>
 
-### Assumptions
+## Kontrakt produktowy
 
-- Demo defaults, not new business policy: `2026-06-20` as the fixed starting day, `Europe/Warsaw`, one invented location with one selected SKU/channel for the SAL figures and one oven for utilization. Work is for the named location, not attributed to the SKU. Use June 21 for source-confirmed zero and June 22 for no packets. `/owner-dashboard` and label `Panel właściciela` are local route/copy choices.
-- Use explicit server-side grants for disposable administrator accounts as a local owner stand-in. This follows the investment scenario administrator-owner pattern without assuming every administrator can see every scope or defining production ownership. One synthetic administrator has the demonstration scope, a second has a narrower grant in that scope, and a third may exercise a disjoint scope in service-level tests. Use an explicit setup mapping from seeded account IDs to fixed demo grants in the isolated environment; absent/invalid setup disables access. Do not match personal identifiers, infer a grant from role alone, or accept grants from the browser.
+<a id="summary"></a>
 
-### Key Technical Decisions
+### Podsumowanie
 
-- KTD1. **Use a feature-local fixture adapter with a scoped read.** Author one small source packet per granted scope, day and metric family. Select allowed keys before opening report payloads. Scope each input by its owner and evidence kind; a fixture is not a live implementation of that owner. Reuse fixture isolation from `src/features/flow-map/fixtures.ts`, not its public delivery or playback. Consuming current CSV admission, planning, workforce or scenario records would widen the request and would not establish actual observations. No dependency on the OPT plan or a persistent EVT stream, so DEC-001/002 do not gate this slice.
-- KTD2. **Use one request-local server loader.** Reuse the existing `/recipes` login and request-header session pattern from `src/features/demand-history/access.ts`; `src/features/investment-scenarios/access.ts` demonstrates server role plus resource scope. Resolve the synthetic grant from the authenticated ID and validate one strict calendar date (`YYYY-MM-DD`; missing uses default, invalid/repeated does not). Only the date is selectable; scope and source permissions are never derived from query input. Keep fixtures and reads server-only, render per request, and avoid shared caching or client-side source fetch/prefetch. No dashboard action, collection, REST/GraphQL endpoint or external citation route.
-- KTD3. **Project an allowlisted result, not a redacted report.** Qualify each complete result against permitted packets before deriving it. Validate scope, period, units, version, coverage and basis; use fixed daily result slots with `available`, `unknown` and `unavailable` states. Known zero is an available value with the same evidence as any other figure. Known missing inputs may name their generic reason; denied or nonexistent restricted inputs share the same neutral `Brak dostępnych danych` result, with no restricted reason, counts, cutoff, labels, IDs or links. A granted read failure is `Źródło niedostępne`; failure of one packet does not discard other results. Render only authorized citations as same-page links to safe evidence cards built from that same result. A comparison or derived metric requiring any denied/incomplete input has no numeric result; do not subtract or sum restricted values before filtering. Cutoff displays represent coverage, not a guess about outage from age.
-- KTD4. **Consume owner-qualified outputs, not new business calculations.** The fixture contract below fixes units and basis. Give observation and plan their own slots; carry provenance kind independently of the synthetic dataset flag. Accept ratios/money only with their source qualification; AST formats rather than computes domain totals or estimates. Do not combine planned with observed or infer one from the other. If hypothetical results are represented internally, preserve their kind and never map them into either slot; no hypothetical dataset picker in this slice.
+Dodaj polskojęzyczny panel dzienny dla właściciela. Każda przykładowa liczba ma prowadzić do źródła, a braki danych mają być wyraźnie oznaczone. Oddziel to, co wydarzyło się **w przykładzie syntetycznym**, od tego, co w nim zaplanowano.
 
-### Synthetic Source Contract
+<a id="problem-frame"></a>
 
-Each packet carries domain/source label, synthetic report ID and revision, selected dimensions, period with timezone, coverage/as-of timestamp, evidence kind, unit, value or typed gap, basis and limitations. Use integer quantities/minutes/minor currency units in the fixtures and a qualified percentage from OPT. Provenance for an allowed but unavailable measure is limited to safe, authorized metadata; never attach a citation for a fact that does not exist.
+### Opis problemu
 
-| Daily measure | Contract and fixture basis | June 20 expectation |
+Dane o sprzedaży, stratach, dostępności, marży, pracy i wykorzystaniu sprzętu pochodzą ze źródeł, za które odpowiadają różni właściciele i które obejmują różne okresy. Jedna suma bez objaśnienia może sprawić, że odmowa dostępu, brak obserwacji lub zaplanowana rezerwacja będą wyglądały jak wynik działalności.
+
+<a id="requirements"></a>
+
+### Wymagania
+
+**Widok dnia**
+
+- R1. Pokaż sprzedaż, straty, czas niedostępności produktu, marżę pokrycia, czas pracy, nadgodziny i wykorzystanie sprzętu dla wskazanego dnia i opisanego zakresu. Widok nie zapisuje danych i nie zależy od późniejszych modułów ani od AI. [AST-REQ-001](../specs/owner-assistant.md#ast-req-001).
+- R2. Przy każdej dostępnej wartości podaj źródło, które można sprawdzić, jego wersję, datę lub okres, strefę czasową, moment, do którego sięgają dane z tego źródła, podstawę wartości i jej ograniczenia. Rozróżnij wartości zaobserwowane, planowane i hipotetyczne. [AST-REQ-004](../specs/owner-assistant.md#ast-req-004).
+- R3. Rozróżnij wartość nieznaną, wartość niedostępną i potwierdzone zero. Wyraźnie zaznacz, że zarówno cały zbiór danych, jak i opisane obserwacje należą do przykładu syntetycznego i nie są rzeczywistymi wynikami piekarni. [AST-AC-001](../specs/owner-assistant.md#ast-ac-001).
+
+**Udostępnianie danych**
+
+- R4. Sprawdzaj uprawnienia przed pobraniem danych źródłowych i przed przedstawieniem wyników. Obejmuje to również dane składowe agregatów i odwołania do źródeł. Sumy częściowe, porównania ani odwołania nie mogą pozwalać na odtworzenie danych objętych odmową. [AST-REQ-005](../specs/owner-assistant.md#ast-req-005), [AST-AC-005](../specs/owner-assistant.md#ast-ac-005) tylko w części dotyczącej filtrowania odczytu.
+
+<a id="acceptance-examples"></a>
+
+### Przykłady akceptacyjne
+
+- AE1. **Obejmuje R1, R2, R3.** Dla 20 czerwca w dozwolonym zakresie widać 100 sprzedanych sztuk, 10 sztuk strat, 60 min niedostępności produktu i 12 roboczogodzin, wraz z potwierdzającymi je danymi opatrzonymi datą. Brak danych o kosztach za wybrany okres oznacza brak wyniku marży. Bez zdarzeń dotyczących sprzętu jego zaobserwowane wykorzystanie pozostaje nieznane. AI, DEM ani B2B nie są potrzebne. [AST-AC-001](../specs/owner-assistant.md#ast-ac-001).
+- AE2. **Obejmuje R2, R3.** Panel osobno podaje podstawę każdej informacji: dane o sprzedaży sięgają południa, dane o kosztach kończą się na poprzednim dniu, a wykorzystanie pieca na poziomie 75% wynika z planu. Takie dane kosztowe nie wystarczają do ustalenia dzisiejszej marży. Plan nie wypełnia pola obserwacji. Odnośnik do źródła prowadzi wyłącznie do danych, do których już potwierdzono dostęp w tym widoku. [AST-AC-004](../specs/owner-assistant.md#ast-ac-004).
+- AE3. **Obejmuje R4.** Jeśli sesja nie ma dostępu do źródła, żadna część odpowiedzi nie ujawnia zastrzeżonych kwot ani odwołań do tego źródła. Panel nie pokazuje wyniku pochodnego zależnego od tego źródła; nie przelicza go po cichu i nie przedstawia jako wyniku dla pełnego zakresu. Pozostałe dozwolone wskaźniki nadal działają. [AST-AC-005](../specs/owner-assistant.md#ast-ac-005), wyłącznie w zakresie panelu.
+
+<a id="scope-boundaries"></a>
+
+### Granice zakresu
+
+- Używaj wyłącznie deterministycznych zestawów danych testowych z fikcyjnymi danymi biznesowymi oraz jednorazowych kont syntetycznych. Nie odczytuj produkcyjnej bazy danych; jedynym wyjątkiem jest istniejący mechanizm sesji używany w środowisku syntetycznym. Zakres nie obejmuje kolekcji operacyjnych, adapterów do działających źródeł, importu, eksportu, publicznego API, pobierania surowych danych testowych ani nowych funkcji zarządzania dostępem. Nie obejmuje też dostawcy AI, promptu, LLM, wysyłania danych na zewnątrz, rekomendacji, silnika obliczeń finansowych ani solvera.
+- Można wybrać tylko dzień w obrębie syntetycznego zakresu przydzielonego przez serwer. Nie dodawaj sum za wiele dni, wyboru między zakresami ani nowej biblioteki wykresów. Nie ujawniaj danych płacowych ani kontaktów B2B. Żaden z tych elementów nie jest potrzebny do weryfikacji widoku dnia.
+
+<a id="deferred-to-follow-up-work"></a>
+
+#### Prace odłożone na później
+
+- Ocena przydatności rzeczywistych źródeł i zgoda na ich użycie to odrębne prace. [TASK-AST-002–005](../projects/owner-assistant.md#task-ast-002) osobno obejmują pytania, przekazanie do dalszej obsługi, pomiar i rozwój. Wybór dokładnego brzmienia pytań przez właściciela nie jest decyzją dotyczącą tego panelu. Nadal obowiązują [AST-ACCESS](../decisions.md#request-classification) i warunki wydania określone przez ASS.
+
+---
+
+<a id="planning-contract"></a>
+
+## Kontrakt planistyczny
+
+<a id="assumptions"></a>
+
+### Założenia
+
+- Na potrzeby demonstracji przyjmij stałą datę początkową `2026-06-20`, strefę `Europe/Warsaw`, jedną fikcyjną lokalizację, jeden wybrany SKU i kanał dla danych SAL oraz jeden piec do prezentacji wykorzystania. Nie są to nowe reguły biznesowe. Czas pracy dotyczy wskazanej lokalizacji i nie jest przypisany do SKU. Dzień 21 czerwca służy do pokazania zera potwierdzonego przez źródło, a 22 czerwca — braku pakietów. Ścieżkę `/owner-dashboard` i etykietę `Panel właściciela` dobrano lokalnie dla tej funkcji.
+- Do demonstracji roli właściciela użyj jednorazowych kont administratorów z uprawnieniami jawnie przyznanymi po stronie serwera. Jest to wzorzec administratora w roli właściciela ze scenariuszy inwestycyjnych. Nie oznacza on, że każdy administrator widzi wszystkie zakresy, ani nie określa własności danych na produkcji. Jeden syntetyczny administrator ma uprawnienia do zakresu demonstracyjnego, drugi ma w tym samym zakresie węższe uprawnienia, a trzeci może posłużyć do sprawdzenia rozłącznego zakresu w testach warstwy usług. W konfiguracji odizolowanego środowiska jawnie przypisz identyfikatorom przygotowanych kont stałe uprawnienia demonstracyjne; brak konfiguracji lub jej niepoprawność wyłącza dostęp. Nie dopasowuj kont po identyfikatorach osobowych, nie wywódź uprawnień z samej roli ani nie przyjmuj ich z przeglądarki.
+
+<a id="key-technical-decisions"></a>
+
+### Kluczowe decyzje techniczne
+
+- KTD1. **Użyj adaptera danych testowych przeznaczonego dla tej funkcji, który ogranicza zakres odczytu.** Przygotuj po jednym małym pakiecie źródłowym na każdą kombinację dozwolonego zakresu, dnia i rodziny wskaźników. Wybierz dozwolone klucze przed otwarciem treści raportów. Zakres każdego wejścia określ według właściciela danych i rodzaju potwierdzenia; zestaw testowy nie jest działającą implementacją źródła tego właściciela. Zastosuj sposób izolowania danych testowych z `src/features/flow-map/fixtures.ts`, bez mechanizmu ich publicznego udostępniania ani odtwarzania. Wykorzystanie obecnych zapisów przyjęcia danych CSV, planowania, pracy zespołu czy scenariuszy rozszerzyłoby zakres zadania, a nie potwierdziłoby rzeczywistych obserwacji. Ten zakres prac nie zależy od planu OPT ani od trwałego strumienia EVT, więc DEC-001/002 nie warunkują jego realizacji.
+- KTD2. **Użyj jednej serwerowej funkcji wczytującej dane w obrębie żądania.** Wykorzystaj istniejący mechanizm logowania `/recipes` i wzorzec ustalania sesji z nagłówków żądania z `src/features/demand-history/access.ts`; przykład powiązania roli po stronie serwera z zakresem zasobu znajduje się w `src/features/investment-scenarios/access.ts`. Ustal uprawnienia demonstracyjne na podstawie uwierzytelnionego identyfikatora i sprawdź, czy podano jedną poprawną datę kalendarzową w ścisłym formacie `YYYY-MM-DD` (datę domyślną stosuj przy braku parametru, ale nie przy błędnej lub powtórzonej wartości). Wybrać można tylko datę; nigdy nie wywódź zakresu ani dostępu do źródeł z parametrów zapytania. Dane testowe i ich odczyt pozostaw wyłącznie na serwerze. Generuj widok dla każdego żądania, bez współdzielonej pamięci podręcznej i bez pobierania źródeł po stronie klienta, również z wyprzedzeniem. Nie dodawaj akcji panelu, kolekcji, punktu końcowego REST/GraphQL ani osobnej zewnętrznej trasy odwołań do źródeł.
+- KTD3. **Buduj wynik z dozwolonych pól zamiast usuwać dane z gotowego raportu.** Zanim wyznaczysz wynik, sprawdź, czy dozwolone pakiety uzasadniają go w całości. Sprawdzaj zakres, okres, jednostki, wersję, okres objęty danymi i podstawę wyniku. Użyj stałych pól wyników dziennych ze stanami `available`, `unknown` i `unavailable`. Potwierdzone zero jest dostępną wartością i wymaga takiego samego potwierdzenia jak każda inna liczba. Przy znanym braku danych wejściowych można podać ogólną przyczynę. Dla zastrzeżonych danych wejściowych odpowiedź jest taka sama przy odmowie dostępu i przy ich nieistnieniu: neutralne `Brak dostępnych danych`, bez ujawniania zastrzeżonej przyczyny, liczebności, końca okresu, etykiet, identyfikatorów ani odnośników. Błąd odczytu dozwolonego źródła daje wynik `Źródło niedostępne`; awaria jednego pakietu nie usuwa pozostałych wyników. Wyświetlaj tylko dozwolone odwołania, które prowadzą w obrębie strony do bezpiecznych kart z danymi źródłowymi utworzonych z tego samego wyniku. Porównanie lub wskaźnik pochodny nie ma wyniku liczbowego, jeśli choć jedna wymagana dana jest niedozwolona lub niepełna. Nie odejmuj ani nie sumuj zastrzeżonych wartości przed filtrowaniem. Data lub godzina graniczna informuje, dokąd sięgają dane; ich wiek nie wystarcza do stwierdzenia awarii.
+- KTD4. **Korzystaj z wyników potwierdzonych przez właścicieli źródeł zamiast dodawać obliczenia biznesowe.** Poniższy kontrakt danych testowych ustala jednostki i podstawę wartości. Przeznacz osobne pola na obserwację i plan; rodzaj pochodzenia danych zachowuj niezależnie od znacznika syntetycznego zbioru. Przyjmuj wskaźniki ilorazowe i kwoty tylko z potwierdzeniem ich podstawy przez źródło. AST formatuje wyniki, nie oblicza sum dziedzinowych ani szacunków. Nie łącz planu z obserwacją ani nie wyprowadzaj jednego z drugiego. Jeśli wewnętrzny model zawiera wyniki hipotetyczne, zachowaj ich rodzaj i nigdy nie przypisuj ich do żadnego z tych dwóch pól. W tym zakresie nie dodawaj wyboru hipotetycznego zbioru danych.
+
+<a id="synthetic-source-contract"></a>
+
+### Kontrakt źródeł syntetycznych
+
+Każdy pakiet zawiera etykietę dziedziny lub źródła, identyfikator i rewizję syntetycznego raportu, wybrane wymiary, okres ze strefą czasową, znacznik czasu określający, dokąd sięgają dane, rodzaj potwierdzenia, jednostkę, wartość lub określony typ braku, podstawę i ograniczenia. W danych testowych zapisuj ilości, minuty i najmniejsze jednostki waluty jako liczby całkowite; wartość procentową przyjmuj z potwierdzeniem z OPT. Dla dozwolonej, lecz niedostępnej miary informacje o pochodzeniu ogranicz do bezpiecznych metadanych objętych uprawnieniami. Nigdy nie dołączaj odwołania do nieistniejącego faktu.
+
+| Miara dzienna | Kontrakt i podstawa danych testowych | Oczekiwany wynik dla 20 czerwca |
 |---|---|---|
-| Sales, units and PLN | [SAL-REQ-006](../specs/sales-returns.md#sal-req-006); source-qualified completed units and PLN for selected SKU/channel through noon, explicit no returns in fixture. Label partial-day coverage, not total demand or a closed-day total. | 100 szt.; 1 000 PLN through 12:00 |
-| Waste, units and PLN | SAL-REQ-006/STK-qualified discarded units, not leftover or discounted stock; PLN requires a separately qualified ECO valuation, not retail price. | 10 szt.; PLN unknown without loss valuation |
-| Stockout minutes | [SAL-REQ-004](../specs/sales-returns.md#sal-req-004) / SAL-REQ-006; known in-hours unavailability for the one SKU/location, from 10:00 to 11:00 with explicit coverage. Do not infer outages from gaps in sales. | 60 min |
-| Contribution margin, PLN | [ECO-REQ-006](../specs/economics-investment.md#eco-req-006); source-qualified revenue less stated variable costs for matching scope and period. No profit, cash-flow or implied zero costs. | Unknown; permitted cost coverage ends June 19, shown as prior-date basis, not June 20 costs |
-| Operational work, person-hours | [EVT-REQ-006](../specs/production-records.md#evt-req-006) / [WRK-REQ-022](../specs/workforce.md#wrk-req-022); 720 reconciled, anonymous operational person-minutes at the location. No addition of scheduled hours, no headcount inference. | 12 roboczogodzin |
-| Applicable overtime | WRK-REQ-022; consume only a separately qualified WRK output with applicable rule and period, not elapsed time minus a guessed norm. | Unknown; no applicable overtime input |
-| Oven utilization, plan / observation | [OPT-REQ-007](../specs/optimization.md#opt-req-007) plan packet: 360 planned minutes / 480 available. [EVT-REQ-013](../specs/production-records.md#evt-req-013) observation requires confirmed occupation/release and a qualified availability denominator; planned holds and bake starts do not count. | Plan 75%; observed unknown |
+| Sprzedaż w sztukach i PLN | [SAL-REQ-006](../specs/sales-returns.md#sal-req-006); potwierdzona przez źródło liczba sztuk i wartość w PLN dla sprzedaży zrealizowanej do południa dla wybranego SKU i kanału, z jawnym potwierdzeniem braku zwrotów w danych testowych. Zaznacz, że dane obejmują część dnia; nie jest to całkowity popyt ani suma po zamknięciu dnia. | 100 szt.; 1 000 PLN do 12:00 |
+| Straty w sztukach i PLN | Liczba wyrzuconych sztuk potwierdzona zgodnie z SAL-REQ-006/STK, bez zapasów pozostałych lub przecenionych. Wartość w PLN wymaga osobnej wyceny straty potwierdzonej przez ECO; cena detaliczna jej nie zastępuje. | 10 szt.; bez wyceny straty wartość w PLN nieznana |
+| Czas niedostępności produktu w minutach | [SAL-REQ-004](../specs/sales-returns.md#sal-req-004) / SAL-REQ-006; potwierdzona niedostępność jednego SKU w jednej lokalizacji w godzinach działalności, od 10:00 do 11:00, z jawnie wskazanym okresem objętym danymi. Nie wnioskuj o niedostępności z przerw w sprzedaży. | 60 min |
+| Marża pokrycia w PLN | [ECO-REQ-006](../specs/economics-investment.md#eco-req-006); potwierdzone przez źródło przychody pomniejszone o wskazane koszty zmienne dla tego samego zakresu i okresu. Nie przedstawiaj wyniku jako zysku ani przepływów pieniężnych i nie przyjmuj domyślnie zerowych kosztów. | Nieznana; dozwolone dane kosztowe kończą się na 19 czerwca. Pokaż je jako podstawę dotyczącą wcześniejszej daty, a nie koszty 20 czerwca |
+| Praca operacyjna w roboczogodzinach | [EVT-REQ-006](../specs/production-records.md#evt-req-006) / [WRK-REQ-022](../specs/workforce.md#wrk-req-022); 720 osobominut pracy operacyjnej w lokalizacji, po uzgodnieniu danych, bez informacji o tożsamości pracowników. Nie doliczaj godzin z grafiku ani nie wyprowadzaj liczby pracowników. | 12 roboczogodzin |
+| Nadgodziny według obowiązującej reguły | WRK-REQ-022; przyjmuj tylko osobno potwierdzony wynik WRK z właściwą regułą i okresem. Nie odejmuj domniemanej normy od czasu, który upłynął. | Nieznane; brak danych wejściowych o nadgodzinach według właściwej reguły |
+| Wykorzystanie pieca: plan / obserwacja | Pakiet planu [OPT-REQ-007](../specs/optimization.md#opt-req-007): 360 minut zaplanowanych / 480 dostępnych. Obserwacja według [EVT-REQ-013](../specs/production-records.md#evt-req-013) wymaga potwierdzenia zajęcia i zwolnienia pieca oraz potwierdzonego czasu dostępności w mianowniku; planowane rezerwacje i rozpoczęcia wypieku nie wystarczają. | Plan 75%; zaobserwowane wykorzystanie nieznane |
 
-### High-Level Technical Design
+<a id="high-level-technical-design"></a>
+
+### Ogólny projekt techniczny
 
 ```mermaid
 flowchart TB
-  A[Owner opens dashboard day] --> B[Resolve session and server grant]
-  B -->|Denied or auth unavailable| E[Render safe route state]
-  B -->|Allowed| Q[Validate day and select authorized packet keys]
-  Q -->|Invalid date| E
-  Q -->|Valid request| S[Read only authorized synthetic packets]
-  S --> P[Qualify and project daily result]
-  P --> V[Render metrics and permitted evidence cards]
+  A[Właściciel otwiera widok dnia w panelu] --> B[Ustal sesję i uprawnienia przyznane przez serwer]
+  B -->|Odmowa lub niedostępne uwierzytelnianie| E[Wyświetl bezpieczny stan strony]
+  B -->|Dostęp dozwolony| Q[Sprawdź datę i wybierz klucze dozwolonych pakietów]
+  Q -->|Niepoprawna data| E
+  Q -->|Poprawne żądanie| S[Odczytaj tylko dozwolone pakiety syntetyczne]
+  S --> P[Sprawdź podstawę wyniku dziennego i zbuduj jego projekcję]
+  P --> V[Wyświetl wskaźniki i dozwolone karty z danymi źródłowymi]
 ```
 
-### Risks and Release Dependencies
+<a id="risks-and-release-dependencies"></a>
 
-- Treat fixtures as synthetic internal data under the same no-disclosure discipline as business-sensitive figures. Assets: figures, coverage and provenance, and session/grant identity. Entry point: the dashboard request. Anonymous/invalid-session callers and non-administrators see only generic denial; administrators without a demo grant also deny; granted synthetic administrators can read only allowed scopes/packets. No actor can write or approve through AST. Do not log account identifiers, inputs or report contents; a sanitized failure category is enough. Prove the permission boundary in U2 and U3, including response artifacts and consecutive requests with different sessions.
-- No AST state, migration, backup or restore is introduced. Reloading is repeatable and read-only; a source failure is isolated, while auth/grant failure stops the entire read. Existing auth setup is used only with disposable demo accounts. The implementer owns the boundary evidence and reports residual risks with date/SHA. The repository owner must review those risks; the designated privacy/legal owner must assess any actual-use scope. [TASK-ASS-002](../projects/engineering-assurance.md#task-ass-002), [TASK-ASS-005](../projects/engineering-assurance.md#task-ass-005) and [P0/P1/P2](../engineering-assurance.md#poziomy-wdrożenia) apply as appropriate to later actual use. Actual producers, approved access scopes and privacy/retention evidence are missing for real-data release, not missing product decisions for the demo.
+### Ryzyka i warunki wydania
 
----
-
-## Implementation Units
-
-### U1. Define synthetic packets and qualified projections
-
-- **Goal:** Supply deterministic, traceable metrics and independent gaps for an already-authorized input set.
-- **Requirements:** R1–R3. **Dependencies:** None.
-- **Files (new):** `src/features/owner-dashboard/contracts.ts`, `src/features/owner-dashboard/synthetic-sources.ts`, `src/features/owner-dashboard/projection.ts`, `src/features/owner-dashboard/projection.test.ts`.
-- **Approach:** Implement KTD1/KTD3/KTD4 and the fixture matrix. Include a second date with a source-confirmed zero and a restricted packet with distinct invented value and evidence markers for U2. Compare same-scope inputs only. The projection takes only permitted source results; the route never imports fixture payloads directly.
-- **Patterns:** `src/features/flow-map/validation.ts` and `src/features/fermentation-observations/projection.test.ts` for isolated validation and projection proof.
-- **Test scenarios:**
-  - Covers AE1 / AE2. The June 20 packets produce the four expected proof values, independent cutoff labels, unknown costs/margin/overtime and observed oven use, and 75% only in plan.
-  - Confirmed 0 stockout for a fully covered day retains its units and citation; an uncovered day is unknown rather than 0. A mismatched period or invalid denominator does not produce a ratio.
-  - A valid alternate cost/result packet for the same scope and period displays the supplied ECO contribution amount and basis; stale, incomplete or malformed input does not. A failed permitted source produces an unavailable slot while healthy independent sources remain visible.
-  - A qualified synthetic equipment observation with occupation/release evidence and known availability appears only in the observed slot; a plan or hypothetical packet cannot fill it.
-- **Verification:** Fixtures satisfy their contracts and the resulting projection has no fallback from missing evidence to zero or plan-to-observed promotion.
-
-### U2. Enforce server session and source scope
-
-- **Goal:** Ensure the dashboard fetches and returns only facts the current synthetic owner may read.
-- **Requirements:** R3, R4. **Dependencies:** U1.
-- **Files (new):** `src/features/owner-dashboard/access.ts`, `src/features/owner-dashboard/read-dashboard.ts`, `src/features/owner-dashboard/read-dashboard.test.ts`.
-- **Approach:** Implement KTD2/KTD3 at the loader boundary. Accept request headers and validated date intent; resolve the permissions internally. Apply scope and source-family grants before invoking the scoped adapter and build only allowed result fields. Keep source/read errors fail-closed without including internal exception text.
-- **Patterns:** `src/app/(app)/demand-history/page.tsx` and the session/access examples in KTD2.
-- **Test scenarios:**
-  - No session, invalid session, baker, unmapped administrator or auth failure does not read packets. Auth failure is retryable without exposing its internal cause.
-  - Covers AE3. A restricted owner sees permitted sales but the adapter never reads denied sources. The DTO for a denied dependent metric equals the neutral missing variant and contains no restricted amount, version, cutoff, count or caption.
-  - Cross-scope packets for the same day do not enter any amount or citation. Reloading after a different owner receives the full view produces only the current owner's result.
-  - Repeated dates, impossible calendar dates and attempts to select a scope or source via request parameters cannot widen access. An accepted date with no facts has the empty view, not another day's result.
-- **Verification:** Scoped adapter invocation and serialized output assertions independently prove retrieval and presentation filtering.
-
-### U3. Render the Polish read-only dashboard and prove the route
-
-- **Goal:** The owner can inspect a date and its authorized evidence on a phone or desktop.
-- **Requirements:** R1–R4. **Dependencies:** U2.
-- **Files:** New `src/app/(app)/owner-dashboard/page.tsx`, `src/features/owner-dashboard/components/OwnerDashboard.tsx`, `src/features/owner-dashboard/components/OwnerDashboard.module.css`, `src/features/owner-dashboard/components/OwnerDashboard.test.tsx`, `scripts/owner-dashboard-smoke.ts`, `src/tests/fixtures/owner-dashboard-smoke-users.ts`, `docs/verification/owner-dashboard.md`. Update `src/components/Header/index.tsx`, `package.json` and `docs/index.md` only for navigation, the smoke entry and usage/evidence links.
-- **Approach:** Use `PageLayout` and the app shell. Add a Polish demo label, explicit date/timezone, linked source evidence, and separate `Plan` / `Wykonanie w przykładzie` slots. Use a labeled GET date control and static metric cards or semantic rows. Keep denial, retryable auth failure, empty date and partial results distinct. Reuse CSS Modules, tokens and media queries per [design](../design-system.md#ui-design); status must remain legible without color. Disable prefetch on the navigation entry as in the FER link. No mutation control or raw link.
-- **Patterns:** `src/components/PageLayout/index.tsx`, `src/components/Header/index.tsx`, and `scripts/demand-history-smoke.ts` for an isolated built-server, cookie-authenticated flow.
-- **Smoke setup:** Follow the temporary-target guard in `src/tests/fixtures/smoke-users.ts`; that seeder supplies only one administrator, so use a dashboard-specific disposable seeder for the full, restricted and unmapped administrators plus a baker. Pass newly created IDs to the child server in a server-only launch setting tied to the same explicitly confirmed disposable database. Do not select or persist the grant by email or hardcode database IDs. Outside the confirmed sandbox, or without valid launch configuration, deny before session lookup. Document local browser setup from the same isolated launch path, without credential capture.
-- **Test scenarios:**
-  - Covers AE1 / AE2. The authorized default date shows Polish synthetic framing, scoped figures and working same-page citations. Plan and observed slots cannot be confused. Empty/invalid dates and granted source failures are distinct from authorized zero.
-  - Covers AE3. On a disposable built instance, directly request the route as anonymous, baker, fully granted and restricted synthetic administrators in sequence, then sign out. Verify authorized results and absence of forbidden markers in HTML and navigation responses, including after a full read and when URLs are reused. The denied evidence anchor is absent even if addressed directly. Confirm no AST API surface or operational writes are introduced.
-  - Verify the route returns no metrics with missing or mismatched demo launch configuration, and an administrator without a fixture grant cannot read metrics even when the sandbox is active.
-  - Verify navigation, date entry and source links with keyboard/focus. Inspect mobile, tablet, desktop and high zoom for readable values, provenance and denial states with no horizontal overflow or color-only cues.
-- **Verification:** The normal and denied flows both work in the built app. Evidence records what actually ran and never shows account credentials or private markers outside the disposable fixture environment.
+- Traktuj zestawy testowe jako wewnętrzne dane syntetyczne i chroń je przed ujawnieniem tak samo jak poufne dane biznesowe. Ochronie podlegają wartości, okres objęty danymi, ich pochodzenie oraz informacje identyfikujące sesję i przyznane uprawnienia. Punktem wejścia jest żądanie wyświetlenia panelu. Użytkownicy anonimowi, z niepoprawną sesją lub bez roli administratora widzą tylko ogólny komunikat o odmowie. Administrator bez uprawnień demonstracyjnych również otrzymuje odmowę. Uprawnieni administratorzy syntetyczni mogą odczytywać tylko dozwolone zakresy i pakiety. Nikt nie może za pośrednictwem AST zapisywać ani zatwierdzać danych. Nie zapisuj w dziennikach identyfikatorów kont, danych wejściowych ani treści raportów; wystarczy kategoria błędu pozbawiona informacji wrażliwych. W U2 i U3 potwierdź przestrzeganie granic uprawnień, sprawdzając również treści odpowiedzi i kolejne żądania z różnych sesji.
+- Panel nie wprowadza stanu AST, migracji, kopii zapasowych ani procedury odtwarzania. Ponowne wczytanie jest powtarzalne i służy tylko do odczytu. Awaria źródła ma ograniczony zasięg, natomiast błąd uwierzytelniania lub ustalania uprawnień zatrzymuje cały odczyt. Istniejącej konfiguracji uwierzytelniania używaj tylko z jednorazowymi kontami demonstracyjnymi. Osoba wdrażająca odpowiada za dowody przestrzegania granic dostępu i opisuje pozostałe ryzyka, podając datę i SHA. Właściciel repozytorium musi je przeanalizować, a wyznaczona osoba odpowiedzialna za prywatność i kwestie prawne musi ocenić każdy zakres rzeczywistego użycia. Przy późniejszym użyciu rzeczywistym mają zastosowanie, stosownie do zakresu, [TASK-ASS-002](../projects/engineering-assurance.md#task-ass-002), [TASK-ASS-005](../projects/engineering-assurance.md#task-ass-005) i [P0/P1/P2](../engineering-assurance.md#poziomy-wdrożenia). Do wydania na rzeczywistych danych brakuje rzeczywistych dostawców danych, zatwierdzonych zakresów dostępu i dowodów dotyczących prywatności oraz retencji. Nie są to brakujące decyzje produktowe dla demonstracji.
 
 ---
 
-## Verification Contract
+<a id="implementation-units"></a>
 
-Implementation scope only: use `npm run test`, `npm run typecheck`, `npm run lint`, and `npm run build`. Add `npm run test:owner-dashboard:production` for U3 against an explicitly disposable loopback instance with synthetic sessions only. The dashboard adds no persistence or integration requiring a restore drill. Record browser accessibility checks separately from HTTP smoke evidence. Report exact AE/AST coverage, date and source SHA, and distinguish unrun checks from passes. No AI redaction or operational source proof is claimed.
+## Etapy implementacji
+
+<a id="u1-define-synthetic-packets-and-qualified-projections"></a>
+
+### U1. Zdefiniuj pakiety syntetyczne i projekcje wyników z potwierdzoną podstawą
+
+- **Cel:** Dla danych wejściowych, do których już potwierdzono dostęp, zapewnij deterministyczne wskaźniki z odwołaniami do źródeł i niezależnie wskazuj braki poszczególnych miar.
+- **Wymagania:** R1–R3. **Zależności:** Brak.
+- **Pliki (nowe):** `src/features/owner-dashboard/contracts.ts`, `src/features/owner-dashboard/synthetic-sources.ts`, `src/features/owner-dashboard/projection.ts`, `src/features/owner-dashboard/projection.test.ts`.
+- **Sposób realizacji:** Wdróż KTD1/KTD3/KTD4 oraz zestawy testowe zgodne z tabelą. Dodaj drugą datę z zerem potwierdzonym przez źródło, a na potrzeby U2 — zastrzeżony pakiet z wyróżniającą się fikcyjną wartością i rozpoznawalnymi znacznikami danych źródłowych. Porównuj wyłącznie dane wejściowe z tego samego zakresu. Projekcja przyjmuje tylko dozwolone wyniki źródłowe; kod trasy nigdy nie importuje bezpośrednio zawartości pakietów testowych.
+- **Wzorce:** `src/features/flow-map/validation.ts` i `src/features/fermentation-observations/projection.test.ts` pokazują, jak w izolacji sprawdzać poprawność danych i potwierdzać wyniki projekcji.
+- **Scenariusze testowe:**
+  - Obejmuje AE1 / AE2. Pakiety z 20 czerwca dają cztery oczekiwane wartości kontrolne i osobne oznaczenia końca okresu dla poszczególnych źródeł. Koszty, marża, nadgodziny i zaobserwowane wykorzystanie pieca pozostają nieznane, a 75% pojawia się wyłącznie w planie.
+  - Potwierdzone 0 minut niedostępności dla dnia w całości objętego danymi zachowuje jednostkę i odwołanie do źródła. Dla dnia nieobjętego danymi wynik jest nieznany, a nie równy 0. Niezgodny okres lub niepoprawny mianownik nie daje wyniku ilorazowego.
+  - Poprawny alternatywny pakiet kosztów i wyniku dla tego samego zakresu i okresu pozwala wyświetlić dostarczoną przez ECO kwotę marży pokrycia wraz z podstawą; dane nieaktualne, niepełne lub o błędnej strukturze nie pozwalają jej wyświetlić. Błąd dozwolonego źródła oznacza niedostępność jego pola; wyniki z niezależnych, działających źródeł pozostają widoczne.
+  - Potwierdzona syntetyczna obserwacja sprzętu, z udokumentowanym zajęciem i zwolnieniem oraz znanym czasem dostępności, pojawia się tylko w polu obserwacji. Nie może go wypełnić pakiet planu ani pakiet hipotetyczny.
+- **Weryfikacja:** Zestawy testowe spełniają swoje kontrakty, a wynikowa projekcja nie zastępuje braku potwierdzenia zerem ani nie przedstawia planu jako obserwacji.
+
+<a id="u2-enforce-server-session-and-source-scope"></a>
+
+### U2. Egzekwuj dostęp na podstawie sesji serwerowej i zakresu źródeł
+
+- **Cel:** Panel pobiera i zwraca wyłącznie informacje, do których odczytu uprawniony jest bieżący syntetyczny właściciel.
+- **Wymagania:** R3, R4. **Zależności:** U1.
+- **Pliki (nowe):** `src/features/owner-dashboard/access.ts`, `src/features/owner-dashboard/read-dashboard.ts`, `src/features/owner-dashboard/read-dashboard.test.ts`.
+- **Sposób realizacji:** Zastosuj KTD2/KTD3 na granicy funkcji wczytującej dane. Przyjmuj nagłówki żądania i zweryfikowany wybór daty; uprawnienia ustalaj wewnętrznie. Przed wywołaniem adaptera ograniczającego odczyt zastosuj uprawnienia do zakresu i rodziny źródeł. Buduj tylko dozwolone pola wyniku. W razie błędu źródła lub odczytu nie udostępniaj danych, których błąd dotyczy, ani wewnętrznej treści wyjątku.
+- **Wzorce:** `src/app/(app)/demand-history/page.tsx` oraz przykłady obsługi sesji i dostępu z KTD2.
+- **Scenariusze testowe:**
+  - Pakiety nie są odczytywane przy braku sesji, niepoprawnej sesji, roli piekarza, koncie administratora bez przypisanych uprawnień ani przy błędzie uwierzytelniania. Po błędzie uwierzytelniania można ponowić próbę bez ujawniania wewnętrznej przyczyny.
+  - Obejmuje AE3. Właściciel z ograniczonym dostępem widzi dozwolone dane sprzedaży, ale adapter nigdy nie odczytuje niedozwolonych źródeł. DTO wskaźnika zależnego od zastrzeżonego źródła jest identyczny z neutralnym wariantem braku danych i nie zawiera zastrzeżonej kwoty, wersji, końca okresu, liczebności ani podpisu.
+  - Pakiety z innego zakresu dla tego samego dnia nie wpływają na żadną kwotę ani odwołanie do źródła. Jeśli inny właściciel otrzymał wcześniej pełny widok, po ponownym wczytaniu pojawia się wyłącznie wynik dla bieżącego właściciela.
+  - Powtórzenie parametru daty, nieistniejąca data kalendarzowa ani próba wybrania zakresu lub źródła za pomocą parametrów żądania nie mogą poszerzyć dostępu. Zaakceptowana data bez danych daje pusty widok, a nie wynik z innego dnia.
+- **Weryfikacja:** Asercje dotyczące wywołania adaptera z ograniczonym zakresem i asercje dotyczące zserializowanego wyniku potwierdzają niezależnie filtrowanie przy pobieraniu i przy prezentacji.
+
+<a id="u3-render-the-polish-read-only-dashboard-and-prove-the-route"></a>
+
+### U3. Wyświetl polskojęzyczny panel tylko do odczytu i sprawdź działanie trasy
+
+- **Cel:** Właściciel może na telefonie lub komputerze sprawdzić wybrany dzień i dostępne dla niego dane potwierdzające wyniki.
+- **Wymagania:** R1–R4. **Zależności:** U2.
+- **Pliki:** Nowe: `src/app/(app)/owner-dashboard/page.tsx`, `src/features/owner-dashboard/components/OwnerDashboard.tsx`, `src/features/owner-dashboard/components/OwnerDashboard.module.css`, `src/features/owner-dashboard/components/OwnerDashboard.test.tsx`, `scripts/owner-dashboard-smoke.ts`, `src/tests/fixtures/owner-dashboard-smoke-users.ts`, `docs/verification/owner-dashboard.md`. Zaktualizuj `src/components/Header/index.tsx`, `package.json` i `docs/index.md` wyłącznie na potrzeby nawigacji, polecenia testu dymnego i odnośników do instrukcji użytkowania oraz wyników weryfikacji.
+- **Sposób realizacji:** Użyj `PageLayout` i wspólnego szkieletu aplikacji. Dodaj polską etykietę demonstracji, wyraźnie wskaż datę i strefę czasową, dodaj odnośniki do danych źródłowych oraz osobne pola `Plan` / `Wykonanie w przykładzie`. Do wyboru daty użyj opisanego etykietą pola formularza GET, a dla wskaźników — statycznych kart lub wierszy z odpowiednią strukturą semantyczną. Rozróżnij odmowę dostępu, błąd uwierzytelniania z możliwością ponowienia, dzień bez danych i wyniki częściowe. Wykorzystaj CSS Modules, istniejące tokeny i zapytania medialne zgodnie z [zasadami projektowania interfejsu](../design-system.md#ui-design); stan musi pozostać czytelny bez koloru. Wyłącz pobieranie z wyprzedzeniem dla pozycji w nawigacji, tak jak w odnośniku FER. Nie dodawaj kontrolek zmieniających dane ani odnośników do surowych danych.
+- **Wzorce:** `src/components/PageLayout/index.tsx`, `src/components/Header/index.tsx` oraz `scripts/demand-history-smoke.ts` jako przykład odizolowanego przebiegu testu na serwerze zbudowanej aplikacji z uwierzytelnianiem za pomocą ciasteczka.
+- **Przygotowanie testu dymnego:** Zastosuj zabezpieczenie sprawdzające tymczasowe środowisko docelowe z `src/tests/fixtures/smoke-users.ts`. Tamten skrypt tworzy tylko jednego administratora, więc dla panelu przygotuj osobny skrypt tworzący jednorazowe konta: administratorów z pełnym dostępem, z ograniczonym dostępem i bez przypisanych uprawnień oraz piekarza. Przekaż nowo utworzone identyfikatory do procesu potomnego serwera w konfiguracji uruchomieniowej dostępnej tylko po stronie serwera, powiązanej z tą samą bazą danych, której jednorazowy charakter jawnie potwierdzono. Nie dobieraj ani nie zapisuj uprawnień na podstawie adresu e-mail i nie wpisuj na stałe identyfikatorów z bazy. Poza potwierdzonym środowiskiem izolowanym lub przy braku poprawnej konfiguracji uruchomieniowej odmawiaj dostępu jeszcze przed sprawdzeniem sesji. Opisz lokalną konfigurację przeglądarki dla tego samego sposobu uruchomienia w izolacji, bez rejestrowania danych logowania.
+- **Scenariusze testowe:**
+  - Obejmuje AE1 / AE2. Uprawniony użytkownik widzi dla domyślnej daty polską informację o syntetycznym charakterze przykładu, liczby z przyznanego zakresu i działające odwołania do źródeł na tej samej stronie. Pola planu i obserwacji są jednoznacznie rozróżnialne. Dzień bez danych, niepoprawna data i awaria dozwolonego źródła są odróżnialne od potwierdzonego zera dostępnego dla użytkownika.
+  - Obejmuje AE3. Na jednorazowej instancji zbudowanej aplikacji wywołaj trasę bezpośrednio, kolejno jako użytkownik anonimowy, piekarz, syntetyczny administrator z pełnym dostępem i syntetyczny administrator z ograniczonym dostępem, a następnie się wyloguj. Sprawdź dozwolone wyniki i brak niedozwolonych znaczników w HTML i odpowiedziach na żądania nawigacji, także po pełnym odczycie i przy ponownym użyciu tych samych adresów URL. Kotwica zastrzeżonych danych źródłowych ma być nieobecna nawet przy bezpośrednim odwołaniu do niej. Potwierdź, że nie dodano interfejsu API AST ani operacji zapisu danych operacyjnych.
+  - Sprawdź, czy trasa nie zwraca żadnych wskaźników przy braku lub niezgodności konfiguracji uruchomieniowej demonstracji i czy administrator bez uprawnień do danych testowych nie może odczytać wskaźników nawet w aktywnym środowisku izolowanym.
+  - Sprawdź nawigację, wprowadzanie daty i odnośniki do źródeł przy użyciu klawiatury, zwracając uwagę na fokus. Na telefonie, tablecie, komputerze i przy dużym powiększeniu sprawdź czytelność wartości, informacji o pochodzeniu i stanów odmowy dostępu. Treść nie może wychodzić poza widok w poziomie, a żaden komunikat nie może opierać się wyłącznie na kolorze.
+- **Weryfikacja:** W zbudowanej aplikacji działają zarówno zwykły odczyt, jak i obsługa odmowy. Dokumentacja weryfikacji opisuje faktycznie przeprowadzone próby i nigdy nie pokazuje danych logowania ani prywatnych znaczników poza jednorazowym środowiskiem testowym.
 
 ---
 
-## Definition of Done
+<a id="verification-contract"></a>
 
-- U1–U3 supply the named metrics, proof cases, evidence and scoped denial behavior. The optional systems stay absent, unknowns remain unknown, and the synthetic plan never substitutes for the synthetic observed result.
-- Document actual verification and limits in the planned evidence file; cite them from the task tracker only when there are receipts. Remove any experimental adapters or abandoned test scaffolding. Keep real-data release out of the result.
+## Kontrakt weryfikacji
+
+Wyłącznie na etapie implementacji: uruchom `npm run test`, `npm run typecheck`, `npm run lint` i `npm run build`. Na potrzeby U3 dodaj `npm run test:owner-dashboard:production` i uruchamiaj je na instancji dostępnej przez interfejs pętli zwrotnej, po jawnym potwierdzeniu jej jednorazowego charakteru, wyłącznie z sesjami syntetycznymi. Panel nie dodaje trwałego zapisu ani integracji wymagających próby odtworzenia danych. Wyniki kontroli dostępności w przeglądarce dokumentuj osobno od wyników testu dymnego HTTP. Podaj dokładnie, które AE/AST sprawdzono, datę i SHA wersji źródłowej; odróżnij kontrole niewykonane od zakończonych powodzeniem. Weryfikacja nie potwierdza usuwania danych wrażliwych przez AI ani pochodzenia danych z rzeczywistego źródła operacyjnego.
+
+---
+
+<a id="definition-of-done"></a>
+
+## Kryteria ukończenia
+
+- Etapy U1–U3 dostarczają wymienione wskaźniki, przypadki kontrolne, dane potwierdzające wyniki i obsługę odmowy odpowiednią do zakresu uprawnień. Systemy opcjonalne pozostają poza rozwiązaniem, wartości nieznane pozostają nieznane, a plan syntetyczny nigdy nie zastępuje wyniku obserwacji z przykładu syntetycznego.
+- W przewidzianym pliku z wynikami weryfikacji opisz przeprowadzone sprawdzenia i ich ograniczenia. W rejestrze zadań odwołuj się do nich dopiero wtedy, gdy są udokumentowane. Usuń eksperymentalne adaptery i porzucony kod pomocniczy testów. Wydanie na rzeczywistych danych pozostaje poza zakresem rezultatu.

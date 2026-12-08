@@ -4,6 +4,8 @@ Bakery tools and the foundation for KoPieC OS: recipes, scaling, production and 
 
 ## Start here
 
+- [Karta wariantu otwarcia](docs/business/investment-case.md), [kamienie milowe firmy](docs/company-milestones.md) i [odbiór audytu dokumentacji](docs/audit/2026-12-08-kopiec/odbior-rewizji-2.md).
+
 - [Documentation index](docs/index.md): current setup, commands, engineering guidance and task-specific reading route.
 - [Agent entry](AGENTS.md): the same route for implementation agents.
 - [Specification style](docs/specification-style.md): Polish business/UI specifications, atomic requirements and demonstrable tasks.

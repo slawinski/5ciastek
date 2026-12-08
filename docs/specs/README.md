@@ -38,7 +38,7 @@ Each prefix has exactly one normative capability owner under `docs/specs/`. Thes
 - Registered prefix = spec identity. Requirements use `PREFIX-REQ-NNN`, acceptance criteria `PREFIX-AC-NNN`, examples `PREFIX-EX-NNN`. Use explicit ASCII-only identity headings, for example `### REC-REQ-001`, with Polish prose below. A link then uses `recipes.md#rec-req-001`. Do not append a changing title to the identity heading.
 - Allocate monotonically within each prefix and kind. Never recycle or renumber identities. A retired or split ID keeps a destination note, including all replacements for a split. Qualify every reference; bare `REQ-01` or `AC-01` is only a historical source label, never a canonical reference.
 - Allocate REQ/AC/EX numbers within the registered owner, respecting the shared boundaries below. Consumers cite the owner; they do not allocate a second shared rule or change its meaning. Verify that cited targets exist.
-- Decisions use `DEC-NNN` in [decisions.md](../decisions.md), with ASCII identity headings. `DEC-001` and `DEC-002` below remain open.
+- Decisions use `DEC-NNN` in [decisions.md](../decisions.md), with ASCII identity headings.
 - Tasks use `TASK-PROJECT-NNN`, where PROJECT is a registered project key below, with headings such as `### TASK-INV-001`. Allocate a new number in the owning project without reusing an existing identity. Preserve task identity when moving it between outcomes and leave a redirect at its old location.
 
 ## Reserved-shared-requirements
@@ -88,12 +88,12 @@ A dependency record contains **type, local target ID, scope, condition and phase
 
 Only genuine implementation prerequisites form the blocking task DAG. Decisions are separate explicit gates, not fake predecessor tasks. Do not turn optional adapters into cyclic start conditions or erase parent integration obligations. For example, a scenario can consume a recipe contract and manually sourced measurements without a complete recorder; a live operational slice may need its actual event producer at its stated boundary.
 
-| Decision | Still open; affected boundary |
+| Decision | Status and affected boundary |
 |---|---|
-| DEC-001 | Persistent mass precision/rounding. Read the binding constraints and affected boundaries in [DEC-001](../decisions.md#dec-001); recipe publication consistency and dependent persisted calculations cannot be called start-ready at that boundary. UI formatting or exact-number demonstrations do not settle it. |
+| DEC-001 | Accepted. Recipe publication and dependent persisted calculations must follow the [mass precision and rounding rule](../decisions.md#dec-001). Approval of the rule does not verify its implementation. |
 | DEC-002 | Stream identity/sequence/replay meaning. Preserve envelope identity and within-stream ordering without choosing global or per-batch partition. Event/correction/live consumers remain gated at the persistent concurrency boundary; isolated versioned fixtures do not settle it. |
 
-The repository owner must still name the domain decider for each. Do not invent a decision owner or answer. Block only affected future work, not unrelated documentation. Missing scenario inputs qualify the corresponding result; they are not global decisions and must not become zero/default assumptions.
+The repository owner must still name the domain decider for each open decision. Block only affected future work, not unrelated documentation. Missing scenario inputs qualify the corresponding result; they are not global decisions and must not become zero/default assumptions.
 
 ## Project-and-task-conventions
 

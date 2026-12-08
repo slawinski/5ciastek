@@ -1,0 +1,29 @@
+# KoPieC — odbiór rewizji 2 po audycie, 2026-12-08
+
+**Raport przyjęty przez właściciela 2026-12-08 w opisanym zakresie: 3 ustalenia zamknięte z dowodem, 10 otwartych.** Karta nadal nie zawiera danych, które uzasadniałyby najem lub zakup sprzętu. Rekomendacja inwestycyjna: **HOLD**.
+
+Sprawdzenie dokumentacyjne: asystent OpenCode, na lokalnym stanie roboczym opartym na `e99bbd3`. Sprawdzono [kontrakt, rewizja 2](../../company-milestones.md) (obiekt treści Git `534f3cb8458e05069d4117c645587f5298de0e5a`) i [kartę wariantu, rewizja 1](../../business/investment-case.md) (`985e0006fdce0030fc58545839206677d850ce58`). To notatka następcza do [pierwotnego rejestru](08-findings-and-remediation.csv); daty, priorytety i kryteria audytu pozostają w rejestrze. Role poniżej wskazują odpowiedzialność do obsadzenia przez właściciela.
+
+| Ustalenie | Wynik względem kryterium odbioru | Odpowiedzialny i termin |
+|---|---|---|
+| FND-001 · Popyt | **Otwarte.** Karta rozdziela wymaganą i kupioną ilość. Brak uzgodnionego progu próby, datowanych płatnych zakupów, dostępności i powrotów przy docelowej cenie. | Sprzedaż i właściciel: próg przed pilotażem; wyniki przed zobowiązaniem kapitału. |
+| FND-002 · Płynność | **Otwarte.** W karcie jest miejsce na najniższe saldo i datę; brak arkusza od przygotowania przez pierwsze 12 miesięcy, pokrycia luki, limitu dopłat i wariantu bez dotacji. | Finanse i właściciel: przed najmem, zakupem lub finansowaniem. |
+| FND-003 · Wydajność | **Otwarte.** Nie dołączono obserwacji pełnego tygodnia, uzysku jakościowego, pracy poza wypiekiem i zajętości ludzi oraz sprzętu. | Piekarz z właścicielem: porównać przebieg z niezależnym pomiarem przed wyborem urządzeń. |
+| FND-004 · Lokal | **Otwarte.** Brak adresu, rzutu, sprawdzenia mediów i montażu, porównywalnych ofert oraz kosztu wyjścia z umowy. | Właściciel inwestycji z projektantem: przed podpisaniem najmu lub zaliczką. |
+| FND-005 · Bezpieczeństwo żywności | **Otwarte.** [Macierz wymogów](06-compliance-and-funding-readiness.md) określa zakres weryfikacji. Nie przedstawiono potwierdzenia właściwego trybu działania, wdrożonych procedur, kart SKU, przeszkolenia ani próby identyfikacji partii. | Operator i osoba odpowiedzialna za bezpieczeństwo: przed sprzedażą, także pilotażową, dla jej konkretnego zakresu. |
+| FND-006 · Granice inwestycji | **Otwarte.** Limity czasu, dopłat i dochodu są puste. Kontrakt pozostawia okres oceny samodzielności i podział kosztów piekarnia/R&D do decyzji właściciela. | Właściciel i finanse: ekspozycja przed zobowiązaniem; metoda alokacji przed okresem oceny Kopca. |
+| FND-007 · Ciągłość i kanały | **Otwarte.** [Rejestr ryzyk](07-red-team-and-risk-register.md) opisuje reakcje; brakuje potwierdzonych zastępstw, dostaw, czasów serwisu i próby awarii oraz kosztów i terminów płatności kanału. | Operacje przed startem; sprzedaż i finanse przed nowym zobowiązaniem B2B. |
+| FND-008 · Precyzja mas | **Zamknięte dokumentacyjnie.** [Rejestr decyzji](../../decisions.md#dec-001) i [rejestr specyfikacji](../../specs/README.md) zgodnie wskazują przyjętą regułę. SCN, ECO i STK odróżniają jej zastosowanie od otwartej decyzji o strumieniu. | Opiekun dokumentacji; zgodność implementacji pozostaje osobnym sprawdzeniem. |
+| FND-009 · Dowody INV | **Zamknięte dokumentacyjnie.** [Zadania INV-002–005](../../projects/investment-scenarios.md#task-inv-002) odsyłają do [obserwacji z 27 listopada](../../verification/mvp-two.md#observed-browser-evidence); próby przeglądarkowe są wykonane na danych syntetycznych. Zadania zachowują status `in-progress`, a wydanie ma odrębną decyzję. | Opiekun INV; przy zmianie wersji raportować nowe obserwacje osobno. |
+| FND-010 · Asystent w Kopczyku | **Zamknięte dokumentacyjnie.** [Mapa rozwoju](../../company-roadmap.md) oznacza udział AST jako opcję do decyzji; [portfel](../../product-plan.md) dopuszcza próbę ręczną. Nie ma sprzecznego obowiązku wdrożenia asystenta. | Właściciel produktu: sama decyzja o przyroście pozostaje otwarta do wyboru pracy nad AST. |
+| FND-011 · Pochodzenie promptu | **Otwarte.** [Materiał Kopczyka](../../kopczyk-evidence.md#korekty-przed-implementacją-promptu) nadal odwołuje się do numerów sekcji promptu z 6 grudnia. Potrzebna jest dostępna kopia tej rewizji albo samodzielny opis korekt. | Opiekun dowodów: przed przekazaniem korekt do implementacji. |
+| FND-012 · Instrukcja repozytorium | **Otwarte.** [AGENTS.md](../../../AGENTS.md) opisuje migrację jako przyszłą, a [indeks](../../index.md#current-stack-and-applicability) i [zadania receptur](../../projects/recipes.md#task-rec-002) opisują już nowy stos. | Opiekun repozytorium: uzgodnić instrukcję wejściową i historyczny opis zadania przed następną implementacją. |
+| FND-013 · Finansowanie publiczne | **Otwarte.** Brak podmiotu, regionu i wybranego naboru; nie można ocenić kwalifikowalności. | Finanse i właściciel: przed uwzględnieniem dotacji lub wydatkiem zależnym od naboru; jeśli dotacja nie jest potrzebna, udokumentować wariant bez niej. |
+
+## Zakres odbioru i decyzja właściciela
+
+Do przyjęcia pozostają trzy ograniczenia z [kontroli jakości](13-quality-check.md): część archiwów i obrazów jedynie zinwentaryzowano; zbadano cztery firmy bez potwierdzenia ich rentowności, poniżej celu 3/3/2; sprawdzono materiały organów, ale nie pełny aktualny stan prawa ani zastosowanie do konkretnego zakładu. Wynik 41/100 dotyczy pierwotnego pakietu inwestycyjnego. Nie przeliczano go po zmianach redakcyjnych.
+
+**Decyzja właściciela, 2026-12-08:** „Przyjmuję raport w opisanym zakresie z otwartymi pozycjami i zatwierdzam scalenie dokumentacji do `main`”. O konkretnym zobowiązaniu kapitałowym rozstrzyga osobna datowana decyzja w karcie wariantu.
+
+Przy integracji z `main` (`8161676`) zachowano historyczną podstawę oceny. Aktualny zakres AST opisuje [portfel produktu](../../product-plan.md); od odbioru badanej rewizji odróżnia się wdrożony na `main` przepływ syntetyczny.

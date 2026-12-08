@@ -29,7 +29,7 @@ Derived references (the linked canonical spec remains the behavioral authority):
 - [Reference examples](reference-examples.md): per-domain tables citing qualified canonical REQ/AC; executable fixtures remain implementation work.
 - [Decisions](decisions.md): DEC-001 accepts 0.001 g precision; stream partition/order remains open in DEC-002. Only implementations depending on an open choice are blocked.
 
-For example, [TASK-MAP-001](projects/flow-map.md#task-map-001) can demonstrate the EVT projection with isolated MAP fixtures without a live backend. It does not establish actual quantities ([EVT-REQ-011](specs/production-records.md#evt-req-011)) or occupancy ([EVT-REQ-013](specs/production-records.md#evt-req-013)). Distinguish contract inputs, implementation prerequisites and real-data release gates using the [relationship meanings](specification-style.md#znaczenie-powiązań). DEC-001 and DEC-002 remain OPEN at their affected persistent mass/stream boundaries; examples choose neither policy.
+For example, [TASK-MAP-001](projects/flow-map.md#task-map-001) can demonstrate the EVT projection with isolated MAP fixtures without a live backend. It does not establish actual quantities ([EVT-REQ-011](specs/production-records.md#evt-req-011)) or occupancy ([EVT-REQ-013](specs/production-records.md#evt-req-013)). Distinguish contract inputs, implementation prerequisites and real-data release gates using the [relationship meanings](specification-style.md#znaczenie-powiązań).
 
 ## Current stack and applicability
 

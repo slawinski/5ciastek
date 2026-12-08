@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { z } from 'zod';
 import { PageLayout } from '@/components/PageLayout';
 import { InputField } from '@/components/InputField';
@@ -13,7 +13,18 @@ const publicationSchema = z.object({ id: z.number(), recipe: z.number(), version
 const responseSchema = z.object({ docs: z.array(publicationSchema) });
 export type Publication = z.infer<typeof publicationSchema>;
 
+// Match --laptop in src/media-queries.css.
+const desktopQuery = '(min-width: 1024px)';
+const narrowScreen = () => false;
+const desktopScreen = () => window.matchMedia?.(desktopQuery).matches ?? false;
+function subscribeToDesktop(change: () => void) {
+  const media = window.matchMedia?.(desktopQuery);
+  media?.addEventListener('change', change);
+  return () => media?.removeEventListener('change', change);
+}
+
 export default function Catalog() {
+  const desktop = useSyncExternalStore(subscribeToDesktop, desktopScreen, narrowScreen);
   const [publications, setPublications] = useState<Publication[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error' | 'expired' | 'denied'>('loading');
   const [selected, setSelected] = useState<number | null>(null);
@@ -22,8 +33,9 @@ export default function Catalog() {
   const heading = useRef<HTMLHeadingElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
   const returnPoint = useRef<{ top: number; opener: HTMLButtonElement; keyboard: boolean } | null>(null);
+  const wasFocusedScreen = useRef(false);
   const active = publications.find(doc => doc.id === selected);
-  const hasWorkbench = Boolean(active);
+  const focusedScreen = !desktop && Boolean(active);
 
   useEffect(() => {
     function onNavigate(event: PopStateEvent) {
@@ -44,10 +56,10 @@ export default function Catalog() {
 
   useLayoutEffect(() => {
     const scroll = content.current?.closest<HTMLElement>(`.${styles.scroller}`);
-    if (hasWorkbench) {
+    if (focusedScreen) {
       if (scroll) scroll.scrollTop = 0;
       heading.current?.focus({ preventScroll: true });
-    } else if (returnPoint.current) {
+    } else if (!desktop && wasFocusedScreen.current && returnPoint.current) {
       const { top, opener, keyboard } = returnPoint.current;
       if (scroll) scroll.scrollTop = top;
       if (keyboard) {
@@ -55,13 +67,18 @@ export default function Catalog() {
         target?.focus({ preventScroll: true });
       }
     }
-  }, [hasWorkbench]);
+    wasFocusedScreen.current = focusedScreen;
+  }, [desktop, focusedScreen]);
 
   function openRecipe(event: MouseEvent<HTMLButtonElement>, id: number) {
     const scroll = content.current?.closest<HTMLElement>(`.${styles.scroller}`);
     returnPoint.current = { top: scroll?.scrollTop ?? 0, opener: event.currentTarget, keyboard: event.detail === 0 };
-    window.history.pushState({ recipeWorkbench: id }, '');
-    setSelected(id);
+    if (desktop && active) {
+      changeVersion(id);
+    } else {
+      window.history.pushState({ recipeWorkbench: id }, '');
+      setSelected(id);
+    }
   }
 
   function changeVersion(id: number) {
@@ -115,11 +132,11 @@ export default function Catalog() {
     {state === 'expired' && <section role="alert"><h2>Sesja wygasła</h2><a href={loginHref('/recipes')}>Zaloguj się ponownie</a></section>}
     {state === 'denied' && <p role="alert">Brak dostępu do katalogu receptur.</p>}
     {state === 'ready' && <div ref={content} className={styles.workspace}>
-      <section className={styles.panel} aria-label="Katalog publikacji" hidden={Boolean(active)}>
+      <section className={styles.panel} aria-label="Katalog publikacji" hidden={focusedScreen}>
         <InputField ref={searchField} id="recipe-search" name="search" label="Szukaj po nazwie" value={search} onChange={event => setSearch(event.target.value)} type="search" />
         {matching.length === 0 && <p role="status">Brak pasujących opublikowanych receptur.</p>}
         <ul className={styles.list}>{matching.map(doc => <li key={doc.id}>
-          <button type="button" className={styles.recipeRow} onClick={event => openRecipe(event, doc.id)}>
+          <button type="button" className={styles.recipeRow} aria-current={active?.recipe === doc.recipe || undefined} onClick={event => openRecipe(event, doc.id)}>
             <strong>{doc.snapshot.name}</strong>{' '}
             <span className={styles.recipeMeta}>{doc.snapshot.code ? `· ${doc.snapshot.code} ` : ''}· v{doc.version}</span>
             <span className={styles.arrow} aria-hidden="true">→</span>
@@ -130,8 +147,9 @@ export default function Catalog() {
           <a href="/admin">Panel redakcyjny</a>
         </footer>
       </section>
+      {desktop && !active && matching.length > 0 && <div className={styles.panel}><p>Wybierz recepturę, aby zobaczyć składniki i proces.</p></div>}
       {active && <RecipeWorkbench publication={active} versions={publications.filter(doc => doc.recipe === active.recipe)}
-        headingRef={heading} onVersionChange={changeVersion} onBack={() => window.history.back()} />}
+        desktop={desktop} headingRef={heading} onVersionChange={changeVersion} onBack={() => window.history.back()} />}
     </div>}
   </PageLayout>;
 }

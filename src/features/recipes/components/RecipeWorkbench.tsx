@@ -1,4 +1,4 @@
-import { useMemo, useState, type Ref } from 'react';
+import { useMemo, useState, type ReactNode, type Ref } from 'react';
 import Button from '@/components/Button';
 import { scaleRecipe } from '../scaling';
 import type { Publication } from './Catalog';
@@ -14,12 +14,19 @@ const number = (value: string, unit: 'g' | 'kg' = 'g') => formatters[unit].forma
 interface Props {
   publication: Publication;
   versions: Publication[];
+  desktop: boolean;
   headingRef: Ref<HTMLHeadingElement>;
   onVersionChange: (id: number) => void;
   onBack: () => void;
 }
 
-export default function RecipeWorkbench({ publication, versions, headingRef, onVersionChange, onBack }: Props) {
+function RecipeSection({ title, desktop, children }: { title: string; desktop: boolean; children: ReactNode }) {
+  return desktop
+    ? <section><h4>{title}</h4>{children}</section>
+    : <details><summary>{title}</summary>{children}</details>;
+}
+
+export default function RecipeWorkbench({ publication, versions, desktop, headingRef, onVersionChange, onBack }: Props) {
   const [target, setTarget] = useState(10);
   const [unit, setUnit] = useState<Unit>('g');
   const { snapshot, version } = publication;
@@ -27,12 +34,13 @@ export default function RecipeWorkbench({ publication, versions, headingRef, onV
   const weightUnit = unit === 'g' ? 'g' : 'kg';
 
   return <article className={styles.workbench} aria-label="Szczegóły receptury">
-    <button type="button" className={styles.back} onClick={onBack}><span aria-hidden="true">← </span>Wróć do katalogu</button>
-    <div className={styles.panel}>
+    {!desktop && <button type="button" className={styles.back} onClick={onBack}><span aria-hidden="true">← </span>Wróć do katalogu</button>}
+    <div className={`${styles.panel} ${styles.recipePanel}`}>
       <header className={styles.recipeHeader}>
         <h3 ref={headingRef} tabIndex={-1} aria-describedby="active-recipe-version">{snapshot.name}</h3>
         <p id="active-recipe-version">Opublikowana wersja <strong>v{version}</strong></p>
       </header>
+      <div className={styles.ingredients}>
       <fieldset className={styles.fieldset}>
         <legend>Docelowa liczba sztuk</legend>
         <div className={styles.controls}>{[10, 15, 20, 30].map(count =>
@@ -65,20 +73,19 @@ export default function RecipeWorkbench({ publication, versions, headingRef, onV
       </section>
       {result.missing.length > 0 && <section className={styles.notice} role="status"><h4>Niepełne dane kompozycji</h4><ul>{result.missing.map(item => <li key={item}>{item}</li>)}</ul><p>Procenty, mąka łącznie i hydracja nie są potwierdzone. Znane masy do odważenia pozostają widoczne.</p></section>}
       {unit === '%' && result.flourGrams && <section className={styles.notice}><h4>Mąka łącznie: {number(result.flourGrams, 'kg')} kg</h4><p>Hydracja: {result.hydration}%</p><ul>{result.flours.map(flour => <li key={flour.name}>{flour.name}: {flour.percent}% · {number(flour.grams, 'kg')} kg</li>)}</ul><p>Podział analityczny obejmuje mąkę w zakwasie. Nie jest dodatkową listą ważenia.</p></section>}
+      </div>
       <div className={styles.secondary}>
-        <details>
-          <summary>Proces</summary>
+        <RecipeSection title="Proces" desktop={desktop}>
           <ol>{snapshot.process.map((step, index) => <li key={index}>{step.instruction}</li>)}</ol>
-        </details>
-        <details>
-          <summary>Wersja i opis receptury</summary>
+        </RecipeSection>
+        <RecipeSection title="Wersja i opis receptury" desktop={desktop}>
           <label htmlFor="recipe-version">Opublikowana wersja</label>
           <select id="recipe-version" value={publication.id} onChange={event => onVersionChange(Number(event.target.value))}>
             {versions.map(doc => <option key={doc.id} value={doc.id}>v{doc.version}</option>)}
           </select>
           <p>{snapshot.description}</p>
           <p>Baza: {snapshot.yield} szt. · {number(snapshot.totalGrams)} g ciasta</p>
-        </details>
+        </RecipeSection>
       </div>
       <p className={styles.note}>Przeliczenie nie zapisuje receptury, planu ani partii.</p>
     </div>

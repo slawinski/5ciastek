@@ -1,50 +1,55 @@
-# Synthetic flow map
+<a id="synthetic-flow-map"></a>
+# Mapa procesu na danych syntetycznych
 
-## Authority and boundary
+<a id="authority-and-boundary"></a>
+## Zakres i podział odpowiedzialności
 
-Public `/flow-map` implements the bounded synthetic [TASK-MAP-001](../projects/flow-map.md#task-map-001), not an operational production dashboard. [MAP](../specs/flow-map-demo.md) owns presentation; EVT/PRC/STK/ECO retain their domain rules. The [implementation plan](../plans/2026-12-04-1446-feat-deterministic-flow-map-plan.md) records R1–R9 and KTD1–KTD7. See [source-qualified evidence](../verification/flow-map.md) for what has actually run.
+Publiczna strona `/flow-map` pokazuje przebieg produkcji wyłącznie na danych syntetycznych ([TASK-MAP-001](../projects/flow-map.md#task-map-001)). [MAP](../specs/flow-map-demo.md) określa sposób prezentacji; reguły dziedzinowe pozostają w EVT/PRC/STK/ECO. R1–R9 i KTD1–KTD7 opisuje [plan implementacji](../plans/2026-12-04-1446-feat-deterministic-flow-map-plan.md). Wykonane próby opisano w [wynikach weryfikacji](../verification/flow-map.md).
 
-No account is needed. The thin server page delegates to `FlowMapWorkspace` in the existing application shell. Neither route nor workspace imports Payload, reads protected recipes, calls a server action, uploads files or admits fixtures to a collection. The navigation label is “Mapa procesu — demo”. All fixture identities use `sim:map:` and source `simulation`; provenance is persistently labeled **SYMULACJA**. Do not import actual business or personal records.
+Konto nie jest potrzebne. Strona serwerowa przekazuje obsługę komponentowi `FlowMapWorkspace` w istniejącym szkielecie aplikacji. Ani moduł trasy, ani obszar roboczy nie importują Payload, nie odczytują chronionych receptur, nie wywołują akcji serwerowych, nie przesyłają plików na serwer ani nie dodają danych testowych do kolekcji. Etykieta w nawigacji brzmi „Mapa procesu — demo”. Wszystkie identyfikatory danych testowych mają prefiks `sim:map:`, a ich źródło to `simulation`. Pochodzenie danych jest stale oznaczone etykietą **SYMULACJA**. Nie importuj rzeczywistych danych firmowych ani osobowych.
 
-## Data flow
+<a id="data-flow"></a>
+## Przepływ danych
 
-1. `fixtures.ts` materializes versioned A/B/C/D events from a uint32 seed, or the browser reads an explicit local JSON file.
-2. `schema.ts` / `validation.ts` enforce the [fixture-v1 format](../formats/flow-map-fixture-v1.md), reference/history checks and bounded input before replacement. Unsupported corrections are rejected, not partially applied.
-3. `playbackMachine.ts` / `clock.ts` own ordered prefixes, virtual time, ready/playing/paused/ended lifecycle, 1×/60× and cancellation. A step consumes one event even at tied timestamps. A passive tail can advance time without fabricating events.
-4. `projection.ts` reconstructs facts; `selectors.ts` scopes the same projection for map, list, details, history and totals. Explicit transfer/loss facts alone authorize movement cues. Missing quantities, capacity, measurement window or allocation remain qualified, not zero. Anonymous staffing is not unique attendance.
-5. `geometry.ts` consumes topology/version/template only. Native SVG and native HTML controls share fixed `rows-v1` / `columns-v1` geometry. Viewport zoom/pan/fit and filters cannot edit production facts. `TransferOverlay` owns decorative timing separately.
+1. `fixtures.ts` tworzy wersjonowane zdarzenia A/B/C/D na podstawie ziarna typu uint32; alternatywnie przeglądarka odczytuje jawnie wskazany lokalny plik JSON.
+2. Przed zastąpieniem danych `schema.ts` i `validation.ts` sprawdzają zgodność z [formatem fixture-v1](../formats/flow-map-fixture-v1.md), poprawność odwołań i historii oraz limity danych wejściowych. Nieobsługiwane korekty są odrzucane w całości.
+3. `playbackMachine.ts` i `clock.ts` odpowiadają za kolejne początkowe fragmenty uporządkowanej sekwencji zdarzeń, czas wirtualny, stany odtwarzania (gotowość, odtwarzanie, pauza, koniec), prędkości 1×/60× oraz anulowanie. Jeden krok przetwarza dokładnie jedno zdarzenie, nawet gdy kilka ma ten sam znacznik czasu. W końcowym okresie oczekiwania czas może płynąć bez dodawania fikcyjnych zdarzeń.
+4. `projection.ts` odtwarza fakty; `selectors.ts` wybiera z tej samej projekcji dane dla mapy, listy, szczegółów, historii i podsumowań. Ruch można zaznaczyć tylko na podstawie jawnego zapisu przesunięcia lub straty. Brak danych o ilości, zdolności produkcyjnej, okresie pomiaru lub alokacji pozostaje oznaczony jako brak danych, a nie zero. Anonimowa obsada nie pozwala ustalić liczby różnych osób obecnych w pracy.
+5. `geometry.ts` korzysta wyłącznie z topologii, wersji i szablonu. Natywne SVG i natywne kontrolki HTML używają tej samej stałej geometrii `rows-v1` / `columns-v1`. Powiększanie, przesuwanie i dopasowywanie widoku oraz filtrowanie nie zmieniają faktów produkcyjnych. Za czas trwania efektów wizualnych osobno odpowiada `TransferOverlay`.
 
-The import trust boundary is local UTF-8 JSON: 1 MiB, depth 16, 64 nodes, 128 edges, 16 batches, 5000 events and a 31-day interval. Strict versions/objects, synthetic IDs, chronological sequence, safe values and valid histories are required. No code evaluation or HTML rendering of imported labels. Failed reads leave the prior run paused and recoverable; generation tokens prevent stale reads replacing newer choices.
+Granicę zaufania przy imporcie wyznacza lokalny plik JSON w UTF-8. Limity to 1 MiB, głębokość 16, 64 węzły, 128 krawędzi, 16 partii, 5000 zdarzeń i przedział 31 dni. Wymagane są ściśle określone wersje i struktury obiektów, syntetyczne identyfikatory, porządek chronologiczny, bezpieczne wartości i poprawne historie. Kod nie jest wykonywany, a importowane etykiety nie są interpretowane jako HTML. Po błędzie odczytu poprzednia symulacja pozostaje wstrzymana i można ją wznowić. Znaczniki generacji zapobiegają zastąpieniu nowszego wyboru wynikiem wcześniejszego odczytu.
 
-Export includes the entire materialized event history, raw quantity units and selected template. Reopening starts at the fixed beginning, not a saved playback cursor. Seed metadata never regenerates an imported event array. Local JSON round-trip is the recovery mechanism; there are **no MAP collections, migrations, persistent EVT tables, retention changes, localStorage autosave or feature backup workflow**. DEC-002 remains open for persistent stream order/concurrency/replay. Accepted DEC-001 precision is reused, not broadened. LIVE and persistent REPLAY belong to TASK-MAP-002/003; no actual-use or business ROI conclusion follows from this demonstration.
+Eksport obejmuje całą wygenerowaną historię zdarzeń, oryginalne jednostki ilości i wybrany szablon. Po ponownym otwarciu odtwarzanie zaczyna się w ustalonym punkcie początkowym, a nie od zapisanej pozycji. Metadane ziarna nigdy nie służą do ponownego generowania zaimportowanej tablicy zdarzeń. Dane odzyskuje się przez eksport i ponowny import lokalnego pliku JSON. **Nie ma kolekcji MAP, migracji, trwałych tabel EVT, zmian okresu przechowywania, automatycznego zapisu w localStorage ani osobnej procedury tworzenia kopii zapasowych tej funkcji**. DEC-002 pozostaje otwarta w kwestii kolejności, współbieżności i odtwarzania trwale zapisanego strumienia. Obowiązuje precyzja przyjęta w DEC-001; jej zakresu nie rozszerzono. Tryb LIVE i trwały tryb REPLAY należą do TASK-MAP-002/003. Demonstracja nie pozwala wyciągać wniosków o rzeczywistym wykorzystaniu ani o zwrocie z inwestycji.
 
-## Verification commands
+<a id="verification-commands"></a>
+## Polecenia weryfikacyjne
 
-Use the repository's Node 24 and installed lockfile dependencies. The integration suite needs no `.next` build:
+Użyj przewidzianej w repozytorium wersji Node 24 i zależności zainstalowanych zgodnie z plikiem blokady. Testy integracyjne nie wymagają kompilacji `.next`:
 
 ```sh
 NODE_ENV=test node --import tsx --test src/tests/flow-map-isolation.integration.test.ts
 npx vitest run src/features/flow-map
 ```
 
-The caller must first build current runtime sources using the normal explicit build environment. The smoke **does not build**, assert clean-tree freshness, repair B2B provenance or attach to a running service:
+Najpierw zbuduj aplikację z aktualnych źródeł w standardowym, jawnie skonfigurowanym środowisku kompilacji. Test podstawowy **nie buduje aplikacji**, nie sprawdza aktualności kompilacji względem czystego drzewa roboczego, nie naprawia informacji o pochodzeniu danych B2B ani nie podłącza się do działającej usługi:
 
 ```sh
 npm run test:map:production
 MAP_BROWSER=1 npm run test:map:production
 ```
 
-Port 3193 must be unused. The harness binds loopback before creating/migrating its target, releases that reservation immediately before starting its own Next child, then requires readiness from that child and checks its lifecycle before requests. An intervening port occupant makes startup fail, not trigger HTTP fallback. Missing build, startup failure and occupied-port cases fail closed. HTTP proves SSR labels/version/control shell, local JS/CSS delivery and anonymous protected API denial/empty visibility only; it cannot establish client interactions or browser network behavior.
+Port 3193 musi być wolny. Skrypt testowy rezerwuje port na interfejsie pętli zwrotnej przed utworzeniem bazy i migracją. Zwalnia rezerwację tuż przed uruchomieniem własnego procesu potomnego Next, czeka na sygnał gotowości właśnie tego procesu i sprawdza jego stan przed wysłaniem żądań. Jeśli w międzyczasie inny proces zajmie port, uruchomienie zakończy się błędem bez zastępczej próby połączenia HTTP. Brak kompilacji, błąd uruchomienia lub zajęty port przerywają test. Test HTTP potwierdza jedynie obecność etykiet, wersji i szkieletu kontrolek w HTML z serwera, lokalne dostarczanie JS/CSS oraz odmowę anonimowego dostępu do chronionego API lub pusty wynik odczytu. Nie weryfikuje interakcji po stronie klienta ani ruchu sieciowego przeglądarki.
 
-Each run creates only `5ciastek-map-smoke-*` under OS temp, generates `PAYLOAD_SECRET`, names and confirms its own disposable SQLite target, and runs existing migrations. It seeds a synthetic administrator, ingredient, private recipe and immutable publication through the existing protected domain path. No credentials or contact bodies are printed. It seals a mode-0600 `baseline.json` containing the table/schema registry and exact canonical full-row hashes/counts for every non-`payload_*`/non-`sqlite_*` table, including users, recipe children/history, all existing domain revision/receipt tables and empty tables. Auth columns are covered by the private digest, never logged. Payload infrastructure rows are excluded because they may legitimately change; the table registry is still checked. This is not a zero-table-count-only baseline or a new persistent event registry.
+Każde uruchomienie tworzy w systemowym katalogu tymczasowym wyłącznie katalog `5ciastek-map-smoke-*`, generuje `PAYLOAD_SECRET`, wskazuje i potwierdza własną jednorazową bazę SQLite oraz wykonuje istniejące migracje. Przez istniejącą, chronioną ścieżkę dziedzinową wprowadza syntetyczne dane: administratora, składnik, prywatną recepturę i niezmienną publikację. Nie wypisuje danych logowania ani treści danych kontaktowych. Utrwala stan odniesienia w pliku `baseline.json` z uprawnieniami 0600. Plik zawiera rejestr tabel i schematów oraz dokładne liczby wierszy i skróty pełnych wierszy w postaci kanonicznej dla każdej tabeli poza `payload_*` i `sqlite_*`. Obejmuje użytkowników, rekordy podrzędne i historię receptur, wszystkie istniejące tabele rewizji i potwierdzeń dziedzinowych, a także puste tabele. Prywatny skrót uwzględnia kolumny uwierzytelniania; ich zawartość nigdy nie trafia do dziennika. Wiersze infrastruktury Payload są pomijane, ponieważ mogą się zmieniać w trakcie prawidłowej pracy; rejestr tabel nadal podlega kontroli. Stan odniesienia nie ogranicza się do sprawdzenia, czy tabele są puste, ani nie stanowi nowego trwałego rejestru zdarzeń.
 
-### Browser hold and independent readback
+<a id="browser-hold-and-independent-readback"></a>
+### Pozostawienie serwera do prób w przeglądarce i niezależny odczyt kontrolny
 
-`MAP_BROWSER=1` prints `BROWSER_READY http://127.0.0.1:3193/flow-map ownerPid=<pid> serverPid=<pid> baselineReceipt=<temp-path>`. No login is needed. Keep that command running while the host executes and records the [browser matrix](../verification/flow-map.md#browser-matrix). Capture only bounded synthetic screen/network/console evidence, never the private receipt or environment.
+Przy ustawieniu `MAP_BROWSER=1` skrypt wypisuje `BROWSER_READY http://127.0.0.1:3193/flow-map ownerPid=<pid> serverPid=<pid> baselineReceipt=<temp-path>`. Logowanie nie jest potrzebne. Pozostaw polecenie uruchomione na czas wykonywania i dokumentowania na hoście [zestawu prób w przeglądarce](../verification/flow-map.md#browser-matrix). Zapisuj tylko materiały z ekranu, sieci i konsoli w granicach syntetycznego testu. Nigdy nie zapisuj prywatnego pliku potwierdzenia ani danych środowiska.
 
-After browser work, send `kill -TERM <ownerPid>` (the printed harness PID, **not** npm's wrapper or the Next PID). The owner stops/waits for its Next child, starts a **fresh separate process** to read the SQLite baseline independently, prints the final PASS only after equality succeeds, and removes only its created temp directory. A failed check exits nonzero and is not browser success. SIGINT follows the same path. Do not use SIGKILL for normal completion: it bypasses cleanup/readback. No process is intentionally left running by the normal smoke.
+Po zakończeniu prób w przeglądarce wykonaj `kill -TERM <ownerPid>` (użyj wyświetlonego PID procesu sterującego testem, **nie** procesu pośredniczącego npm ani procesu Next). Proces sterujący zatrzymuje proces potomny Next i czeka na jego zakończenie, a następnie uruchamia **nowy, osobny proces**, który niezależnie odczytuje stan bazy SQLite i porównuje go ze stanem odniesienia. Dopiero po potwierdzeniu zgodności skrypt wypisuje końcowe PASS. Usuwa wyłącznie utworzony przez siebie katalog tymczasowy. Nieudana kontrola kończy się kodem różnym od zera i nie oznacza zaliczenia prób w przeglądarce. SIGINT uruchamia tę samą procedurę. Do zwykłego zakończenia nie używaj SIGKILL: pomija odczyt kontrolny i sprzątanie. W normalnym przebiegu test celowo nie pozostawia żadnego działającego procesu.
 
-For an additional read-only check while the hold is alive, derive the DB path from the printed receipt's directory and run:
+Aby dodatkowo sprawdzić bazę w trybie tylko do odczytu, gdy serwer nadal działa, ustal ścieżkę bazy na podstawie wyświetlonego katalogu pliku potwierdzenia i wykonaj:
 
 ```sh
 DATABASE_URI="file:<printed-temp-directory>/smoke.db" \
@@ -52,6 +57,6 @@ CONFIRM_DATABASE_URI="file:<printed-temp-directory>/smoke.db" \
 node --import tsx src/tests/fixtures/flow-map-smoke.ts check
 ```
 
-This checker needs no secret, login or browser cookie. It reports equality only, not rows or hashes. The authoritative post-browser smoke check still occurs **after** child shutdown; a concurrent check is not a substitute. The receipt is ephemeral and deleted on normal completion, so retain sanitized PASS/build/source metadata and host action evidence, not receipt contents.
+Ta kontrola nie wymaga sekretu, logowania ani ciasteczka przeglądarki. Zwraca wyłącznie informację o zgodności, bez wierszy i skrótów. Rozstrzygająca kontrola po próbach w przeglądarce nadal odbywa się **po** zatrzymaniu procesu potomnego; sprawdzenie równoległe jej nie zastępuje. Plik potwierdzenia jest tymczasowy i zostaje usunięty przy normalnym zakończeniu. Zachowaj zatem pozbawione danych wrażliwych metadane wyniku PASS, kompilacji i źródeł oraz zapis czynności wykonanych na hoście, a nie zawartość pliku potwierdzenia.
 
-The smoke logs HEAD, observed runtime diff digest/size and untracked paths, existing build ID/mtime and observation time. These observations are not a self-verifying build/source receipt: the caller records the actual build → owned server → smoke/browser ordering and rebuilds after runtime changes. CI appends this smoke after its existing build and smoke steps; configuration is not proof of CI execution or merge enforcement.
+Test zapisuje w dzienniku HEAD, skrót i rozmiar zaobserwowanych różnic w kodzie wykonywanym przez aplikację, nieśledzone ścieżki, identyfikator i czas modyfikacji istniejącej kompilacji oraz czas obserwacji. Same te dane nie dowodzą, że kompilacja odpowiada źródłom. Osoba uruchamiająca dokumentuje rzeczywistą kolejność: kompilacja → własny serwer testowy → test podstawowy i próby w przeglądarce. Po zmianach kodu aplikację należy zbudować ponownie. W konfiguracji CI test ten następuje po dotychczasowych krokach kompilacji i testach podstawowych; sama konfiguracja nie potwierdza wykonania CI ani egzekwowania jego wyniku przy scalaniu.

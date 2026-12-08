@@ -15,24 +15,24 @@
   'textColor': '#000000'
 }}}%%
 flowchart TD
-    %% Node Definitions
-    header[Header: 3px Bottom Border]
-    sidebar[Sidebar: 3px Right Border]
-    main[Main Content: Stark White]
+    %% Definicje węzłów
+    header[Nagłówek: dolna krawędź 3px]
+    sidebar[Panel boczny: prawa krawędź 3px]
+    main[Treść główna: czysta biel]
     
-    subgraph Components
-        card[Card: 3px Border + 6px Hard Shadow]
-        btn[Button: 2px Border + 4px Shadow]
-        input[Input: 2px Border + Yellow Focus]
+    subgraph Components [Komponenty]
+        card[Karta: obramowanie 3px i cień bez rozmycia 6px]
+        btn[Przycisk: obramowanie 2px i cień 4px]
+        input[Pole: obramowanie 2px i żółte tło po uzyskaniu fokusu]
     end
 
-    subgraph Typography
+    subgraph Typography [Typografia]
         head1[H1: 900 Black]
-        head2[H2: 700 Bold Mono]
-        body[Body: Mono Data]
+        head2[H2: 700 Bold — krój o stałej szerokości]
+        body[Tekst główny: dane krojem o stałej szerokości]
     end
 
-    %% Style assignments
+    %% Przypisanie stylów
     style header fill:#FFD338,stroke:#000,stroke-width:3px
     style btn fill:#FF90E8,stroke:#000,stroke-width:2px
     style card fill:#fff,stroke:#000,stroke-width:3px

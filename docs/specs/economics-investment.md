@@ -1,12 +1,18 @@
-# ECO — Economics and investment
+<a id="eco--economics-and-investment"></a>
 
-## Purpose and scope
+# ECO — Ekonomia i inwestycje
+
+<a id="purpose-and-scope"></a>
+
+## Cel i zakres
 
 Właściciel ocenia koszt SKU, warunki osiągnięcia dochodu i inwestycję; osoba uprawniona do rozliczeń dostarcza historyczne ceny i uzgodnienia. Model scenariusza obejmuje właściciela-piekarza i osobnego sprzedawcę, cel 6 000 PLN netto miesięcznie oraz jawne koszty ich pracy. Dostępność 5–7 dni/tydzień i 8–12 godzin/dzień nie stanowi niejawnego obowiązku pracy w maksimum. Wynik dotyczy zadanych cen, miksu, strat i badanego planu, nie dowodzi istnienia klientów.
 
 Zdolność obejmuje śledzalne rzeczywiste rozliczenie wybranego SKU i wyniku piekarni oraz hipotetyczne koszty, wymaganą sprzedaż, kalendarz, nakład i prosty zwrot. Scenariusz nie wymaga gotowego POS, prognozy, pełnego magazynu, płac ani księgowości. Szersze scenariusze rozwoju firmy zachowują CAPEX/OPEX, przepływy pieniężne i niepewność; nie są warunkiem pierwszej oceny przed otwarciem. Szczegółowy rozruch/finansowanie miesiąc po miesiącu nie należy do uproszczonego normalnego miesiąca i prostego zwrotu.
 
-## Inputs and outputs
+<a id="inputs-and-outputs"></a>
+
+## Dane wejściowe i wyniki
 
 Wejścia mają źródło, datę/wersję, okres i jednostkę: historyczny skład receptury, ceny składników (PLN/kg, PLN/g), opakowania (PLN/szt.), koszty zmienne partii (PLN/partię), sprzedaż/rabaty/refundy i kanały, uzysk/odpad, osobominuty i stawki (PLN/osobogodzinę), energia (kWh i PLN/kWh) lub jawna metoda estymacji, użycie urządzeń, najem i inne stałe koszty (PLN/miesiąc). Nakład operacyjny, indywidualny czas WorkSession, planowany koszt obsady i rzeczywisty koszt zatrudnienia są różnymi wejściami.
 
@@ -14,11 +20,15 @@ Wariant dostarcza ceny i proporcje produktów z określoną podstawą miksu, pla
 
 Wyjścia: źródłowe pozycje kosztów, marża brutto według pokazanej podstawy, marża kontrybucyjna, wynik po kosztach stałych, wynik całej piekarni i osobno nadwyżka gotówkowa; wkład na sztukę/partię/osobogodzinę/minutę wąskiego gardła; wymagana sprzedaż i porównanie z dostępną zdolnością; kwalifikacja dochodu netto, powtarzalności i prosty zwrot w miesiącach. Zestawienie pokazuje zakres dat, założenia i ograniczenia, nie tylko końcową liczbę.
 
-## Lifecycle and invariants
+<a id="lifecycle-and-invariants"></a>
+
+## Cykl życia i niezmienniki
 
 Użytkownik wprowadza dane, system oblicza policzalne składniki, wskazuje braki i udostępnia wynik z podstawą. Uzupełnienie lub zmiana założeń tworzy wynik dla nowych wejść, nie przepisuje historycznych cen ani dawnego rozliczenia. Zapis/odczyt wariantów jest własnością SCN. Rzeczywista księgowość jest źródłem porównania, nie automatycznie wynikiem tego kalkulatora. Zestawienie godzin nie tworzy płacy, a wynik scenariusza nie zmienia cen, zamówień ani grafików.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### ECO-REQ-001
 
@@ -86,13 +96,15 @@ W scenariuszu rozwoju działającej firmy system musi obliczyć CAPEX, OPEX, prz
 
 ### ECO-REQ-017
 
-Przy zapisaniu danych kosztowych lub odczycie wrażliwego wyniku system musi zastosować uprawnienia z [assurance](../engineering-assurance.md#artefakty-przed-implementacją). Odmowa, błąd zapisu/odczytu lub konflikt wersji nie mogą być pokazane jako sukces ani zmienić ostatniego potwierdzonego rozliczenia. Brak, estymacja, błąd i liczba muszą być odróżnialne tekstowo w polskim interfejsie zgodnym z [design systemem](../design-system.md#3-zasady-budowy-i-rozwijania-biblioteki).
+Przy zapisaniu danych kosztowych lub odczycie wrażliwego wyniku system musi zastosować uprawnienia z [zapewnienie jakości technicznej](../engineering-assurance.md#artefakty-przed-implementacją). Odmowa, błąd zapisu/odczytu lub konflikt wersji nie mogą być pokazane jako sukces ani zmienić ostatniego potwierdzonego rozliczenia. Brak, estymacja, błąd i liczba muszą być odróżnialne tekstowo w polskim interfejsie zgodnym z [systemem projektowania interfejsu](../design-system.md#3-zasady-budowy-i-rozwijania-biblioteki).
 
 ### ECO-REQ-018
 
 Przy weryfikacji rzeczywistego rozliczenia system musi umożliwić porównanie wyniku z księgowością dla tego samego okresu i podstawy oraz pokazać różnicę z nieuzgodnionymi pozycjami. Wkład na roboczogodzinę musi mieć wskazany nakład i stawkę/podstawę, nie anonimową sumę równoległych workerCount uznaną za etaty.
 
-## Acceptance criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 ### ECO-AC-001
 
@@ -154,7 +166,9 @@ Dotyczy [ECO-REQ-018](#eco-req-018), [ECO-REQ-006](#eco-req-006). Dla tej samej 
 
 Dotyczy [ECO-REQ-005](#eco-req-005), [ECO-REQ-001](#eco-req-001). Dla tego samego tygodnia plan sprzedawcy wynosi 10 godzin po 30 PLN/osobogodzinę, a potwierdzony indywidualny czas 12 godzin po tej samej stawce. Raport porównuje 300 PLN planu z 360 PLN wykonania i różnicą +60 PLN. Osobno pokazuje 8 roboczogodzin operacyjnych oraz wskazany koszt etatu; przy wybranej podstawie 360 PLN nie dodaje ani 300 PLN planu, ani 8 godzin operacyjnych, ani kosztu tego samego etatu jako kolejnej płacy. Dla 5 godzin pracy właściciela po zadanej stawce ekonomicznej 60 PLN/osobogodzinę pokazuje wartość 300 PLN, nie 0 PLN; nie przedstawia jej jako wypłaty ani samodzielnego dowodu spełnienia miesięcznego celu netto.
 
-## Dependencies and readiness
+<a id="dependencies-and-readiness"></a>
+
+## Zależności i gotowość
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
@@ -165,6 +179,6 @@ Dotyczy [ECO-REQ-005](#eco-req-005), [ECO-REQ-001](#eco-req-001). Dla tego sameg
 | implementation-prerequisite | [ECO-REQ-002](#eco-req-002), [ECO-REQ-009](#eco-req-009), [ECO-REQ-010](#eco-req-010) | Potwierdzony zwrot wymaga działającej kwalifikacji nadwyżki, netto i kalendarza dla tego wariantu | demonstration |
 | optional-adapter | [SAL-REQ-006](sales-returns.md#sal-req-006), [EVT-REQ-001](production-records.md#evt-req-001) | Rzeczywiste rozliczenie wymaga użytych źródeł wykonania/sprzedaży; nie są obowiązkowym źródłem wariantu ręcznego | demonstration |
 | contract-input | [SCN-REQ-001](scenarios-comparison.md#scn-req-001) | Izolowane, wersjonowane dane, zapis/odczyt i kwalifikacja porównań; AST jedynie konsumuje sprawdzalne liczby | start |
-| release-gate | [Assurance](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania), [design system](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Dostęp do wrażliwych danych, walidacja, historia i dowody z SHA, bez domniemania wdrożonych kontroli | release |
+| release-gate | [Zapewnienie jakości technicznej](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania), [system projektowania interfejsu](../design-system.md#6-kryteria-akceptacji-dla-prac-nad-ui) | Dostęp do wrażliwych danych, walidacja, historia i dowody z SHA, bez domniemania wdrożonych kontroli | release |
 
 Gotowość liczbowa wymaga rzeczywistych wejść konkretnego wariantu: ceny, koszty, podatki/składki, kalendarz i rozliczenie granicy. To nie globalne domyślne parametry. Przy utrwalaniu mas obowiązuje [DEC-001](../decisions.md#dec-001). Odczyt i korekty zależne od kolejności strumienia wymagają rozstrzygnięcia [DEC-002](../decisions.md#dec-002). Brak założeń wzrostu ogranicza ECO-REQ-016, nie uruchamia obowiązku modelowania finansowania otwarcia. Dokument nie potwierdza dokładności empirycznej ani implementacji kalkulatora.

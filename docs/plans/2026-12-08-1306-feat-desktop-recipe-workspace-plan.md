@@ -1,5 +1,5 @@
 ---
-title: Full-width desktop recipe workspace
+title: Widok pracy z recepturą na pełną szerokość ekranu komputera
 date: 2026-12-08
 type: feat
 artifact_contract: ce-unified-plan/v1
@@ -7,41 +7,55 @@ execution: code
 product_contract_source: ce-plan-bootstrap
 ---
 
-## Goal Capsule
+<a id="goal-capsule"></a>
 
-Read and scale a published recipe without leaving the catalog on desktop while keeping the focused weighing screen on mobile.
+## Cel
 
-## Problem Frame
+Na komputerze użytkownik może czytać i skalować opublikowaną recepturę bez opuszczania katalogu. Na urządzeniach mobilnych do odważania składników nadal służy osobny ekran.
 
-The focused recipe workbench on `main` hides the catalog when a recipe opens, caps the workspace at 55rem, and puts process and publication details behind disclosures at every width. The investment scenario workspace demonstrates using the full page area and putting related content side by side.
+<a id="problem-frame"></a>
 
-## Product Contract
+## Opis problemu
 
-- **R1.** On desktop, use the full content width: keep the catalog visible alongside an explicit selection prompt or the selected recipe. Show weighing controls and results, process, version selector, description and base yield without opening disclosures.
-- **R2.** On narrow screens, preserve the existing catalog → focused recipe → catalog flow, including browser Back, filter and focus restoration, and secondary disclosures.
-- **R3.** Use the same publication, scaling, and display-unit state across viewport changes. Preserve read-only behavior, status states, and existing access checks ([TASK-REC-004/005](../projects/recipes.md#task-rec-004), [REC-REQ-007](../specs/recipes.md#rec-req-007)).
+Na gałęzi `main` po otwarciu receptury jej widok roboczy zastępuje katalog. Ma najwyżej 55rem szerokości, a niezależnie od szerokości ekranu szczegóły procesu i publikacji można odczytać dopiero po rozwinięciu sekcji. Widok scenariuszy inwestycyjnych pokazuje, jak wykorzystać całą powierzchnię strony i umieścić powiązane treści obok siebie.
 
-**Key decisions:** Desktop full-width overview (session-settled: user-directed — chosen over the narrow separate-screen layout to show recipe information together; governs R1). Mobile separate screens (session-settled: user-directed — chosen over squeezing desktop panels into a narrow viewport; governs R2).
+<a id="product-contract"></a>
 
-Out of scope: editing, production checkpoints, data/API changes, and changes to Scenario Workspace.
+## Wymagania produktowe
 
-## Planning Contract
+- **R1.** Na komputerze wykorzystaj pełną szerokość obszaru treści: obok katalogu pokaż wyraźną zachętę do wyboru receptury lub wybraną recepturę. Ustawienia i wyniki odważania, etapy procesu, wybór wersji, opis i uzysk bazowy mają być widoczne bez rozwijania sekcji.
+- **R2.** Na wąskich ekranach zachowaj dotychczasową nawigację: katalog → osobny ekran receptury → katalog. Zachowaj działanie przycisku Wstecz w przeglądarce, przywracanie filtra i fokusu klawiatury oraz rozwijane sekcje z dodatkowymi informacjami.
+- **R3.** Przy zmianie rozmiaru okna zachowaj wybraną publikację, skalę i jednostkę wyświetlania. Zachowaj tryb tylko do odczytu, dotychczasowe stany interfejsu i istniejące kontrole dostępu ([TASK-REC-004/005](../projects/recipes.md#task-rec-004), [REC-REQ-007](../specs/recipes.md#rec-req-007)).
 
-- Work from current `origin/main`, which includes the focused workbench and the shared full-width `PageLayout`.
-- Use `--laptop` (1024 CSS px) as the layout transition. Use a scoped media subscription when semantics differ, with the narrow server snapshot. Keep one catalog and one workbench; keep existing weighing calculations and publication selection outside viewport-specific markup.
-- The first selection opens the existing recipe history entry; desktop recipe switches update that entry rather than stacking selections. Preserve desktop focus on the catalog row; narrow opening focuses the workbench heading and Back restores the list position.
-- Process/version sections use native disclosures on narrow screens and static sections on desktop. Keep the existing unit-dependent analytic results; “show all” refers to the content sections, not simultaneous unit modes.
+**Kluczowe decyzje:** Na komputerze obowiązuje wspólny widok na pełną szerokość (R1). Podczas sesji użytkownik wybrał go zamiast wąskiego układu z osobnymi ekranami, aby informacje o recepturze były widoczne razem. Na urządzeniach mobilnych pozostają osobne ekrany (R2). Podczas sesji użytkownik wybrał je zamiast ścieśniania paneli z widoku komputerowego w wąskim oknie.
 
-## Implementation Units
+Poza zakresem: edycja, punkty kontrolne produkcji, zmiany danych lub API oraz zmiany w widoku scenariuszy inwestycyjnych.
 
-- [ ] **U1. Responsive catalog/workbench (R1–R3).** Update `src/features/recipes/components/Catalog.tsx`, `RecipeWorkbench.tsx`, and `Catalog.module.css`. Use a catalog column plus flexible detail column, with weighing alongside process/publication content where room permits. Present current selection on the catalog row and an empty-selection message only when there are matches. Retain the mobile ordering, labels, and disclosures.
-  - **Scenarios:** At desktop width select A, then B, and change B's version: search stays visible, the current row is marked, and version, description, process, table, and scaling are reachable without expanding anything. At mobile width, results replace the list, disclosures start closed, and Back restores search and keyboard focus. Resize while at 30 pieces after changing units and confirm the same selection, scale, and unit remain usable. Confirm long labels, empty filters and errors do not overflow or show stale details as current.
-  - **Verification:** Run existing `src/features/recipes/components/Catalog.test.tsx` regression tests and exercise the layout in a real browser at phone, tablet, laptop threshold and wide desktop widths.
+<a id="planning-contract"></a>
 
-## Verification Contract
+## Założenia realizacji
 
-Run the catalog tests, lint, typecheck and a production build. Exercise the affected page on a disposable synthetic dataset in the browser, including focus and layout at narrow and wide widths.
+- Rozpocznij od aktualnego stanu `origin/main`, który obejmuje osobny widok roboczy receptury i współdzielony komponent `PageLayout` wykorzystujący pełną szerokość strony.
+- Przełączaj układ na progu `--laptop` (1024 CSS px). Tam, gdzie zmienia się semantyka interfejsu, lokalnie nasłuchuj zmian wyniku zapytania medialnego; po stronie serwera przyjmij stan dla wąskiego ekranu. Zachowaj jeden katalog i jeden widok roboczy receptury. Dotychczasowe obliczenia ilości do odważenia i wybór publikacji pozostaw poza kodem opisującym układ dla danej szerokości.
+- Pierwszy wybór otwiera istniejący wpis receptury w historii przeglądarki. Na komputerze wybór kolejnej receptury aktualizuje ten wpis zamiast dodawać następny. Na komputerze fokus pozostaje na wybranym wierszu katalogu. Na wąskim ekranie po otwarciu receptury fokus przechodzi na nagłówek widoku roboczego, a przycisk Wstecz przywraca pozycję na liście.
+- Na wąskich ekranach użyj natywnych sekcji rozwijanych dla etapów procesu i informacji o wersji; na komputerze wyświetl te sekcje na stałe. Zachowaj dotychczasowe wyniki analityczne zależne od jednostki. Określenie „pokaż wszystko” („show all”) dotyczy sekcji z treścią, a nie jednoczesnego wyświetlania wyników we wszystkich trybach jednostek.
 
-## Definition of Done
+<a id="implementation-units"></a>
 
-The desktop workspace shows the catalog and full recipe in one page, the mobile flow passes its existing regression checks, viewport transitions retain the active scale, and the branch is reviewed and ready for the shipping workflow.
+## Zadania wdrożeniowe
+
+- [ ] **U1. Responsywny układ katalogu i widoku roboczego receptury (R1–R3).** Zaktualizuj `src/features/recipes/components/Catalog.tsx`, `RecipeWorkbench.tsx` i `Catalog.module.css`. Umieść katalog w jednej kolumnie, a szczegóły w drugiej, o elastycznej szerokości. Jeśli jest dość miejsca, umieść sekcję odważania obok informacji o procesie i publikacji. Oznacz wybraną recepturę w jej wierszu katalogu. Komunikat o braku wyboru pokazuj tylko wtedy, gdy są pasujące receptury. W widoku mobilnym zachowaj kolejność elementów, etykiety i sekcje rozwijane.
+  - **Scenariusze:** Przy szerokości typowej dla komputera wybierz recepturę A, następnie B i zmień wersję B. Pole wyszukiwania ma pozostać widoczne, wybrany wiersz ma być oznaczony, a wersja, opis, etapy procesu, tabela i ustawienia skalowania mają być dostępne bez rozwijania sekcji. Przy szerokości typowej dla telefonu wyniki zastępują listę, sekcje są początkowo zwinięte, a przycisk Wstecz przywraca stan wyszukiwania i fokus klawiatury. Przy ustawieniu 30 sztuk zmień jednostkę, a następnie rozmiar okna. Sprawdź, czy nadal można pracować z tą samą recepturą, skalą i jednostką. Sprawdź, czy przy długich etykietach, pustych filtrach i błędach treść nie wychodzi poza dostępny obszar, a nieaktualne szczegóły nie są przedstawiane jako bieżące.
+  - **Weryfikacja:** Uruchom istniejące testy regresji z pliku `src/features/recipes/components/Catalog.test.tsx`. Sprawdź układ w rzeczywistej przeglądarce przy szerokościach typowych dla telefonu i tabletu, na progu przełączenia układu dla laptopa oraz na szerokim ekranie komputera.
+
+<a id="verification-contract"></a>
+
+## Zasady weryfikacji
+
+Uruchom testy katalogu, linter i kontrolę typów, a następnie zbuduj wersję produkcyjną. Sprawdź zmienioną stronę w przeglądarce na jednorazowym zestawie danych syntetycznych. Uwzględnij zachowanie fokusu i układ strony zarówno w wąskim, jak i w szerokim oknie.
+
+<a id="definition-of-done"></a>
+
+## Kryteria ukończenia
+
+Na komputerze katalog i pełna receptura są widoczne na jednej stronie. Dotychczasowe testy regresji dla nawigacji mobilnej przechodzą pomyślnie. Zmiana rozmiaru okna nie zmienia wybranej skali. Zmiany na gałęzi przeszły przegląd i gałąź jest gotowa do procesu wydania.

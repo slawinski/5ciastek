@@ -1,5 +1,5 @@
 ---
-title: Demand Baseline and Outcome Review - Plan
+title: Bazowa prognoza popytu i porównanie z wynikiem – plan
 type: feat
 date: 2026-12-07
 artifact_contract: ce-unified-plan/v1
@@ -7,145 +7,181 @@ product_contract_source: repository-task-spec
 execution: code
 ---
 
-# Demand Baseline and Outcome Review - Plan
+<a id="demand-baseline-and-outcome-review---plan"></a>
 
-## Goal Capsule
+# Bazowa prognoza popytu i porównanie z wynikiem – plan
 
-- **Objective:** A planner can explain a daily quantity recommendation, record why they changed it, and compare both quantities with what was later observed.
-- **Means:** Source-qualified median with an append-only recommendation history (KTD1, KTD3).
-- **Authority:** [TASK-DEM-002](../projects/demand.md#task-dem-002) bounds delivery; the [DEM spec](../specs/demand.md) owns behavior and ECO owns economic definitions. This plan specifies the method and implementation, not task status or release approval.
-- **Execution profile:** Bounded software increment on `feat/demand-baseline` at `e63ff6b`; synthetic proof first. The implementer supplies the evidence; the release owner decides real-data use. Stop at DEM comparison, before any production handoff.
+<a id="goal-capsule"></a>
 
----
+## Cel w skrócie
 
-## Product Contract
-
-### Summary
-
-Extend the protected demand workspace with a dated baseline, auditable corrections and same-day/SKU outcome comparison.
-
-### Problem Frame
-
-The hourly history can distinguish confirmed sales, stockout and gaps, but it does not yet support a daily planning decision or preserve what was proposed before the result became known. Partial sales and missing costs can otherwise look like demand and zero loss.
-
-### Requirements
-
-**Recommendation**
-
-- R1. Select source-qualified comparable dates and show the daily median for the target SKU, with the included dates and an explicit no-basis result when history is inadequate. [DEM-REQ-002](../specs/demand.md#dem-req-002)
-- R2. Show dated quantities, method, data date, empirical spread and limitations. Show batches and times only as an unconfirmed proposal, never as evidence of capacity. [DEM-REQ-006](../specs/demand.md#dem-req-006)
-
-**Correction and outcome**
-
-- R3. Let an authorized planner append a justified correction while preserving the original, every correction, the authenticated author and the time. Compare both original and selected correction with later observations. [DEM-REQ-008](../specs/demand.md#dem-req-008)
-- R4. Show observed sales, stockout duration, waste pieces, waste value and contribution for the same scope; identify missing or partial observations and the economic basis. [DEM-REQ-010](../specs/demand.md#dem-req-010)
-
-### Acceptance Examples
-
-- AE1. Covers R1–R2. [DEM-AC-002](../specs/demand.md#dem-ac-002): three eligible Mondays with 10, 14 and 18 pieces show the three dates, median 14 and observed range 10–18. Excluding every date yields no basis, not zero.
-- AE2. Covers R2. [DEM-AC-006](../specs/demand.md#dem-ac-006), proposal portion only: 30 pieces, observed range 24–36 and two 15-piece batches ready at 06:00 and 09:00 are explicitly unconfirmed. No scaling action.
-- AE3. Covers R3–R4. [DEM-AC-007](../specs/demand.md#dem-ac-007): 30 → 34 with reason “lokalne wydarzenie” preserves author, time and original. Later the same scope shows 31 sold, 3 waste and 0 **observed** stockout minutes, with sourced ECO figures or an explicit missing basis. A user without correction rights cannot change history.
-
-### Scope Boundaries
-
-- No approval, capacity confirmation, recipe scaling, PLN handoff, workforce or confirmed B2B writes. Scaling and draft handoff belong to [TASK-DEM-003](../projects/demand.md#task-dem-003).
-- No model selection, ML, empirical accuracy claim, inferred lost sales, or rolling evaluation; see [TASK-DEM-004](../projects/demand.md#task-dem-004). No live POS/CSV ingestion or new ECO engine.
-- No raw-file archive, outcomes ledger or background jobs. Reopening past recommendations is durable; the evaluator reselects an observed source when needed. A requirement to retain signed evaluation receipts would change that boundary.
+- **Cel:** Planista może wyjaśnić, skąd bierze się zalecana liczba sztuk na dany dzień, zapisać powód jej zmiany i porównać obie ilości z późniejszymi obserwacjami.
+- **Metoda:** Mediana z dni zakwalifikowanych na podstawie danych źródłowych oraz historia rekomendacji, do której można tylko dopisywać wpisy (KTD1, KTD3).
+- **Dokumenty rozstrzygające:** [TASK-DEM-002](../projects/demand.md#task-dem-002) wyznacza zakres prac; [specyfikacja DEM](../specs/demand.md) określa zachowanie funkcji, a ECO definiuje pojęcia ekonomiczne. Ten plan określa metodę i sposób implementacji; nie określa stanu realizacji zadania ani nie zatwierdza wydania.
+- **Sposób realizacji:** Ograniczony zakres zmian na gałęzi `feat/demand-baseline` od rewizji `e63ff6b`; najpierw weryfikacja na danych syntetycznych. Osoba wdrażająca dostarcza dowody, a o użyciu rzeczywistych danych decyduje osoba odpowiedzialna za wydanie. Prace kończą się na porównaniu w DEM, przed przekazaniem czegokolwiek do produkcji.
 
 ---
 
-## Planning Contract
+<a id="product-contract"></a>
 
-### Assumptions
+## Ustalenia produktowe
 
-- The bounded demonstration uses the existing administrator role as the authorized planner. Do not introduce a role matrix. The source is selected manually, not independently authenticated by this feature.
-- The following method choices apply to this increment only. A 31-day window and a three-date floor demonstrate the flow; neither qualifies actual data or guarantees forecast quality. Full civil-day coverage is conservative: v1 cannot certify that an absent hour was a closed hour.
+<a id="summary"></a>
 
-### Key Technical Decisions
+### Podsumowanie
 
-- KTD1. **Qualify dates before taking the median (R1–R2).** Use one valid `dem-hourly/v1` revision, exact location, zone and SKU, and the existing inclusive 1–31 civil-day history window ending before the target. For a prospective saved proposal, the server must receive the source and freeze the run before local target-day start; no client-supplied as-of or backdating. Match the target's local weekday and expected day length. Require every expected hour to be `uncensored`. Have the planner explicitly select comparable dates, with a condition/promotion/event/season basis and evidence reference for each included date against the target; reject known material mismatches and do not count dates with unknown comparability on a material condition. Only use feature evidence with a value, source and `firstKnownAt` no later than the run cutoff. Show unassessed or missing features as limitations, not as matched values. The hourly format has no availability timestamp for sales rows: the server receipt establishes when this app saw the file, not when the producer first knew its values. Show candidate/excluded dates with reasons and eligible daily totals. Require at least three included dates. Use the middle daily total or midpoint of the two middle totals; show the exact median and use the ceiling for a whole-piece recommendation, disclosed separately. Show min–max of included daily sales with sample count, never a confidence interval, prediction interval or guaranteed bound. An observed zero or a flat range is valid with sufficient coverage and still carries the limitations. Median limits the influence of single extreme days; averaging or inventing a confidence level does not fix a small sample.
-- KTD2. **Capture proposed batches as explicit planning inputs (R2–R3).** The planner can enter positive whole-piece batches summing to the displayed quantity and proposed bake or ready times on the target local date, labeled by time type. Validate actual offsets for ambiguous/nonexistent local times. No supplied batches/times means “Nie podano propozycji partii i godzin”, not generated hours. Zero means no batches; no basis has no numeric proposal to correct. A quantity change must supply a new matching split or leave the correction's batch proposal unspecified; never present the old split as current.
-- KTD3. **Persist the decision, not the import (R1–R3).** Browser-only history cannot support reopen/recovery, and saving only the correction cannot prove the original. Add one DEM-owned append-only collection with versioned baseline and correction bodies under a stable recommendation key and monotonic revision. Save a qualified original explicitly. Submit only then the bounded source file and planning inputs to an authenticated action; revalidate with the existing parser and recompute server-side rather than trusting client totals. Freeze target and history scope, server cutoff, method version, declared source ID/version and file digest, date qualification and supporting references, included daily totals and their contributing record IDs, exact median/range, derived quantity, and proposed batches/times. Do not store raw rows, full feature payloads or file contents. A correction stores original and predecessor references, changed quantity, optional replacement split, bounded trimmed nonblank reason, authenticated actor ID and server timestamp. A correction at or after local target-day start remains visible but is labeled retrospective, not a prospective decision. Show pinned original and revisions on reopen. A changed source requires an explicit new dated baseline linked to the prior baseline if recalculated from one; reject reuse of that baseline's declared source revision with a different digest. No in-place update or delete.
-- KTD4. **Follow the durable write boundary already in use (R3).** `src/features/workforce/service.ts` shows transaction, expected revision and replay; `src/features/b2b-orders/access.ts` and `src/collections/b2b-orders.ts` show actor-bound local append authority and immutable hooks. Use a fresh session on each protected read/write, deny direct collection CRUD and allow server reads only in an authorized request context with access enforced. Stamp actor/time server-side and require request-scoped local append authority in hooks as well as access rules. In one transaction check target and expected head, append, and return success only after confirmed commit. Uniqueness on recommendation/revision and actor/request key plus a canonical command fingerprint make same-command retries return the original receipt and changed or stale commands fail without append. If commit certainty is lost, tell the user to reopen or retry with the same key. An additive migration and restored readback are sufficient; no backfill or alternative datastore is needed.
-- KTD5. **Compare observations, not reconstructed demand (R3–R4).** After the target civil day closes, authorize processing and apply the existing parser and one-day projection to a separately selected later observation file for the same source producer, location, SKU and zone. Show observed revision, target date, read time, and independent known/expected coverage per metric. No rows or unknown stockout never becomes zero. For positive stockout or incomplete sales/stockout coverage, show observed values and censoring/gaps but no forecast-error score or inferred lost units. Keep outcomes local; pinned originals/corrections are read-only inputs. Accept only explicitly supplied same-scope ECO results, separately for waste valuation and contribution, with PLN amount, source/version and basis; label reported versus scenario/assumption and show missing or mismatched basis per metric. Contribution is net revenue on the disclosed basis less named variable costs including applicable waste costs, not gross margin, profit or cash. Do not add waste twice, invent lost-sale cost, or derive economics from pieces/minutes alone. See [ECO-REQ-006](../specs/economics-investment.md#eco-req-006) and [ECO-REQ-011](../specs/economics-investment.md#eco-req-011).
+Rozszerzyć chroniony obszar roboczy popytu o prognozę bazową na konkretny dzień, korekty z historią zmian oraz porównanie z wynikiem dla tego samego dnia i SKU.
 
-### High-Level Technical Design
+<a id="problem-frame"></a>
+
+### Opis problemu
+
+Historia godzinowa pozwala odróżnić potwierdzoną sprzedaż, okresy braku towaru i luki w danych. Nie wspiera jednak jeszcze decyzji planistycznej na dany dzień ani nie zachowuje propozycji sporządzonej przed poznaniem wyniku. Bez tego łatwo uznać częściowo zaobserwowaną sprzedaż za pełny popyt, a brak danych o kosztach za zerową stratę.
+
+<a id="requirements"></a>
+
+### Wymagania
+
+**Rekomendacja**
+
+- R1. Wybrać porównywalne dni kwalifikujące się na podstawie danych źródłowych i pokazać medianę dziennej sprzedaży docelowego SKU wraz z uwzględnionymi datami. Jeśli historia nie wystarcza, wyraźnie wskazać brak podstaw. [DEM-REQ-002](../specs/demand.md#dem-req-002)
+- R2. Pokazać ilości wraz z datami, metodę, datę danych, zaobserwowany rozrzut i ograniczenia. Partie i godziny przedstawiać wyłącznie jako niepotwierdzoną propozycję, nigdy jako dowód dostępności mocy produkcyjnych. [DEM-REQ-006](../specs/demand.md#dem-req-006)
+
+**Korekta i wynik**
+
+- R3. Umożliwić uprawnionemu planiście dopisanie uzasadnionej korekty. Zachować oryginał i każdą korektę wraz z tożsamością uwierzytelnionego autora i czasem zapisu. Porównać zarówno oryginał, jak i wybraną korektę z późniejszymi obserwacjami. [DEM-REQ-008](../specs/demand.md#dem-req-008)
+- R4. Dla tego samego zakresu pokazać zaobserwowaną sprzedaż, czas braku towaru, liczbę sztuk odpadu, wartość odpadu i wkład do zysku. Wskazać brakujące lub częściowe obserwacje oraz podstawę wyliczeń ekonomicznych. [DEM-REQ-010](../specs/demand.md#dem-req-010)
+
+<a id="acceptance-examples"></a>
+
+### Przykłady akceptacyjne
+
+- AE1. Dotyczy R1–R2. [DEM-AC-002](../specs/demand.md#dem-ac-002): dla trzech kwalifikujących się poniedziałków ze sprzedażą 10, 14 i 18 sztuk pokazać wszystkie trzy daty, medianę 14 i zaobserwowany zakres 10–18. Wykluczenie wszystkich dni daje brak podstaw, a nie zero.
+- AE2. Dotyczy R2. [DEM-AC-006](../specs/demand.md#dem-ac-006), tylko część dotycząca propozycji: dla 30 sztuk i zaobserwowanego zakresu 24–36 wyraźnie oznaczyć jako niepotwierdzoną propozycję 30 sztuk w dwóch partiach po 15, gotowych o 06:00 i 09:00. Bez operacji skalowania.
+- AE3. Dotyczy R3–R4. [DEM-AC-007](../specs/demand.md#dem-ac-007): zmiana 30 → 34 z uzasadnieniem „lokalne wydarzenie” zachowuje autora, czas i oryginał. Późniejsze dane dla tego samego zakresu pokazują 31 sprzedanych sztuk, 3 sztuki odpadu i 0 minut **zaobserwowanego** braku towaru, a także wartości ECO ze wskazaniem źródła lub wyraźną informację o braku podstaw do ich wyliczenia. Użytkownik bez uprawnień do korekty nie może zmienić historii.
+
+<a id="scope-boundaries"></a>
+
+### Granice zakresu
+
+- Bez zatwierdzania, potwierdzania mocy produkcyjnych, skalowania receptur, przekazywania do PLN ani zapisu danych kadrowych czy potwierdzonych zamówień B2B. Skalowanie i przekazywanie wersji roboczej należą do [TASK-DEM-003](../projects/demand.md#task-dem-003).
+- Bez wyboru modelu, uczenia maszynowego, deklaracji o empirycznie potwierdzonej trafności, szacowania utraconej sprzedaży ani oceny w przesuwającym się oknie; zob. [TASK-DEM-004](../projects/demand.md#task-dem-004). Bez bieżącego importu z POS/CSV i bez nowego mechanizmu obliczeń ECO.
+- Bez archiwum surowych plików, rejestru wyników ani zadań w tle. Zapisane rekomendacje można trwale przechowywać i otwierać ponownie; osoba oceniająca w razie potrzeby ponownie wybiera źródło obserwacji. Wymóg przechowywania podpisanych potwierdzeń oceny zmieniłby tę granicę.
+
+---
+
+<a id="planning-contract"></a>
+
+## Ustalenia planistyczne
+
+<a id="assumptions"></a>
+
+### Założenia
+
+- Na potrzeby tej ograniczonej demonstracji uprawnienia planisty daje istniejąca rola administratora. Nie wprowadzać macierzy ról. Źródło wybiera się ręcznie; funkcja nie uwierzytelnia go niezależnie.
+- Poniższe decyzje dotyczące metody obowiązują tylko na tym etapie prac. Okno 31 dni i próg trzech dat służą zademonstrowaniu przebiegu pracy; żadne z tych założeń nie potwierdza przydatności rzeczywistych danych ani nie gwarantuje jakości prognozy. Wymóg obserwacji całej doby lokalnej jest ostrożnościowy: w wersji v1 nie można potwierdzić, że brak danych za daną godzinę oznacza, że punkt był wtedy zamknięty.
+
+<a id="key-technical-decisions"></a>
+
+### Kluczowe decyzje techniczne
+
+- KTD1. **Zakwalifikować dni przed obliczeniem mediany (R1–R2).** Użyć jednej poprawnej rewizji `dem-hourly/v1`, dokładnie tej samej lokalizacji, strefy czasowej i SKU oraz istniejącego okna historii o długości od 1 do 31 dni kalendarzowych włącznie, kończącego się przed dniem docelowym. Aby zapisać propozycję z wyprzedzeniem, serwer musi odebrać źródło i utrwalić stan obliczeń przed początkiem lokalnej doby docelowej; klient nie może wskazywać chwili, na którą wykonano obliczenia, ani antydatować zapisu. Wybrać dni o tym samym lokalnym dniu tygodnia i tej samej oczekiwanej długości doby co dzień docelowy. Każda oczekiwana godzina musi mieć status `uncensored`. Planista jawnie wybiera porównywalne daty; dla każdej uwzględnionej daty podaje podstawę porównania z dniem docelowym pod względem warunków, promocji, wydarzenia lub sezonu oraz odsyłacz do dowodu. Odrzucać dni o znanych istotnych różnicach i nie wliczać dni, dla których nie wiadomo, czy istotny warunek był porównywalny. Uwzględniać wyłącznie dane o cechach, które mają wartość, źródło i `firstKnownAt` nie późniejsze niż chwila odcięcia danych dla obliczeń. Brakujące lub nieocenione cechy pokazywać jako ograniczenia, nie jako wartości zgodne. Format godzinowy nie zawiera znacznika czasu dostępności wierszy sprzedaży: czas odbioru przez serwer określa, kiedy aplikacja otrzymała plik, a nie kiedy jego producent po raz pierwszy znał te wartości. Pokazać rozpatrywane i wykluczone daty wraz z uzasadnieniem oraz dzienne sumy dla dni spełniających kryteria. Wymagać co najmniej trzech uwzględnionych dat. Przyjąć środkową sumę dzienną lub średnią arytmetyczną dwóch środkowych sum; pokazać dokładną medianę, a zalecaną liczbę całych sztuk podać osobno po zaokrągleniu w górę, wyjaśniając tę zasadę. Pokazać minimum i maksimum dziennej sprzedaży w uwzględnionych dniach wraz z liczebnością próby; nie przedstawiać tego zakresu jako przedziału ufności, przedziału predykcji ani gwarantowanych granic. Przy wystarczającym pokryciu obserwacji zarówno zaobserwowane zero, jak i jednakowe minimum i maksimum są prawidłowe; ograniczenia nadal obowiązują. Mediana ogranicza wpływ pojedynczych dni o skrajnych wynikach. Ani uśrednianie, ani arbitralne przypisanie poziomu ufności nie rozwiązuje problemu małej próby.
+- KTD2. **Zapisywać proponowane partie jako dane jawnie podane przez planistę (R2–R3).** Planista może podać partie o dodatniej, całkowitej liczbie sztuk, sumujące się do wyświetlonej ilości, oraz proponowane godziny wypieku lub gotowości w lokalnym dniu docelowym, ze wskazaniem rodzaju godziny. Sprawdzać rzeczywiste przesunięcia względem UTC w przypadku niejednoznacznych lub nieistniejących godzin lokalnych. Gdy nie podano partii ani godzin, pokazać „Nie podano propozycji partii i godzin”, zamiast generować godziny. Zero oznacza brak partii; przy braku podstaw nie ma propozycji liczbowej, którą można skorygować. Przy zmianie ilości należy podać nowy, zgodny z nią podział albo pozostawić propozycję partii w korekcie nieokreśloną. Nigdy nie przedstawiać starego podziału jako aktualnego.
+- KTD3. **Utrwalać decyzję, nie import (R1–R3).** Historia dostępna tylko w przeglądarce nie wystarcza do ponownego otwarcia i odtworzenia danych, a zapis samej korekty nie pozwala udokumentować oryginału. Dodać jedną kolekcję należącą do DEM, do której można tylko dopisywać wpisy. Treść prognozy bazowej i korekt podlega wersjonowaniu pod stałym kluczem rekomendacji, z rosnącymi numerami rewizji. Oryginał spełniający kryteria zapisywać na wyraźne polecenie. Dopiero wtedy przekazać plik źródłowy o ograniczonym rozmiarze i dane planistyczne do akcji wymagającej uwierzytelnienia; ponownie sprawdzić dane istniejącym parserem i przeliczyć je na serwerze, zamiast ufać sumom podanym przez klienta. Utrwalić bez możliwości zmian: zakres docelowy i zakres historii, chwilę odcięcia ustaloną przez serwer, wersję metody, zadeklarowany identyfikator i wersję źródła oraz skrót pliku, wynik kwalifikacji dat i odsyłacze do dowodów, uwzględnione sumy dzienne i identyfikatory rekordów składających się na te sumy, dokładną medianę i zakres, wyliczoną ilość oraz proponowane partie i godziny. Nie przechowywać surowych wierszy, pełnych danych o cechach ani zawartości pliku. Korekta zawiera odwołania do oryginału i bezpośrednio poprzedzającej rewizji, zmienioną ilość, opcjonalny nowy podział na partie, uzasadnienie o ograniczonej długości, niepuste po usunięciu skrajnych białych znaków, identyfikator uwierzytelnionego użytkownika i znacznik czasu serwera. Korekta wprowadzona w chwili rozpoczęcia lokalnej doby docelowej lub później pozostaje widoczna, ale jest oznaczona jako retrospektywna, a nie jako decyzja podjęta z wyprzedzeniem. Przy ponownym otwarciu pokazać utrwalony oryginał i rewizje. Zmiana źródła wymaga jawnego utworzenia nowej, datowanej prognozy bazowej; jeśli powstaje ona przez przeliczenie wcześniejszej prognozy, powiązać je ze sobą. Odrzucić ponowne użycie zadeklarowanej rewizji źródła wcześniejszej prognozy z innym skrótem pliku. Nie wolno modyfikować ani usuwać istniejących wpisów.
+- KTD4. **Stosować istniejące zasady trwałego zapisu (R3).** `src/features/workforce/service.ts` pokazuje obsługę transakcji, oczekiwanej rewizji i ponowienia polecenia; `src/features/b2b-orders/access.ts` i `src/collections/b2b-orders.ts` pokazują lokalne uprawnienie do dopisywania powiązane z użytkownikiem oraz procedury wymuszające niezmienność wpisów. Przy każdym chronionym odczycie i zapisie sprawdzać sesję na nowo. Zablokować bezpośrednie operacje CRUD na kolekcji i dopuszczać odczyty serwerowe wyłącznie w kontekście autoryzowanego żądania, z egzekwowaniem reguł dostępu. Użytkownika i czas zapisu ustalać na serwerze. Zarówno reguły dostępu, jak i procedury wywoływane przy zapisie muszą wymagać lokalnego uprawnienia do dopisania wpisu w ramach danego żądania. W jednej transakcji sprawdzić cel i oczekiwaną ostatnią rewizję oraz dopisać wpis. Zwrócić sukces dopiero po potwierdzeniu zatwierdzenia transakcji. Unikalność par rekomendacja/rewizja i użytkownik/klucz żądania wraz z odciskiem kanonicznej postaci polecenia sprawia, że ponowienie tego samego polecenia zwraca pierwotne potwierdzenie, a polecenie zmienione lub nieaktualne zostaje odrzucone bez dopisania wpisu. Jeśli nie można ustalić, czy transakcja została zatwierdzona, polecić użytkownikowi ponowne otwarcie rekomendacji lub ponowienie żądania z tym samym kluczem. Wystarczą migracja dodająca nowe elementy i kontrolny odczyt po odtworzeniu danych; nie potrzeba uzupełniania danych historycznych ani alternatywnego magazynu.
+- KTD5. **Porównywać obserwacje, nie rekonstruować popytu (R3–R4).** Po zakończeniu lokalnej doby docelowej sprawdzić uprawnienia do przetwarzania i zastosować istniejący parser oraz projekcję na jedną dobę do osobno wybranego pliku późniejszych obserwacji od tego samego producenta danych, dla tej samej lokalizacji, SKU i strefy czasowej. Pokazać rewizję danych obserwacyjnych, datę docelową, czas odczytu oraz pokrycie obserwacjami względem oczekiwanego, osobno dla każdego wskaźnika. Brak wierszy lub brak informacji o niedostępności towaru nigdy nie oznacza zera. Jeśli stwierdzono brak towaru lub dane o sprzedaży bądź dostępności nie obejmują całego okresu, pokazać zaobserwowane wartości, ograniczenia obserwacji popytu z powodu braku towaru i luki w danych. Nie wyliczać miary błędu prognozy ani utraconej liczby sztuk. Wyniki pozostają lokalne; utrwalone oryginały i korekty służą wyłącznie do odczytu. Przyjmować tylko jawnie podane wyniki ECO o zgodnym zakresie, osobno dla wyceny odpadu i wkładu do zysku, wraz z kwotą w PLN, źródłem, wersją i podstawą wyliczenia. Odróżniać wartości raportowane od scenariuszy lub założeń i dla każdego wskaźnika wskazywać brak lub niezgodność podstawy. Wkład do zysku to przychód netto ustalony na podanej podstawie, pomniejszony o wskazane koszty zmienne, w tym odpowiednie koszty odpadu; nie jest to marża brutto, zysk ani gotówka. Nie doliczać odpadu dwukrotnie, nie wymyślać kosztu utraconej sprzedaży ani nie wyprowadzać wartości ekonomicznych z samej liczby sztuk lub minut. Zob. [ECO-REQ-006](../specs/economics-investment.md#eco-req-006) i [ECO-REQ-011](../specs/economics-investment.md#eco-req-011).
+
+<a id="high-level-technical-design"></a>
+
+### Ogólny projekt techniczny
 
 ```mermaid
 flowchart TB
-  File[Selected hourly source] --> Qual{Scope and day qualification}
-  Qual -->|Inadequate| None[No basis with exclusions]
-  Qual -->|Adequate| Preview[Median and unconfirmed proposal]
-  Preview --> Save{Explicit save and server recomputation}
-  Save -->|Denied or invalid| Reject[No append]
-  Save -->|Committed| Original[Immutable original]
-  Original --> Edit{Authorized correction with reason}
-  Edit -->|Invalid or stale| Reject
-  Edit -->|Committed| Revision[Append correction]
-  Original --> Compare[Read-only comparison]
+  File[Wybrane źródło danych godzinowych] --> Qual{Sprawdzenie zakresu i kwalifikacja dni}
+  Qual -->|Za mało danych| None[Brak podstaw z wykazem wykluczeń]
+  Qual -->|Wystarczające dane| Preview[Mediana i niepotwierdzona propozycja]
+  Preview --> Save{Jawny zapis i ponowne obliczenia na serwerze}
+  Save -->|Brak uprawnień lub błędne dane| Reject[Bez dopisania wpisu]
+  Save -->|Zatwierdzono transakcję| Original[Niezmienny oryginał]
+  Original --> Edit{Korekta z uzasadnieniem przez uprawnioną osobę}
+  Edit -->|Błędna lub nieaktualna| Reject
+  Edit -->|Zatwierdzono transakcję| Revision[Dopisanie korekty]
+  Original --> Compare[Porównanie tylko do odczytu]
   Revision --> Compare
-  Later[Later same-scope observed file and optional ECO results] --> Compare
+  Later[Późniejszy plik obserwacji z tego samego zakresu i opcjonalne wyniki ECO] --> Compare
 ```
 
-The overlay reads one pinned baseline and zero or one selected correction. It does not update either record. The existing hourly audit continues to authorize without receiving a file and still clears on reload. Only the new explicit save transmits history data; warn before sending it and omit file contents, source evidence and reasons from logs. This follows the boundary observable in `src/features/demand-history/processing.actions.ts`, `schema.ts`, `series.ts` and `docs/verification/demand-history.md`.
+Widok porównawczy odczytuje jedną utrwaloną prognozę bazową i co najwyżej jedną wybraną korektę. Nie modyfikuje żadnego z tych rekordów. W istniejącym audycie godzinowym nadal sprawdza się uprawnienia bez odbierania pliku, a przeładowanie strony nadal czyści dane audytu. Tylko nowa, jawna operacja zapisu przesyła dane historyczne. Przed wysłaniem ostrzec użytkownika; nie umieszczać w logach zawartości pliku, materiału źródłowego ani uzasadnień. Jest to zgodne z granicą przetwarzania widoczną w `src/features/demand-history/processing.actions.ts`, `schema.ts`, `series.ts` i `docs/verification/demand-history.md`.
 
 ---
 
-## Implementation Units
+<a id="implementation-units"></a>
 
-### U1. Qualify daily history and build the proposal
+## Etapy implementacji
 
-- **Goal:** Produce one reproducible baseline view model from validated hourly evidence.
-- **Requirements:** R1–R2. **Dependencies:** Post-#64 `TASK-DEM-001` code and `docs/formats/dem-hourly-v1.md`.
-- **Files:** Add `src/features/demand-history/baseline.ts`, `src/features/demand-history/baseline.test.ts`; reuse `src/features/demand-history/schema.ts` and `src/features/demand-history/series.ts`.
-- **Approach:** Wrap the civil-time projection with a pure daily qualification and proposal calculation per KTD1–KTD2. Return an explicit no-basis result distinct from invalid source/selection.
-- **Patterns to follow:** `buildHourlySeries` for observed/expected coverage and offset ordering; `series.test.ts` for repeated/absent local hours.
-- **Test scenarios:**
-  - Covers AE1. Reorder the same 10/14/18 observations without changing dates or outputs. Excluding all dates returns no basis.
-  - Exclude a day with a missing hour, positive stockout, unknown material conditions, future-only feature evidence, wrong weekday or mismatched DST day length. Two remaining dates cannot qualify; three complete zero-sales dates can.
-  - Four eligible totals 9/10/11/20 show exact median 10.5, 11 proposed pieces and empirical span 9–20.
-  - Covers AE2. Accept two dated 15-piece proposals for 30; reject mismatched totals and nonexistent local times; preserve no supplied schedule and zero distinctly.
-- **Verification:** Pure tests establish deterministic selection, evidence and output without a database.
+<a id="u1-qualify-daily-history-and-build-the-proposal"></a>
 
-### U2. Persist and reopen original and correction history
+### U1. Kwalifikacja dni z historii i przygotowanie propozycji
 
-- **Goal:** Protect an original and its append-only corrections across reload, restart and restore.
-- **Requirements:** R1–R3. **Dependencies:** U1.
-- **Files:** Add `src/collections/demand-recommendations.ts`, `src/features/demand-history/recommendation.actions.ts`, `src/features/demand-history/recommendation.service.ts`, `src/features/demand-history/recommendation.actions.test.ts`, `src/tests/demand-recommendations.integration.test.ts`; update `src/payload.config.ts`, `payload-types.ts`, `src/migrations/index.ts` and add a timestamped TS/JSON migration pair under `src/migrations/`.
-- **Approach:** Implement KTD3–KTD4. Use a file form submission with the existing 1 MiB source cap and bounded planning fields, not a wider global action limit. After session and request validation, resolve an identical committed retry before applying first-write time or head checks. Compute new baselines from server-validated source bytes and typed selection. Expose a minimal authenticated list/detail projection and check record ownership by recommendation key on pinned reads. Keep transaction and immutable hooks feature-local.
-- **Patterns to follow:** Workforce durable revision service, B2B collection and access patterns, `src/tests/b2b-orders-recovery.integration.test.ts` for restored pinned readback.
-- **Test scenarios:**
-  - Covers AE3. Save 30, correct to 34 with reason and reopen original and correction with server actor/time. A second correction preserves both earlier revisions. A post-start correction is visibly retrospective.
-  - Recalculate explicitly from a new source revision and reopen the unchanged prior snapshot. Reject a changed digest under the same source revision on recalculation and reject a save after target start.
-  - Reject total spoofing, missing reason, wrong parent, stale head, missing/revoked session and non-administrator action. Direct collection writes and mutation/deletion of history are denied.
-  - Same request retry, including after the target starts, returns the committed receipt. Changed payload under that key conflicts, and competing appends yield only one next revision. Failed transaction yields no partial record. Reopen from an independently restored disposable database.
-- **Verification:** Action tests and migrated database proof distinguish UI success, committed persistence and recovery.
+- **Cel:** Utworzyć jeden odtwarzalny model widoku prognozy bazowej na podstawie zweryfikowanych danych godzinowych.
+- **Wymagania:** R1–R2. **Zależności:** Kod `TASK-DEM-001` po zmianie #64 oraz `docs/formats/dem-hourly-v1.md`.
+- **Pliki:** Dodać `src/features/demand-history/baseline.ts`, `src/features/demand-history/baseline.test.ts`; wykorzystać `src/features/demand-history/schema.ts` i `src/features/demand-history/series.ts`.
+- **Sposób realizacji:** Na projekcji w czasie lokalnym oprzeć czystą funkcję kwalifikującą dni i wyliczającą propozycję zgodnie z KTD1–KTD2. Zwracać jawny wynik oznaczający brak podstaw, odrębny od błędu źródła lub wyboru.
+- **Wzorce:** `buildHourlySeries` jako wzorzec porównywania pokrycia obserwacjami z oczekiwanym i porządkowania według przesunięcia czasu; `series.test.ts` jako wzorzec obsługi powtórzonych lub nieistniejących godzin lokalnych.
+- **Scenariusze testowe:**
+  - Dotyczy AE1. Zmienić kolejność tych samych obserwacji 10/14/18 bez zmiany dat ani wyników. Wykluczenie wszystkich dat zwraca brak podstaw.
+  - Wykluczyć dzień, jeśli brakuje godziny, stwierdzono brak towaru, nie są znane istotne warunki, dane o cesze stały się dostępne dopiero później, dzień tygodnia jest inny lub długość doby nie zgadza się z powodu zmiany czasu. Dwie pozostałe daty nie wystarczą; trzy dni z pełnymi obserwacjami i zerową sprzedażą mogą stanowić podstawę.
+  - Dla czterech zakwalifikowanych sum 9/10/11/20 pokazać dokładną medianę 10.5, propozycję 11 sztuk i zaobserwowany zakres 9–20.
+  - Dotyczy AE2. Dla 30 sztuk przyjąć propozycję dwóch datowanych partii po 15; odrzucić niezgodne sumy i nieistniejące godziny lokalne; odróżniać brak podanego harmonogramu od zera.
+- **Weryfikacja:** Testy czystych funkcji bez bazy danych potwierdzają deterministyczny wybór dni, materiału dowodowego i wyniku.
 
-### U3. Expose the complete planner flow and later comparison
+<a id="u2-persist-and-reopen-original-and-correction-history"></a>
 
-- **Goal:** Make the recommendation, history and observed comparison usable inside the existing protected workspace.
-- **Requirements:** R1–R4. **Dependencies:** U1, U2.
-- **Files:** Extend `src/app/(app)/demand-history/page.tsx`, `src/features/demand-history/components/DemandHistoryWorkspace.tsx` and its CSS module; add `src/features/demand-history/components/DemandBaselinePanel.tsx`, `src/features/demand-history/components/DemandBaselinePanel.test.tsx`, `src/features/demand-history/outcomes.ts`, `src/features/demand-history/outcomes.test.ts`; extend `scripts/demand-history-smoke.ts` and add `docs/verification/demand-baseline.md` for actual evidence when implemented.
-- **Approach:** Add the Polish-language proposal, explicit save, pinned reopen and correction controls without changing the existing audit mode. Use the selected saved scope for KTD5, separate pending/invalid/empty/partial/observed states, and clear stale asynchronous results after a file or selection change. Compare the original and selected correction against one observed snapshot without assigning counterfactual outcomes to either quantity.
-- **Patterns to follow:** Existing demand workspace upload/authorization and stale-result handling; `src/app/(app)/workforce/[scheduleKey]/page.tsx` for authenticated pinned views; `docs/design-system.md` for accessible controls.
-- **Test scenarios:**
-  - Covers AE1 and AE2. From selected history show dates, range, omissions and explicitly unconfirmed 06:00/09:00 proposals. No basis does not enable correction or save.
-  - Covers AE3. Reopen 30 and 34 after reload, load the later file, show 31/3/0; missing ECO leaves operational evidence intact and amounts unknown. Provide sourced waste/contribution values and show their separate bases without relabeling contribution as profit.
-  - Reject observation scope mismatch; distinguish pending day, no matching rows, partial observations, known zero and confirmed positive stockout. A read or comparison error does not alter history. Revoke a session after page load and confirm writes fail closed.
-  - Verify keyboard/focus, small viewport, distinct status announcements and no approval, scaling or publishing controls. The legacy hourly authorization still submits no file.
-- **Verification:** Component and built-browser evidence show the full flow; the protected HTTP smoke exercises real session/read/write boundaries on synthetic data.
+### U2. Zapis i ponowne otwieranie oryginału oraz historii korekt
+
+- **Cel:** Zachować oryginał i dopisywane do niego korekty po przeładowaniu strony, ponownym uruchomieniu i odtworzeniu danych.
+- **Wymagania:** R1–R3. **Zależności:** U1.
+- **Pliki:** Dodać `src/collections/demand-recommendations.ts`, `src/features/demand-history/recommendation.actions.ts`, `src/features/demand-history/recommendation.service.ts`, `src/features/demand-history/recommendation.actions.test.ts`, `src/tests/demand-recommendations.integration.test.ts`; zaktualizować `src/payload.config.ts`, `payload-types.ts`, `src/migrations/index.ts` i dodać w `src/migrations/` parę plików migracji TS/JSON ze znacznikiem czasu.
+- **Sposób realizacji:** Wdrożyć KTD3–KTD4. Wysyłać plik formularzem, zachowując istniejący limit 1 MiB dla źródła i ograniczając pola planistyczne, bez zwiększania globalnego limitu dla akcji. Po sprawdzeniu sesji i żądania najpierw rozpoznać ponowienie identycznej, już zatwierdzonej operacji i zwrócić jej wynik; dopiero dla nowego zapisu sprawdzać ograniczenie czasowe pierwszego zapisu lub oczekiwaną ostatnią rewizję. Nowe prognozy bazowe obliczać z bajtów pliku zweryfikowanych na serwerze i danych wyboru o określonym typie. Udostępnić po uwierzytelnieniu minimalny zestaw danych dla listy i widoku szczegółowego; przy odczycie konkretnej utrwalonej wersji sprawdzać po kluczu rekomendacji, czy rekord do niej należy. Obsługę transakcji i procedury wymuszające niezmienność pozostawić w obrębie tej funkcji.
+- **Wzorce:** Usługa trwałego zapisu rewizji w module kadrowym, wzorce kolekcji i dostępu z B2B oraz `src/tests/b2b-orders-recovery.integration.test.ts` jako wzorzec odczytu konkretnej wersji po odtworzeniu danych.
+- **Scenariusze testowe:**
+  - Dotyczy AE3. Zapisać 30, skorygować do 34 z podaniem powodu, po czym ponownie otworzyć oryginał i korektę z użytkownikiem i czasem zapisu ustalonymi przez serwer. Druga korekta zachowuje obie wcześniejsze rewizje. Korekta po rozpoczęciu dnia jest wyraźnie oznaczona jako retrospektywna.
+  - Na wyraźne polecenie przeliczyć prognozę z nowej rewizji źródła i ponownie otworzyć niezmienioną wcześniejszą migawkę. Przy przeliczaniu odrzucić inny skrót pliku dla tej samej rewizji źródła; odrzucić zapis po rozpoczęciu dnia docelowego.
+  - Odrzucić próbę podania sfałszowanej sumy, brak uzasadnienia, odwołanie do niewłaściwego rekordu nadrzędnego, nieaktualną ostatnią rewizję, żądanie bez sesji lub z sesją unieważnioną i operację użytkownika bez roli administratora. Bezpośrednie zapisy do kolekcji oraz modyfikacja lub usuwanie historii są zabronione.
+  - Ponowienie tego samego żądania, także po rozpoczęciu dnia docelowego, zwraca potwierdzenie zatwierdzonej operacji. Zmieniona treść żądania z tym samym kluczem powoduje konflikt, a konkurujące próby dopisania wpisu tworzą tylko jedną kolejną rewizję. Nieudana transakcja nie pozostawia częściowego rekordu. Ponownie otworzyć rekomendację z niezależnie odtworzonej, jednorazowej bazy danych.
+- **Weryfikacja:** Testy akcji i próby na bazie po migracji pozwalają osobno potwierdzić komunikat o sukcesie w interfejsie, trwałość zatwierdzonego zapisu i możliwość odtworzenia danych.
+
+<a id="u3-expose-the-complete-planner-flow-and-later-comparison"></a>
+
+### U3. Udostępnienie pełnej ścieżki planisty i późniejszego porównania
+
+- **Cel:** Umożliwić korzystanie z rekomendacji, historii i porównania z obserwacjami w istniejącym chronionym obszarze roboczym.
+- **Wymagania:** R1–R4. **Zależności:** U1, U2.
+- **Pliki:** Rozszerzyć `src/app/(app)/demand-history/page.tsx`, `src/features/demand-history/components/DemandHistoryWorkspace.tsx` i jego moduł CSS; dodać `src/features/demand-history/components/DemandBaselinePanel.tsx`, `src/features/demand-history/components/DemandBaselinePanel.test.tsx`, `src/features/demand-history/outcomes.ts`, `src/features/demand-history/outcomes.test.ts`; rozszerzyć `scripts/demand-history-smoke.ts` i dodać `docs/verification/demand-baseline.md` na rzeczywiste dowody z weryfikacji po implementacji.
+- **Sposób realizacji:** Dodać polskojęzyczny widok propozycji i elementy sterujące jawnym zapisem, ponownym otwarciem utrwalonej wersji i korektą, bez zmiany dotychczasowego trybu audytu. Do porównania według KTD5 użyć zakresu z wybranej zapisanej rekomendacji. Rozróżniać stany oczekiwania, błędnych danych, braku danych, częściowych obserwacji i dostępnych obserwacji. Po zmianie pliku lub wyboru usuwać nieaktualne wyniki operacji asynchronicznych. Porównywać oryginał i wybraną korektę z jedną migawką obserwacji, bez przypisywania którejkolwiek z ilości hipotetycznych skutków jej wyboru.
+- **Wzorce:** Istniejąca obsługa wczytywania pliku, autoryzacji i nieaktualnych wyników w obszarze roboczym popytu; `src/app/(app)/workforce/[scheduleKey]/page.tsx` jako wzorzec uwierzytelnionego dostępu do widoków utrwalonych wersji; `docs/design-system.md` jako wzorzec dostępnych elementów sterujących.
+- **Scenariusze testowe:**
+  - Dotyczy AE1 i AE2. Na podstawie wybranej historii pokazać daty, zakres, pominięcia i propozycje godzin 06:00/09:00 z wyraźnym oznaczeniem, że nie zostały potwierdzone. Przy braku podstaw nie można ani wprowadzić korekty, ani zapisać propozycji.
+  - Dotyczy AE3. Po przeładowaniu strony ponownie otworzyć 30 i 34, wczytać późniejszy plik i pokazać 31/3/0. Przy braku danych ECO obserwacje operacyjne pozostają dostępne, a kwoty nieznane. Podać wartości odpadu i wkładu do zysku wraz ze źródłami i pokazać ich odrębne podstawy wyliczenia, nie określając wkładu do zysku jako zysku.
+  - Odrzucić obserwacje o niezgodnym zakresie. Odróżniać dzień, który jeszcze się nie zakończył, brak pasujących wierszy, częściowe obserwacje, potwierdzone zero i potwierdzony okres braku towaru dłuższy od zera. Błąd odczytu lub porównania nie zmienia historii. Unieważnić sesję po wczytaniu strony i potwierdzić, że zapis zostaje zablokowany.
+  - Sprawdzić obsługę klawiaturą i zachowanie fokusu, widok przy małym obszarze wyświetlania, rozróżnialne komunikaty o stanie oraz brak elementów do zatwierdzania, skalowania lub publikowania. Dotychczasowa autoryzacja audytu godzinowego nadal nie przesyła pliku.
+- **Weryfikacja:** Dowody z testów komponentów i z testów zbudowanej aplikacji w przeglądarce pokazują pełną ścieżkę. Podstawowy test chronionych operacji HTTP sprawdza na danych syntetycznych rzeczywiste mechanizmy kontroli sesji, odczytu i zapisu.
 
 ---
 
-## Verification Contract
+<a id="verification-contract"></a>
 
-- At implementation time use the manifest's `npm run test`, `npm run test:integration`, `npm run lint`, `npm run typecheck`, `npm run build` and `npm run test:demand:production` with disposable targets; apply repository security and release checks. Keep smoke/restore evidence distinct from browser and unit evidence.
-- Demonstrate AE1–AE3 end to end using wholly synthetic complete-day inputs. The existing `docs/examples/dem-hourly-v1.json` is intentionally partial and is a rejection/coverage example, not adequate median history.
-- Record SHA, environment, source classification, role/restore and accessibility evidence, omissions and owner in the [common evidence contract](../projects/README.md#common-evidence) format. Real-data release still needs source qualification, privacy/access and release controls under [TASK-ASS-005](../projects/engineering-assurance.md#task-ass-005), [TASK-ASS-006](../projects/engineering-assurance.md#task-ass-006) and [DEM-REQ-005](../specs/demand.md#dem-req-005). Synthetic proof does not qualify the method on real data.
+## Zasady weryfikacji
+
+- Podczas implementacji uruchomić polecenia z manifestu na jednorazowych zasobach testowych: `npm run test`, `npm run test:integration`, `npm run lint`, `npm run typecheck`, `npm run build` i `npm run test:demand:production`. Zastosować obowiązujące w repozytorium kontrole bezpieczeństwa i wydania. Dowody z testów podstawowych i odtworzeniowych oddzielić od dowodów z testów przeglądarkowych i jednostkowych.
+- Zademonstrować AE1–AE3 od początku do końca na w pełni syntetycznych danych wejściowych obejmujących całe doby. Istniejący plik `docs/examples/dem-hourly-v1.json` jest celowo niekompletny: służy jako przykład do sprawdzenia odrzucenia danych i ich pokrycia, a nie jako historia wystarczająca do wyliczenia mediany.
+- Zapisać SHA, środowisko, klasyfikację źródła, dowody sprawdzenia ról, odtworzenia danych i dostępności, pominięcia oraz osobę odpowiedzialną w formacie określonym we [wspólnych zasadach dokumentowania dowodów](../projects/README.md#common-evidence). Dopuszczenie rzeczywistych danych nadal wymaga kwalifikacji źródła oraz kontroli prywatności, dostępu i wydania zgodnie z [TASK-ASS-005](../projects/engineering-assurance.md#task-ass-005), [TASK-ASS-006](../projects/engineering-assurance.md#task-ass-006) i [DEM-REQ-005](../specs/demand.md#dem-req-005). Dowody na danych syntetycznych nie potwierdzają przydatności metody do danych rzeczywistych.
 
 ---
 
-## Definition of Done
+<a id="definition-of-done"></a>
 
-- U1–U3 meet their verification criteria. The original, corrections and source basis can be reopened after restore, and a later same-scope comparison preserves unknowns and economic limits.
-- Existing hourly audit behavior and neighboring workflows remain unchanged. No abandoned implementation paths, unrequested integrations or raw uploads retained at rest.
+## Kryteria ukończenia
+
+- U1–U3 spełniają swoje kryteria weryfikacji. Po odtworzeniu danych można ponownie otworzyć oryginał, korekty i ich podstawę źródłową, a późniejsze porównanie dla tego samego zakresu zachowuje informacje o niewiadomych i ograniczeniach wyliczeń ekonomicznych.
+- Dotychczasowy audyt godzinowy i powiązane procesy działają bez zmian. Nie pozostają porzucone ścieżki implementacji, integracje spoza zamówionego zakresu ani surowe przesłane pliki w trwałym magazynie danych.

@@ -1,26 +1,24 @@
-# KoPieC CSVv1 — gross sale-line
+# KoPieC CSVv1 — pozycja sprzedaży brutto
 
-Proposed gross-sale source contract, not a verified POS export. At `/operational-balances`, preview remains local; the later [admission contract](kopiec-sales-csv-admission-v1.md) adds an explicit “Potwierdź przyjęcie” operation that sends CSV to the server and saves a receipt. Preview, mapping and calculation alone do not transmit or persist sales. Do not include customer data. The earlier preview-only delivery remains qualified in its historical plan/evidence.
+Format opisuje proponowany plik źródłowy. Nie potwierdzono go na rzeczywistym eksporcie z systemu kasowego (POS). Na stronie `/operational-balances` podgląd, przypisanie SKU i obliczenia odbywają się w przeglądarce. Dopiero operacja „Potwierdź przyjęcie”, opisana w [zasadach przyjmowania plików](kopiec-sales-csv-admission-v1.md), wysyła CSV na serwer i zapisuje potwierdzenie. Plik nie może zawierać danych klientów. Wcześniejszy plan i raport z prób obejmują wyłącznie podgląd.
 
-UTF-8 (optional leading BOM), comma separator, LF or CRLF. Double-quoted fields support commas, newlines and escaped `""`. Headers may be reordered but must occur exactly once; extra columns are rejected. Blank trailing lines are ignored, blank interior records and malformed quotes/column counts reject the whole file. Limit: 1 MiB UTF-8, 5,000 data records including duplicate/error rows. No truncated totals.
+Plik ma kodowanie UTF-8 (dopuszczalny BOM na początku), separator przecinkowy i zakończenia wierszy LF lub CRLF. Pole ujęte w cudzysłów może zawierać przecinki i znaki nowego wiersza; dwa kolejne cudzysłowy `""` oznaczają jeden cudzysłów w wartości pola. Każdy wymagany nagłówek musi wystąpić dokładnie raz. Kolejność kolumn jest dowolna; dodatkowe kolumny są niedozwolone. Puste wiersze na końcu są pomijane. Pusty rekord wewnątrz pliku, niepoprawne cudzysłowy lub błędna liczba kolumn powodują odrzucenie całego pliku. Limit wynosi 1 MiB w UTF-8 i 5000 rekordów danych, łącznie z duplikatami i błędnymi rekordami. System nie podaje sum dla obciętego pliku.
 
-Required columns:
-
-| Column | Meaning |
+| Wymagana kolumna | Znaczenie i dopuszczalne wartości |
 |---|---|
-| `source`, `lineId` | Exact, case-sensitive source and sale-line identity; nonblank, max 128 characters each |
-| `sourceSku` | Source SKU; explicitly map `(source,sourceSku)` to a published recipe version; never match a similar name |
-| `location` | Location identifier, max 128 characters |
-| `occurredAt` | `YYYY-MM-DDTHH:mm:ss±HH:mm`; offset must match the separately entered plant IANA zone, including DST |
-| `quantity`, `unit` | Positive safe-integer quantity; unit exactly `piece` |
-| `unitPricePLN` | Nonnegative gross PLN price, dot decimal, up to 2 decimal places and 14 integer digits |
-| `discountPercent` | Explicit 0–100%, dot decimal, up to 2 decimal places; blank is not zero |
-| `channel`, `basis` | `retail` or `b2b`; basis exactly `gross` |
+| `source`, `lineId` | Identyfikatory źródła i pozycji sprzedaży. Każdy musi być niepusty i mieć najwyżej 128 znaków. Wielkość liter ma znaczenie. |
+| `sourceSku` | SKU w systemie źródłowym. Parę `(source,sourceSku)` trzeba jawnie przypisać do opublikowanej wersji receptury. Podobieństwo nazw nie wystarcza. |
+| `location` | Identyfikator lokalizacji, maksymalnie 128 znaków. |
+| `occurredAt` | `YYYY-MM-DDTHH:mm:ss±HH:mm`. Przesunięcie względem UTC musi odpowiadać podanej osobno strefie IANA zakładu w chwili sprzedaży, z uwzględnieniem czasu letniego. |
+| `quantity`, `unit` | Ilość: dodatnia, bezpieczna liczba całkowita. Jednostka: dokładnie `piece`. |
+| `unitPricePLN` | Nieujemna cena jednostkowa brutto w PLN. Separator dziesiętny to kropka; do 14 cyfr części całkowitej i do 2 po kropce. |
+| `discountPercent` | Jawny rabat od 0 do 100% z dokładnością do dwóch miejsc po kropce. Puste pole nie oznacza zera. |
+| `channel`, `basis` | Kanał: `retail` albo `b2b`. Podstawa: dokładnie `gross`. |
 
-Signs, exponent notation and thousands separators are unsupported. Unsupported net quantities, refunds, returns and other units are errors, not guessed gross sales or stock movements. Whole-preview quantities and cents cannot exceed `Number.MAX_SAFE_INTEGER` (9,007,199,254,740,991); an excessive total rejects the entire preview.
+W polach liczbowych nie używa się znaków plus/minus, notacji wykładniczej ani separatorów tysięcy. Ilości netto, refundacje, zwroty i inne jednostki są błędami; nie przelicza się ich na sprzedaż brutto ani ruch zapasu. Suma sztuk i suma groszy w podglądzie nie mogą przekroczyć `Number.MAX_SAFE_INTEGER` (9 007 199 254 740 991). Przekroczenie limitu odrzuca cały podgląd.
 
-An identical decoded tuple under `(source,lineId)` contributes once; later copies are duplicates. Any different tuple under that identity makes **all** its rows conflicts, even when the alternative contains invalid quantities. Quoting/line endings do not change decoded content; case, whitespace and numeric spelling are not silently normalized.
+Dla jednego klucza `(source,lineId)` identyczny zestaw zdekodowanych pól liczy się raz. Kolejne kopie są duplikatami. Jeśli zestawy pól się różnią, **wszystkie** wiersze o tym kluczu mają konflikt, nawet gdy inny wariant zawiera błędną ilość. Sposób cytowania pól i zakończenia wierszy nie zmieniają zdekodowanej treści. Wielkość liter, białe znaki i zapis liczb są porównywane bez normalizacji.
 
-Money uses exact integer cents and percentage basis points: round half-up **once per line**, then sum admitted unique lines. `3 × 20.00` at `10%` gives `54.00 PLN`; `3 × 0.05` at `10%` gives `0.14 PLN`. Totals group location, selected publication and channel. They are gross sales quantities and gross revenue after discount, not net VAT, inventory, demand or weekly completeness.
+Kwoty liczy się w całych groszach, a rabat w punktach bazowych. Wynik zaokrągla się **raz na pozycję**, z połówkami w górę, a potem sumuje unikatowe przyjęte pozycje. `3 × 20.00` przy rabacie `10%` daje `54.00 PLN`; `3 × 0.05` przy tym samym rabacie daje `0.14 PLN`. Sumy według lokalizacji, wybranej publikacji i kanału pokazują wydane sztuki brutto oraz przychód brutto po rabacie. Nie określają kwot netto po rozliczeniu VAT, stanu magazynu, popytu ani kompletności danych za tydzień.
 
-[Synthetic mixed-quality example](../examples/kopiec-sales-csv-v1.csv). Map P/CH to a publication and enter Europe/Warsaw. P/7 contributes 54 PLN once, P/8 conflicts, P/9 is unsupported net, and P/10 requires a separate SKU mapping.
+**[Przykład syntetyczny, zawierający poprawne i błędne rekordy](../examples/kopiec-sales-csv-v1.csv):** przypisz P/CH do publikacji i wybierz `Europe/Warsaw`. P/7 wnosi 54 PLN tylko raz, P/8 ma konflikt, P/9 podaje nieobsługiwaną podstawę netto, a P/10 wymaga osobnego przypisania SKU.

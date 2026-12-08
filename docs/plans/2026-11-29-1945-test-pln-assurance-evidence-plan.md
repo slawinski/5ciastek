@@ -1,5 +1,5 @@
 ---
-title: PLN Assurance Evidence - Plan
+title: Plan zebrania dowodów weryfikacji PLN
 type: test
 date: 2026-11-29
 deepened: 2026-11-30
@@ -8,226 +8,272 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-# PLN Assurance Evidence - Plan
+<a id="pln-assurance-evidence---plan"></a>
 
-## Goal Capsule
+# Plan zebrania dowodów weryfikacji PLN
 
-- **Objective:** Osoba odpowiedzialna za wydanie ma sprawdzalne dowody, że ponowienie zatwierdzenia i utrata dostępu do źródła nie zmieniają ani nie ujawniają zatwierdzonego planu.
-- **Means:** Extend the existing migrated-database and built-server checks for three evidenced coverage gaps, then reconcile delivery receipts (KTD1–KTD4).
-- **Authority:** `docs/product-plan.md` → `docs/projects/engineering-assurance.md#task-ass-006` → `docs/engineering-assurance.md#ass-release-evidence`, `#ass-access`, `#ass-integrity`; PLN behavior remains owned by `docs/specs/production-plans.md` and its installed architecture.
-- **Slice:** TASK-ASS-006, bounded PLN regression/release-evidence increment. It supplies feature-scoped risk evidence under ASS-001 policy, without completing global ASS tasks. TASK-ASS-002 explicitly describes recipe operations; this plan does not relabel it as a PLN task.
-- **Execution profile:** One test/evidence change with U1–U3 verification packets and U4 receipt reconciliation. Establish a new isolated branch/worktree from fetched `origin/main`, verify the base, and carry this plan there. The caller owns implementation, code review, PR, CI and eventual merge.
-- **Stop condition:** A reproducible product-contract failure blocks the verification-only scope. Preserve the failing evidence, diagnose it and report the necessary behavior change explicitly before expanding implementation. Missing evidence never becomes a pass.
+<a id="goal-capsule"></a>
+
+## Cel w skrócie
+
+- **Cel:** Osoba odpowiedzialna za wydanie ma sprawdzalne dowody, że ponowienie zatwierdzenia i utrata dostępu do źródła nie zmieniają ani nie ujawniają zatwierdzonego planu.
+- **Sposób realizacji:** Rozszerzyć istniejące testy bazy po migracji i zbudowanego serwera o trzy przypadki, dla których stwierdzono brak dowodów, a następnie uzgodnić zapisy potwierdzające dostarczenie zmiany (KTD1–KTD4).
+- **Dokumenty rozstrzygające:** `docs/product-plan.md` → `docs/projects/engineering-assurance.md#task-ass-006` → `docs/engineering-assurance.md#ass-release-evidence`, `#ass-access`, `#ass-integrity`; zachowanie PLN nadal określa `docs/specs/production-plans.md` wraz z wdrożoną architekturą PLN.
+- **Zakres prac:** TASK-ASS-006, ograniczony do testów regresji PLN i dowodów na potrzeby wydania. Prace dostarczają dowodów dotyczących ryzyka tej funkcji zgodnie z zasadami ASS-001, ale nie zamykają zadań ASS dla całego systemu. TASK-ASS-002 dotyczy wprost operacji na recepturach; ten plan nie zmienia go w zadanie PLN.
+- **Organizacja prac:** Jedna zmiana obejmuje testy i dowody: sprawdzenia U1–U3 oraz uzgodnienie zapisów w U4. Utworzyć osobną gałąź i drzewo robocze na podstawie pobranej wersji `origin/main`, sprawdzić punkt wyjścia i przenieść tam ten plan. Za implementację, przegląd kodu, PR, CI i późniejsze scalenie odpowiada osoba zlecająca.
+- **Warunek zatrzymania:** Jeśli da się odtworzyć naruszenie kontraktu produktu, nie można kontynuować prac w zakresie ograniczonym do weryfikacji. Zachować dowód niepowodzenia, ustalić przyczynę i przed rozszerzeniem implementacji wyraźnie wskazać konieczną zmianę zachowania. Brak dowodu nigdy nie oznacza zaliczenia sprawdzenia.
 
 ---
 
-## Product Contract
+<a id="product-contract"></a>
 
-### Summary
+## Kontrakt produktu
 
-Przyrost uzupełnia dowody ponowień zatwierdzenia, odmowy odczytu całej historii po utracie dostępu do źródła oraz odmowy sfałszowanego dopisania przez uprzywilejowane Local API.
+<a id="summary"></a>
+
+### Podsumowanie
+
+Prace uzupełniają dowody dotyczące ponowienia zatwierdzenia, odmowy odczytu całej historii po utracie dostępu do źródła oraz odrzucenia próby dopisania danych na podstawie sfałszowanego upoważnienia przez uprzywilejowane Local API.
 Wyniki mają wskazywać rzeczywisty kod, środowisko i zakres sprawdzeń.
 
-### Problem Frame
+<a id="problem-frame"></a>
 
-PR [#56](https://github.com/slawinski/5ciastek/pull/56) dostarczył podstawowy PLN, ale pozostawił trzy jawne luki dowodowe w `docs/verification/production-plans.md#retained-pr-residuals--deliberately-unapplied`.
+### Opis problemu
+
+PR [#56](https://github.com/slawinski/5ciastek/pull/56) dostarczył podstawową funkcjonalność PLN, ale pozostawił trzy jawne luki dowodowe w `docs/verification/production-plans.md#retained-pr-residuals--deliberately-unapplied`.
 Dotychczasowe testy obejmują identyczne ponowienie, prywatną historię bez wcześniejszej publicznej wersji oraz odmowę dopisania przy włączonej kontroli dostępu.
-Nie rozróżniają wszystkich wskazanych granic, na których osoba odpowiedzialna za wydanie ocenia integralność i poufność zatwierdzonego planu.
+Nie rozróżniają wszystkich wskazanych przypadków granicznych, na podstawie których osoba odpowiedzialna za wydanie ocenia integralność i poufność zatwierdzonego planu.
 
-### Requirements
+<a id="requirements"></a>
 
-These are plan-local verification obligations, not new product decisions. The cited canonical owners retain authority.
+### Wymagania
+
+Poniższe wymagania określają, co należy sprawdzić w ramach tego planu. Nie wprowadzają nowych decyzji produktowych; rozstrzygające pozostają wskazane dokumenty źródłowe.
 
 **Zatwierdzenie i historia**
 
-- R1. Ponowne użycie zatwierdzonego klucza z inną wersją lub podstawą musi dać konflikt bez zmiany zapisanej historii i aktualnego zatwierdzenia; identyczne ponowienie zwraca pierwotny wynik. Źródło: PLN-REQ-007/008, PLN-AC-006/007; `docs/engineering-assurance.md#ass-integrity`; istniejący kontrakt klucza w `docs/architecture/production-plans.md#history-and-transactions`.
-- R2. Po utracie dostępu do publikacji w dowolnej wersji planu serwis, lista, REST i odczyt z populacją relacji odmawiają ujawnienia całego planu, także wcześniejszej publicznej wersji i jej zatwierdzenia. Źródło: PLN-REQ-004/007/008, PLN-AC-002/006/007; `docs/engineering-assurance.md#ass-access`; istniejący kontrakt całego planu w `docs/architecture/production-plans.md#actor-and-trust-boundaries`.
+- R1. Ponowne użycie klucza zapisanego przy zatwierdzeniu z inną wersją lub podstawą musi dać konflikt bez zmiany zapisanej historii i aktualnego zatwierdzenia; identyczne ponowienie zwraca pierwotny wynik. Źródło: PLN-REQ-007/008, PLN-AC-006/007; `docs/engineering-assurance.md#ass-integrity`; istniejący kontrakt klucza w `docs/architecture/production-plans.md#history-and-transactions`.
+- R2. Po utracie dostępu do publikacji w dowolnej wersji planu serwis, lista, REST i odczyt z rozwiniętymi relacjami nie ujawniają żadnej części planu, także wcześniejszej publicznej wersji i jej zatwierdzenia. Źródło: PLN-REQ-004/007/008, PLN-AC-002/006/007; `docs/engineering-assurance.md#ass-access`; istniejący kontrakt całego planu w `docs/architecture/production-plans.md#actor-and-trust-boundaries`.
 
 **Granica zaufania i dowody**
 
-- R3. Sfałszowane przez JSON upoważnienie do dopisania musi zostać odrzucone przez hook obu kolekcji także przy `overrideAccess: true`, bez zmiany danych. Źródło: PLN-REQ-007/008, PLN-AC-006/007; `docs/engineering-assurance.md#ass-access` i istniejąca granica symbolu w architekturze PLN.
+- R3. W obu kolekcjach hook musi odrzucić upoważnienie do dopisania sfałszowane w JSON, także przy `overrideAccess: true`, bez zmiany danych. Źródło: PLN-REQ-007/008, PLN-AC-006/007; `docs/engineering-assurance.md#ass-access` i istniejąca w architekturze PLN granica zaufania oparta na symbolu.
 - R4. Wyniki zawierają SHA, datę, środowisko, wykonane sprawdzenia i pominięcia oraz zweryfikowany wynik scalenia PR #56. Źródło: TASK-ASS-006, `docs/engineering-assurance.md#ass-release-evidence`, `docs/projects/README.md#common-evidence`.
-- R5. Zmiana zachowuje zachowanie produkcyjne; potwierdzony defekt wymaga jawnej diagnozy i rozstrzygnięcia rozszerzenia zakresu. Źródło: instrukcja użytkownika.
+- R5. Zachowanie produkcyjne pozostaje bez zmian; potwierdzony defekt wymaga jawnej diagnozy i decyzji o ewentualnym rozszerzeniu zakresu. Źródło: instrukcja użytkownika.
 
-### Acceptance Examples
+<a id="acceptance-examples"></a>
 
-- AE1. **Covers R1.** Po zatwierdzeniu P/v1 kluczem K zatwierdzenie v2 z K albo zmiana samej podstawy pod K kończy się konfliktem. Ponowienie oryginalnego polecenia zwraca ten sam receipt, a zatwierdzony później v2 pozostaje aktualny.
-- AE2. **Covers R2.** Ten sam autor zatwierdza publiczny P/v1, następnie P/v2 zawierający publiczną i prywatną publikację. Po zmianie administrator → baker nie odczytuje żadnej części P; v1 nie wraca jako aktualny. Własny, wyłącznie publiczny plan kontrolny nadal jest widoczny.
-- AE3. **Covers R3.** Administrator z rzeczywistą transakcją przekazuje zwykły JSON w `planAppend` i poprawne dane dopisania przez Local API z obejściem ACL. Każda z obu kolekcji zwraca hookową odmowę, a niezależne połączenie widzi niezmieniony stan.
+### Przykłady akceptacyjne
 
-### Scope Boundaries
+- AE1. **Sprawdza R1.** Po zatwierdzeniu P/v1 kluczem K próba zatwierdzenia v2 tym samym kluczem albo zmiana samej podstawy przy zachowaniu K kończy się konfliktem. Ponowienie pierwotnego polecenia zwraca to samo potwierdzenie, a później zatwierdzona v2 pozostaje aktualna.
+- AE2. **Sprawdza R2.** Ten sam autor zatwierdza publiczną wersję P/v1, a następnie P/v2 z publikacjami publiczną i prywatną. Po zmianie roli administrator → baker nie może odczytać żadnej części P; v1 nie wraca jako aktualna. Jego własny plan kontrolny, zawierający wyłącznie publiczne źródła, nadal jest widoczny.
+- AE3. **Sprawdza R3.** Administrator w rzeczywistej transakcji przekazuje zwykły JSON w `planAppend` oraz poprawne dane do dopisania przez Local API z pominięciem ACL. W obu kolekcjach hook odmawia zapisu, a niezależne połączenie widzi niezmieniony stan.
 
-The selected increment is executable evidence for R1–R4 under R5. It does not implement another PLN feature or replan the completed PR #56 flow.
-No runtime, dependency, schema, migration, UI or ACL change is planned. No legal/real-data approval or activation of branch protection is claimed.
-An additional access framework, retry mechanism, test-only production collection and generalized evidence ledger were considered and are not built: the inspected contracts already contain the required mechanisms. A demonstrated defect is the condition for reconsidering that boundary.
+<a id="scope-boundaries"></a>
 
-#### Deferred to Follow-Up Work
+### Granice zakresu
 
-Full ASS-006 enforcement activation and ordinary-merge denial evidence require a separately bounded control exercise with actual repository capabilities.
-Actual-data privacy, retention and recovery-frequency approvals remain with deployment/domain owners. ASS-004 event semantics, ASS-007 lineage and PLN-002 adapters are separate tasks.
-The scenario-template validation issue already qualified in PLN publication evidence remains scenario-owned.
+Zakres obejmuje wykonywalne sprawdzenia dostarczające dowodów dla R1–R4 z zastrzeżeniem R5. Nie obejmuje implementacji kolejnej funkcji PLN ani ponownego planowania procesu zakończonego w PR #56.
+Nie planuje się zmian w kodzie wykonywanym produkcyjnie, zależnościach, schemacie, migracjach, interfejsie użytkownika ani ACL. Plan nie stanowi potwierdzenia zgody prawnej, zgody na użycie rzeczywistych danych ani włączenia ochrony gałęzi.
+Rozważono dodatkowy system kontroli dostępu, mechanizm ponowień, kolekcję produkcyjną służącą wyłącznie testom oraz uniwersalny rejestr dowodów. Nie powstaną, ponieważ przeanalizowane kontrakty już zapewniają potrzebne mechanizmy. Warunkiem ponownego rozważenia tej granicy jest wykazanie defektu.
+
+<a id="deferred-to-follow-up-work"></a>
+
+#### Prace odłożone na później
+
+Pełne włączenie mechanizmów egzekwowania ASS-006 i wykazanie, że zwykłe scalenie zostaje zablokowane, wymagają odrębnej próby zabezpieczeń o wyznaczonym zakresie, z wykorzystaniem rzeczywistych możliwości repozytorium.
+Decyzje dotyczące prywatności rzeczywistych danych, ich retencji i częstotliwości odtwarzania należą nadal do osób odpowiedzialnych za wdrożenie i domenę. Znaczenie zdarzeń w ASS-004, śledzenie pochodzenia danych w ASS-007 oraz adaptery PLN-002 to odrębne zadania.
+Problem z walidacją szablonu scenariusza, opisany już jako zastrzeżenie w dowodach publikacji PLN, nadal należy do obszaru scenariuszy.
 
 ---
 
-## Planning Contract
+<a id="planning-contract"></a>
 
-### Baseline and Priority
+## Ustalenia planistyczne
 
-The priority rationale in `docs/plans/2026-11-27-1647-feat-approved-production-plans-plan.md#portfolio-priority-and-selection` selects ASS after PLN. The user confirmed that priority and delegated the bounded selection.
-The three retained verification gaps are ready because their services, collections, fixtures and real HTTP harness already exist. This is lower-cost, directly actionable assurance work on the newly authoritative plan.
+<a id="baseline-and-priority"></a>
 
-Read-only GitHub evidence on 2026-11-29 confirms PR #56 is MERGED into `main`, merged at **2026-11-29T18:43:02Z**, with merge SHA **0c26e7fc400d82f7e02fbe07b1d0d92d778683e0**.
-Its `verify` check succeeded: [CI job](https://github.com/slawinski/5ciastek/actions/runs/46296526702/job/141451659882). The GitHub review-decision field is empty; do not invent an approving GitHub review or infer enforcement.
-Read-only revalidation on **2026-11-30** reconfirmed the merge identity and successful check above. The research checkout at **67f75e6** has the same tracked tree as fetched `origin/main` at that merge SHA; the different commit identity reflects squash history.
-Implementation must use a new isolated base from `origin/main`, rather than add work to the merged feature branch. Preserve the original root checkout and unrelated `docs/ideation/` work.
+### Stan wyjściowy i priorytet
 
-### Key Technical Decisions
+Uzasadnienie priorytetów w `docs/plans/2026-11-27-1647-feat-approved-production-plans-plan.md#portfolio-priority-and-selection` wskazuje ASS jako następny obszar po PLN. Użytkownik potwierdził ten priorytet i powierzył wybór prac o ograniczonym zakresie.
+Trzy odnotowane luki w weryfikacji można już uzupełnić, ponieważ istnieją odpowiednie serwisy, kolekcje, dane testowe i zestaw testów korzystający z rzeczywistego HTTP. Pozwala to od razu i mniejszym kosztem zweryfikować plan, który właśnie stał się wiążący.
 
-- KTD1. **Extend existing real-boundary checks.** Use `src/tests/production-plans.integration.test.ts` for SQLite/service/Local API proof and `scripts/production-plans-smoke.ts` for cookie actions and REST. Their synthetic isolation and independent readback already fit R1–R3. A mock ACL test cannot establish hook or HTTP behavior.
-- KTD2. **Make each denial distinguish its intended boundary.** Change one command field at a time for R1. For R2 use a same-owner mixed history plus an unaffected public control. For R3 supply an administrator, an active transaction and otherwise valid unique data, asserting the hook's 403/error identity rather than accepting any rejection. This avoids false passes from ownership, missing transactions, validation or uniqueness errors.
-- KTD3. **Use explicit installed-stack access settings.** Keep `overrideAccess: false` and the authenticated actor on all ordinary reads and commands; only the R3 attack intentionally uses `true`. Exercise the existing collection `beforeChange` guard through Local API, passing the actor, JSON context and active transaction on the same request. Current [Payload Local API documentation](https://payloadcms.com/docs/local-api/access-control) supports explicit access enforcement and request threading, but Context7 served current documentation because 3.94.2 was not indexed. Its default-access and SQLite transaction recommendations do not replace this repository's custom serialized adapter contract. No adapter or dependency change follows from that documentation.
-- KTD4. **Reconcile receipts at their existing owners.** Append new executed evidence in `docs/verification/production-plans.md` and link it from the selected ASS-006 section. Reconcile PLN delivery in its task section using verified PR #56 evidence. Preserve prior failures, unapplied-finding history and scope qualifications; do not retroactively relabel an old failed or missing check as passed.
+Odczyt danych z GitHuba z 2026-11-29 potwierdza, że PR #56 ma stan MERGED: został scalony z `main` o **2026-11-29T18:43:02Z**, a SHA scalenia to **0c26e7fc400d82f7e02fbe07b1d0d92d778683e0**.
+Sprawdzenie `verify` zakończyło się powodzeniem: [zadanie CI](https://github.com/slawinski/5ciastek/actions/runs/46296526702/job/141451659882). Pole decyzji z przeglądu na GitHubie jest puste; nie należy przypisywać PR-owi akceptacji w przeglądzie na GitHubie ani wnioskować, że przegląd był wymuszany.
+Ponowny odczyt **2026-11-30** potwierdził powyższe dane scalenia i pomyślny wynik sprawdzenia. W kopii roboczej użytej do analizy przy **67f75e6** drzewo śledzonych plików jest takie samo jak w pobranej wersji `origin/main` wskazanej przez SHA scalenia; różne identyfikatory commitów wynikają ze scalenia z użyciem squash.
+Implementację należy rozpocząć w nowym, odizolowanym drzewie opartym na `origin/main`, zamiast dodawać zmiany do już scalonej gałęzi funkcji. Zachować pierwotną główną kopię roboczą i niezwiązane z zadaniem prace w `docs/ideation/`.
 
-No bake-off is needed: the existing real-database and built-server mechanisms are established and no consequential implementation mechanism remains open.
+<a id="key-technical-decisions"></a>
 
-### Assumptions
+### Kluczowe decyzje techniczne
 
-These are unconfirmed agent selections under the user's autonomous priority authority, not session-settled product decisions.
+- KTD1. **Rozszerzyć istniejące testy rzeczywistych granic systemu.** W `src/tests/production-plans.integration.test.ts` sprawdzić SQLite, serwis i Local API, a w `scripts/production-plans-smoke.ts` — akcje uwierzytelniane ciasteczkiem i REST. Izolacja danych syntetycznych i niezależny odczyt stanu w tych testach już odpowiadają potrzebom R1–R3. Test z atrapą ACL nie potwierdzi zachowania hooka ani HTTP.
+- KTD2. **W każdym przypadku ustalić, które zabezpieczenie spowodowało odmowę.** W R1 zmieniać tylko jedno pole polecenia naraz. W R2 użyć mieszanej historii jednego właściciela oraz publicznego planu kontrolnego, którego ograniczenie nie dotyczy. W R3 użyć konta administratora, aktywnej transakcji i danych spełniających pozostałe wymagania, w tym warunki unikatowości. Sprawdzić kod 403 i błąd właściwy dla hooka, zamiast uznawać dowolną odmowę. Zapobiega to fałszywemu zaliczeniu testu z powodu innego właściciela, braku transakcji, błędu walidacji lub naruszenia unikatowości.
+- KTD3. **Jawnie ustawiać kontrolę dostępu w używanej wersji oprogramowania.** We wszystkich zwykłych odczytach i poleceniach zachować `overrideAccess: false` i przekazywać uwierzytelnionego użytkownika; tylko próba ataku w R3 celowo używa `true`. Sprawdzić istniejące zabezpieczenie kolekcji w `beforeChange` przez Local API, przekazując użytkownika, kontekst JSON i aktywną transakcję w tym samym żądaniu. Aktualna [dokumentacja Local API systemu Payload](https://payloadcms.com/docs/local-api/access-control) opisuje jawne wymuszanie kontroli dostępu i przekazywanie tego samego żądania między wywołaniami. Context7 udostępnił aktualną dokumentację, ponieważ nie miał w indeksie wersji 3.94.2. Zalecenia dotyczące domyślnej kontroli dostępu i transakcji SQLite nie zastępują kontraktu własnego adaptera repozytorium, który szereguje operacje. Z dokumentacji nie wynika potrzeba zmiany adaptera ani zależności.
+- KTD4. **Uzgodnić zapisy potwierdzające wyniki tam, gdzie są już prowadzone.** Dopisać dowody z nowych sprawdzeń w `docs/verification/production-plans.md` i umieścić odsyłacz w wybranej sekcji ASS-006. W sekcji zadania PLN zaktualizować informacje o dostarczeniu na podstawie zweryfikowanych danych PR #56. Zachować wcześniejsze niepowodzenia, historię nieuwzględnionych uwag i zastrzeżenia dotyczące zakresu; nie oznaczać wstecz jako zaliczonego sprawdzenia, które wcześniej się nie powiodło lub którego nie wykonano.
 
-- AS1. A single TASK-ASS-006 PLN evidence slice is the appropriate next bounded ASS increment. Its broad release-regression scope fits these checks; recipe-specific ASS-002 and recorder-specific ASS-004 do not own them.
-- AS2. Existing implementations satisfy R1–R3. Static trace supports that expectation but does not establish a runtime result; R5 governs a failing characterization.
-- AS3. Installation-wide administrator and own-plan baker rights remain exactly as documented in PLN architecture. This work does not approve that mapping for any new deployment.
-- AS4. Refreshing PLN delivery receipts is proportional to this change. Any final `done` disposition requires review of its full existing common-evidence receipts, not the mere fact of a merge or this narrower test slice.
+Porównywanie konkurencyjnych rozwiązań nie jest potrzebne: testy na rzeczywistej bazie i zbudowanym serwerze są już przyjętą praktyką i nie pozostał żaden istotny wybór dotyczący sposobu implementacji.
 
-### Single-Pass Behavior Trace and Coverage Delta
+<a id="assumptions"></a>
 
-This static extraction covers triggers, ownership, state changes and failure paths; no product checks ran during planning.
+### Założenia
 
-| Boundary | Existing behavior and evidence | Missing distinguishing proof |
+Poniżej zapisano niepotwierdzone wybory agenta dokonane na podstawie upoważnienia użytkownika do samodzielnego ustalenia priorytetu. Nie są to decyzje produktowe uzgodnione podczas sesji.
+
+- AS1. Właściwym następnym krokiem w ASS jest zebranie dowodów dotyczących PLN w ramach jednego zadania TASK-ASS-006. Jego szeroki zakres obejmuje testy regresji na potrzeby wydania; sprawdzenia te nie należą do ASS-002, które dotyczy receptur, ani do ASS-004, które dotyczy rejestratora.
+- AS2. Istniejące implementacje spełniają R1–R3. Analiza statyczna przemawia za tym założeniem, ale nie potwierdza wyniku wykonania; w razie niepowodzenia testu istniejącego zachowania obowiązuje R5.
+- AS3. Uprawnienia administratora w całej instalacji i uprawnienia roli baker do własnych planów pozostają dokładnie takie, jak opisano w architekturze PLN. Prace te nie zatwierdzają tego przypisania uprawnień dla żadnego nowego wdrożenia.
+- AS4. Aktualizacja potwierdzeń dostarczenia PLN jest proporcjonalna do zmiany. Ostateczne nadanie stanu `done` wymaga przeglądu wszystkich istniejących dowodów wspólnych dla zadania; samo scalenie ani ten węższy zestaw testów nie wystarczą.
+
+<a id="single-pass-behavior-trace-and-coverage-delta"></a>
+
+### Przegląd przebiegu operacji i luk w testach
+
+Poniższe zestawienie powstało w jednym przebiegu analizy statycznej i obejmuje wyzwalacze operacji, odpowiedzialność, zmiany stanu i ścieżki błędów. Podczas planowania nie uruchamiano sprawdzeń produktu.
+
+| Badana granica | Obecne zachowanie i dowody | Czego nie rozróżniają obecne testy |
 |---|---|---|
-| Approval request | `src/features/production-plans/service.ts` fingerprints parsed commands, looks up approver/requestKey, conflicts before target handling, and returns the original receipt on an identical replay | Existing integration tests change save content, replay approvals and reject stale approval bases under fresh keys; they do not change revision/base under an already committed approval key |
-| Whole-plan reads | `src/features/production-plans/access.ts` enumerates the actor's revisions, denies every revision of a plan if any publication is inaccessible, then derives approval visibility from allowed revisions | Existing private-only downgrade tests cannot detect fallback to an earlier public approval |
-| Append trust | `src/features/production-plans/access.ts` requires a symbol, transaction and operational role; `src/collections/production-plans.ts` independently repeats that test in `beforeChange` and limits approvals to administrators | Existing forged context tests use `overrideAccess: false`, so ACL rejection can mask a missing hook guard |
-| Service projection | `readPlan` reads revisions and approvals in one serialized transaction, errors when no visible revision exists and derives current from highest visible receipt; `listPlans` projects filtered revisions | Without R2 proof, a weakened ACL could return older public history as a superficially valid current plan |
-| HTTP | `plan.actions.ts` resolves cookie actors; smoke helpers call built actions and REST at depth 5 | Existing HTTP downgrade covers a private-only plan, not mixed approved history and a visible control |
+| Żądanie zatwierdzenia | `src/features/production-plans/service.ts` wyznacza odcisk polecenia po jego sparsowaniu, wyszukuje zapis według osoby zatwierdzającej i requestKey, zgłasza konflikt przed obsługą wskazanej wersji, a przy identycznym ponowieniu zwraca pierwotne potwierdzenie | Istniejące testy integracyjne zmieniają zapisywaną treść, ponawiają zatwierdzenia i odrzucają nieaktualne podstawy zatwierdzeń z nowymi kluczami; nie zmieniają wersji ani podstawy przy użyciu klucza już zapisanego zatwierdzenia |
+| Odczyt całego planu | `src/features/production-plans/access.ts` wylicza wersje użytkownika, odmawia dostępu do wszystkich wersji planu, jeśli choć jedna publikacja jest niedostępna, a następnie ustala widoczność zatwierdzeń na podstawie dostępnych wersji | Istniejące testy obniżenia uprawnień obejmują wyłącznie prywatną historię, więc nie wykryją powrotu do wcześniejszego publicznego zatwierdzenia |
+| Zaufanie przy dopisywaniu | `src/features/production-plans/access.ts` wymaga symbolu, transakcji i roli operacyjnej; `src/collections/production-plans.ts` niezależnie ponawia to sprawdzenie w `beforeChange` i pozwala zatwierdzać tylko administratorom | Istniejące próby ze sfałszowanym kontekstem używają `overrideAccess: false`, więc odmowa na poziomie ACL może ukryć brak zabezpieczenia w hooku |
+| Widok zwracany przez serwis | `readPlan` odczytuje wersje i zatwierdzenia w jednej szeregowanej transakcji, zgłasza błąd, gdy żadna wersja nie jest widoczna, i ustala aktualne zatwierdzenie według najwyższego widocznego potwierdzenia; `listPlans` tworzy widok z przefiltrowanych wersji | Bez dowodu dla R2 osłabiona ACL mogłaby zwrócić starszą publiczną historię jako pozornie poprawny aktualny plan |
+| HTTP | `plan.actions.ts` ustala tożsamość użytkownika na podstawie ciasteczka; funkcje pomocnicze testów dymnych wywołują akcje zbudowanego serwera i REST na głębokości 5 | Obecny test HTTP po obniżeniu uprawnień obejmuje plan wyłącznie prywatny, bez mieszanej historii zatwierdzeń i widocznego planu kontrolnego |
 
-The immutable-body and receipt owners are PLN; recipe publication authorization remains owned by REC. No persistent stream semantics or new DEC-002 decision is involved. No mass calculation is changed, so DEC-001 is not reopened.
+Za niezmienną treść planu i potwierdzenia odpowiada PLN; uprawnienia do publikacji receptur pozostają w gestii REC. Prace nie dotyczą semantyki trwałych strumieni ani nie wymagają nowej decyzji DEC-002. Obliczanie masy nie zmienia się, więc nie ma potrzeby ponownie rozpatrywać DEC-001.
 
-### High-Level Technical Design
+<a id="high-level-technical-design"></a>
 
-The verification changes observe the existing boundaries rather than introducing a new path.
+### Zarys rozwiązania technicznego
 
-**Data-flow sketch:** cookie action / REST request → authenticated actor → service and collection ACL → stored body or denial; Local API attack → ACL bypass → collection hook → denial. Independent SQLite readback observes committed rows after each attempted mutation.
+Zmiany w testach pozwalają obserwować istniejące granice systemu, zamiast wprowadzać nową ścieżkę wykonania.
 
-**Lifecycle sketch:** public v1 approved → mixed public/private v2 approved → same owner downgraded → P absent from every actor-visible history/current projection. A separate public control remains visible through the same read paths.
+**Przepływ danych:** akcja z ciasteczkiem / żądanie REST → uwierzytelniony użytkownik → serwis i ACL kolekcji → zapisana treść albo odmowa; atak przez Local API → pominięcie ACL → hook kolekcji → odmowa. Po każdej próbie zmiany niezależny odczyt z SQLite pokazuje wiersze zapisane w zatwierdzonych transakcjach.
 
-**Decision sketch:** committed key + identical command → original receipt; committed key + changed revision or base → conflict; source-denied plan → whole-plan denial; JSON append claim with ACL bypass → hook denial. These are the existing branches distinguished by R1–R3.
+**Cykl życia:** zatwierdzenie publicznej v1 → zatwierdzenie v2 ze źródłami publicznymi i prywatnymi → obniżenie uprawnień tego samego właściciela → brak P we wszystkich dostępnych mu widokach historii i stanu aktualnego. Osobny publiczny plan kontrolny pozostaje widoczny przez te same ścieżki odczytu.
 
-### Risk, Data and Owner Map
+**Rozstrzygnięcia:** zapisany klucz + identyczne polecenie → pierwotne potwierdzenie; zapisany klucz + zmieniona wersja lub podstawa → konflikt; brak dostępu do źródła planu → odmowa dostępu do całego planu; deklaracja uprawnienia do dopisania w JSON z pominięciem ACL → odmowa w hooku. To istniejące ścieżki wykonania, które rozróżniają R1–R3.
 
-All fixtures use synthetic internal/business-sensitive plan bodies and disposable personal-account references. Attackers modeled here are an authenticated caller reusing a key, a downgraded owner reading stored private snapshots and a Local API caller forging JSON context. No actual worker/customer data or external recipient is introduced.
+<a id="risk-data-and-owner-map"></a>
 
-| Threat / practical consequence | Control and trace | Observable evidence | Accountable role |
+### Ryzyko, dane i odpowiedzialność
+
+Wszystkie zestawy danych testowych wykorzystują syntetyczną treść planów odpowiadającą danym wewnętrznym lub wrażliwym biznesowo oraz tymczasowe odwołania do kont osobistych. Modelowane zagrożenia pochodzą od uwierzytelnionego użytkownika ponownie używającego klucza, właściciela próbującego po obniżeniu uprawnień odczytać zapisane prywatne migawki oraz użytkownika Local API fałszującego kontekst JSON. Testy nie wprowadzają rzeczywistych danych pracowników ani klientów i nie angażują zewnętrznych odbiorców.
+
+| Zagrożenie / skutek praktyczny | Zabezpieczenie i powiązane wymagania | Obserwowalny dowód | Odpowiedzialność |
 |---|---|---|---|
-| Reused key approves different content | R1; PLN-REQ-007/008 | U1 conflict status, unchanged independent rows and current identity | Implementer; release reviewer |
-| Older approval reappears after private successor is hidden | R2; ass-access; PLN-REQ-004 | U2 whole-plan absence with positive control and unrestricted committed-state comparison | Implementer; release reviewer |
-| Stored private body leaks through deep relationships | R2; ass-access | U2 depth-0 and populated-depth list/detail/action responses omit both revisions/receipts | Implementer |
-| ACL bypass makes JSON authority effective | R3; ass-access | U3 hook-specific 403 in both collections with active transaction and valid payload | Implementer |
-| Receipts overstate completion or legal permission | R4; ass-release-evidence | U4 exact merge/check identities, qualified results and limited task-state update | Caller/release owner; deployment owner for actual use |
+| Ponowne użycie klucza zatwierdza inną treść | R1; PLN-REQ-007/008 | U1: status konfliktu, niezmienione wiersze w niezależnym odczycie i ten sam identyfikator aktualnego zatwierdzenia | Osoba wdrażająca zmianę; osoba weryfikująca wydanie |
+| Starsze zatwierdzenie pojawia się ponownie po ukryciu nowszej, prywatnej wersji | R2; ass-access; PLN-REQ-004 | U2: brak całego planu, pozytywna próba kontrolna i porównanie z utrwalonym stanem odczytanym bez ograniczeń dostępu | Osoba wdrażająca zmianę; osoba weryfikująca wydanie |
+| Zapisana prywatna treść wycieka przez zagnieżdżone relacje | R2; ass-access | U2: odpowiedzi list, widoków szczegółowych i akcji na głębokości 0 i z rozwiniętymi relacjami nie zawierają żadnej z dwóch wersji ani ich potwierdzeń | Osoba wdrażająca zmianę |
+| Pominięcie ACL wystarcza, aby upoważnienie zadeklarowane w JSON zadziałało | R3; ass-access | U3: w obu kolekcjach błąd 403 właściwy dla hooka pomimo aktywnej transakcji i poprawnych danych | Osoba wdrażająca zmianę |
+| Zapisy sugerują większy stopień ukończenia prac lub szerszą zgodę prawną, niż wynika z dowodów | R4; ass-release-evidence | U4: dokładne identyfikatory scalenia i sprawdzenia, wyniki z zastrzeżeniami i aktualizacja stanu zadań w ograniczonym zakresie | Osoba zlecająca lub odpowiedzialna za wydanie; za rzeczywiste użycie odpowiada właściciel wdrożenia |
 
-Persistence changes are confined to owned temporary fixtures; no new migration or operational recovery procedure is needed. Retain the existing migration/restore assertions and stopped-server readback.
-Synthetic access evidence does not resolve actual-deployment legal applicability, retention or P0 release approval. No legal reviewer or operational approval is invented.
-
----
-
-## Implementation Units
-
-### U1. Distinguish conflicting approval-key reuse from identical replay
-
-**Goal:** Prove R1 independently of stale-head and fresh-key behavior.
-**Requirements:** R1, R5; AE1. **Dependencies:** verified isolated implementation base.
-**Files:** `src/tests/production-plans.integration.test.ts`; `scripts/production-plans-smoke.ts`.
-**Approach:** Extend the existing approval/successor fixture under KTD1–KTD3. Keep the original command immutable and capture ordered committed receipt/revision rows plus current identity with the independent client before each attempted reuse.
-**Patterns to follow:** existing `approvalCommand`, `nextApproval`, `independent` client and built `action` helper.
-**Execution note:** Characterize the installed behavior first; no runtime edit is justified by the absence of a test.
-**Test scenarios:**
-1. Covers AE1. After committing K for v1, change only `revisionId` to a real successor under K and require API conflict status 409; distinguish it from missing target or validation errors.
-2. Change only `expectedApprovalId` under K from the original value to a different valid committed receipt ID and require 409. Keep plan, target, actor and key unchanged.
-3. After both conflicts, assert exact receipt/revision rows and current identity are unchanged; replay the original command and get the original receipt without a row append.
-4. After approving v2 with its own fresh command, replay K and return the old receipt while current remains v2. Exercise changed-key-payload conflicts and the identical replay through the built action, checking the existing serialized conflict category.
-**Verification:** Both variants fail for the fingerprint conflict itself, authorized replay still succeeds, and independent committed readback agrees with service/action projections.
-
-### U2. Prove mixed-history whole-plan denial after downgrade
-
-**Goal:** Prove R2 without confusing source authorization with ownership denial.
-**Requirements:** R2, R5; AE2. **Dependencies:** U1's shared fixture work, if any; no reliance on its newly added assertions.
-**Files:** `src/tests/production-plans.integration.test.ts`; `scripts/production-plans-smoke.ts`.
-**Approach:** Add a separate synthetic administrator-owner while retaining another administrator as the verification actor. That owner creates/approves public v1 and mixed-source v2 of P plus a distinct public control plan. Downgrade only the owner and obtain a fresh actor/session. Apply KTD2 to all assertions. Place these fixtures after existing fixed-count assertions or scope those assertions to their original plan so added fixtures do not invalidate unrelated concurrency/recovery checks.
-**Patterns to follow:** existing private-publication creation and role-downgrade blocks; `listPlans`, `readPlan`, REST depth-5 checks and independent readback.
-**Test scenarios:**
-1. Covers AE2. Before downgrade, prove v2 is current and both approvals and frozen bodies are visible. Assert that a depth-populated approval actually contains its revision object, so the test exercises population rather than only IDs.
-2. After downgrade, `readPlan(P)` denies and `listPlans` excludes P while still including the owned public control. Authorized administrator readback retains both P approvals and current v2.
-3. Local API with explicit actor and access enforcement returns no P revisions or approvals at depth 0 and populated depth. Direct IDs for both public v1 and mixed v2 revisions/receipts deny. No response presents v1 as current or returns its frozen body.
-4. Through the built server, fresh downgraded-cookie detail loading fails and list loading with no selected plan omits P but retains the control. REST list/detail on both collections at depth 0 and 5 has the same result. Check response bodies for distinctive fixture markers, not just HTTP status.
-5. Positive REST control responses and pre-downgrade approval-to-revision relationships establish that the endpoints and population operate. Do not add locked-document fixtures as a population proxy; the approval's real `revision` relationship is the boundary under test. Retain the existing GraphQL-unavailable 404 check rather than inventing an exposed GraphQL surface.
-6. Independent raw rows, including plan relationships, remain unchanged by denied and allowed reads. Whole-plan denial does not delete the stored plan or change its authoritative current approval.
-**Verification:** No service, action, list, direct-ID or deep-relationship response leaks P or resurrects v1, while the same downgraded actor can still read its authorized control.
-
-### U3. Exercise forged append authority past the collection ACL
-
-**Goal:** Prove R3 at the hook boundary rather than through ACL or validation rejection.
-**Requirements:** R3, R5; AE3. **Dependencies:** existing legitimate saved revisions/publications; U2 is not a prerequisite.
-**Files:** `src/tests/production-plans.integration.test.ts`.
-**Approach:** Use ordinary JSON context, a real administrator and a real transaction on each attempt under KTD2/KTD3. Supply valid revision data derived from the legitimate saved body, and valid approval data targeting an unapproved saved revision. Use fresh request keys and unused plan/version or approval-number combinations. Do not import `appendContext` or construct the real symbol. End each owned transaction safely according to the adapter's failure cleanup.
-**Patterns to follow:** existing `createLocalReq` usage, explicit adapter transaction boundary and independent SQLite checks.
-**Test scenarios:**
-1. Covers AE3. For each collection, attempt Local API create with `overrideAccess: true` and `planAppend: true` in JSON context; assert hook-specific 403 and the immutable-history error identity.
-2. Repeat with the symbol's textual key `5ciastek.plan-service-append` as the JSON value, proving a matching string is not authority.
-3. Compare exact persisted revisions, receipts and relation rows through the independent connection after each denial; current approval stays unchanged. A legitimate service save/approval control still succeeds afterward, proving fixture validity and transaction cleanup.
-**Verification:** Both collections refuse valid-looking untrusted appends even when their access callback is bypassed; no schema/uniqueness/lock error is counted as this proof.
-
-### U4. Reconcile delivery and scoped assurance receipts
-
-**Goal:** Give the release reviewer truthful R4 evidence and close the outdated merge-pending statement proportionately.
-**Requirements:** R4, R5. **Dependencies:** U1–U3 results and the required verification chain.
-**Files:** `docs/verification/production-plans.md`; `docs/projects/engineering-assurance.md` limited to TASK-ASS-006; `docs/projects/production-planning.md` limited to TASK-PLN-001; `docs/architecture/production-plans.md` only its outdated final delivery qualification if reconciliation requires it.
-**Approach:**
-1. Apply KTD4 with actual current-source receipts. Record the original #5 and soft-gap dispositions as followed up by this increment, preserving what earlier runs did not execute.
-2. Attach PR #56's verified merge/check evidence and distinguish its squash SHA from the previous local source/review identities. Recheck the GitHub record during implementation; a successful `verify` run proves execution only.
-3. Replace obsolete PLN publication-pending wording with the verified delivery facts. Assess its complete common-evidence record before any final state transition; retain in-progress with a named remaining gate when receipts are insufficient. Do not claim this narrow slice establishes all PLN acceptance anew.
-4. Record TASK-ASS-006 as in-progress with this bounded slice's evidence and remaining global enforcement obligations. It cannot become done from this work. Do not mark ASS-001/002/003/005 completed.
-**Test expectation:** none — document/evidence reconciliation has no new product behavior.
-**Verification:** Links and SHAs resolve, every result is attributed to its executed source, previous omissions remain visible and task sections remain the only mutable delivery-state homes.
+Zmiany zapisanych danych ograniczają się do własnych tymczasowych zestawów testowych; nie potrzeba nowej migracji ani operacyjnej procedury odtwarzania. Zachować istniejące asercje dotyczące migracji i odtwarzania oraz odczyt kontrolny po zatrzymaniu serwera.
+Dowody kontroli dostępu uzyskane na danych syntetycznych nie rozstrzygają, jakie przepisy dotyczą rzeczywistego wdrożenia, jak długo przechowywać dane ani czy wydanie P0 zostało zatwierdzone. Nie przypisuje się nikomu przeglądu prawnego ani zgody operacyjnej bez dowodów.
 
 ---
 
-## Verification Contract
+<a id="implementation-units"></a>
 
-All commands below are planned implementation checks, not results of this research run. Use Node from `.node-version`, the lockfile, explicit synthetic secrets and owned temporary SQLite targets. Preserve earlier assertions; do not replace the comprehensive harness with only these new cases.
+## Etapy realizacji
 
-| Check | Existing command / method | Required evidence |
+<a id="u1-distinguish-conflicting-approval-key-reuse-from-identical-replay"></a>
+
+### U1. Odróżnić konflikt przy ponownym użyciu klucza zatwierdzenia od identycznego ponowienia
+
+**Cel:** Wykazać R1 niezależnie od zachowania przy nieaktualnej wersji bieżącej i przy nowym kluczu.
+**Wymagania:** R1, R5; AE1. **Zależności:** zweryfikowany, odizolowany punkt wyjścia do implementacji.
+**Pliki:** `src/tests/production-plans.integration.test.ts`; `scripts/production-plans-smoke.ts`.
+**Sposób realizacji:** Zgodnie z KTD1–KTD3 rozszerzyć istniejący zestaw testowy obejmujący zatwierdzenie i kolejną wersję. Nie zmieniać pierwotnego polecenia. Przed każdą próbą ponownego użycia klucza za pomocą niezależnego klienta odczytać w ustalonej kolejności utrwalone wiersze potwierdzeń i wersji oraz identyfikator aktualnego zatwierdzenia.
+**Wzorce do wykorzystania:** istniejące `approvalCommand`, `nextApproval`, klient `independent` i funkcja pomocnicza `action` do wywoływania akcji zbudowanego serwera.
+**Uwaga wykonawcza:** Najpierw ustalić zachowanie zainstalowanej wersji; sam brak testu nie uzasadnia zmiany kodu produkcyjnego.
+**Scenariusze testowe:**
+1. Sprawdza AE1. Po zapisaniu K dla v1 zachować K i zmienić tylko `revisionId`, wskazując rzeczywistą następną wersję. Wymagać od API statusu konfliktu 409; odróżnić go od błędów braku wskazanej wersji i błędów walidacji.
+2. Przy tym samym K zmienić tylko `expectedApprovalId` z pierwotnej wartości na inny poprawny identyfikator utrwalonego potwierdzenia i wymagać 409. Nie zmieniać planu, wskazanej wersji, użytkownika ani klucza.
+3. Po obu konfliktach sprawdzić dokładną zgodność wierszy potwierdzeń i wersji oraz identyfikatora aktualnego zatwierdzenia ze stanem sprzed prób. Ponowić pierwotne polecenie i otrzymać pierwotne potwierdzenie bez dopisania wiersza.
+4. Po zatwierdzeniu v2 osobnym, nowym poleceniem ponowić żądanie z K: wynikiem ma być stare potwierdzenie, a aktualną wersją nadal v2. Wywołać akcję zbudowanego serwera zarówno ze zmienioną treścią pod tym samym kluczem, jak i z identycznym poleceniem; sprawdzić istniejącą kategorię konfliktu w postaci serializowanej.
+**Weryfikacja:** Oba zmienione warianty zawodzą właśnie z powodu konfliktu odcisków poleceń, uprawnione identyczne ponowienie nadal się udaje, a niezależny odczyt utrwalonego stanu zgadza się z widokami zwracanymi przez serwis i akcję.
+
+<a id="u2-prove-mixed-history-whole-plan-denial-after-downgrade"></a>
+
+### U2. Wykazać odmowę dostępu do całego planu z mieszaną historią po obniżeniu uprawnień
+
+**Cel:** Wykazać R2, odróżniając brak uprawnień do źródła od odmowy wynikającej z własności planu.
+**Wymagania:** R2, R5; AE2. **Zależności:** ewentualne wspólne dane testowe przygotowane w U1; bez zależności od nowych asercji U1.
+**Pliki:** `src/tests/production-plans.integration.test.ts`; `scripts/production-plans-smoke.ts`.
+**Sposób realizacji:** Dodać osobne syntetyczne konto administratora będącego właścicielem planu, a drugie konto administratora zachować do weryfikacji. Właściciel tworzy i zatwierdza publiczną v1 planu P i v2 tego planu z mieszanymi źródłami, a także osobny publiczny plan kontrolny. Obniżyć uprawnienia tylko właścicielowi i od nowa pobrać jego dane użytkownika oraz sesję. Stosować KTD2 do wszystkich asercji. Przygotować nowe dane po istniejących asercjach opartych na stałych liczbach rekordów albo ograniczyć te asercje do pierwotnego planu, aby dodatkowe dane nie zakłóciły niezależnych sprawdzeń współbieżności i odtwarzania.
+**Wzorce do wykorzystania:** istniejące fragmenty tworzące prywatne publikacje i obniżające rolę; `listPlans`, `readPlan`, sprawdzenia REST na głębokości 5 i niezależny odczyt stanu.
+**Scenariusze testowe:**
+1. Sprawdza AE2. Przed obniżeniem uprawnień wykazać, że v2 jest aktualna oraz że widać oba zatwierdzenia i obie utrwalone treści. Sprawdzić, czy zatwierdzenie odczytane z rozwiniętymi relacjami rzeczywiście zawiera obiekt wersji, aby test obejmował rozwijanie relacji, a nie tylko identyfikatory.
+2. Po obniżeniu uprawnień `readPlan(P)` odmawia dostępu, a `listPlans` pomija P, ale nadal zwraca publiczny plan kontrolny tego samego właściciela. Uprawniony administrator wciąż widzi oba zatwierdzenia P i aktualną v2.
+3. Local API z jawnie wskazanym użytkownikiem i włączoną kontrolą dostępu nie zwraca żadnych wersji ani zatwierdzeń P ani na głębokości 0, ani przy rozwiniętych relacjach. Bezpośrednie próby odczytu po identyfikatorach wersji i potwierdzeń kończą się odmową zarówno dla publicznej v1, jak i dla mieszanej v2. Żadna odpowiedź nie przedstawia v1 jako aktualnej ani nie zwraca jej utrwalonej treści.
+4. Na zbudowanym serwerze próba pobrania szczegółów ze świeżym ciasteczkiem użytkownika o obniżonych uprawnieniach kończy się niepowodzeniem. Lista pobrana bez wybrania planu pomija P, lecz zawiera plan kontrolny. Odczyty list i szczegółów przez REST dla obu kolekcji na głębokościach 0 i 5 dają taki sam wynik. Sprawdzić treść odpowiedzi pod kątem wyróżników danych testowych, nie tylko status HTTP.
+5. Poprawne odpowiedzi REST dla planu kontrolnego i relacje między zatwierdzeniami a wersjami sprzed obniżenia uprawnień potwierdzają działanie punktów końcowych i rozwijania relacji. Nie dodawać danych zablokowanych dokumentów jako zastępczego testu rozwijania relacji; badaną granicą jest rzeczywista relacja `revision` zatwierdzenia. Zachować istniejące sprawdzenie odpowiedzi 404 dla niedostępnego GraphQL, zamiast zakładać, że system udostępnia interfejs GraphQL.
+6. W niezależnym odczycie surowe wiersze, w tym relacje planu, nie zmieniają się ani po odmowie, ani po dozwolonym odczycie. Odmowa dostępu do całego planu nie usuwa zapisanego planu ani nie zmienia jego obowiązującego zatwierdzenia.
+**Weryfikacja:** Żadna odpowiedź serwisu, akcji, listy, odczytu po identyfikatorze ani odczytu z zagnieżdżonymi relacjami nie ujawnia P ani nie przywraca v1. Ten sam użytkownik o obniżonych uprawnieniach nadal może odczytać dozwolony plan kontrolny.
+
+<a id="u3-exercise-forged-append-authority-past-the-collection-acl"></a>
+
+### U3. Sprawdzić sfałszowane upoważnienie do dopisania po pominięciu ACL kolekcji
+
+**Cel:** Wykazać R3 na poziomie hooka, odróżniając jego odmowę od odmowy ACL lub błędu walidacji.
+**Wymagania:** R3, R5; AE3. **Zależności:** istniejące prawidłowo zapisane wersje i publikacje; U2 nie jest warunkiem wstępnym.
+**Pliki:** `src/tests/production-plans.integration.test.ts`.
+**Sposób realizacji:** Zgodnie z KTD2/KTD3 przy każdej próbie użyć zwykłego kontekstu JSON, rzeczywistego konta administratora i rzeczywistej transakcji. Podać poprawne dane wersji pochodzące z prawidłowo zapisanej treści oraz poprawne dane zatwierdzenia wskazujące zapisaną, jeszcze niezatwierdzoną wersję. Użyć nowych kluczy żądań i niewykorzystanych kombinacji planu i wersji lub numeru zatwierdzenia. Nie importować `appendContext` ani nie tworzyć rzeczywistego symbolu. Bezpiecznie zakończyć każdą transakcję otwartą przez test zgodnie ze sposobem, w jaki adapter porządkuje stan po błędzie.
+**Wzorce do wykorzystania:** istniejące użycie `createLocalReq`, jawna granica transakcji adaptera i niezależne sprawdzenia w SQLite.
+**Scenariusze testowe:**
+1. Sprawdza AE3. Dla każdej kolekcji podjąć próbę utworzenia rekordu przez Local API z `overrideAccess: true` i `planAppend: true` w kontekście JSON; sprawdzić, czy hook zwrócił właściwy dla niego kod 403 i błąd oznaczający niezmienność historii.
+2. Powtórzyć próbę, podając tekstowy klucz symbolu `5ciastek.plan-service-append` jako wartość JSON. Zgodność ciągu znaków nie powinna nadawać uprawnienia.
+3. Po każdej odmowie przez niezależne połączenie dokładnie porównać utrwalone wersje, potwierdzenia i wiersze relacji ze stanem sprzed próby; aktualne zatwierdzenie pozostaje bez zmian. Następnie prawidłowy zapis i zatwierdzenie przez serwis nadal się udają, co potwierdza poprawność danych testowych i uporządkowanie stanu transakcji.
+**Weryfikacja:** Obie kolekcje odrzucają pozornie poprawne, lecz niezaufane próby dopisania nawet po pominięciu funkcji kontroli dostępu. Błąd schematu, unikatowości lub blokady nie stanowi takiego dowodu.
+
+<a id="u4-reconcile-delivery-and-scoped-assurance-receipts"></a>
+
+### U4. Uzgodnić potwierdzenia dostarczenia i dowody weryfikacji w przyjętym zakresie
+
+**Cel:** Dostarczyć osobie weryfikującej wydanie rzetelne dowody dla R4 i skorygować nieaktualną informację o oczekiwaniu na scalenie w zakresie uzasadnionym dowodami.
+**Wymagania:** R4, R5. **Zależności:** wyniki U1–U3 i wymagany ciąg sprawdzeń.
+**Pliki:** `docs/verification/production-plans.md`; `docs/projects/engineering-assurance.md` wyłącznie w zakresie TASK-ASS-006; `docs/projects/production-planning.md` wyłącznie w zakresie TASK-PLN-001; w `docs/architecture/production-plans.md` tylko nieaktualne końcowe zastrzeżenie dotyczące dostarczenia, jeśli uzgodnienie zapisów tego wymaga.
+**Sposób realizacji:**
+1. Zastosować KTD4, korzystając z rzeczywistych dowodów dla bieżącej wersji źródeł. Przy pierwotnej uwadze #5 i odnotowanych mniej istotnych lukach zapisać, jakie działania podjęto w ramach tych prac, zachowując informację o tym, czego nie wykonano wcześniej.
+2. Dołączyć zweryfikowane dane o scaleniu i sprawdzeniu PR #56. Odróżnić SHA commitu powstałego przez squash od identyfikatorów lokalnych źródeł i wcześniejszego przeglądu. Podczas implementacji ponownie sprawdzić zapis na GitHubie; pomyślny przebieg `verify` dowodzi jedynie wykonania sprawdzenia.
+3. Zastąpić nieaktualną informację o oczekującej publikacji PLN zweryfikowanymi faktami o dostarczeniu. Przed nadaniem stanu końcowego ocenić komplet wspólnych dowodów zadania. Jeśli potwierdzenia nie wystarczają, zachować stan in-progress i nazwać pozostały warunek zakończenia. Nie twierdzić, że ten wąski zakres testów ponownie dowodzi spełnienia wszystkich kryteriów akceptacji PLN.
+4. Zapisać TASK-ASS-006 w stanie in-progress wraz z dowodami dla tego zakresu i pozostałymi obowiązkami dotyczącymi egzekwowania zasad w całym systemie. Te prace nie wystarczają do nadania mu stanu done. Nie oznaczać ASS-001/002/003/005 jako ukończonych.
+**Oczekiwane testy:** brak — uzgodnienie dokumentacji i dowodów nie wprowadza nowego zachowania produktu.
+**Weryfikacja:** Odsyłacze prowadzą do celu, a identyfikatory SHA wskazują istniejące commity. Każdy wynik wskazuje wersję źródeł, na której uzyskano go podczas wykonania. Dotychczasowe pominięcia pozostają widoczne, a stan realizacji aktualizuje się wyłącznie w sekcjach zadań.
+
+---
+
+<a id="verification-contract"></a>
+
+## Zasady weryfikacji
+
+Wszystkie poniższe polecenia to sprawdzenia zaplanowane na etap implementacji, a nie wyniki bieżącej analizy. Użyć wersji Node wskazanej w `.node-version`, pliku blokady zależności, jawnie podanych syntetycznych sekretów i własnych tymczasowych baz SQLite. Zachować wcześniejsze asercje; nie ograniczać pełnego zestawu testów do nowych przypadków.
+
+| Sprawdzenie | Istniejące polecenie lub metoda | Wymagany dowód |
 |---|---|---|
-| Reproducible dependencies | `npm ci` | Required Node/npm versions and unchanged manifest/lockfile |
-| Static checks | `npm run lint`; `npm run typecheck` | Added checks and helpers typecheck and lint |
-| Unit/component regression | `npm test` | Existing behavior remains green; no fabricated new unit result |
-| Database/service/hooks | `npm run test:integration` | U1–U3 cases execute on migrated disposable DBs with independent unchanged-state assertions and retained recovery cases |
-| Built runtime | `npm run build` | Current source builds against an explicit isolated build target |
-| PLN HTTP | `npm run test:plans:production` | U1/U2 real actions/REST pass, followed by existing independent restored readback |
-| Adjacent runtime regression | `npm run test:production`; `npm run test:scenarios:production` | Existing recipe/scenario smokes remain green; preserve known separately qualified scenario-browser failure |
-| Security | `npm run security` | Sanitized scan/audit results; applicable findings assessed under policy |
-| Documents | Diff whitespace, link/anchor and receipt inspection | U4 exact identities, bounded task changes, no production source or migration edits |
-| Review / delivery | Caller-owned focused code review and current-SHA CI | Tests prove the intended boundary; PR/merge receipts recorded only once verified |
+| Odtwarzalna instalacja zależności | `npm ci` | Wymagane wersje Node i npm; manifest i plik blokady bez zmian |
+| Analiza statyczna | `npm run lint`; `npm run typecheck` | Nowe sprawdzenia i funkcje pomocnicze przechodzą kontrolę typów i lintowanie |
+| Regresja na poziomie jednostek i komponentów | `npm test` | Testy istniejącego zachowania nadal przechodzą; nie dopisywać fikcyjnego wyniku nowego testu jednostkowego |
+| Baza danych, serwis i hooki | `npm run test:integration` | Przypadki U1–U3 wykonano na jednorazowych bazach po migracji, z niezależnym sprawdzeniem niezmienności stanu i zachowaniem dotychczasowych przypadków odtwarzania |
+| Budowanie aplikacji | `npm run build` | Bieżące źródła dają się zbudować z jawnie wskazanym, odizolowanym celem kompilacji |
+| HTTP dla PLN | `npm run test:plans:production` | Testy rzeczywistych akcji i REST w U1/U2 przechodzą, po czym następuje dotychczasowy niezależny odczyt po odtworzeniu |
+| Regresja działania powiązanych funkcji | `npm run test:production`; `npm run test:scenarios:production` | Dotychczasowe testy dymne receptur i scenariuszy nadal przechodzą; zachować osobne zastrzeżenie o znanym niepowodzeniu testu przeglądarkowego scenariuszy |
+| Bezpieczeństwo | `npm run security` | Wyniki skanowania i audytu oczyszczone z danych wrażliwych; istotne ustalenia ocenione zgodnie z obowiązującymi zasadami |
+| Dokumentacja | Kontrola białych znaków w różnicach, odsyłaczy, kotwic i potwierdzeń | U4: dokładne identyfikatory, zmiany ograniczone do wskazanych zadań, brak zmian w kodzie produkcyjnym i migracjach |
+| Przegląd i dostarczenie | Przegląd kodu w zakresie zmiany, za który odpowiada osoba zlecająca, oraz CI dla bieżącego SHA | Testy wykazują działanie badanego zabezpieczenia; potwierdzenia PR i scalenia zapisuje się dopiero po ich zweryfikowaniu |
 
-No new UI is changed, so a repeated viewport/browser-design audit is not required for this slice; HTTP smoke is required. No behavioral skill evaluation applies, and no `release:validate` script exists in the inspected manifest.
-If a characterization fails, first distinguish fixture/harness failure from a confirmed product defect. R5 blocks a silent runtime fix or weakened expected outcome. Record the failing assertion and diagnosis for the caller.
+Interfejs użytkownika się nie zmienia, więc ten zakres nie wymaga ponownego audytu wyglądu w przeglądarce przy różnych rozmiarach obszaru wyświetlania. Wymagany jest test dymny HTTP. Ocena zachowania umiejętności nie ma tu zastosowania, a sprawdzony manifest nie zawiera skryptu `release:validate`.
+Jeśli test istniejącego zachowania się nie powiedzie, najpierw ustalić, czy przyczyną jest błąd danych lub narzędzi testowych, czy potwierdzony defekt produktu. R5 wyklucza wprowadzenie bez uzgodnienia poprawki kodu produkcyjnego lub osłabienie oczekiwanego wyniku. Zapisać dla osoby zlecającej niespełnioną asercję i diagnozę.
 
 ---
 
-## Definition of Done
+<a id="definition-of-done"></a>
 
-- R1–R3 have executed distinguishing database and applicable HTTP evidence at the implementation SHA, with no skipped case counted as a pass.
-- Tests preserve existing successful replay, public access, current/history and migration/restore behavior and include the positive controls specified in U1–U3.
-- R4 receipts are linked at the canonical task homes with exact scope, source identity, date, failures and omissions.
-- TASK-ASS-006 remains globally incomplete; no actual-data, legal or repository-enforcement approval is inferred.
-- The implementation diff contains only bounded tests/harness/evidence and this carried plan. Runtime behavior is unchanged unless an explicitly diagnosed defect receives a separate scope disposition.
-- Abandoned test attempts and temporary fixture artifacts are removed from the diff; only owned synthetic temporary targets are cleaned up.
+## Kryteria ukończenia
+
+- Dla R1–R3 istnieją dowody z testów bazy danych i, tam gdzie ma to zastosowanie, HTTP, wykonanych dla SHA implementacji i rozróżniających badane przypadki. Żadnego pominiętego przypadku nie zaliczono.
+- Testy zachowują dotychczasowe działanie poprawnych ponowień, dostępu publicznego, odczytu stanu aktualnego i historii oraz migracji i odtwarzania. Obejmują pozytywne próby kontrolne wskazane w U1–U3.
+- Sekcje właściwych zadań zawierają odsyłacze do potwierdzeń R4 z dokładnym zakresem, identyfikatorem źródeł, datą, niepowodzeniami i pominięciami.
+- TASK-ASS-006 jako całość pozostaje nieukończone. Z wyników nie wywodzi się zgody na użycie rzeczywistych danych, zgody prawnej ani zatwierdzenia mechanizmów egzekwowania zasad w repozytorium.
+- Różnice względem wersji wyjściowej obejmują tylko testy, narzędzia testowe i dowody w ustalonym zakresie oraz przeniesiony plan. Zachowanie produkcyjne pozostaje bez zmian, chyba że dla jawnie zdiagnozowanego defektu zapadnie odrębna decyzja o rozszerzeniu zakresu.
+- Usunięto z zestawu zmian porzucone próby testowe i tymczasowe artefakty danych testowych; przy porządkowaniu usunięto wyłącznie własne tymczasowe zasoby z danymi syntetycznymi.

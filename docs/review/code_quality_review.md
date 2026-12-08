@@ -1,27 +1,34 @@
-# Code Quality Review - 5ciastek
+<a id="code-quality-review---5ciastek"></a>
+# Przegląd jakości kodu — 5ciastek
 
-## Overview
-The project has been refactored into a high-quality, feature-based architecture. It leverages modern React 19 patterns and Domain-Driven Design (DDD) principles to ensure scalability and maintainability.
+<a id="overview"></a>
+## Omówienie
+Po refaktoryzacji projekt ma dobrze zaprojektowaną architekturę modułową z podziałem według funkcji. Wzorce React 19 i zasady Domain-Driven Design (DDD) ułatwiają jego rozbudowę i utrzymanie.
 
-## Findings
+<a id="findings"></a>
+## Ustalenia
 
-### 1. Architectural Patterns
-- **Feature-Based Architecture:** Logic is now grouped by domain in `src/features/`. 
-  - `bake-a-long/`: Houses the wizard logic, XState machine, and domain-specific components.
-  - `fermentation/`: Houses the calculation schemas, server functions, and result panels.
-- **Context-Based State Management:** The `BakeAlongWizard` now uses a dedicated `BakeAlongProvider`. This eliminates prop-drilling and allows steps to independently consume the state machine via `useBakeAlong()`.
-- **Server-Side Integration:** Server functions are correctly co-located with their respective features, reducing coupling between the routes and the underlying business logic.
+<a id="1-architectural-patterns"></a>
+### 1. Wzorce architektoniczne
+- **Podział według funkcji:** Logika w `src/features/` jest teraz pogrupowana według domen.
+  - `bake-a-long/`: zawiera logikę kreatora, maszynę stanów XState i komponenty domenowe.
+  - `fermentation/`: zawiera schematy obliczeń, funkcje serwerowe i panele wyników.
+- **Zarządzanie stanem przez kontekst:** `BakeAlongWizard` korzysta teraz z własnego `BakeAlongProvider`. Nie trzeba już przekazywać właściwości przez komponenty pośrednie (prop drilling), a każdy krok ma niezależny dostęp do maszyny stanów przez `useBakeAlong()`.
+- **Integracja po stronie serwera:** Funkcje serwerowe znajdują się w odpowiednich modułach funkcjonalnych, co ogranicza zależności między trasami a logiką biznesową.
 
-### 2. React 19 & Composition
-- **Modern Prop Patterns:** Components like `Button` and `InputField` now use the React 19 `ref` prop directly, removing the need for `forwardRef` boilerplate.
-- **Strict Typing:** Eliminated `any` from component props. All UI components now extend standard React HTML attributes (e.g., `React.InputHTMLAttributes`), ensuring full type safety and better IDE support.
-- **Compound Components:** The wizard feature is built using a provider-consumer pattern, making the internal structure much more flexible.
+<a id="2-react-19--composition"></a>
+### 2. React 19 i kompozycja
+- **Przekazywanie właściwości:** Komponenty takie jak `Button` i `InputField` korzystają bezpośrednio z właściwości `ref` w React 19. Nie wymagają już dodatkowego kodu z `forwardRef`.
+- **Ścisłe typowanie:** Z właściwości komponentów usunięto `any`. Wszystkie komponenty UI rozszerzają teraz standardowe atrybuty HTML z typów React (np. `React.InputHTMLAttributes`), co zapewnia pełne bezpieczeństwo typów i lepsze wsparcie w IDE.
+- **Komponenty złożone:** Kreator wykorzystuje wzorzec dostawca–konsument, dzięki czemu jego wewnętrzna struktura jest znacznie bardziej elastyczna.
 
-### 3. Domain Integrity
-- **Core Logic Decoupling:** Business logic for fermentation calculations is well-isolated from UI concerns.
-- **Unified Schemas:** Zod schemas are co-located with their features, serving as the "single source of truth" for both client and server validation.
+<a id="3-domain-integrity"></a>
+### 3. Spójność domeny
+- **Wydzielenie logiki:** Obliczenia dotyczące fermentacji są dobrze odseparowane od interfejsu użytkownika.
+- **Wspólne schematy:** Schematy Zod znajdują się w odpowiednich modułach i stanowią jedno źródło prawdy dla walidacji po stronie klienta i serwera.
 
-## Recommendations
-- **Testing Coverage:** Now that features are isolated, implement unit tests for each feature's machine and server functions.
-- **Dynamic Imports:** For the `bake-a-long` wizard, consider using dynamic imports for individual steps if the feature grows significantly.
-- **Consistency:** Maintain the `src/features/` pattern for all new business capabilities.
+<a id="recommendations"></a>
+## Zalecenia
+- **Pokrycie testami:** Po wydzieleniu modułów należy dodać testy jednostkowe dla maszyn stanów i funkcji serwerowych każdego z nich.
+- **Importy dynamiczne:** Jeśli kreator `bake-a-long` znacznie się rozrośnie, warto rozważyć dynamiczny import poszczególnych kroków.
+- **Spójność:** Wszystkie nowe funkcje biznesowe należy umieszczać zgodnie ze wzorcem `src/features/`.

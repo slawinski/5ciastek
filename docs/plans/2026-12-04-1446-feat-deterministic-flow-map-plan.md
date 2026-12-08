@@ -1,5 +1,5 @@
 ---
-title: Deterministic Flow Map - Plan
+title: Deterministyczna mapa przepływu — plan
 type: feat
 date: 2026-12-04
 artifact_contract: ce-unified-plan/v1
@@ -7,303 +7,359 @@ product_contract_source: repository-task-and-capability-spec
 execution: code
 ---
 
-# Deterministic Flow Map - Plan
+<a id="deterministic-flow-map---plan"></a>
 
-## Goal Capsule
+# Deterministyczna mapa przepływu — plan
 
-- **Objective:** Demonstrator potrafi odtworzyć przykładową produkcję chleba, wyjaśnić oczekiwanie i straty oraz przekazać identyczny przebieg drugiej osobie przez plik JSON.
-- **Means:** Isolated fixture playback, a normalized projection and native SVG with an equivalent accessible list (KTD1–KTD6).
-- **Authority:** `docs/product-plan.md` → `docs/projects/flow-map.md#task-map-001` → `docs/specs/flow-map-demo.md` and cited shared owners → `docs/decisions.md`, `docs/engineering-assurance.md`, `docs/design-system.md`. This plan does not amend capability semantics or task state.
-- **Execution profile:** Entire connected TASK-MAP-001, behavior-proof-first. Baseline `2ba361e59a5a399face334c9ab3e00b397c01723`, branch `feat/deterministic-flow-map`. This artifact authorizes no implementation or shipping in its planning session; a later executor needs separate implementation authority.
-- **Stop conditions:** Stop for a need to read/write actual production data, settle persistent EVT ordering, invent a production rule, or expand beyond the bounded demo. Missing runtime proof prevents completion, not initial implementation of planned additions.
-- **Completion owner:** Implementer supplies U1–U7 receipts; repository owner reviews release evidence. No actual-data approval is implied.
+<a id="goal-capsule"></a>
+
+## Cel w skrócie
+
+- **Cel:** Demonstrator potrafi odtworzyć przykładową produkcję chleba, wyjaśnić oczekiwanie i straty oraz przekazać identyczny przebieg drugiej osobie przez plik JSON.
+- **Środki:** Odtwarzanie odizolowanych zestawów testowych, znormalizowana projekcja oraz natywny diagram SVG z równoważną, dostępną listą (KTD1–KTD6).
+- **Dokumenty rozstrzygające:** `docs/product-plan.md` → `docs/projects/flow-map.md#task-map-001` → `docs/specs/flow-map-demo.md` i wskazane tam specyfikacje wspólne → `docs/decisions.md`, `docs/engineering-assurance.md`, `docs/design-system.md`. Plan nie zmienia znaczenia funkcji ani stanu zadania.
+- **Tryb realizacji:** Całe TASK-MAP-001 stanowi jedną całość; najpierw należy określić, jak wykazać wymagane zachowanie. Punkt wyjścia: `2ba361e59a5a399face334c9ab3e00b397c01723`, gałąź `feat/deterministic-flow-map`. Dokument nie upoważnia do implementacji ani wydania w sesji planowania; późniejszy wykonawca potrzebuje odrębnej zgody na implementację.
+- **Warunki zatrzymania prac:** Przerwać, jeśli konieczny okaże się odczyt lub zapis rzeczywistych danych produkcyjnych, rozstrzygnięcie kolejności zdarzeń w trwałym strumieniu EVT, wprowadzenie nowej reguły produkcji lub wyjście poza zakres demonstracji. Brak dowodu z uruchomienia uniemożliwia zakończenie prac, ale nie rozpoczęcie implementacji zaplanowanych zmian.
+- **Odpowiedzialność za zakończenie:** Wykonawca dostarcza wyniki weryfikacji U1–U7; właściciel repozytorium ocenia dowody wymagane do wydania. Nie oznacza to zgody na użycie danych rzeczywistych.
 
 ---
 
-## Product Contract
+<a id="product-contract"></a>
 
-### Summary
+## Kontrakt produktowy
 
-Całe TASK-MAP-001 obejmuje scenariusze A/B/C/D, odtwarzanie i wymianę JSON oraz jedną mapę i równoważną listę. Geometria służy wyłącznie prezentacji; demonstracja nie wymaga backendu zdarzeń rzeczywistych.
+<a id="summary"></a>
 
-### Problem Frame
+### Podsumowanie
+
+W TASK-MAP-001 użytkownik może odtworzyć scenariusze A/B/C/D na jednej mapie lub równoważnej liście i przekazać przebieg w pliku JSON. Geometria wpływa wyłącznie na prezentację. Demonstracja działa bez zaplecza obsługującego rzeczywiste zdarzenia.
+
+<a id="problem-frame"></a>
+
+### Opis problemu
 
 Piekarz i właściciel potrzebują czytelnego przykładu zależności procesu, wspólnego pieca i strat. Sama animacja nie pozwala odróżnić potwierdzonego transferu od trwającej fermentacji ani uzasadnić ilości i nakładu pracy.
 
-### Requirements
+<a id="requirements"></a>
 
-These are traceability bindings, not a second specification. Polish behavior remains owned by the qualified canonical IDs below.
+### Wymagania
 
-**Fixtures and playback**
+Poniższe powiązania pozwalają prześledzić pochodzenie wymagań; nie stanowią drugiej specyfikacji. Wiążący opis zachowania w języku polskim znajduje się w dokumentach źródłowych pod wskazanymi identyfikatorami.
 
-- R1. Demonstrator wybiera A/B/C/D i seed albo otwiera kompletny wersjonowany JSON, uzyskując ten sam uporządkowany przebieg. Governs implementation of MAP-REQ-001/004, MAP-AC-001/004; synthetic isolation follows SCN-REQ-001 and EVT-REQ-007.
+**Dane testowe i odtwarzanie**
+
+- R1. Demonstrator wybiera scenariusz A/B/C/D i ziarno generatora albo otwiera kompletny wersjonowany JSON, uzyskując ten sam uporządkowany przebieg. Wymaganie wyznacza sposób realizacji MAP-REQ-001/004, MAP-AC-001/004; izolację danych syntetycznych określają SCN-REQ-001 i EVT-REQ-007.
 - R2. Uruchomienie, pauza, pojedynczy krok, restart oraz 1×/60× zmieniają wyłącznie odtwarzanie, nie czasy i wyniki domenowe. MAP-REQ-002, MAP-AC-002.
 - R3. Równoważne dane manual/simulation dają po normalizacji te same stany, bilans i osobominuty. MAP-REQ-003/016, MAP-AC-003; EVT-REQ-001/009, PRC-REQ-001–005/007, STK-REQ-001, ECO-REQ-001.
 
-**Presentation and integrity**
+**Prezentacja i spójność danych**
 
 - R4. Dwa deterministyczne szablony obsługują wymagany graf, zachowując pozycje i krawędzie podczas zmian stanu. MAP-REQ-005/006, MAP-AC-005/006.
 - R5. Jedna mapa i alternatywna lista pokazują tę samą projekcję, kwalifikację braków, partie, jednostki i rzeczywiście zadeklarowaną obsadę. MAP-REQ-007/014/016, MAP-AC-007/013.
 - R6. Ruch odpowiada tylko potwierdzonym transferom danych testowych; pasywność i bezczynność go nie tworzą. MAP-REQ-008, MAP-AC-008.
-- R7. Zoom, pan, dopasowanie, szczegóły, droga i filtry partii/produktu/zmiany są dostępne bez edycji domeny. MAP-REQ-009/010, MAP-AC-006/007/009.
-- R8. Klawiatura, widoczny focus, telefon/tablet/desktop, powiększenie, zatrzymanie ruchu i reduced motion zachowują informację. MAP-REQ-010, MAP-AC-009; `docs/design-system.md#ui-accessibility`.
-- R9. Źródło SYMULACJA, wersja/czas projekcji, czas ostatniego zdarzenia i odrębne potwierdzenie odczytu pozostają widoczne. MAP-REQ-011/017, MAP-AC-010/015 apply within the synthetic-only boundary; no protected-source access is introduced.
+- R7. Zmiana skali, przesuwanie i dopasowanie widoku, szczegóły, droga partii i filtry partii/produktu/zmiany są dostępne bez edycji danych domenowych. MAP-REQ-009/010, MAP-AC-006/007/009.
+- R8. Informacje pozostają dostępne przy obsłudze klawiaturą z widocznym fokusem, na telefonie, tablecie i komputerze, przy powiększeniu oraz po zatrzymaniu lub ograniczeniu animacji. MAP-REQ-010, MAP-AC-009; `docs/design-system.md#ui-accessibility`.
+- R9. Źródło SYMULACJA, wersja/czas projekcji, czas ostatniego zdarzenia i odrębne potwierdzenie odczytu pozostają widoczne. MAP-REQ-011/017, MAP-AC-010/015 mają tu zastosowanie wyłącznie do danych syntetycznych; demonstracja nie wprowadza dostępu do chronionych źródeł.
 
-### Acceptance Examples
+<a id="acceptance-examples"></a>
 
-| Example | Required observable result | Trace |
+### Przykłady akceptacyjne
+
+| Przykład | Wymagany obserwowalny wynik | Powiązanie ze specyfikacją |
 |---|---|---|
 | A | Surowce → mieszanie → autoliza → fermentacja → dzielenie → formowanie → garowanie → piec → chłodzenie → sklep; wszystkie czasy przykładowe | MAP-AC-004 |
 | B | Dwie partie po 12 szt., różne początki, wspólny piec 20 szt., jawne oczekiwanie drugiego wsadu; brak pojemności daje niezweryfikowane ograniczenie | MAP-AC-004; PRC-AC-003 |
 | C | 20 kg wejścia, strata 0,5 kg, 19,5 kg pozostałości; droga odpadu i przyczyna bez podwójnego odjęcia straty | MAP-AC-004/008; STK-AC-003 |
 | D | Przy braku obsady pasywny etap nadal trwa, a gotowa praca aktywna czeka | MAP-AC-004; PRC-AC-001/006 |
-| Shared work | 30 min jednej wspólnej pracy, jawny podział 50/50 → 15+15 osobominut; bez podziału koszt nieuzgodniony | MAP-AC-003/013; ECO-REQ-001 |
-| Geometry fixture | 8+ etapów, 2 korzenie surowców, złączenie, rozgałęzienie sklep/odpad, 2 równoległe partie i wiele rzędów/stref | MAP-AC-005 |
+| Praca wspólna | 30 min jednej wspólnej pracy, jawny podział 50/50 → 15+15 osobominut; bez podziału koszt nieuzgodniony | MAP-AC-003/013; ECO-REQ-001 |
+| Dane do testu geometrii | 8+ etapów, 2 korzenie surowców, złączenie, rozgałęzienie sklep/odpad, 2 równoległe partie i wiele rzędów/stref | MAP-AC-005 |
 
-### Scope Boundaries
+<a id="scope-boundaries"></a>
 
-Only synthetic, in-memory read-only demonstration and user-initiated local file exchange. No real identifiers, recipe fetch, accounts, API writes, persistent EVT, database collections/migrations, recorder, solver, new production engine, physical routes, drag-and-drop, floor-plan editor, saved positions, telemetry, employee identities or financial dashboard.
+### Granice zakresu
 
-#### Deferred to Follow-Up Work
+Zakres obejmuje wyłącznie demonstrację na danych syntetycznych, w pamięci, w trybie tylko do odczytu, oraz lokalną wymianę plików inicjowaną przez użytkownika. Nie obejmuje rzeczywistych identyfikatorów, pobierania receptur, kont, zapisu przez API, trwałego zapisu EVT, kolekcji ani migracji bazy danych, rejestratora, solvera, nowego silnika produkcji, tras fizycznych, przeciągania i upuszczania, edytora planu pomieszczeń, zapisywania pozycji, telemetrii, tożsamości pracowników ani panelu finansowego.
 
-TASK-MAP-002 owns actual source authorization/freshness/reconnection and applicable MAP-REQ-012/013/015 clauses. TASK-MAP-003 owns persistent historical REPLAY. Neither is a prerequisite here. No B2B smoke freshness repair, global stack-document cleanup or general component-library expansion is included.
+<a id="deferred-to-follow-up-work"></a>
 
-Considered and not built: graph library (bounded geometry needs no editor), web worker (bounded import/projector first), server upload/parser (no server consumer), additional auth gate (no protected data), localStorage autosave (JSON already provides explicit recovery), automatic retries/rescheduling (would conceal invalid input or alter facts). Reconsider only if measured bounds or a separately authorized consumer require them.
+#### Prace odłożone na później
 
----
+TASK-MAP-002 obejmuje autoryzację dostępu do rzeczywistych źródeł, ocenę aktualności ich danych i ponowne nawiązywanie połączenia oraz odpowiednie postanowienia MAP-REQ-012/013/015. TASK-MAP-003 obejmuje tryb REPLAY oparty na trwale zapisanej historii. Żadne z tych zadań nie jest tu warunkiem wstępnym. Poza zakresem są naprawa weryfikacji aktualności kompilacji w teście dymnym B2B, porządkowanie całej dokumentacji stosu technologicznego oraz ogólna rozbudowa biblioteki komponentów.
 
-## Planning Contract
-
-### Grounding and Conflicts
-
-Installed manifest: Next 16.4.6, React 19.3.1, Payload 3.94.2, Zod ^4.1.13, XState ^5.24.0, @xstate/react ^6.0.0. Keep these and CSS Modules; no stack migration. `AGENTS.md` has stale TanStack runtime guidance; `docs/index.md`, `package.json` and `docs/architecture/mvp-zero.md` establish the implemented stack.
-
-`docs/decisions.md#dec-001` is ACCEPTED although MAP/index/style prose still calls it open. Use the accepted 0.001 g mass rule and existing exact arithmetic; this demo does not reopen it. DEC-002 remains OPEN for persistent streams, not fixture-local order. No user-authored technical choice is marked session-settled. The preference for native SVG was a directive, tested against bounded layout, accessibility and performance requirements below, not a previously approved architecture.
-
-Single-pass source trace: `(app)/layout.tsx` provides shell/navigation without an authentication gate. `Header/index.tsx` links public calculators alongside protected workspaces; each protected feature owns its access. `SalesCsvPreview.tsx` demonstrates bounded local UTF-8 reads and async-generation invalidation, but its admission action must not be copied. No `src/features/production-records/` module exists; EVT projection is a planned addition, not an installed API.
-
-Shared APIs inspected:
-
-| Existing file / API | Use or deliberate boundary |
-|---|---|
-| `src/features/investment-scenarios/values.ts`: evidence/quantity/conversion schemas, `known` | Reuse qualified values and canonical g/piece validation after MAP raw-unit normalization (KTD7); retain input kg for display/export. Its raw kg schema allows only three decimals, and general `keySchema` is too permissive for MAP IDs; neither is the public MAP input contract. |
-| `src/features/stock-inventory/quantity.ts`: `convertQuantity`, `quantityUnits`, `quantityText` | Reuse exact conversion and quantity arithmetic. g/kg is dimensional normalization, not yield; kg→piece requires explicit sourced conversion. |
-| `src/features/stock-inventory/evaluate.ts`: `evaluateStock` | Existing lot/period/admission evaluator, not an EVT node projector. Do not fabricate saleability/expiry to feed it. Use quantity primitives for local transfer balances; retain lineage and test STK conservation directly. |
-| `src/features/process-execution/evaluate.ts`: `evaluateProcess` | Schedules supplied hypothetical operations and may delay starts. Do not use it to replay or silently reschedule authored event times. Replay derives intervals and verifies declared constraints under PRC, not a second scheduler. |
-| `src/features/economics-investment/evaluate.ts`: `evaluateEconomics` | Whole investment calculation is inappropriate here. Extract only its exact pool-allocation arithmetic into a shared helper, retain existing evaluator behavior and add parity tests. |
-| `src/features/investment-scenarios/scenarioMachine.ts`; `src/features/bake-a-long/bakeAlongMachine.ts` | Feature-local XState and typed context are patterns; neither implements deterministic playback. |
-
-### Key Technical Decisions
-
-- KTD1. **Public synthetic route `/flow-map`.** Thin server page in the existing app shell delegates to a feature-local client workspace. Demonstrator, baker and owner need no account for sample-only data. No Payload import, auth request, Query fetch, server action or upload endpoint; protected data/API permissions remain unchanged. This satisfies R9 without inventing administrator-only demo access.
-- KTD2. **Versioned fixture contract and pure replay adapter.** `schemaVersion=1` contains topology/version, batches/parts, product/recipe snapshot labels, resources/availability, operation intentions/constraints, optional shared-work allocations, fixed start/end/zone, generator version/seed and the complete ordered event array. Export includes materialized events, so import needs no generator. Public fixtures require `source=simulation` and `sim:map:` IDs for every identity/reference, including embedded recipe/actor IDs. The test-only manual counterpart stays synthetic and never enters a production registry. Implement the eight exercised types: seven listed in MAP Data and authority plus `worker_count_changed`. No correction editor or corrected fixture is exercised in v1; reject `event_corrected` explicitly as unsupported rather than silently ignoring it. Adding correction-bearing fixtures requires the full EVT-REQ-002 dependency-validation contract, not a patch shortcut.
-- KTD3. **Chronology is fixture-local, explicit and validated.** Array order is ascending `occurredAt`, with strictly increasing unique positive `sequence` across this fixture; equal occurrence instants use sequence. Reject inconsistent order rather than sorting it on import. `recordedAt` remains a separate valid instant, including later entry, and never controls replay. This is not a global/per-batch persistent stream policy. Replay takes an immutable validated prefix plus virtual `asOf`; no wall clock, random calls or geometry enter domain results. Repeated reads reconstruct balances without applying transfers twice.
-- KTD4. **Feature-local XState 5 playback, pure clock arithmetic.** Own ready/playing/paused/ended states, cursor, virtual time, speed and load generation outside render components. A monotonic elapsed-clock adapter drives virtual time; consume every due event in order, never one event per animation frame. Speed changes settle elapsed time at the old rate before rebasing; pause settles then freezes. Step while paused/ready advances exactly one event even at tied timestamps and moves virtual time to its occurrence. Step is disabled while playing/ended or when no next event exists. With an exhausted cursor before the declared end, Play can advance the remaining passive tail without fabricating an event. Restart resets to the fixture's fixed beginning with cursor zero. Valid scenario/seed/import replacement cancels old timers, starts ready and clears old visual cues; stale async reads cannot replace newer choices. End means last event consumed and declared end reached, preserving passive tails. Motion settings never alter this machine.
-- KTD5. **Native SVG is the only graph renderer.** Pure geometry consumes topology/layout version and template, returning node rectangles, directed orthogonal edge paths and bounds. Two fixed templates (`rows-v1`, `columns-v1`) use stable topological ranks, explicit zone order and ID tie-breaking, with deterministic row/column wrapping and separate edge lanes. Imported topology is a bounded DAG; reject dangling edges, self-loops and cycles. Cache on structural content/version/template, not projection or filters. This handles required roots/joins/branches without an editor dependency; no surviving costly mechanism fork warrants a bake-off.
-- KTD6. **One selector feeds diagram, list, details and aggregates.** Use per-batch/per-activity facts; keep aggregate node status and detailed reasons together. Start/completion update activities only; position/quantity changes only on explicit movement, occupancy only on reservation/release. Missing quantity, capacity, remaining duration, unique people, measurement window or allocation stays qualified, never default zero. Mass, pieces, WIP batch count, declared operation staffing and allocated person-minutes are separate values. No kg/h or exact cost is inferred. A loss moves material into the waste sink exactly once for accounting; its displayed waste route references the loss event, not a second debit. Mere topology edges and activity changes cannot create movement cues.
-- KTD7. **Strict local JSON trust boundary.** Check UTF-8 bytes before parsing (1 MiB), fixed schema depth (maximum 16), at most 64 nodes/128 edges/16 batches/5000 events and a 31-day fixture interval. Bound labels to 2000 characters and IDs to 120 ASCII characters under `sim:map:`; seed is a uint32 and generator/template/schema versions are allowlisted. Strict objects/discriminated payloads reject unknown fields, prototype keys (`__proto__`, `prototype`, `constructor`), nonfinite/unsafe numbers, invalid offsets, duplicate IDs/sequences, dangling references and invalid activity/resource/quantity histories. Transfer quantities are positive, workers nonnegative integers, pieces integral, mass respects DEC-001, times/allocations/units are consistent. Use safe parsing and Map-based indexes; never evaluate code, merge input into prototypes, render HTML or trust imported status/geometry/projection as authority. Validate the entire candidate before replacing active playback; errors are Polish, path-qualified and preserve the prior valid run. Race tokens and object-URL cleanup follow the local-file pattern, without admission.
-
-For KTD7 mass input, accept at most three decimals in g or six in kg, normalize exactly into g, then apply the shared canonical g/piece schema. Reject finer precision instead of silently rounding. Preserve raw unit/value for export and display; do not broaden the shared investment input schema.
-
-### Projection Semantics
-
-EVT/PRC/STK/ECO remain semantic owners (R3/R5/R6). The new adapter only reconstructs their bounded synthetic facts:
-
-- `batch_created` establishes a batch with explicit opening quantities/location/lineage or qualified missing quantities; planned pieces are not measured stock. `activity_started`/`activity_completed` retain phase versus task identity and active/passive/auxiliary classification. Tasks nested in passive phases do not close their parent.
-- Duration uses occurrence instants; active labor integrates adjacent nonoverlapping worker-count segments. Explicit zero on passive work gives zero continuous labor. Shared-work pool/allocations count one 30-minute input once before splitting, independently of anonymous operation declarations. Missing allocation is not 30+30 reconciled minutes.
-- Each movement identifies batch/part, from/to and quantity/unit; validate known available source, preserve split sums and every join source. Resource release identifies its reservation and cannot release another batch. Observed constraint deviations are retained with reasons, not rescheduled; malformed histories or unsupported commands fail import atomically.
-- `asOf` is virtual projection time, `lastEventAt` is last consumed occurrence, `lastSourceReadAt` is the separately labeled successful local fixture-read confirmation (not a LIVE heartbeat). Pause/long passive gaps are not source failures. Recording timestamps and local read confirmation are excluded only from parity comparison, not erased from provenance.
-
-### Assumptions
-
-These are unconfirmed planner choices within canonical behavior, not user-authored technical decisions:
-
-- A1. Default A/seed 1, paused at fixed fixture start; seed deterministically varies authored example offsets only, never acceptance quantities, process rules or random wall-time behavior. Pin a small versioned PRNG and checked-in expected sequence fingerprints. Import always uses its explicit events, never regenerates them from seed.
-- A2. Aggregate node status is a summary of batch/activity rows: blocked → active → waiting → unknown → complete → idle precedence, with every underlying status/reason retained. Active means a started/uncompleted activity; waiting means a declared ready intention awaits a known predecessor/person/resource; blocked means a known violated constraint; unknown means insufficient applicable evidence. Untouched known work is idle, all finished work complete. These presentation rules cannot create events, occupancy or quantities.
-- A3. Inline details (not the existing modal) avoid copying its missing dialog/focus semantics. Native HTML node buttons over the SVG provide keyboard activation; nodes never move by dragging. SVG paths/arrows are the sole diagram drawing surface, not a second renderer hidden behind a graph library.
-- A4. Filters hide/dim via the shared selector without removing geometry, and filter scope is labeled on all aggregates. Shift is a synthetic interval/category, not access to WRK records. A batch path shows ordered transfer history, including waste, separately from possible topology paths.
-- A5. These technical defaults need runtime verification, but no missing product input prevents implementation. Pixel spacing, exact control grouping and bounded animation duration may be refined without changing R1–R9.
-
-### High-Level Technical Design
-
-Data-flow sketch: validated fixture → immutable event prefix + virtual time → pure projection → shared filtered view → SVG / HTML list / inline details. Separately, topology + template → cached geometry → SVG; confirmed transfer IDs → isolated visual overlay. Projection never reads the geometry or overlay.
-
-Playback transition sketch:
-
-| State / trigger | Next state and effect |
-|---|---|
-| ready or paused / play | playing, anchor monotonic elapsed time |
-| playing / tick or speed | settle virtual time, ordered due events; re-anchor on speed |
-| playing / pause | paused, cancel scheduling and freeze at settled time |
-| ready or paused / step with next event | paused, one event and its occurrence time; ended only at terminal boundary |
-| ready or paused / no next event before end | Step disabled; Play advances remaining time without an event |
-| playing / terminal boundary | ended, no scheduled callbacks |
-| any / restart or valid replacement | ready, fixed initial prefix and cleared transfer overlay |
-| any / invalid replacement | previous valid run retained, visible import error |
-
-Playback protocol sketch: file choice pauses the run → byte/depth/schema/reference/history validation → atomic fixture installation → pure projection → explicit play. A second choice invalidates the first pending read. A failed candidate leaves the old run paused and recoverable. Decorative movement can be switched off independently at any stage.
-
-### Dependencies and Waves
-
-Wave 1: U1. Wave 2: U2 and U4 independently after U1. Wave 3: U3 after U1/U2, and U5 after U2/U4. Wave 4: U6 after U3/U5. Wave 5: U7 after all feature units. This is one connected delivery, not permission to stop after fixtures or UI. Shared projection contracts are inputs; OBS persistence and MAP-002 are not prerequisites.
-
-### Risks and System-Wide Impact
-
-Untrusted local files can exhaust parsing or spoof facts: KTD7 closes this boundary before playback. The implementer owns its negative tests. Anonymous metadata cannot establish attendance; R5 prevents that inference. Fixture-only labels are mandatory even on manual-equivalence tests. No new legal processing purpose, retention, migrations or backup/restore procedure is introduced; reopening the exported file is the recovery path. Actual personal/business records must not be imported; the repository owner retains all actual-data release decisions.
-
-The only planned shared-domain change is allocation-helper extraction with economics regressions. The only shared-UI change is a navigation link. CI adds one MAP production smoke after the existing build; no unrelated smoke or required-check enforcement redesign. Rendering performance risk is addressed by stable geometry and an isolated cue layer, with bounded fixtures, not a speculative optimization project.
-
-### Sources and Research
-
-Patterns: `src/components/PageLayout/index.tsx`, `src/components/Button/index.tsx`, `src/components/InputField/index.tsx`, `src/components/Header/index.tsx`, `src/styles.css`, `src/media-queries.css`, `src/features/operational-balances/components/SalesCsvPreview.tsx` and shared APIs above.
-
-Official documentation consulted through Context7: [Next client boundary](https://nextjs.org/docs/app/api-reference/directives/use-client) (requested 16.4.6, served 16.4.5) supports KTD1's serializable server/client split and fixed initial render. [Zod](https://zod.dev/api) (4.1.13) supports strict payloads, bounded arrays and cross-reference refinements in KTD7; structural parsing does not replace history validation. [XState delayed transitions](https://stately.ai/docs/delayed-transitions) supports cancellation on state exit in KTD4. Context7 served current Stately docs containing some v6 material: use only installed v5 APIs and injected-clock tests, never v6 choice/timeout syntax. No external service or graph package is selected.
+Rozważono i pominięto: bibliotekę grafową (ograniczona geometria nie wymaga edytora), wątek Web Worker (najpierw import i projekcja z limitami danych), przesyłanie plików na serwer i analizowanie ich tam (brak odbiorcy po stronie serwera), dodatkową kontrolę dostępu (brak danych chronionych), automatyczny zapis w localStorage (plik JSON już pozwala jawnie odtworzyć dane) oraz automatyczne ponawianie prób i zmianę harmonogramu (ukrywałyby błędne dane wejściowe lub zmieniały fakty). Wrócić do tych rozwiązań tylko wtedy, gdy uzasadnią to pomiary granic działania lub potrzeby odrębnie zatwierdzonego odbiorcy danych.
 
 ---
 
-## Implementation Units
+<a id="planning-contract"></a>
 
-### U1. Freeze the fixture and import contract
+## Ustalenia planistyczne
 
-**Goal:** Give fixtures and file exchange one strict, synthetic, independently testable contract.
-**Requirements:** R1/R3/R9; KTD2/KTD3/KTD7.
-**Dependencies:** None.
-**Files:** Add `src/features/flow-map/schema.ts`, `validation.ts`, `schema.test.ts`, `validation.test.ts`; add `docs/formats/flow-map-fixture-v1.md` with field/payload table and supported-version rules.
-**Approach:** Separate raw JSON shapes from normalized internal quantities and trusted IDs. Version event payload unions and topology/constraint inputs; validate references/history before returning a usable fixture. Keep exact arithmetic in existing quantity/money utilities. Public import is simulation-only; manual parity is a test adapter, not an import mode.
-**Execution note:** Establish failing contract examples before building the parser/validator.
-**Test scenarios:**
-1. A minimal valid opening/transfer/phase/task/reservation history parses with original kg display, normalized g and distinct occurrence/recording times. Equivalent 0.000001 kg and 0.001 g yield the same quantity; 0.0000001 kg is rejected.
-2. Reject unknown versions/types, wrong partition/source, prototype keys at any depth, duplicate identities/sequences, dangling lineage/resource/node refs and cyclic topology without a partial result.
-3. Reject oversized/deep files, malformed UTF-8/JSON, negative/zero movement, fractional staffing/pieces, excess mass precision, unsafe numeric times, invalid offsets, end-before-start and incompatible conversions.
-4. Reject completion without start, overlapping segments, invalid releases or overdraw; missing optional capacity/window remains an explicit qualification, not a malformed fixture.
-**Verification:** Typed validated data is the only path into replay; format documentation and positive/negative fixtures agree.
+<a id="grounding-and-conflicts"></a>
 
-### U2. Materialize A/B/C/D and normalize their domain projection
+### Podstawy planu i rozbieżności
 
-**Goal:** Reconstruct the canonical sample outcomes without a scheduler or animation-generated facts.
-**Requirements:** R1/R3/R5/R6; all Acceptance Examples; KTD2/KTD3/KTD6.
-**Dependencies:** U1.
-**Files:** Add `src/features/flow-map/fixtures.ts`, `projection.ts`, `selectors.ts`, `fixtures.test.ts`, `projection.test.ts`, `selectors.test.ts`; add `src/features/economics-investment/allocation.ts`, `allocation.test.ts`; modify `src/features/economics-investment/evaluate.ts` and `evaluate.test.ts` only for helper reuse.
-**Approach:** Generate complete authored events from version/seed, with exact expected outcomes independent of playback. Map event prefixes into versioned node/batch/activity/transfer projections. Extract the existing pool quantity/share calculation, not the entire economics evaluator. Store provenance, stock lineage, qualifications and reservation identity in domain results; selectors do filtering and status summary only.
-**Test scenarios:**
-1. Repeat seeds 0/1/uint32-max across all scenarios: identical sequences/results; no date/random global dependencies; required geometry fixture contains all topology features.
-2. B yields serialized 12-piece reservations against 20, with explicit wait; remove capacity or kg→piece conversion and only the dependent conclusion becomes unverified. Missing technological window stays separately unverified.
-3. C conserves 20 = 19.5 + 0.5 kg with zero known source after transfer/loss; waste cue references one debit. Split 20 pieces into 12/8 and preserve both sources at a join.
-4. D retains a passive phase during an embedded task and staffing gap, with zero passive transport cues. Start/completion alone create neither movement nor occupancy; changing A leaves B facts unchanged.
-5. Normalize test-only manual IDs/source/recording metadata: every prefix matches simulation domain output, including 15+15 shared person-minutes; missing allocation yields unreconciled cost, not double labor or unique-person count.
-6. Preserve known zero versus missing end/quantity/capacity; elapsed duration and remaining estimate differ. Repeated projection/filtering is pure and creates no fresh transfer cues.
-**Verification:** Assert exact canonical outcomes, not generator-versus-itself snapshots; existing economics behavior remains unchanged after helper extraction.
+Wersje według manifestu instalacji: Next 16.4.6, React 19.3.1, Payload 3.94.2, Zod ^4.1.13, XState ^5.24.0, @xstate/react ^6.0.0. Zachować te zależności i CSS Modules; nie migrować stosu. Wskazówki dotyczące środowiska uruchomieniowego TanStack w `AGENTS.md` są nieaktualne; faktycznie zastosowany stos określają `docs/index.md`, `package.json` i `docs/architecture/mvp-zero.md`.
 
-### U3. Implement chronological virtual playback
+Decyzja `docs/decisions.md#dec-001` ma status ACCEPTED, choć opisy MAP, indeks i zasady redakcyjne nadal przedstawiają ją jako otwartą. Stosować przyjętą regułę masy 0.001 g i istniejącą arytmetykę dokładną; demonstracja nie otwiera ponownie tej decyzji. DEC-002 pozostaje OPEN w odniesieniu do strumieni trwałych, nie do kolejności wewnątrz zestawu testowego. Żadnego wyboru technicznego użytkownika nie oznaczono jako rozstrzygniętego podczas sesji. Preferencja dla natywnego SVG była wytyczną, którą sprawdzono względem poniższych wymagań dotyczących ograniczonego układu, dostępności i wydajności, a nie wcześniej zatwierdzoną architekturą.
 
-**Goal:** Make all playback controls deterministic and safe across timing and lifecycle boundaries.
-**Requirements:** R2/R3; KTD3/KTD4.
-**Dependencies:** U1/U2.
-**Files:** Add `src/features/flow-map/playbackMachine.ts`, `clock.ts`, `playbackMachine.test.ts`, `clock.test.ts`.
-**Approach:** XState owns transitions and timer lifetime; pure arithmetic owns elapsed virtual time and due-prefix calculation. Keep domain events separate from display ticks and visual queues. Replace/restart/unmount invalidates old callbacks; no frame-based event increment.
-**Test scenarios:**
-1. At virtual 08:00 pause freezes time and results; step consumes exactly one of multiple same-time events; restart restores cursor zero and the fixed initial projection.
-2. Complete A/B/C/D at 1× and 60×, with delayed ticks and mid-run speed changes: event order, quantities, intervals and person-minutes equal direct replay.
-3. Pause halfway to the next event, change speed while paused, resume, and cross the event once; no elapsed-time jump or double event.
-4. Terminal passive tail, zero events, last-event step, repeated play/pause and restart-from-ended obey the transition table. Exhausted cursors disable Step but permit Play through a remaining tail; reaching the declared end becomes ended. Empty history is distinguishable from import failure.
-5. Replace fixture during playback and stop the actor/unmount: old callbacks cannot advance the new run; Strict Mode lifecycle does not create two drivers.
-**Verification:** Use injected monotonic/fake clocks, not real-time waits; normalized results match U2's independent expected examples.
+Ustalenia z jednorazowego przeglądu źródeł: `(app)/layout.tsx` zapewnia szkielet aplikacji i nawigację bez wymogu uwierzytelnienia. `Header/index.tsx` zawiera obok siebie odsyłacze do publicznych kalkulatorów i chronionych obszarów roboczych; każda chroniona funkcja sama kontroluje dostęp. `SalesCsvPreview.tsx` pokazuje lokalny odczyt UTF-8 z limitem i unieważnianie nieaktualnych operacji asynchronicznych za pomocą numeru generacji, ale nie należy kopiować jego akcji przyjęcia danych. Moduł `src/features/production-records/` nie istnieje; projekcja EVT jest planowanym dodatkiem, a nie dostępnym już API.
 
-### U4. Compute stable geometry for two templates
+Sprawdzone wspólne API:
 
-**Goal:** Produce one deterministic geometry API independent of changing production state.
-**Requirements:** R4/R7; KTD5.
-**Dependencies:** U1.
-**Files:** Add `src/features/flow-map/geometry.ts`, `geometry.test.ts`.
-**Approach:** Return immutable rectangles, arrow paths, lane assignments and bounds for both templates. Stable ranks/zones/ID order handle roots/joins/parallel branches; viewport transform belongs to presentation, never topology. No layout dependency or canvas renderer.
-**Test scenarios:**
-1. Two opens of the 8+ stage/2-root/2-batch topology yield equal geometry, readable multirow groups and directed edges terminating at the correct nodes.
-2. Every U2 projection update and filter leaves node/edge coordinates identical. Same topology with reordered input arrays normalizes to the same result.
-3. Templates differ geometrically but preserve graph identities; all domain results remain byte-equivalent after canonical serialization.
-4. Bounds contain labels and edge lanes; disconnected roots and parallel edges remain deterministic; invalid topology is rejected at U1 rather than hanging layout.
-**Verification:** Numeric/path assertions plus later real-screen inspection; snapshots alone cannot establish readability.
+| Istniejący plik / API | Zastosowanie lub świadome ograniczenie |
+|---|---|
+| `src/features/investment-scenarios/values.ts`: schematy dowodów, ilości i przeliczeń, `known` | Po normalizacji jednostek wejściowych MAP (KTD7) wykorzystać istniejące wartości z informacją o ich statusie oraz kanoniczną walidację gramów i sztuk; zachować wejściowe kg do wyświetlania i eksportu. Schemat wejściowy kg dopuszcza tylko trzy miejsca po przecinku, a ogólny `keySchema` jest zbyt liberalny dla identyfikatorów MAP; żaden z nich nie stanowi publicznego kontraktu wejściowego MAP. |
+| `src/features/stock-inventory/quantity.ts`: `convertQuantity`, `quantityUnits`, `quantityText` | Wykorzystać istniejące dokładne przeliczenia i działania na ilościach. Przeliczenie g/kg ujednolica jednostkę masy, nie określa uzysku; przeliczenie kg na sztuki wymaga jawnego przelicznika ze wskazanym źródłem. |
+| `src/features/stock-inventory/evaluate.ts`: `evaluateStock` | Istniejąca funkcja ocenia partie magazynowe, okresy i przyjęcia; nie wyznacza stanu węzłów na podstawie EVT. Nie wymyślać danych o dopuszczeniu do sprzedaży ani terminie ważności na potrzeby tej funkcji. Do lokalnych bilansów transferów wykorzystać podstawowe operacje na ilościach; zachować pochodzenie partii i bezpośrednio przetestować zachowanie bilansu STK. |
+| `src/features/process-execution/evaluate.ts`: `evaluateProcess` | Układa harmonogram podanych hipotetycznych operacji i może opóźniać ich rozpoczęcie. Nie używać do odtwarzania zdarzeń ani do niejawnej zmiany zapisanych czasów. Odtwarzanie wyznacza przedziały i sprawdza zadeklarowane ograniczenia zgodnie z PRC; nie tworzy drugiego harmonogramu. |
+| `src/features/economics-investment/evaluate.ts`: `evaluateEconomics` | Pełna kalkulacja inwestycji nie ma tu zastosowania. Do wspólnej funkcji pomocniczej wydzielić tylko dokładny obliczeniowo podział puli, zachować dotychczasowe działanie kalkulatora i dodać testy zgodności wyników. |
+| `src/features/investment-scenarios/scenarioMachine.ts`; `src/features/bake-a-long/bakeAlongMachine.ts` | Wzorcem jest zastosowanie XState w obrębie funkcji aplikacji i jawne typowanie kontekstu; żaden z modułów nie realizuje deterministycznego odtwarzania. |
 
-### U5. Build the read-only diagram, equivalent list and exploration
+<a id="key-technical-decisions"></a>
 
-**Goal:** Let users inspect the same facts through SVG and accessible HTML without relying on motion.
-**Requirements:** R4–R9; KTD5/KTD6; A2–A4.
-**Dependencies:** U2/U4.
-**Files:** Add `src/features/flow-map/components/FlowMap.tsx`, `FlowList.tsx`, `NodeDetails.tsx`, `TransferOverlay.tsx`, `FlowMap.module.css`, `FlowMap.test.tsx`, `FlowList.test.tsx`, `TransferOverlay.test.tsx`; add `src/features/flow-map/viewport.ts`, `viewport.test.ts`.
-**Approach:** Accept projection, geometry and selection as inputs. Use shared Button and feature-local CSS Modules/tokens. Expose bounded zoom buttons, directional pan buttons and fit plus pointer/touch viewport pan, never draggable nodes. Use native named node buttons and an inline details region with predictable focus/return. Static arrows/transfer history remain when the separate cue overlay is disabled.
-**Test scenarios:**
-1. Diagram/list/details show identical quantities, units, statuses, source and errors before/after a batch update; incomplete duration never hides known quantity.
-2. Tab/Enter/Space open nodes and batch paths; Escape returns focus from details; viewport buttons support keyboard-only zoom/pan/fit. No click action edits a domain object.
-3. Batch/product/shift filters scope both views and totals consistently; no matches is an explicit empty filter result, not a source error. Replacing a fixture clears invalid selection safely.
-4. Transfer cue IDs arise only from newly consumed transfer/loss facts; four-hour fermentation/idle produces zero cues. Pause, reduced motion and motion-off clear/disable cues without dropping history or numbers.
-5. Geometry is not recomputed and the full diagram is not rendered on each animation frame. Verify with a render/geometry-call probe; viewport transforms change neither domain nor layout data.
-**Verification:** Component behavioral assertions and U7 screen matrix confirm equivalent access; no inaccessible modal pattern is copied.
+### Kluczowe decyzje techniczne
 
-### U6. Connect route, controls and versioned file round-trip
+- KTD1. **Publiczna trasa `/flow-map` z danymi syntetycznymi.** Prosta strona serwerowa w istniejącym szkielecie aplikacji przekazuje obsługę do klienckiego obszaru roboczego tej funkcji. Demonstrator, piekarz i właściciel nie potrzebują konta do oglądania danych przykładowych. Nie importować Payload, nie wysyłać żądań uwierzytelnienia, nie pobierać danych przez Query ani nie dodawać akcji serwerowej czy punktu końcowego do przesyłania plików; uprawnienia do chronionych danych i API pozostają bez zmian. Spełnia to R9 bez ograniczania demonstracji do samych administratorów.
+- KTD2. **Wersjonowany kontrakt danych testowych i czysty adapter odtwarzania.** `schemaVersion=1` obejmuje topologię i jej wersję, partie i ich części, etykiety z migawki produktu i receptury, zasoby i ich dostępność, zamierzone operacje i ich ograniczenia, opcjonalny podział pracy wspólnej, ustalony początek, koniec i strefę czasową, wersję generatora i ziarno oraz pełną uporządkowaną tablicę zdarzeń. Eksport zawiera już wygenerowane zdarzenia, więc import nie potrzebuje generatora. Publiczne zestawy wymagają `source=simulation` i identyfikatorów `sim:map:` dla każdej tożsamości i każdego odwołania, również dla zagnieżdżonych identyfikatorów receptur i wykonawców. Odpowiednik danych ręcznych, używany wyłącznie w testach, pozostaje syntetyczny i nigdy nie trafia do rejestru produkcyjnego. Zaimplementować osiem typów objętych testami: siedem wymienionych w części MAP o danych i źródłach rozstrzygających oraz `worker_count_changed`. Wersja v1 nie obejmuje edytora korekt ani zestawu ze skorygowanymi zdarzeniami; jawnie odrzucać `event_corrected` jako nieobsługiwany zamiast go pomijać. Dodanie zestawów z korektami wymaga pełnej walidacji zależności zgodnie z EVT-REQ-002; doraźna poprawka nie wystarczy.
+- KTD3. **Kolejność zdarzeń jest jawna, weryfikowana i obowiązuje w obrębie zestawu.** Tablica jest uporządkowana rosnąco według `occurredAt`, a dodatnie, unikatowe wartości `sequence` ściśle rosną w całym zestawie; przy jednakowym czasie wystąpienia rozstrzyga numer kolejny. Niespójną kolejność odrzucać, zamiast sortować zdarzenia podczas importu. `recordedAt` pozostaje odrębnym, poprawnym znacznikiem czasu, może wskazywać późniejsze wprowadzenie danych i nigdy nie steruje odtwarzaniem. Nie jest to reguła dla trwałych strumieni globalnych ani strumieni pojedynczych partii. Odtwarzanie przyjmuje niezmienny, zweryfikowany początkowy ciąg zdarzeń oraz wirtualny czas `asOf`; czas rzeczywisty, losowania i geometria nie wpływają na wyniki domenowe. Kolejne odczyty odtwarzają bilans bez ponownego naliczania transferów.
+- KTD4. **Odtwarzanie w XState 5 w obrębie funkcji; czyste obliczenia czasu.** Stany ready/playing/paused/ended, kursor, czas wirtualny, prędkość i numer generacji wczytywania utrzymywać poza komponentami renderującymi. Adapter zegara monotonicznego przesuwa czas wirtualny na podstawie czasu, który upłynął; przetwarzać po kolei wszystkie zdarzenia, których czas już nadszedł, a nie jedno zdarzenie na klatkę animacji. Przy zmianie prędkości najpierw rozliczyć czas według poprzedniego tempa, a następnie ustawić nowy punkt odniesienia; przy pauzie rozliczyć czas i go zatrzymać. Pojedynczy krok ze stanu paused/ready przetwarza dokładnie jedno zdarzenie, nawet przy identycznych znacznikach czasu, i ustawia czas wirtualny na chwilę jego wystąpienia. Krok jest niedostępny w stanach playing/ended lub gdy nie ma kolejnego zdarzenia. Jeśli kursor wyczerpie zdarzenia przed zadeklarowanym końcem, odtwarzanie może objąć pozostały odcinek pasywny bez tworzenia zdarzenia. Restart przywraca ustalony początek zestawu i zeruje kursor. Poprawna zmiana scenariusza lub ziarna albo import zestawu anuluje stare zegary, ustawia stan ready i usuwa wcześniejsze oznaczenia wizualne; spóźniony odczyt asynchroniczny nie może zastąpić nowszego wyboru. Koniec wymaga zarówno przetworzenia ostatniego zdarzenia, jak i osiągnięcia zadeklarowanego czasu końcowego, dzięki czemu zachowane są końcowe odcinki pasywne. Ustawienia animacji nigdy nie zmieniają działania tej maszyny.
+- KTD5. **Natywny SVG jest jedynym mechanizmem rysowania grafu.** Czysta funkcja geometrii przyjmuje topologię, wersję układu i szablon; zwraca prostokąty węzłów, skierowane ścieżki krawędzi z odcinków prostopadłych i granice rysunku. Dwa stałe szablony (`rows-v1`, `columns-v1`) stosują stabilne poziomy topologiczne i jawną kolejność stref; remisy rozstrzyga identyfikator. Przechodzenie do kolejnych rzędów lub kolumn jest deterministyczne, a krawędzie mają osobne tory. Importowana topologia musi być skierowanym grafem acyklicznym o ograniczonym rozmiarze; odrzucać krawędzie bez węzła początkowego lub końcowego, pętle własne i cykle. Klucz pamięci podręcznej opierać na zawartości struktury, wersji i szablonie, nie na projekcji czy filtrach. Rozwiązanie obsługuje wymagane korzenie, złączenia i rozgałęzienia bez zależności od edytora; nie pozostały konkurencyjne kosztowne mechanizmy, które uzasadniałyby budowę porównawczych prototypów.
+- KTD6. **Jeden selektor dostarcza dane do diagramu, listy, szczegółów i zestawień.** Korzystać z faktów dotyczących poszczególnych partii i czynności; przechowywać zbiorczy stan węzła razem ze szczegółowymi uzasadnieniami. Rozpoczęcie i zakończenie aktualizują tylko czynności; położenie i ilość zmieniają się tylko wskutek jawnego przemieszczenia, a zajętość zasobu — tylko przy rezerwacji i zwolnieniu. Brak ilości, pojemności, pozostałego czasu, liczby niepowtarzających się osób, okna pomiarowego lub podziału puli musi pozostać oznaczony jako brak; nigdy nie podstawiać zera. Masa, sztuki, liczba partii w toku, zadeklarowana obsada operacji i przypisane osobominuty to odrębne wartości. Nie wyprowadzać z nich kg/h ani dokładnego kosztu. Na potrzeby bilansu strata przenosi materiał do węzła odpadów dokładnie raz; wyświetlana droga odpadu odwołuje się do zdarzenia straty, a nie do drugiego rozchodu. Sama obecność krawędzi lub zmiana stanu czynności nie może wywołać oznaczenia ruchu.
+- KTD7. **Ścisła granica zaufania przy lokalnym imporcie JSON.** Przed analizą składni sprawdzać rozmiar danych UTF-8 w bajtach (1 MiB); obowiązuje ustalona głębokość schematu (maksymalnie 16), najwyżej 64 węzły, 128 krawędzi, 16 partii i 5000 zdarzeń oraz okres zestawu nie dłuższy niż 31 dni. Ograniczyć etykiety do 2000 znaków, a identyfikatory z prefiksem `sim:map:` do 120 znaków ASCII; ziarno ma typ uint32, a wersje generatora, szablonu i schematu muszą należeć do listy dozwolonych. Ścisłe schematy obiektów i danych zdarzeń rozróżnianych według typu mają odrzucać nieznane pola, klucze prototypów (`__proto__`, `prototype`, `constructor`), wartości liczbowe nieskończone, NaN lub niereprezentowalne bezpiecznie, niepoprawne przesunięcia czasu, powtórzone identyfikatory i numery kolejne, odwołania bez celu oraz niespójne historie czynności, zasobów lub ilości. Ilości transferów muszą być dodatnie, liczebność obsady całkowita i nieujemna, liczba sztuk całkowita, masa zgodna z DEC-001, a czasy, podziały i jednostki spójne. Stosować bezpieczną analizę danych i indeksy oparte na Map; nigdy nie wykonywać kodu z pliku, nie scalać danych wejściowych z prototypami, nie renderować ich jako HTML ani nie traktować importowanego stanu, geometrii czy projekcji jako rozstrzygających. Przed zastąpieniem aktywnego przebiegu zweryfikować cały nowy zestaw; komunikaty błędów podawać po polsku ze ścieżką do błędnych danych, zachowując poprzedni poprawny przebieg. Do rozstrzygania wyścigów odczytu i zwalniania adresów URL obiektów stosować wzorzec obsługi plików lokalnych, bez przyjmowania danych do systemu.
 
-**Goal:** Deliver the actual choose → play/pause/step/restart → inspect → export/import user flow.
-**Requirements:** R1/R2/R7–R9; KTD1/KTD2/KTD4/KTD7.
-**Dependencies:** U3/U5.
-**Files:** Add `src/app/(app)/flow-map/page.tsx`, `src/features/flow-map/components/FlowMapWorkspace.tsx`, `FlowMapWorkspace.module.css`, `FlowMapWorkspace.test.tsx`, `src/features/flow-map/fixture-json.ts`, `fixture-json.test.ts`; modify `src/components/Header/index.tsx` for “Mapa procesu — demo”.
-**Approach:** Fixed SSR-safe initial fixture; browser timing/file APIs start only in client lifecycle/events. Reuse PageLayout/InputField/Button. Put scenario, seed, speed, playback, motion and template controls before exploration; show persistent SYMULACJA/provenance and explicitly local file actions. File round-trip exports the entire fixture, not opaque machine state; reopening starts at its fixed beginning. Do not send imported bytes or add an admission button.
-**Test scenarios:**
-1. Operate A/B/C/D with keyboard and real workspace handlers; changing seed/scenario/template has the KTD4/KTD5 effects, not a hidden reset on ordinary status updates.
-2. Export a completed B fixture, import its actual text/file, replay and compare exact normalized results; differing seed metadata cannot override materialized events.
-3. Cancel file picker, import malformed/unsupported/oversized data and simulate read failure: prior run stays paused/intact with a focused Polish error. Newer file/scenario selection wins a delayed read race.
-4. Blob creation/download failures are visible; object URLs revoke on completion/replacement/unmount. All imported strings render as escaped text.
-5. No server action, Payload call, upload or mutation request occurs; anonymous access gets synthetic content only, with source-read confirmation distinct from last-event and virtual projection time.
-**Verification:** Integrated component flow proves actual handlers and serialization; U7 verifies the built route rather than only module exports.
+Dla masy wejściowej w KTD7 przyjmować najwyżej trzy miejsca po przecinku w gramach lub sześć w kilogramach, przeliczać dokładnie na gramy, a następnie stosować wspólny kanoniczny schemat gramów i sztuk. Odrzucać większą precyzję zamiast niejawnie zaokrąglać. Zachować oryginalną jednostkę i wartość do eksportu i wyświetlania; nie rozszerzać wspólnego schematu danych wejściowych dla inwestycji.
 
-### U7. Supply production, browser and source-qualified evidence
+<a id="projection-semantics"></a>
 
-**Goal:** Demonstrate the complete bounded task and record what was actually checked.
-**Requirements:** R1–R9, `docs/projects/README.md#common-evidence`, `docs/engineering-assurance.md#ass-release-evidence`.
-**Dependencies:** U1–U6.
-**Files:** Add `scripts/flow-map-smoke.ts`, `src/tests/flow-map-isolation.integration.test.ts`, `docs/architecture/flow-map.md`, `docs/verification/flow-map.md`; modify `package.json` for `test:map:production`, `.github/workflows/verify.yml` and only the TASK-MAP-001 section in `docs/projects/flow-map.md` for supplied evidence/state.
-**Approach:** Production smoke starts an owned loopback Next production server on an unused port with a disposable confirmed synthetic DB/environment. Follow owned-child readiness/error/cleanup patterns in `scripts/production-smoke.mjs`. CI invokes MAP smoke after its existing production build. HTTP smoke proves route/label/asset delivery and no server data dependency; it must not claim browser interaction proof. Use the available real browser tooling for the operator matrix below, and retain bounded screen/network/console receipts. No new browser or graph dependency is required.
-**Test scenarios:**
-1. Built `/flow-map` is accessible without session, has correct source/version/control shell and resolves its assets. Owned-server startup failure or occupied port fails, never attaches to an unrelated service.
-2. In an isolated DB, establish protected-record baseline, operate demo/import/export in the browser, then independent readback is unchanged. Check browser network for zero MAP API reads/writes; existing protected endpoints still deny anonymous access. Integration test verifies no new collections/endpoints or fixture admission path, without inventing persistent EVT tables.
-3. Actually complete the browser flow/matrix below, including download/re-upload and malformed import recovery; record failures and reruns separately.
-4. Preserve shared PRC/STK/ECO, recipe/history, and existing feature regressions. A failed/missing check remains failed/pending in the evidence record.
-**Verification:** Source-qualified receipts link exact canonical AC to test/browser result and current build; task completion requires both module and real-flow evidence.
+### Znaczenie danych projekcji
+
+Znaczenie danych nadal określają EVT/PRC/STK/ECO (R3/R5/R6). Nowy adapter jedynie odtwarza zdefiniowane tam fakty w ograniczonym zakresie danych syntetycznych:
+
+- `batch_created` tworzy partię z jawnie podanymi ilościami początkowymi, lokalizacją i pochodzeniem lub z oznaczonym brakiem danych ilościowych; planowana liczba sztuk nie jest zmierzonym stanem magazynowym. `activity_started`/`activity_completed` zachowują rozróżnienie między fazą a zadaniem oraz klasyfikację czynności jako aktywnej, pasywnej lub pomocniczej. Zadania zagnieżdżone w fazie pasywnej nie kończą tej fazy.
+- Czas trwania oblicza się z chwil wystąpienia zdarzeń; nakład pracy aktywnej jest sumą iloczynów czasu i liczebności obsady w przylegających, nienakładających się przedziałach. Jawne zero przy pracy pasywnej oznacza zerowy ciągły nakład pracy. W puli pracy wspólnej jeden nakład 30 minut liczy się raz, przed podziałem, niezależnie od anonimowych deklaracji obsady operacji. Brak podziału nie oznacza uzgodnionych 30+30 minut.
+- Każde przemieszczenie wskazuje partię lub jej część, miejsce początkowe i docelowe oraz ilość i jednostkę; sprawdzać znaną ilość dostępną u źródła, zachować sumę przy podziale i wszystkie źródła przy złączeniu. Zwolnienie zasobu wskazuje konkretną rezerwację i nie może zwolnić rezerwacji innej partii. Zaobserwowane odstępstwa od ograniczeń zapisywać z uzasadnieniem, nie zmieniając harmonogramu; błędna historia lub nieobsługiwane polecenie powoduje odrzucenie całego importu.
+- `asOf` to wirtualny czas projekcji, `lastEventAt` to chwila wystąpienia ostatniego przetworzonego zdarzenia, a `lastSourceReadAt` to osobno opisane potwierdzenie udanego lokalnego odczytu zestawu (nie sygnał dostępności źródła LIVE). Pauza i długie odcinki pasywne nie oznaczają awarii źródła. Znaczniki czasu rejestracji i potwierdzenie lokalnego odczytu pomija się tylko przy porównywaniu równoważności wyników; pozostają w informacji o pochodzeniu danych.
+
+<a id="assumptions"></a>
+
+### Założenia
+
+Poniższe założenia to niepotwierdzone wybory autora planu, mieszczące się w granicach zachowania określonego w specyfikacji, a nie decyzje techniczne użytkownika:
+
+- A1. Domyślnie scenariusz A z ziarnem 1 czeka na uruchomienie w ustalonej chwili początkowej zestawu. Ziarno zmienia deterministycznie tylko przewidziane w przykładzie przesunięcia czasowe; nie zmienia ilości z kryteriów akceptacji ani reguł procesu i nie wprowadza losowości zależnej od czasu rzeczywistego. Ustalić wersję niewielkiego generatora pseudolosowego i umieścić w repozytorium oczekiwane odciski sekwencji. Import zawsze korzysta z jawnych zdarzeń w pliku; nigdy nie generuje ich ponownie z ziarna.
+- A2. Zbiorczy stan węzła podsumowuje wiersze partii i czynności według priorytetu blocked → active → waiting → unknown → complete → idle, zachowując wszystkie stany składowe i ich przyczyny. Stan active oznacza rozpoczętą, niezakończoną czynność; waiting — zadeklarowaną gotowość do pracy i oczekiwanie na znaną czynność poprzedzającą, osobę lub zasób; blocked — stwierdzone naruszenie ograniczenia; unknown — brak wystarczających danych mających zastosowanie. Znana, nierozpoczęta praca ma stan idle; jeśli zakończono całą pracę, stan to complete. Te reguły prezentacji nie mogą tworzyć zdarzeń, zajętości zasobu ani ilości.
+- A3. Wyświetlanie szczegółów w treści strony zamiast w istniejącym oknie modalnym pozwala uniknąć powielenia jego braków w oznaczeniu dialogu i obsłudze fokusu. Natywne przyciski HTML umieszczone nad SVG pozwalają aktywować węzły klawiaturą; węzłów nie przesuwa się przeciąganiem. Ścieżki i strzałki SVG stanowią jedyną warstwę rysującą diagram, a nie drugi mechanizm renderowania ukryty za biblioteką grafową.
+- A4. Filtry za pośrednictwem wspólnego selektora ukrywają lub przygaszają elementy bez usuwania geometrii, a wszystkie zestawienia wskazują zakres filtrów. Zmiana robocza to syntetyczny przedział lub kategoria, nie dostęp do zapisów WRK. Droga partii pokazuje uporządkowaną historię transferów, łącznie z odpadem, odrębnie od możliwych dróg w topologii.
+- A5. Te ustawienia techniczne wymagają weryfikacji w działającej aplikacji, ale nie brakuje żadnych ustaleń produktowych niezbędnych do rozpoczęcia implementacji. Odstępy w pikselach, dokładne grupowanie kontrolek i czas animacji w wyznaczonych granicach można dopracować bez zmiany R1–R9.
+
+<a id="high-level-technical-design"></a>
+
+### Ogólny projekt techniczny
+
+Schemat przepływu danych: zweryfikowany zestaw → niezmienny początkowy ciąg zdarzeń + czas wirtualny → czysta projekcja → wspólny przefiltrowany widok → SVG / lista HTML / szczegóły w treści strony. Osobno: topologia + szablon → geometria w pamięci podręcznej → SVG; identyfikatory potwierdzonych transferów → wydzielona warstwa oznaczeń wizualnych. Projekcja nigdy nie odczytuje geometrii ani tej warstwy.
+
+Schemat przejść odtwarzania:
+
+| Stan / wyzwalacz | Następny stan i skutek |
+|---|---|
+| ready lub paused / uruchomienie | playing; ustaw punkt odniesienia dla pomiaru czasu zegarem monotonicznym |
+| playing / impuls zegara lub zmiana prędkości | Rozlicz czas wirtualny i przetwórz po kolei zdarzenia, których czas nadszedł; przy zmianie prędkości ustaw nowy punkt odniesienia |
+| playing / pauza | paused; anuluj zaplanowane wywołania i zatrzymaj zegar na rozliczonym czasie |
+| ready lub paused / krok, gdy istnieje następne zdarzenie | paused; przetwórz jedno zdarzenie i ustaw czas jego wystąpienia; ended tylko po osiągnięciu warunku końcowego |
+| ready lub paused / brak kolejnego zdarzenia przed końcem | Krok niedostępny; odtwarzanie przesuwa czas do końca bez zdarzenia |
+| playing / osiągnięcie warunku końcowego | ended; brak zaplanowanych wywołań zwrotnych |
+| dowolny / restart lub poprawna podmiana zestawu | ready; przywróć ustalony początkowy ciąg zdarzeń i wyczyść warstwę oznaczeń transferów |
+| dowolny / niepoprawna próba podmiany | Zachowaj poprzedni poprawny przebieg i wyświetl błąd importu |
+
+Schemat protokołu odtwarzania: wybór pliku wstrzymuje przebieg → sprawdzenie bajtów, głębokości, schematu, odwołań i historii → atomowe wczytanie zestawu → czysta projekcja → jawne uruchomienie odtwarzania. Drugi wybór unieważnia pierwszy niezakończony odczyt. Jeśli nowy zestaw jest niepoprawny, poprzedni przebieg pozostaje wstrzymany i można do niego wrócić. Ruch dekoracyjny można niezależnie wyłączyć na każdym etapie.
+
+<a id="dependencies-and-waves"></a>
+
+### Zależności i etapy prac
+
+Etap 1: U1. Etap 2: U2 i U4 niezależnie po U1. Etap 3: U3 po U1/U2 oraz U5 po U2/U4. Etap 4: U6 po U3/U5. Etap 5: U7 po wszystkich częściach funkcji. Całość stanowi jeden zakres dostawy; nie można zakończyć zadania po samych zestawach testowych lub interfejsie. Wspólne kontrakty projekcji stanowią dane wejściowe; trwały zapis OBS i MAP-002 nie są warunkami wstępnymi.
+
+<a id="risks-and-system-wide-impact"></a>
+
+### Ryzyka i wpływ na cały system
+
+Niezaufane pliki lokalne mogą wyczerpać zasoby podczas analizy lub przedstawiać fałszywe fakty: KTD7 zabezpiecza tę granicę przed odtwarzaniem. Za testy negatywne odpowiada wykonawca. Anonimowe metadane nie potwierdzają obecności pracowników; R5 wyklucza taki wniosek. Oznaczenie, że chodzi wyłącznie o dane testowe, jest obowiązkowe nawet w testach równoważności z danymi ręcznymi. Nie wprowadza się nowego celu przetwarzania danych w rozumieniu prawa, zasad retencji, migracji ani procedury tworzenia i odtwarzania kopii zapasowych; dane odzyskuje się przez ponowne otwarcie wyeksportowanego pliku. Nie wolno importować rzeczywistych danych osobowych ani firmowych; wszystkie decyzje o wydaniu obejmującym rzeczywiste dane pozostają w gestii właściciela repozytorium.
+
+Jedyną planowaną zmianą we wspólnej logice domenowej jest wydzielenie funkcji podziału puli wraz z testami regresji obliczeń ekonomicznych. Jedyna zmiana we wspólnym interfejsie to odsyłacz nawigacyjny. W CI po istniejącej kompilacji dochodzi jeden produkcyjny test dymny MAP; nie zmienia to innych testów dymnych ani sposobu egzekwowania wymaganych kontroli. Ryzyko spadku wydajności renderowania ograniczają stabilna geometria, odrębna warstwa oznaczeń i limity zestawów testowych; nie przewiduje się projektu optymalizacyjnego opartego na przypuszczeniach.
+
+<a id="sources-and-research"></a>
+
+### Źródła i ustalenia z przeglądu
+
+Wzorce: `src/components/PageLayout/index.tsx`, `src/components/Button/index.tsx`, `src/components/InputField/index.tsx`, `src/components/Header/index.tsx`, `src/styles.css`, `src/media-queries.css`, `src/features/operational-balances/components/SalesCsvPreview.tsx` oraz wymienione wyżej wspólne API.
+
+Oficjalna dokumentacja sprawdzona przez Context7: [granica między serwerem a klientem w Next](https://nextjs.org/docs/app/api-reference/directives/use-client) (żądana wersja 16.4.6, udostępniona 16.4.5) uzasadnia przekazywanie serializowalnych danych między serwerem a klientem i ustalony pierwszy render w KTD1. [Dokumentacja Zod](https://zod.dev/api) (4.1.13) opisuje ścisłe schematy danych, limity tablic i dodatkowe reguły sprawdzania odwołań w KTD7; sprawdzenie struktury nie zastępuje walidacji historii. [Opóźnione przejścia w XState](https://stately.ai/docs/delayed-transitions) uzasadniają anulowanie wywołań przy wyjściu ze stanu w KTD4. Context7 udostępnił aktualną dokumentację Stately zawierającą też materiały o v6: stosować wyłącznie API zainstalowanej wersji v5 i testy z wstrzykiwanym zegarem, nigdy składnię wyboru ani limitu czasu z v6. Nie wybrano zewnętrznej usługi ani pakietu grafowego.
 
 ---
 
-## Verification Contract
+<a id="implementation-units"></a>
 
-Future execution only: no product test, build or smoke result is asserted by this plan.
+## Jednostki realizacji
 
-| Check | Required evidence |
-|---|---|
-| Install/environment | Lockfile install via `npm ci`; `.node-version`, Node/npm and dependency/lockfile provenance recorded |
-| Unit/component | `npm run test`: U1–U6 tests plus existing regressions, with concrete counts and failures/skips |
-| Integration | `npm run test:integration`: disposable MAP isolation and existing suites; no real target |
-| Static/security | `npm run lint`, `npm run typecheck`, `npm run security`; assess findings and record any owner-approved deviation |
-| Production | `npm run build` **before** `npm run test:map:production`; retain existing production smoke steps and their results |
-| CI | Existing Verify on PR/main, add MAP smoke after build; fail on critical failed checks. CI configuration alone does not establish activated merge enforcement |
+<a id="u1-freeze-the-fixture-and-import-contract"></a>
 
-Production build provenance follows the existing assurance contract: record source SHA, relevant uncommitted runtime diff if present, build time/ID and actual ordering of build → owned server → smoke/browser. Rebuild after runtime changes. A clean tree is not proof of freshness, and an older build result is not current-head proof. No self-verifying build/source receipt redesign or B2B harness fix is required by MAP.
+### U1. Ustalenie kontraktu zestawu testowego i importu
 
-Real browser matrix (built server; host browser tools are sufficient):
+**Cel:** Zapewnić zestawom testowym i wymianie plików jeden ścisły, niezależnie testowalny kontrakt dla danych syntetycznych.
+**Wymagania:** R1/R3/R9; KTD2/KTD3/KTD7.
+**Zależności:** Brak.
+**Pliki:** Dodać `src/features/flow-map/schema.ts`, `validation.ts`, `schema.test.ts`, `validation.test.ts`; dodać `docs/formats/flow-map-fixture-v1.md` z tabelą pól i danych poszczególnych typów zdarzeń oraz zasadami obsługi wersji.
+**Sposób realizacji:** Oddzielić struktury wejściowe JSON od znormalizowanych ilości i zaufanych identyfikatorów używanych wewnętrznie. Wersjonować unie typów danych zdarzeń oraz dane wejściowe topologii i ograniczeń; przed udostępnieniem zestawu sprawdzić odwołania i historię. Dokładne obliczenia pozostawić istniejącym narzędziom do operacji na ilościach i kwotach. Publiczny import przyjmuje wyłącznie symulacje; do sprawdzania równoważności danych ręcznych służy adapter testowy, a nie tryb importu.
+**Wskazówka wykonawcza:** Przed zbudowaniem parsera i walidatora przygotować przykłady kontraktu, dla których testy początkowo nie przechodzą.
+**Scenariusze testowe:**
+1. Minimalna poprawna historia obejmująca stan początkowy, transfer, fazę, zadanie i rezerwację daje się wczytać; zestaw zachowuje kg do wyświetlenia, znormalizowane g i odrębne czasy wystąpienia i rejestracji. Równoważne 0.000001 kg i 0.001 g dają tę samą ilość; 0.0000001 kg jest odrzucane.
+2. Odrzucać nieznane wersje i typy, niewłaściwą partycję lub źródło, klucze prototypów na dowolnej głębokości, powtórzone identyfikatory lub numery kolejne, odwołania do nieistniejących partii źródłowych, zasobów lub węzłów oraz cykle w topologii; nie zwracać częściowego wyniku.
+3. Odrzucać pliki zbyt duże lub zbyt głęboko zagnieżdżone, błędne UTF-8 lub JSON, przemieszczenia o ilości ujemnej lub zerowej, ułamkową obsadę lub liczbę sztuk, nadmierną precyzję masy, niebezpieczne wartości liczbowe czasu, niepoprawne przesunięcia czasowe, koniec przed początkiem i niezgodne przeliczenia.
+4. Odrzucać zakończenie bez rozpoczęcia, nakładające się odcinki, nieprawidłowe zwolnienia zasobów i rozchód ponad dostępny stan; brak opcjonalnej pojemności lub okna czasowego jawnie oznaczać jako brak danych, nie jako błąd zestawu.
+**Weryfikacja:** Do odtwarzania mogą trafić wyłącznie zweryfikowane dane o określonym typie; dokumentacja formatu jest zgodna z przykładami poprawnych i błędnych zestawów.
 
-| Surface | Actual actions and assertions |
-|---|---|
-| Desktop 1440×1000 | Navigate via new link; choose B/seed, play 60×, pause, step one tied event, restart; inspect both batches, path/filters, details, zoom/pan/fit and both templates |
-| Phone 390×844 | Complete A and file round-trip; controls/details/list remain reachable, touch pan works without trapping page scroll, no structural document overflow |
-| Tablet 768×1024 | Inspect B waiting and C waste, both templates and list; controls remain usable at 200% zoom |
-| Desktop keyboard only, 200% zoom | Scenario/seed/playback, map node and batch path, filters, list, viewport controls and details close/return all work with visible focus and meaningful names |
-| Reduced motion + motion-off | D and four-hour passive interval retain time/state/quantities with no particles; explicit transfers remain readable as static arrows/history |
-| Import/error/network | Download actual JSON, re-upload and replay identical output; corrupt version/ref/unit is visibly rejected without replacing the prior run; no payload upload/API mutations, no console/hydration errors |
+<a id="u2-materialize-abcd-and-normalize-their-domain-projection"></a>
 
-Also compare 1×/60× and both templates through injected-clock tests; do not wait hours in the browser or replace real interactions with a preseeded final screenshot. Capture neo-brutalist token consistency, textual legend, known-zero/missing/error distinction, list equivalence and responsive details. Log each matrix row as executed/pass/fail/pending, with environment and screenshots where useful. No broad accessibility certification is claimed.
+### U2. Wygenerowanie pełnych zestawów A/B/C/D i normalizacja ich projekcji domenowej
+
+**Cel:** Odtworzyć wzorcowe wyniki przykładów bez układania harmonogramu i bez faktów tworzonych przez animację.
+**Wymagania:** R1/R3/R5/R6; wszystkie przykłady akceptacyjne; KTD2/KTD3/KTD6.
+**Zależności:** U1.
+**Pliki:** Dodać `src/features/flow-map/fixtures.ts`, `projection.ts`, `selectors.ts`, `fixtures.test.ts`, `projection.test.ts`, `selectors.test.ts`; dodać `src/features/economics-investment/allocation.ts`, `allocation.test.ts`; zmienić `src/features/economics-investment/evaluate.ts` i `evaluate.test.ts` wyłącznie na potrzeby wspólnej funkcji pomocniczej.
+**Sposób realizacji:** Na podstawie wersji i ziarna generować wszystkie zdarzenia przewidziane w scenariuszu, z dokładnymi oczekiwanymi wynikami niezależnymi od odtwarzania. Odwzorować początkowe ciągi zdarzeń na wersjonowane projekcje węzłów, partii, czynności i transferów. Wydzielić istniejące obliczenia wielkości puli i udziałów, nie cały kalkulator ekonomiczny. W wynikach domenowych przechowywać źródła danych, pochodzenie zapasów, oznaczenia wiarygodności i identyfikator rezerwacji; selektory mają jedynie filtrować dane i podsumowywać stan.
+**Scenariusze testowe:**
+1. Powtórzyć wszystkie scenariusze dla ziaren 0/1/uint32-max: sekwencje i wyniki są identyczne przy powtórzeniu, bez globalnych zależności od daty lub losowości; wymagany zestaw do testu geometrii zawiera wszystkie cechy topologii.
+2. W B rezerwacje po 12 sztuk przy pojemności 20 następują kolejno, a oczekiwanie jest jawne; po usunięciu pojemności lub przelicznika kg na sztuki tylko zależny od nich wniosek staje się niezweryfikowany. Brak okna technologicznego pozostaje odrębnie oznaczony jako niezweryfikowany.
+3. W C zachowany jest bilans 20 = 19.5 + 0.5 kg, a po transferze i stracie znany stan źródła wynosi zero; oznaczenie odpadu odwołuje się do jednego rozchodu. Podzielić 20 sztuk na 12/8 i zachować oba źródła przy złączeniu.
+4. W D faza pasywna trwa podczas zagnieżdżonego zadania i przerwy w obsadzie; nie pojawiają się oznaczenia transportu wynikające z fazy pasywnej. Samo rozpoczęcie lub zakończenie nie powoduje ruchu ani zajęcia zasobu; zmiana A nie zmienia faktów B.
+5. Znormalizować identyfikatory, źródło i metadane rejestracji w testowym odpowiedniku danych ręcznych: dla każdego początkowego ciągu zdarzeń wynik domenowy odpowiada symulacji, łącznie z podziałem 15+15 osobominut pracy wspólnej. Brak podziału oznacza nieuzgodniony koszt, nie podwójny nakład pracy ani liczbę odrębnych osób.
+6. Odróżniać znane zero od braku czasu zakończenia, ilości lub pojemności; czas, który upłynął, różni się od oszacowania czasu pozostałego. Wielokrotne wyznaczanie projekcji i filtrowanie nie ma skutków ubocznych i nie tworzy nowych oznaczeń transferów.
+**Weryfikacja:** Porównywać wyniki z dokładnymi wartościami wzorcowymi, nie z migawkami tego samego generatora; po wydzieleniu funkcji pomocniczej obliczenia ekonomiczne działają jak wcześniej.
+
+<a id="u3-implement-chronological-virtual-playback"></a>
+
+### U3. Implementacja chronologicznego odtwarzania w czasie wirtualnym
+
+**Cel:** Zapewnić deterministyczne i bezpieczne działanie wszystkich kontrolek odtwarzania przy zmianach czasu i cyklu życia komponentów.
+**Wymagania:** R2/R3; KTD3/KTD4.
+**Zależności:** U1/U2.
+**Pliki:** Dodać `src/features/flow-map/playbackMachine.ts`, `clock.ts`, `playbackMachine.test.ts`, `clock.test.ts`.
+**Sposób realizacji:** XState odpowiada za przejścia i czas życia zegarów; czyste funkcje obliczają upływ czasu wirtualnego i początkowy ciąg zdarzeń do przetworzenia. Oddzielić zdarzenia domenowe od impulsów odświeżania widoku i kolejek oznaczeń wizualnych. Podmiana zestawu, restart i odmontowanie komponentu unieważniają stare wywołania zwrotne; nie przesuwać kursora zdarzeń według klatek animacji.
+**Scenariusze testowe:**
+1. Pauza o wirtualnej godzinie 08:00 zatrzymuje czas i wyniki; pojedynczy krok przetwarza dokładnie jedno z kilku równoczesnych zdarzeń; restart zeruje kursor i przywraca ustaloną projekcję początkową.
+2. Odtworzyć A/B/C/D do końca przy 1× i 60×, z opóźnionymi impulsami zegara i zmianami prędkości w trakcie: kolejność zdarzeń, ilości, przedziały i osobominuty są takie jak przy bezpośrednim odtworzeniu.
+3. Wstrzymać odtwarzanie w połowie czasu do następnego zdarzenia, zmienić prędkość podczas pauzy i wznowić; zdarzenie zostaje przetworzone raz, bez skoku czasu ani powtórzenia.
+4. Końcowy odcinek pasywny, brak zdarzeń, krok do ostatniego zdarzenia, wielokrotne uruchomienie i pauza oraz restart ze stanu ended są zgodne z tabelą przejść. Po wyczerpaniu zdarzeń krok jest niedostępny, ale odtwarzanie może objąć pozostały odcinek; osiągnięcie zadeklarowanego końca daje stan ended. Pustą historię można odróżnić od błędu importu.
+5. Podmienić zestaw podczas odtwarzania oraz zatrzymać aktora lub odmontować komponent: stare wywołania nie mogą przesuwać nowego przebiegu, a cykl życia w Strict Mode nie tworzy dwóch mechanizmów sterujących zegarem.
+**Weryfikacja:** Stosować wstrzykiwane zegary monotoniczne i zegary testowe zamiast czekać w czasie rzeczywistym; znormalizowane wyniki odpowiadają niezależnym przykładom oczekiwanym z U2.
+
+<a id="u4-compute-stable-geometry-for-two-templates"></a>
+
+### U4. Wyznaczanie stabilnej geometrii dla dwóch szablonów
+
+**Cel:** Udostępnić jedno deterministyczne API geometrii niezależne od zmian stanu produkcji.
+**Wymagania:** R4/R7; KTD5.
+**Zależności:** U1.
+**Pliki:** Dodać `src/features/flow-map/geometry.ts`, `geometry.test.ts`.
+**Sposób realizacji:** Dla obu szablonów zwracać niezmienne prostokąty, ścieżki strzałek, przydziały torów i granice rysunku. Stabilne poziomy, strefy i kolejność identyfikatorów wyznaczają położenie korzeni, złączeń i równoległych gałęzi; transformacja widoku należy do prezentacji, nigdy do topologii. Nie dodawać zależności do obliczania układu ani mechanizmu rysującego na płótnie canvas.
+**Scenariusze testowe:**
+1. Dwukrotne otwarcie topologii z 8+ etapami, 2 korzeniami i 2 partiami daje taką samą geometrię, czytelne grupy w wielu rzędach i skierowane krawędzie kończące się we właściwych węzłach.
+2. Po każdej aktualizacji projekcji U2 i każdej zmianie filtra współrzędne węzłów i krawędzi pozostają identyczne. Ta sama topologia z inną kolejnością elementów tablic wejściowych daje po normalizacji ten sam wynik.
+3. Szablony różnią się geometrią, ale zachowują tożsamość elementów grafu; wszystkie wyniki domenowe po kanonicznej serializacji są identyczne bajt po bajcie.
+4. Etykiety i tory krawędzi mieszczą się w granicach rysunku; rozłączne korzenie i równoległe krawędzie zachowują deterministyczny układ; błędną topologię odrzuca U1, dzięki czemu obliczanie układu się nie zawiesza.
+**Weryfikacja:** Sprawdzić wartości liczbowe i przebieg ścieżek, a później ocenić widok na rzeczywistym ekranie; same migawki nie dowodzą czytelności.
+
+<a id="u5-build-the-read-only-diagram-equivalent-list-and-exploration"></a>
+
+### U5. Budowa diagramu tylko do odczytu, równoważnej listy i narzędzi przeglądania
+
+**Cel:** Umożliwić przeglądanie tych samych faktów za pomocą SVG i dostępnego HTML bez polegania na animacji.
+**Wymagania:** R4–R9; KTD5/KTD6; A2–A4.
+**Zależności:** U2/U4.
+**Pliki:** Dodać `src/features/flow-map/components/FlowMap.tsx`, `FlowList.tsx`, `NodeDetails.tsx`, `TransferOverlay.tsx`, `FlowMap.module.css`, `FlowMap.test.tsx`, `FlowList.test.tsx`, `TransferOverlay.test.tsx`; dodać `src/features/flow-map/viewport.ts`, `viewport.test.ts`.
+**Sposób realizacji:** Przyjmować projekcję, geometrię i zaznaczenie jako dane wejściowe. Korzystać ze wspólnego komponentu Button oraz lokalnych dla tej funkcji CSS Modules i tokenów stylu. Udostępnić przyciski zmiany skali w ustalonych granicach, przyciski przesuwania w poszczególnych kierunkach i dopasowania widoku oraz przesuwanie widoku wskaźnikiem lub dotykiem; węzłów nie można przeciągać. Użyć natywnych przycisków węzłów z dostępnymi nazwami i obszaru szczegółów w treści strony, z przewidywalnym przenoszeniem i przywracaniem fokusu. Po wyłączeniu osobnej warstwy oznaczeń nadal widać statyczne strzałki i historię transferów.
+**Scenariusze testowe:**
+1. Diagram, lista i szczegóły pokazują identyczne ilości, jednostki, stany, źródło i błędy zarówno przed aktualizacją partii, jak i po niej; niepełna informacja o czasie trwania nigdy nie ukrywa znanej ilości.
+2. Klawisze Tab/Enter/Space pozwalają przejść do węzłów i dróg partii oraz je otworzyć; Escape przywraca fokus po wyjściu ze szczegółów; przyciski widoku umożliwiają zmianę skali, przesuwanie i dopasowanie samą klawiaturą. Żadne kliknięcie nie edytuje obiektu domenowego.
+3. Filtry partii, produktu i zmiany jednakowo ograniczają oba widoki i podsumowania; brak dopasowań to jawnie oznaczony pusty wynik filtrowania, nie błąd źródła. Podmiana zestawu bezpiecznie usuwa nieaktualne zaznaczenie.
+4. Identyfikatory oznaczeń transferu pochodzą tylko z nowo przetworzonych transferów lub strat; cztery godziny fermentacji lub bezczynności nie tworzą żadnego oznaczenia. Pauza, preferencja ograniczonego ruchu i wyłączenie animacji usuwają lub wyłączają oznaczenia bez utraty historii i wartości liczbowych.
+5. Nie obliczać geometrii ani nie renderować całego diagramu na każdą klatkę animacji. Sprawdzić to przez pomiar wywołań renderowania i funkcji geometrii; transformacje widoku nie zmieniają danych domenowych ani danych układu.
+**Weryfikacja:** Asercje dotyczące zachowania komponentów i próby ekranowe U7 potwierdzają równoważny dostęp; nie powielać niedostępnego wzorca okna modalnego.
+
+<a id="u6-connect-route-controls-and-versioned-file-round-trip"></a>
+
+### U6. Połączenie trasy, kontrolek oraz eksportu i ponownego importu wersjonowanego pliku
+
+**Cel:** Udostępnić rzeczywistą ścieżkę użytkownika: wybór → odtwarzanie/pauza/krok/restart → przeglądanie → eksport/import.
+**Wymagania:** R1/R2/R7–R9; KTD1/KTD2/KTD4/KTD7.
+**Zależności:** U3/U5.
+**Pliki:** Dodać `src/app/(app)/flow-map/page.tsx`, `src/features/flow-map/components/FlowMapWorkspace.tsx`, `FlowMapWorkspace.module.css`, `FlowMapWorkspace.test.tsx`, `src/features/flow-map/fixture-json.ts`, `fixture-json.test.ts`; w `src/components/Header/index.tsx` dodać odsyłacz „Mapa procesu — demo”.
+**Sposób realizacji:** Użyć ustalonego zestawu początkowego bezpiecznego dla SSR; przeglądarkowe API czasu i plików uruchamiać wyłącznie w cyklu życia klienta lub przy obsłudze jego zdarzeń. Wykorzystać PageLayout/InputField/Button. Przed narzędziami przeglądania umieścić wybór scenariusza, ziarna, prędkości, odtwarzania, animacji i szablonu; stale pokazywać oznaczenie SYMULACJA i pochodzenie danych, a operacje na plikach wyraźnie oznaczyć jako lokalne. Eksport obejmuje cały zestaw, a nie nieczytelny stan wewnętrzny maszyny; ponowne otwarcie rozpoczyna przebieg w ustalonej chwili początkowej. Nie wysyłać importowanych bajtów ani nie dodawać przycisku przyjęcia danych do systemu.
+**Scenariusze testowe:**
+1. Obsłużyć A/B/C/D klawiaturą, korzystając z rzeczywistych procedur obsługi zdarzeń obszaru roboczego; zmiany ziarna, scenariusza i szablonu mają skutki opisane w KTD4/KTD5, a zwykłe aktualizacje stanu nie powodują ukrytego resetu.
+2. Wyeksportować zestaw po zakończeniu B, zaimportować rzeczywistą treść lub plik, odtworzyć przebieg i dokładnie porównać znormalizowane wyniki; zmienione metadane ziarna nie mogą zastąpić zapisanych zdarzeń.
+3. Anulować wybór pliku, spróbować wczytać dane błędne, nieobsługiwane i zbyt duże oraz zasymulować błąd odczytu: poprzedni przebieg pozostaje wstrzymany i nienaruszony, a fokus przechodzi na polski komunikat błędu. Przy opóźnionym odczycie rozstrzyga nowszy wybór pliku lub scenariusza.
+4. Błędy tworzenia obiektu Blob i pobierania pliku są widoczne; adresy URL obiektów są zwalniane po zakończeniu, podmianie lub odmontowaniu. Wszystkie importowane ciągi znaków są wyświetlane jako tekst z odpowiednim kodowaniem znaków specjalnych.
+5. Nie występują akcje serwerowe, wywołania Payload, przesyłanie plików ani żądania modyfikacji danych; użytkownik anonimowy otrzymuje wyłącznie treści syntetyczne, a potwierdzenie odczytu źródła jest odrębne od czasu ostatniego zdarzenia i wirtualnego czasu projekcji.
+**Weryfikacja:** Zintegrowany test komponentów potwierdza działanie rzeczywistych procedur obsługi i serializacji; U7 sprawdza trasę w zbudowanej aplikacji, nie tylko elementy eksportowane przez moduły.
+
+<a id="u7-supply-production-browser-and-source-qualified-evidence"></a>
+
+### U7. Dostarczenie dowodów z wersji produkcyjnej i przeglądarki ze wskazaniem źródeł
+
+**Cel:** Zademonstrować całe zadanie w ustalonych granicach i udokumentować, co rzeczywiście sprawdzono.
+**Wymagania:** R1–R9, `docs/projects/README.md#common-evidence`, `docs/engineering-assurance.md#ass-release-evidence`.
+**Zależności:** U1–U6.
+**Pliki:** Dodać `scripts/flow-map-smoke.ts`, `src/tests/flow-map-isolation.integration.test.ts`, `docs/architecture/flow-map.md`, `docs/verification/flow-map.md`; zmienić `package.json`, dodając `test:map:production`, oraz `.github/workflows/verify.yml`; w `docs/projects/flow-map.md` zaktualizować wyłącznie sekcję TASK-MAP-001 w zakresie dostarczonych dowodów i stanu zadania.
+**Sposób realizacji:** Produkcyjny test dymny uruchamia własny serwer produkcyjny Next na interfejsie pętli zwrotnej i wolnym porcie, z jednorazową bazą i środowiskiem o potwierdzonym syntetycznym charakterze. Obsługę gotowości, błędów i sprzątania własnego procesu potomnego oprzeć na `scripts/production-smoke.mjs`. CI uruchamia test dymny MAP po dotychczasowej kompilacji produkcyjnej. Test HTTP potwierdza dostępność trasy, etykiet i zasobów oraz brak zależności od danych serwerowych; nie wolno na tej podstawie uznawać interakcji w przeglądarce za przetestowane. Do wykonania poniższej macierzy prób operatorskich użyć dostępnych narzędzi do obsługi rzeczywistej przeglądarki i zachować materiały z ekranu, sieci i konsoli w zakresie tych prób. Nie potrzeba nowej zależności przeglądarkowej ani grafowej.
+**Scenariusze testowe:**
+1. Trasa `/flow-map` w zbudowanej aplikacji jest dostępna bez sesji, ma poprawne oznaczenia źródła i wersji oraz szkielet kontrolek, a jej zasoby poprawnie się wczytują. Błąd uruchomienia własnego serwera lub zajęty port powoduje niepowodzenie testu; test nigdy nie przyłącza się do obcej usługi.
+2. W odizolowanej bazie ustalić początkowy stan chronionych rekordów, wykonać demonstrację, import i eksport w przeglądarce, a następnie niezależnie odczytać rekordy i potwierdzić brak zmian. Sprawdzić w ruchu sieciowym przeglądarki, że MAP nie odczytuje ani nie zapisuje danych przez API; istniejące chronione punkty końcowe nadal odmawiają dostępu anonimowego. Test integracyjny potwierdza brak nowych kolekcji, punktów końcowych i ścieżki przyjęcia zestawów do systemu; nie tworzyć w tym celu trwałych tabel EVT.
+3. Rzeczywiście przejść poniższą ścieżkę użytkownika i wykonać macierz prób w przeglądarce, łącznie z pobraniem i ponownym wczytaniem pliku oraz powrotem do pracy po błędnym imporcie; osobno zapisać niepowodzenia i powtórzenia prób.
+4. Zachować testy regresji wspólnych PRC/STK/ECO, receptur i historii oraz dotychczasowych funkcji. W wykazie dowodów kontrola nieudana pozostaje nieudana, a niewykonana — oczekująca.
+**Weryfikacja:** Dowody ze wskazaniem źródeł wiążą konkretne kanoniczne kryterium AC z wynikiem testu lub próby w przeglądarce i z bieżącą kompilacją; zakończenie zadania wymaga dowodów zarówno z modułów, jak i z rzeczywistej ścieżki użytkownika.
 
 ---
 
-## Definition of Done
+<a id="verification-contract"></a>
 
-- U1–U7 deliver their stated behavior and proof; no unit is complete from a shell page, seeded final state or unexecuted test description alone.
-- Every TASK-MAP-001 covered MAP-REQ/AC has a result in `docs/verification/flow-map.md`; conditionally future LIVE/authorization clauses are marked not exercised with their exact boundary, not passed by the synthetic route.
-- Independent expected values prove chronology, 15+15 allocation, C conservation, passive zero movement, stable geometry and invariant results across speeds/templates/manual normalization.
-- Production build/smoke, real browser JSON round-trip, keyboard, phone/tablet/zoom and motion checks have source-qualified receipts. Missing required proof blocks completion; legal/real-data gates remain separate.
-- No production data/API writes, new persistent state or graph dependency; no abandoned experimental renderer, scheduler, fixture shortcuts or dead code remains.
-- Update only the task's state/evidence home when evidence warrants it. This plan is not a second task tracker and does not authorize commits, pushes or shipping.
+## Zasady weryfikacji
+
+Weryfikacja dotyczy przyszłej realizacji: niniejszy plan nie potwierdza żadnego wyniku testu produktu, kompilacji ani testu dymnego.
+
+| Kontrola | Wymagane dowody |
+|---|---|
+| Instalacja i środowisko | Instalacja zgodna z plikiem blokady przez `npm ci`; zapisane informacje o `.node-version`, Node/npm oraz pochodzeniu zależności i pliku blokady |
+| Testy jednostkowe i komponentowe | `npm run test`: testy U1–U6 i dotychczasowe testy regresji, z dokładną liczebnością oraz wykazem niepowodzeń i pominięć |
+| Integracja | `npm run test:integration`: test izolacji MAP w jednorazowym środowisku i dotychczasowe zestawy testów; bez użycia rzeczywistego systemu docelowego |
+| Analiza statyczna i bezpieczeństwo | `npm run lint`, `npm run typecheck`, `npm run security`; ocenić ustalenia i odnotować każde odstępstwo zatwierdzone przez właściciela |
+| Wersja produkcyjna | `npm run build` **przed** `npm run test:map:production`; zachować dotychczasowe kroki produkcyjnych testów dymnych i ich wyniki |
+| CI | Dotychczasowy proces Verify dla PR/main; dodać test dymny MAP po kompilacji, a przy niepowodzeniu krytycznej kontroli zakończyć proces błędem. Sama konfiguracja CI nie potwierdza, że włączono wymuszanie kontroli przed scaleniem |
+
+Pochodzenie kompilacji produkcyjnej dokumentować zgodnie z obowiązującymi zasadami zapewnienia jakości: zapisać SHA źródeł, ewentualne niezatwierdzone zmiany w kodzie wykonywalnym mające znaczenie dla testu, czas i identyfikator kompilacji oraz faktyczną kolejność: kompilacja → własny serwer → test dymny/próba w przeglądarce. Po zmianie kodu wykonywalnego ponowić kompilację. Czyste drzewo robocze nie dowodzi aktualności kompilacji, a wynik wcześniejszej kompilacji nie potwierdza stanu bieżącej rewizji. MAP nie wymaga przebudowy mechanizmu dokumentowania źródeł i kompilacji tak, by sam się weryfikował, ani naprawy środowiska testowego B2B.
+
+Macierz prób w rzeczywistej przeglądarce (serwer ze zbudowaną aplikacją; wystarczą narzędzia przeglądarkowe dostępne na hoście):
+
+| Środowisko lub obszar | Czynności do wykonania i wyniki do sprawdzenia |
+|---|---|
+| Komputer 1440×1000 | Przejść przez nowy odsyłacz; wybrać B i ziarno, uruchomić przy 60×, wstrzymać, przetworzyć jednym krokiem jedno z równoczesnych zdarzeń i zrestartować; sprawdzić obie partie, drogę i filtry, szczegóły, zmianę skali, przesuwanie, dopasowanie i oba szablony |
+| Telefon 390×844 | Ukończyć A, wyeksportować plik i ponownie go wczytać; kontrolki, szczegóły i lista pozostają dostępne, przesuwanie dotykiem nie blokuje przewijania strony, a układ nie wykracza poza granice dokumentu |
+| Tablet 768×1024 | Sprawdzić oczekiwanie w B i odpad w C, oba szablony oraz listę; kontrolki pozostają użyteczne przy powiększeniu 200% |
+| Komputer, tylko klawiatura, powiększenie 200% | Sprawdzić wybór scenariusza i ziarna, odtwarzanie, węzeł mapy i drogę partii, filtry, listę, kontrolki widoku oraz zamknięcie szczegółów i powrót fokusu; wszędzie fokus jest widoczny, a nazwy elementów zrozumiałe |
+| Preferencja ograniczonego ruchu i wyłączenie animacji | W D i podczas czterogodzinnego odcinka pasywnego zachowane są czas, stan i ilości, bez animowanych cząstek; jawne transfery pozostają czytelne dzięki statycznym strzałkom i historii |
+| Import, błędy i sieć | Pobrać rzeczywisty plik JSON, ponownie go wczytać i odtworzyć identyczny wynik; błędna wersja, odwołanie lub jednostka powodują widoczne odrzucenie importu bez zastąpienia poprzedniego przebiegu; brak przesyłania danych na serwer, modyfikacji przez API oraz błędów konsoli i hydratacji |
+
+Porównać także 1×/60× i oba szablony w testach z wstrzykiwanym zegarem; nie czekać godzinami w przeglądarce ani nie zastępować rzeczywistych interakcji zrzutem ekranu z wcześniej ustawionym stanem końcowym. Udokumentować spójność tokenów stylu neobrutalistycznego, legendę tekstową, rozróżnienie znanego zera, braku danych i błędu, równoważność listy i dostosowanie szczegółów do rozmiaru ekranu. Dla każdego wiersza macierzy zapisać stan wykonania i wynik (wykonano/zaliczono/nie zaliczono/oczekuje), środowisko oraz, jeśli przydatne, zrzuty ekranu. Próby nie stanowią ogólnego certyfikatu dostępności.
+
+---
+
+<a id="definition-of-done"></a>
+
+## Kryteria ukończenia
+
+- U1–U7 zapewniają opisane zachowanie i potwierdzające je dowody; sam szkielet strony, wstępnie ustawiony stan końcowy lub opis niewykonanego testu nie wystarcza do ukończenia żadnej jednostki.
+- Każde wymaganie MAP-REQ i kryterium MAP-AC objęte TASK-MAP-001 ma wynik w `docs/verification/flow-map.md`; warunkowe postanowienia dotyczące przyszłego trybu LIVE i autoryzacji są oznaczone jako niesprawdzone, z dokładnym wskazaniem granicy weryfikacji, a nie jako spełnione przez trasę syntetyczną.
+- Niezależne wartości oczekiwane potwierdzają chronologię, podział 15+15, zachowanie bilansu w C, brak ruchu w fazie pasywnej, stabilność geometrii i niezmienność wyników przy różnych prędkościach, szablonach i po normalizacji danych ręcznych.
+- Kompilacja produkcyjna i test dymny, eksport i ponowny import JSON w rzeczywistej przeglądarce, obsługa klawiaturą, próby na telefonie i tablecie, powiększenie oraz ustawienia ruchu mają udokumentowane wyniki ze wskazaniem źródeł. Brak wymaganego dowodu uniemożliwia zakończenie; warunki prawne i dopuszczenie danych rzeczywistych pozostają odrębne.
+- Brak zapisu danych produkcyjnych lub zapisu przez API, nowego stanu trwałego i zależności grafowej; nie pozostają porzucone eksperymentalne mechanizmy renderowania, moduły harmonogramowania, prowizoryczne obejścia dla zestawów testowych ani martwy kod.
+- Aktualizować wyłącznie wskazane miejsce zapisu stanu i dowodów zadania, gdy uzasadniają to dowody. Plan nie jest drugim rejestrem zadań i nie upoważnia do zatwierdzania zmian w Git, wysyłania ich do zdalnego repozytorium ani wydania.

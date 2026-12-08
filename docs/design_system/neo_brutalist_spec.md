@@ -1,37 +1,52 @@
-# Neo-Brutalist Design System: "Sourdough Edition"
+<a id="neo-brutalist-design-system-sourdough-edition"></a>
 
-This design system is inspired by [Gumroad.com](https://gumroad.com/) and tailored for the 5ciastek baking assistant. It embraces **Neo-Brutalism** to signal honesty, precision, and a "no-nonsense" approach to baking.
+# Neobrutalistyczny system projektowy: edycja na zakwasie
+
+Inspiracją dla systemu projektowego asystenta piekarskiego 5ciastek był serwis [Gumroad.com](https://gumroad.com/). **Neobrutalizm** ma wyrażać uczciwość, precyzję i rzeczowe podejście do pieczenia.
 
 ---
 
-## 1. Visual Foundation
+<a id="1-visual-foundation"></a>
 
-### Color Palette
-High contrast and vibrant accents against a stark "Ink and Paper" background.
+## 1. Podstawy stylu wizualnego
 
-| Name | Hex | Usage |
+<a id="color-palette"></a>
+
+### Paleta kolorów
+
+Czerń atramentu i biel papieru dają silny kontrast i stanowią tło dla wyrazistych akcentów kolorystycznych.
+
+| Nazwa | Kod szesnastkowy | Zastosowanie |
 | :--- | :--- | :--- |
-| **Crust (Black)** | `#000000` | Borders, Text, Hard Shadows |
-| **Flour (White)** | `#FFFFFF` | Primary Background |
-| **Sourdough Yellow** | `#FFD338` | Primary CTA, Hero Highlights |
-| **Starter Pink** | `#FF90E8` | Secondary CTA, Interaction Accents |
-| **Ferment Green** | `#05FF00` | Success States, "Ready" Indicators |
-| **Dough Grey** | `#F0F0F0` | Secondary Backgrounds, Disabled States |
+| **Crust (Black)** | `#000000` | Obramowania, tekst i cienie bez rozmycia |
+| **Flour (White)** | `#FFFFFF` | Podstawowe tło |
+| **Sourdough Yellow** | `#FFD338` | Główne wezwanie do działania i wyróżnienia w sekcji otwierającej stronę |
+| **Starter Pink** | `#FF90E8` | Drugorzędne wezwania do działania i akcenty na elementach interaktywnych |
+| **Ferment Green** | `#05FF00` | Potwierdzenie powodzenia i wskaźniki gotowości |
+| **Dough Grey** | `#F0F0F0` | Tła pomocnicze i elementy nieaktywne |
 
-### Typography
-Bold, mechanical, and highly legible.
+<a id="typography"></a>
 
-- **Primary Headings:** `Mabry Pro` (or `Roboto Mono` as fallback). Weight: **900 (Black)**.
-- **Secondary Headings:** `Roboto Mono`. Weight: **700 (Bold)**.
-- **Body Text:** `Inter` or System Sans-Serif. Weight: **400/500**.
-- **Data/Monospace:** `Roboto Mono`. Used for all numerical data, fermentation times, and technical labels.
+### Typografia
+
+Wyraziste, bardzo czytelne liternictwo o mechanicznym charakterze.
+
+- **Nagłówki główne:** `Mabry Pro` lub krój zastępczy `Roboto Mono`. Grubość: **900 (Black)**.
+- **Nagłówki niższego poziomu:** `Roboto Mono`. Grubość: **700 (Bold)**.
+- **Tekst główny:** `Inter` lub systemowy krój bezszeryfowy. Grubość: **400/500**.
+- **Dane:** stosuj krój o stałej szerokości `Roboto Mono` do wszystkich danych liczbowych, czasów fermentacji i etykiet technicznych.
 
 ---
 
-## 2. Core Components
+<a id="2-core-components"></a>
 
-### The "Boxy" Card
-All containers must use thick borders and hard shadows.
+## 2. Podstawowe komponenty
+
+<a id="the-boxy-card"></a>
+
+### Kanciasta karta
+
+Wszystkie kontenery muszą mieć grube obramowania i cienie bez rozmycia.
 
 ```css
 .card {
@@ -48,40 +63,54 @@ All containers must use thick borders and hard shadows.
 }
 ```
 
-### Neo-Brutalist Buttons
-Buttons should feel physical and "clickable."
+<a id="neo-brutalist-buttons"></a>
 
-- **Normal State:** 2px solid black border, hard shadow (4px).
-- **Hover State:** Background changes to a vibrant accent (Yellow/Pink), shadow deepens.
-- **Active (Pressed) State:** Button "sinks"—shadow offset goes to 0, button translates down/right by 4px.
+### Przyciski neobrutalistyczne
 
-### Input Fields
-- **Border:** 2px solid black.
-- **Focus State:** Background changes to `Sourdough Yellow` (`#FFD338`).
-- **Label:** Always visible, bold black text above the input.
+Przyciski mają przypominać fizyczne klawisze, by od razu było widać, że można je nacisnąć.
 
----
+- **Stan zwykły:** obramowanie `2px solid black`, cień bez rozmycia (4px).
+- **Po najechaniu wskaźnikiem:** tło zmienia kolor na intensywny żółty lub różowy, a cień staje się głębszy.
+- **Po wciśnięciu:** przycisk „zapada się” – przesunięcie cienia maleje do 0, a sam przycisk przesuwa się o 4px w dół i w prawo.
 
-## 3. Layout Principles
+<a id="input-fields"></a>
 
-- **Visible Grids:** Use thick horizontal/vertical lines (`2px solid black`) to separate sections in the header and sidebar.
-- **Strict Alignment:** All text should be left-aligned to reinforce the mechanical feel.
-- **High Density:** Information is organized into "cells" (boxes), making the calculator feel like a technical manual.
+### Pola formularza
+
+- **Obramowanie:** `2px solid black`.
+- **Po uzyskaniu fokusu:** tło zmienia kolor na `Sourdough Yellow` (`#FFD338`).
+- **Etykieta:** zawsze widoczna nad polem, zapisana czarnym, pogrubionym tekstem.
 
 ---
 
-## 4. Visual Elements
+<a id="3-layout-principles"></a>
 
-- **Icons:** Use `lucide-react` with a stroke width of `2.5px` to match the border thickness.
-- **Illustrations:** Hand-drawn style with thick black outlines (resembling comic book art).
+## 3. Zasady układu strony
+
+- **Widoczna siatka:** oddzielaj sekcje nagłówka i panelu bocznego grubymi liniami poziomymi i pionowymi (`2px solid black`).
+- **Konsekwentne wyrównanie:** wyrównuj cały tekst do lewej, aby podkreślić mechaniczny charakter projektu.
+- **Duża gęstość informacji:** grupuj informacje w prostokątnych komórkach, tak by kalkulator przypominał instrukcję techniczną.
 
 ---
 
-## 5. Implementation Roadmap (GEMINI.md Integration)
+<a id="4-visual-elements"></a>
 
-## 6. Common Pitfalls & Debugging
+## 4. Elementy graficzne
 
-- **Clipping Rotated Elements:** Rotated headers (`transform: rotate(-1deg)`) can be clipped by parent containers with `overflow: hidden`. Ensure parents have enough padding or `overflow: visible` where possible.
-- **Mismatched CSS Classes:** When using CSS Modules, ensure the `styles['class-name']` in JSX matches the `.class-name` in CSS. Mismatches can break the layout or hide elements entirely.
-- **Scrollable Containers:** For fixed-height layouts (like the Wizard), always ensure the inner content container (`stepContainer`) has `flex: 1` and `overflow-y: auto` to contain tall content without breaking the viewport.
-- **Accessibility:** Never sacrifice `id` and `name` attributes for the sake of styling. High-contrast designs must still be navigable by screen readers.
+- **Ikony:** używaj `lucide-react` z linią o grubości `2.5px`, dobraną do grubości obramowań.
+- **Ilustracje:** stosuj styl odręcznego rysunku z grubym czarnym konturem, jak w komiksie.
+
+---
+
+<a id="5-implementation-roadmap-geminimd-integration"></a>
+
+## 5. Plan wdrożenia (integracja z GEMINI.md)
+
+<a id="6-common-pitfalls--debugging"></a>
+
+## 6. Typowe problemy i ich rozwiązywanie
+
+- **Przycinanie obróconych elementów:** kontener nadrzędny z `overflow: hidden` może przyciąć obrócony nagłówek (`transform: rotate(-1deg)`). Zostaw w kontenerze odpowiedni odstęp wewnętrzny lub, jeśli to możliwe, ustaw `overflow: visible`.
+- **Niezgodne nazwy klas CSS:** przy korzystaniu z CSS Modules sprawdź, czy `styles['class-name']` w JSX odpowiada klasie `.class-name` w CSS. Rozbieżność może zaburzyć układ lub całkowicie ukryć elementy.
+- **Przewijane kontenery:** w układach o stałej wysokości, takich jak kreator (Wizard), zawsze ustawiaj `flex: 1` i `overflow-y: auto` na wewnętrznym kontenerze treści (`stepContainer`). Dzięki temu dłuższą treść można przewijać wewnątrz kontenera bez rozsuwania układu poza obszar widoku.
+- **Dostępność:** nie usuwaj atrybutów `id` i `name` ze względów estetycznych. Także w interfejsie o wysokim kontraście użytkownicy muszą móc poruszać się za pomocą czytników ekranu.

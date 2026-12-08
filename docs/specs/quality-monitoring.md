@@ -1,18 +1,26 @@
 # QLT — Jakość, urządzenia i dokumentacja
 
-## Purpose-and-scope
+<a id="purpose-and-scope"></a>
+
+## Cel i zakres
 
 Operator zapisuje odczyty i czynności, osoba odpowiedzialna wykonuje działania korygujące, a uprawniona osoba odpowiedzialna za bezpieczeństwo żywności przegląda raport i zatwierdza decyzje. Zakres rozpoczyna się od jednego krytycznego urządzenia wybranego z analizy zagrożeń: log temperatur, alarmów i działań korygujących, bez AI w krytycznej ścieżce. Chłodnia, retarder i inne urządzenia są monitorowane tam, gdzie uzasadnia to analiza. Moduł ani symulator inwestycji nie certyfikuje zakładu.
 
-## Inputs-and-outputs
+<a id="inputs-and-outputs"></a>
+
+## Dane wejściowe i wyniki
 
 Urządzenie/czujnik, czas ze strefą, temperatura °C, pochodzenie i jakość pomiaru, stan połączenia/czujnika/kalibracji; zakresy i reguły alarmowania muszą pochodzić z rzeczywistej procedury, nie z przykładu. Dziennik obejmuje przegląd, czyszczenie, naprawę, awarię, działanie korygujące, datę, odpowiedzialną osobę i dowód. Powiązanie partia/produkt pochodzi z EVT/REC. Raport zawiera przebieg, alarmy, braki, czynności, decyzję człowieka i odwołanie do właściwej wersji procedury. Czas wykrycia mierzy się względem znanego początku odchylenia, straty w jednostkach i PLN z podstawą kosztu.
 
-## Lifecycle-and-invariants
+<a id="lifecycle-and-invariants"></a>
+
+## Cykl życia i niezmienniki
 
 Konfiguracja względem procedury → odczyty → alarm/usterka → potwierdzenie przez człowieka → działanie korygujące → przegląd i decyzja. Potwierdzenie odebrania alarmu nie oznacza usunięcia przyczyny ani zatwierdzenia produktu. Kalibracja i ręczny odczyt mają własne pochodzenie; nie zastępują po cichu historii czujnika. Ponowienie dostarczenia tego samego pomiaru nie może tworzyć pozornej dodatkowej kontroli. Przy niedostępności stosuje się ustaloną procedurę ręczną, bez deklarowania automatycznego zaliczenia.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### QLT-REQ-001
 System musi rejestrować temperatury jednego wybranego krytycznego urządzenia wraz z czasem, źródłem i stanem wiarygodności. Zakres monitorowania musi wskazać uzasadnienie z analizy zagrożeń i stosowaną procedurę; brak tego mapowania nie może być przedstawiony jako zatwierdzona kontrola HACCP.
@@ -41,7 +49,9 @@ System musi ograniczyć zapis czynności i zatwierdzenie decyzji do właściwych
 ### QLT-REQ-009
 Opcjonalna analiza obrazu może porównywać kolor skórki, rozmiar, kształt i nacięcia dopiero po wykazaniu wartości i odrębnej ocenie prawnej/prywatności właściwej zakresowi. Nie może wejść do krytycznej ścieżki alarmowania ani zastąpić decyzji człowieka. Identyfikacja/ocena pracowników z kamer nie jest domyślnym zakresem tej funkcji.
 
-## Acceptance-criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 ### QLT-AC-001
 Dotyczy [QLT-REQ-001](#qlt-req-001). Dla urządzenia R1 wybranego w analizie zapisano pomiar 4°C o 08:00 z czujnika S1 i procedurę P v2. Widok zachowuje te dane. Gdy brakuje P, pokazuje brak mapowania procedury, nie pieczęć „HACCP zatwierdzone”.
@@ -64,15 +74,17 @@ Dotyczy [QLT-REQ-008](#qlt-req-008). Operator bez uprawnienia zatwierdzania nie 
 ### QLT-AC-007
 Dotyczy [QLT-REQ-009](#qlt-req-009). Przy wyłączonej kamerze nadal działają log i alarmy R1. Propozycja CV wykrywająca inne nacięcie ma wynik pomocniczy; bez odrębnego przeglądu wartości/prawa/prywatności nie jest wdrażana. Nawet po przeglądzie nie zatwierdza produktu ani nie ocenia pracownika.
 
-## Dependencies-and-decisions
+<a id="dependencies-and-decisions"></a>
+
+## Zależności i decyzje
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
 | contract-input | [REC-REQ-001](recipes.md#rec-req-001), [EVT-REQ-001](production-records.md#evt-req-001) | Tożsamość produktu/partii; nie globalny model firmy przed logiem urządzenia | start |
-| implementation-prerequisite | QLT-REQ-001/002 | Wybrane rzeczywiste urządzenie i źródło pomiarów do próby urządzenia; fixture nie dowodzi niezawodności czujnika | demonstration |
-| release-gate | [assurance: HACCP/traceability](../engineering-assurance.md#kontrole-zależne-od-funkcji), QLT-REQ-006/007 | Faktyczna procedura, ocena prawna i zatwierdzenie odpowiedzialnej osoby, dowody alarmów/awarii, stosowne kontrole #20–#24 | release |
+| implementation-prerequisite | QLT-REQ-001/002 | Wybrane rzeczywiste urządzenie i źródło pomiarów do próby urządzenia; zestaw testowy nie dowodzi niezawodności czujnika | demonstration |
+| release-gate | [kontrole: HACCP i identyfikowalność](../engineering-assurance.md#kontrole-zależne-od-funkcji), QLT-REQ-006/007 | Faktyczna procedura, ocena prawna i zatwierdzenie odpowiedzialnej osoby, dowody alarmów/awarii, stosowne kontrole #20–#24 | release |
 | optional-adapter | QLT-REQ-009 | Wizyjna analiza jakości z odrębnymi bramkami, nie zależność logu | demonstration |
-| release-gate | [assurance: privacy](../engineering-assurance.md#nieprzekraczalne-warunki) | Minimalizacja danych osób, retencja i konieczność/proporcjonalność kamer przed wdrożeniem | release |
+| release-gate | [kontrole prywatności](../engineering-assurance.md#nieprzekraczalne-warunki) | Minimalizacja danych osób, retencja i konieczność/proporcjonalność kamer przed wdrożeniem | release |
 
 Osoba odpowiedzialna za dane zastosowanie zatwierdza krytyczne urządzenie i procedurę, zakresy i czas reakcji alarmów, odbiorcę, reguły ważności kalibracji i ręcznego postępowania zastępczego, sposób zamknięcia alarmu lub działania oraz uprawnienia zatwierdzenia. Zgodnie z [klasyfikacją wyborów i warunków użycia](../decisions.md#request-classification) są to zakładowe dane i warunki dopuszczenia do demonstracji sprzętu oraz rzeczywistego użycia, nie dodatkowa globalna decyzja biznesowa. Brak tych podstaw nie pozwala wymyślić progów ani zadeklarować zgodności prawnej.
 

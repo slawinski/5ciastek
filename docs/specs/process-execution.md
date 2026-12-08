@@ -1,24 +1,34 @@
-# Process execution
+<a id="process-execution"></a>
 
-## Purpose and boundary
+# Realizacja procesu
+
+<a id="purpose-and-boundary"></a>
+
+## Cel i granice zakresu
 
 Wspólny kontrakt przebiegu procesu pozwala piekarzowi, planiście i właścicielowi ocenić podaną kolejność pracy bez tworzenia odrębnych reguł w symulatorze, optymalizatorze i rejestrze wykonania. Dotyczy procesów rzeczywistych i hipotetycznych; nie utożsamia ich źródeł prawdy. Nie nakazuje nowego silnika, algorytmu optymalizacji ani transportu zdarzeń.
 
 Poza zakresem: przewidywanie fermentacji jako warunek uruchomienia, geometria lokalu, odległości, trasy, zatłoczenie, automatyczne sterowanie maszynami oraz uznawanie animacji za wykonanie. Bilans i przydatność zapasu należą do [STK-REQ-001](stock-inventory.md#stk-req-001), koszty do [ECO-REQ-001](economics-investment.md#eco-req-001), koperta i korekty faktów do [EVT-REQ-001](production-records.md#evt-req-001) i [EVT-REQ-002](production-records.md#evt-req-002).
 
-## Inputs and outputs
+<a id="inputs-and-outputs"></a>
+
+## Dane wejściowe i wyniki
 
 Wejście obejmuje stabilne identyfikatory etapów, operacji, partii i zasobów; zależności i dozwolone odgałęzienia; jednoznaczne chwile; nieujemne czasy w minutach; obsadę jako nieujemną całkowitą liczbę osób i wymagane role/umiejętności; przedziały dostępności; pojemności jako ilości z jednostką (np. szt., kg, miejsca). Czas aktywny, pasywny i pomocniczy mają oddzielne wartości oraz źródło: pomiar z kontekstem, estymacja albo brak. Kontekst pomiaru obejmuje wersję receptury, wielkość partii, wyposażenie, obsadę i warunki obserwacji; przeniesienie na inną skalę nie staje się pomiarem.
 
 Ręczne okno półproduktu zawiera jego zakres zastosowania, punkt odniesienia (np. gotowość), dopuszczalny okres użycia/maksymalnego oczekiwania, jednostkę i pochodzenie. Brak okna nie jest nieskończonością. Wynik podaje przyjętą kolejność, chwile, kolejki, obciążenia, konflikty oraz osobno zakresy sprawdzone i niezweryfikowane: ludzie, maszyny, technologia i materiały. Nieznane ograniczenie nie jest dowodem naruszenia znanego ograniczenia.
 
-## Lifecycle and authority
+<a id="lifecycle-and-authority"></a>
+
+## Cykl życia i odpowiedzialność
 
 Planowany przebieg przechodzi od wejścia przez ocenę do wyniku; oczekiwanie na poprzednik, człowieka lub urządzenie jest widoczne. Etap technologiczny może trwać przez noc, kilka zmian i granicę tygodnia. Operacja aktywna może wystąpić wewnątrz etapu pasywnego bez jego zakończenia. Początkowe WIP jest stanem wejściowym z pochodzeniem, nie nową pracą rozpoczętą w analizowanym tygodniu.
 
 Walidacja polecenia start/stop, przejścia lub korekty nie jest usuwaniem obserwacji. Nieprawidłowe polecenie jest odrzucane przez właściciela zapisu; już potwierdzony fakt rzeczywisty pozostaje obserwacją, także gdy ujawnia odstępstwo od planu lub limitu. Zmiana historii wymaga jawnej korekty EVT. Ocena hipotetyczna nie może wymazać rzeczywistego zdarzenia, przesunąć jego czasu ani stworzyć zajęcia urządzenia z samej rezerwacji planowanej.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### PRC-REQ-001
 
@@ -52,11 +62,13 @@ Gdy odbiorca prezentuje przebieg, system musi zachować rozdział planowanego za
 
 Gdy oceniany przedział zaczyna się w trakcie procesu, system musi kontynuować podany stan wejściowy WIP i jego historię czasową zamiast tworzyć nowy start na granicy dnia, zmiany lub tygodnia. Musi zachować rozróżnienie czasu przypadającego wewnątrz i poza ocenianym przedziałem; nieznany wcześniejszy nakład pozostaje nieznany. Kwalifikacja powtarzalności ekonomicznej należy do ECO-REQ-002.
 
-## Acceptance criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 ### PRC-AC-001
 
-Sprawdza PRC-REQ-001, PRC-REQ-004. Dla autolizy 08:00–08:45 i bulk 08:45–11:30, ze składaniem 09:30–09:35 przez 1 osobę, odczyt pokazuje 45 min autolizy i nadal trwający bulk podczas składania. Nakład składania wynosi 5 osobominut, nie 165. Przejście końca autolizy i początku bulk ma tę samą chwilę.
+Sprawdza PRC-REQ-001, PRC-REQ-004. Dla autolizy 08:00–08:45 i fermentacji w masie 08:45–11:30, ze składaniem 09:30–09:35 przez 1 osobę, odczyt pokazuje 45 min autolizy i nadal trwającą fermentację w masie podczas składania. Nakład składania wynosi 5 osobominut, nie 165. Przejście końca autolizy i początku fermentacji w masie ma tę samą chwilę.
 
 ### PRC-AC-002
 
@@ -92,7 +104,9 @@ Sprawdza PRC-REQ-007. Dla identycznych wejść przesunięcie symbolu pieca na ma
 
 Sprawdza PRC-REQ-008. Dla tygodnia od poniedziałku 2026-11-23 00:00 Europe/Warsaw wejściowy półprodukt ma pasywny etap od niedzieli 22:00 do poniedziałku 06:00. Wynik zachowuje start w niedzielę: 8 h etapu łącznie, 6 h wewnątrz tygodnia i 2 h przed nim, bez nowego startu o północy. Nieznana wcześniejsza praca przygotowawcza jest wskazana jako brak, nie 0 h ani dowód powtarzalnego tygodnia.
 
-## Dependencies and readiness
+<a id="dependencies-and-readiness"></a>
+
+## Zależności i gotowość
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
@@ -100,6 +114,6 @@ Sprawdza PRC-REQ-008. Dla tygodnia od poniedziałku 2026-11-23 00:00 Europe/Wars
 | contract-input | WRK-REQ-001, WRK-REQ-007 | Dostępność i jednoznaczny czas, gdy ocena dotyczy osób | start |
 | contract-input | EVT-REQ-001, EVT-REQ-002 | Obserwacje/korekty, gdy odbiorca czyta wykonanie; nie wymaga kompletnego rejestratora do ręcznych pomiarów scenariusza | start |
 | contract-input | STK-REQ-001, STK-REQ-002 | Bilans i przydatność materiału; sam przebieg nie poświadcza zasobu zapasu | demonstration |
-| release-gate | [Engineering assurance](../engineering-assurance.md#artefakty-przed-implementacją) | Uprawnienia, walidacja i izolacja według danych odbiorcy; demonstracja nie zatwierdza użycia produkcyjnego | release |
+| release-gate | [Zapewnienie jakości technicznej](../engineering-assurance.md#artefakty-przed-implementacją) | Uprawnienia, walidacja i izolacja według danych odbiorcy; demonstracja nie zatwierdza użycia produkcyjnego | release |
 
 Kontrakt nie wybiera solwera, bazy ani granicy strumienia. DEC-001 dotyczy zależnych utrwalanych mas, DEC-002 utrwalanych obserwacji/odtwarzania; przykłady ich nie rozstrzygają. Brak ręcznych czasów lub okien jest brakiem wejścia do konkretnego wniosku, nie nową decyzją globalną. Kompletność opisu nie oznacza wdrożenia.

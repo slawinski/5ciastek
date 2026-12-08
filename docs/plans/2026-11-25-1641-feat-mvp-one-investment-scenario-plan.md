@@ -1,5 +1,5 @@
 ---
-title: MVP-1 Connected Investment Scenario - Plan
+title: MVP-1 — plan zintegrowanego scenariusza inwestycyjnego
 type: feat
 date: 2026-11-25
 artifact_contract: ce-unified-plan/v1
@@ -8,474 +8,538 @@ origin: docs/projects/investment-scenarios.md
 execution: code
 ---
 
-# MVP-1 Connected Investment Scenario - Plan
+<a id="mvp-1-connected-investment-scenario---plan"></a>
 
-## Goal Capsule
+# MVP-1 — plan zintegrowanego scenariusza inwestycyjnego
 
-- **Objective:** Właściciel planowanej piekarni może ocenić zadany dzień produkcji i jego warunki finansowe przed najmem i zakupem wyposażenia, rozpoznając wyniki policzone oraz brakujące podstawy decyzji.
-- **Means:** Extend the existing application with a persisted investment-scenario flow and deterministic PRC/STK/ECO evaluation (KTD1–KTD8).
-- **Authority:** `docs/product-plan.md#MVP-1` selects `docs/projects/investment-scenarios.md#task-inv-001`; its SCN/PRC/STK/ECO owners define behavior. `docs/decisions.md`, `docs/engineering-assurance.md`, `docs/design-system.md` and `docs/index.md` govern their respective boundaries. This plan adds implementation direction, not a replacement specification.
-- **Execution profile:** One bounded connected increment, delivered through U1–U8. Use synthetic data for initial proof; preserve the current recipe integration and unrelated working-tree content.
-- **Stop conditions:** Stop affected implementation on a canonical behavior conflict, unavailable recipe publication/scaling integration, unsafe persistence semantics, or inability to enforce resource ownership. Missing business inputs produce qualified partial results under R8, not a global implementation stop.
-- **Completion ownership:** The implementer supplies code and verification receipts; the repository owner reviews delivery and decides release. The calling delivery workflow owns commits, PR publication and CI. Planning alone authorizes none of those actions.
+<a id="goal-capsule"></a>
+
+## Cel w skrócie
+
+- **Cel:** Właściciel planowanej piekarni może ocenić zadany dzień produkcji i jego warunki finansowe przed najmem i zakupem wyposażenia, rozpoznając wyniki policzone oraz brakujące podstawy decyzji.
+- **Środki:** Rozbudować istniejącą aplikację tak, by można było zapisać scenariusz inwestycyjny i deterministycznie go ocenić za pomocą PRC/STK/ECO (KTD1–KTD8).
+- **Podstawa:** `docs/product-plan.md#MVP-1` wskazuje zadanie `docs/projects/investment-scenarios.md#task-inv-001`; zachowanie określają właściwe specyfikacje SCN/PRC/STK/ECO. W swoich zakresach obowiązują `docs/decisions.md`, `docs/engineering-assurance.md`, `docs/design-system.md` i `docs/index.md`. Plan wskazuje sposób realizacji, ale nie zastępuje specyfikacji.
+- **Sposób realizacji:** U1–U8 składają się na jeden zintegrowany przyrost o określonym zakresie. Pierwszą weryfikację przeprowadzić na danych syntetycznych; zachować obecną integrację receptur oraz niezwiązane z zadaniem zmiany w drzewie roboczym.
+- **Warunki wstrzymania prac:** Wstrzymać prace w dotkniętym obszarze w razie sprzeczności z wiążącą specyfikacją zachowania, niedostępności integracji z publikacją lub skalowaniem receptur, braku gwarancji bezpiecznego zapisu albo niemożności egzekwowania praw właściciela zasobu. Brak danych biznesowych daje wyniki częściowe ze wskazaniem ograniczeń zgodnie z R8; nie wstrzymuje całości prac.
+- **Odpowiedzialność za zakończenie:** Osoba wdrażająca dostarcza kod i dowody weryfikacji; właściciel repozytorium ocenia dostarczone rozwiązanie i decyduje o wydaniu. Za commity, publikację PR i CI odpowiada nadrzędny proces dostarczania. Sam plan nie upoważnia do żadnego z tych działań.
 
 ---
 
-## Product Contract
+<a id="product-contract"></a>
 
-### Summary
+## Kontrakt produktowy
+
+<a id="summary"></a>
+
+### Podsumowanie
 
 MVP-1 łączy wybór opublikowanych receptur, źródłowe pomiary ręczne i zapis wariantu z przebiegiem zadanej kolejności oraz raportem zdolności, bilansów i ekonomii. Pierwszy wynik może być częściowy; potwierdzenie dochodu miesięcznego i zwrotu wymaga podstaw spoza demonstracji dnia.
 
-### Problem Frame
+<a id="problem-frame"></a>
+
+### Opis problemu
 
 Właściciel ocenia otwarcie małej piekarni przed podjęciem kosztownych zobowiązań. Same receptury i dodatnia marża nie pokazują, czy człowiek i wspólny piec przygotują zakładane ilości na czas. Pomiary z istniejącej piekarni mają kontekst, którego nie wolno ukryć przy przenoszeniu na inną skalę lub urządzenie.
 
-### Actors
+<a id="actors"></a>
+
+### Uczestnicy
 
 - A1. Właściciel wariantu wybiera receptury, dostarcza założenia, zapisuje, otwiera i uruchamia ocenę.
 - A2. Dostawca pomiarów dostarcza źródło i kontekst; może być tą samą osobą co A1.
 - A3. Właściciel-piekarz i osobny sprzedawca są rolami zasobów, nie nowymi kontami ani ewidencją obecności.
 
-### Requirements
+<a id="requirements"></a>
 
-The following plan-local IDs index the canonical scope. Normative details remain at the cited capability owners; ranges are inclusive. Weekly/monthly extensions in those contracts are limited by `TASK-INV-001`, not silently declared delivered.
+### Wymagania
 
-**Variant, provenance and lifecycle**
+Poniższe identyfikatory mają zasięg lokalny i odsyłają do wiążącego zakresu. Szczegóły określają wskazane specyfikacje funkcji; zakresy numerów obejmują oba końce. Zakres rozszerzeń tygodniowych i miesięcznych z tych specyfikacji ogranicza `TASK-INV-001`; ich przytoczenie nie oznacza, że zostaną dostarczone.
 
-- R1. Wariant zachowuje wersje receptur, parametry produktów, źródła i kwalifikację każdej wartości bez zmiany danych rzeczywistych. Owner: SCN-REQ-001–002, SCN-REQ-006–007; SCN-AC-001–002, SCN-AC-005.
-- R2. Zapisany wariant daje się ponownie otworzyć i uruchomić, a wynik wskazuje dokładne użyte wejścia również po ich późniejszej edycji. Owner: SCN-REQ-007–008; SCN-AC-002, SCN-AC-006, SCN-AC-021.
+**Wariant, pochodzenie danych i cykl życia**
 
-**Process and availability**
+- R1. Wariant zachowuje wersje receptur, parametry produktów, źródła i kwalifikację każdej wartości bez zmiany danych rzeczywistych. Podstawa: SCN-REQ-001–002, SCN-REQ-006–007; SCN-AC-001–002, SCN-AC-005.
+- R2. Zapisany wariant daje się ponownie otworzyć i uruchomić, a wynik wskazuje dokładne użyte wejścia również po ich późniejszej edycji. Podstawa: SCN-REQ-007–008; SCN-AC-002, SCN-AC-006, SCN-AC-021.
 
-- R3. Ocena zadanej kolejności ujawnia terminy, oczekiwanie, równoczesne ograniczenia ludzi i urządzeń oraz właściwe okna technologiczne. Owner: SCN-REQ-003, SCN-REQ-010; PRC-REQ-001–003, PRC-REQ-005, PRC-REQ-007; SCN-AC-003, SCN-AC-008–009, SCN-AC-016; PRC-AC-001–004, PRC-AC-006, PRC-AC-008.
-- R4. Raport oddziela dostępność właściciela i sprzedawcy od wymaganego nakładu oraz czasu pasywnego i pomocniczego. Owner: SCN-REQ-004–005, SCN-REQ-011; PRC-REQ-004–005; SCN-AC-004, SCN-AC-008; PRC-AC-001, PRC-AC-005–006.
+**Proces i dostępność**
 
-**Quantities and finance**
+- R3. Ocena zadanej kolejności ujawnia terminy, oczekiwanie, równoczesne ograniczenia ludzi i urządzeń oraz właściwe okna technologiczne. Podstawa: SCN-REQ-003, SCN-REQ-010; PRC-REQ-001–003, PRC-REQ-005, PRC-REQ-007; SCN-AC-003, SCN-AC-008–009, SCN-AC-016; PRC-AC-001–004, PRC-AC-006, PRC-AC-008.
+- R4. Raport oddziela dostępność właściciela i sprzedawcy od wymaganego nakładu oraz czasu pasywnego i pomocniczego. Podstawa: SCN-REQ-004–005, SCN-REQ-011; PRC-REQ-004–005; SCN-AC-004, SCN-AC-008; PRC-AC-001, PRC-AC-005–006.
 
-- R5. Bilans zachowuje ilości, jednostki, gotowość i dopuszczenie do sprzedaży, ujawniając niedobory, przeniesienia i straty badanego dnia. Owner: SCN-REQ-012; STK-REQ-001–003, STK-REQ-007–008; SCN-AC-010; STK-AC-003, STK-AC-006, STK-AC-009 w zakresie ponowień izolowanego wariantu.
-- R6. Ekonomia zachowuje historyczny skład i źródłowe koszty, licząc tę samą pracę raz i oddzielając podstawy wyniku. Owner: SCN-REQ-013; ECO-REQ-001, ECO-REQ-003–006; SCN-AC-011; ECO-AC-001–003, ECO-AC-006.
-- R7. Raport oblicza wymaganą sprzedaż dla jawnego miksu, kosztów i strat oraz zestawia ją z ilościami gotowymi w terminie bez deklarowania popytu. Owner: SCN-REQ-014–015; ECO-REQ-007–009; SCN-AC-006; ECO-AC-004–006.
-- R8. Wynik oddziela ocenę operacyjną, finansową i konkretne niezweryfikowane ograniczenia, zachowując poprawne wyniki częściowe. Owner: SCN-REQ-019, ECO-REQ-009; SCN-AC-006, SCN-AC-018, SCN-AC-021.
+**Ilości i finanse**
 
-**Access, failures and interface**
+- R5. Bilans zachowuje ilości, jednostki, gotowość i dopuszczenie do sprzedaży, ujawniając niedobory, przeniesienia i straty badanego dnia. Podstawa: SCN-REQ-012; STK-REQ-001–003, STK-REQ-007–008; SCN-AC-010; STK-AC-003, STK-AC-006, STK-AC-009 w zakresie ponowień izolowanego wariantu.
+- R6. Ekonomia zachowuje historyczny skład i źródłowe koszty, licząc tę samą pracę raz i oddzielając podstawy wyniku. Podstawa: SCN-REQ-013; ECO-REQ-001, ECO-REQ-003–006; SCN-AC-011; ECO-AC-001–003, ECO-AC-006.
+- R7. Raport oblicza wymaganą sprzedaż dla jawnego miksu, kosztów i strat oraz zestawia ją z ilościami gotowymi w terminie bez deklarowania popytu. Podstawa: SCN-REQ-014–015; ECO-REQ-007–009; SCN-AC-006; ECO-AC-004–006.
+- R8. Wynik oddziela ocenę operacyjną, finansową i konkretne niezweryfikowane ograniczenia, zachowując poprawne wyniki częściowe. Podstawa: SCN-REQ-019, ECO-REQ-009; SCN-AC-006, SCN-AC-018, SCN-AC-021.
 
-- R9. Serwer kontroluje dostęp, poprawność, ponowienia i konflikty zapisu bez ujawnienia cudzych danych ani fałszywego sukcesu. Owner: SCN-REQ-020, STK-REQ-014, ECO-REQ-017; SCN-AC-017–018; STK-AC-009; ECO-AC-013; assurance `ass-access`/`ass-integrity`/`ass-recovery`.
-- R10. Polski interfejs pozwala wprowadzić parametry oraz odczytać liczby, braki i błędy klawiaturą oraz na telefonie i tablecie. Owner: SCN-REQ-021, STK-REQ-016; SCN-AC-019; `docs/design-system.md#ui-accessibility`.
+**Dostęp, błędy i interfejs**
 
-### Key Flows
+- R9. Serwer kontroluje dostęp, poprawność, ponowienia i konflikty zapisu bez ujawnienia cudzych danych ani fałszywego sukcesu. Podstawa: SCN-REQ-020, STK-REQ-014, ECO-REQ-017; SCN-AC-017–018; STK-AC-009; ECO-AC-013; zabezpieczenia `ass-access`/`ass-integrity`/`ass-recovery`.
+- R10. Polski interfejs pozwala wprowadzić parametry oraz odczytać liczby, braki i błędy klawiaturą oraz na telefonie i tablecie. Podstawa: SCN-REQ-021, STK-REQ-016; SCN-AC-019; `docs/design-system.md#ui-accessibility`.
 
-- F1. A1 otwiera „Scenariusze inwestycyjne”, wybiera konkretne publikacje, dostarcza pomiary A2 i parametry, zapisuje i ponownie otwiera wariant. Covers R1–R2, R9–R10.
-- F2. A1 uruchamia zapisaną wersję, odczytuje przebieg, bilans i ekonomię w tym samym raporcie. Covers R3–R8.
-- F3. A1 zmienia wejścia, zachowuje rozpoznawalny dawny wynik i zapisuje nową wersję przed ponownym obliczeniem. Błąd lub odmowa nie tworzą nowego potwierdzonego wyniku. Covers R2, R8–R10.
+<a id="key-flows"></a>
 
-### Acceptance Examples
+### Główne ścieżki użytkownika
 
-- AE1. Covers F1–F2 / R1–R8. Pełny SCN-AC-021: publikacje A v1/B v1, A20/B12 i piec 20 dają oczekiwanie B 15 min, gotowość o 06:50 oraz 30 osobominut piekarza. ECO pokazuje 460−224=236−100−80=56 PLN przed obciążeniami i dochodem właściciela; netto miesięczne i zwrot są niezweryfikowane. Wszystkie źródła i wejścia przechodzą przez zapis i ponowny odczyt.
-- AE2. Covers F2 / R7–R8. SCN-AC-006 i ECO-AC-004: zadane 20/10 PLN oraz budżet 24 000 PLN wymagają 2 400 szt./48 000 PLN; przebieg dostarczający 2 200 gotowych sztuk daje deficyt 200. Porównanie dotyczy tego samego jawnego okresu i nie potwierdza powtarzalnego miesiąca.
-- AE3. Covers F3 / R2, R9–R10. SCN-AC-017–019: odmowa cudzej wersji, błąd zapisu/odczytu i zmiana wejść nie podmieniają podpisu starego wyniku; użytkownik widzi polski opis stanu.
+- F1. A1 otwiera „Scenariusze inwestycyjne”, wybiera konkretne publikacje, dostarcza pomiary A2 i parametry, zapisuje i ponownie otwiera wariant. Obejmuje R1–R2, R9–R10.
+- F2. A1 uruchamia zapisaną wersję, odczytuje przebieg, bilans i ekonomię w tym samym raporcie. Obejmuje R3–R8.
+- F3. A1 zmienia wejścia, zachowuje rozpoznawalny dawny wynik i zapisuje nową wersję przed ponownym obliczeniem. Błąd lub odmowa nie tworzą nowego potwierdzonego wyniku. Obejmuje R2, R8–R10.
 
-### Scope Boundaries
+<a id="acceptance-examples"></a>
+
+### Przykłady akceptacyjne
+
+- AE1. Obejmuje F1–F2 / R1–R8. Pełny SCN-AC-021: publikacje A v1/B v1, A20/B12 i piec 20 dają oczekiwanie B 15 min, gotowość o 06:50 oraz 30 osobominut piekarza. ECO pokazuje 460−224=236−100−80=56 PLN przed obciążeniami i dochodem właściciela; netto miesięczne i zwrot są niezweryfikowane. Wszystkie źródła i wejścia przechodzą przez zapis i ponowny odczyt.
+- AE2. Obejmuje F2 / R7–R8. SCN-AC-006 i ECO-AC-004: zadane 20/10 PLN oraz budżet 24 000 PLN wymagają 2 400 szt./48 000 PLN; przebieg dostarczający 2 200 gotowych sztuk daje deficyt 200. Porównanie dotyczy tego samego jawnego okresu i nie potwierdza powtarzalnego miesiąca.
+- AE3. Obejmuje F3 / R2, R9–R10. SCN-AC-017–019: odmowa cudzej wersji, błąd zapisu/odczytu i zmiana wejść nie podmieniają podpisu starego wyniku; użytkownik widzi polski opis stanu.
+
+<a id="scope-boundaries"></a>
+
+### Granice zakresu
 
 - Zakres obejmuje cały `TASK-INV-001`, nie wszystkie zachowania późniejszych etapów obecne w tych samych specyfikacjach.
 - Nie ma limitu jednego produktu ani sztywnego limitu dwóch produktów. AE1 jest minimalnym dowodem połączenia, nie specjalnym trybem obliczeń.
 - Rejestrator OBS, rzeczywisty magazyn, POS, MRP, pełne grafiki, formalna obecność, optymalny solver, FER, mapa, AI i finansowanie rozruchu nie są poprzednikami tej ścieżki.
 - Nie powstają zatwierdzone plany, fakty wykonania ani polecenia zakupów. Geometria nie jest wejściem obliczeń.
-- Considered and not built: background job queue, automatic mutation retries and a global event ledger. The synchronous bounded evaluation has no external side effects; immutable saves and explicit retries under KTD4 close the applicable integrity gap. Reconsider if measured runtime or actual event integration requires them.
+- Rozważono kolejkę zadań w tle, automatyczne ponawianie operacji zapisu i globalny rejestr zdarzeń, ale nie przewidziano ich realizacji. Synchroniczna ocena o ograniczonym zakresie nie ma zewnętrznych skutków ubocznych; niezmienność zapisanych wersji i jawne ponowienia według KTD4 zapewniają tu wymaganą integralność. Wrócić do tych rozwiązań, jeśli uzasadnią to pomiary czasu wykonania lub integracja z rzeczywistymi zdarzeniami.
 
-#### Deferred to Follow-Up Work
+<a id="deferred-to-follow-up-work"></a>
 
-- `TASK-INV-002`: representative week, opening WIP continuation, richer queues and period-spanning balances. The current schema preserves explicit timestamps and boundary provenance without claiming that full flow.
-- `TASK-INV-003–004`: validated month/replenishment/cash-flow qualification and investment payback. MVP-1 displays the relevant unverified conclusions under R8.
-- `TASK-INV-005–006`: side-by-side recalculated variant comparison and growth alternatives.
-- Unrelated legacy English navigation, global component cleanup and the stale stack/decision summaries outside the canonical owner are separate documentation/maintenance work.
+#### Prace odłożone na później
+
+- `TASK-INV-002`: reprezentatywny tydzień, kontynuacja produkcji w toku ze stanu początkowego, bardziej rozbudowane kolejki i bilanse obejmujące wiele okresów. Obecny schemat zachowuje jawne znaczniki czasu i pochodzenie stanów na granicach okresu, ale nie zapewnia obsługi całej tej ścieżki.
+- `TASK-INV-003–004`: weryfikacja podstaw oceny miesiąca, uzupełniania zapasów i przepływów pieniężnych oraz zwrotu z inwestycji. MVP-1 pokazuje odpowiednie wnioski jako niezweryfikowane zgodnie z R8.
+- `TASK-INV-005–006`: porównanie przeliczonych wariantów obok siebie oraz warianty rozwoju.
+- Niezwiązane z zadaniem angielskie elementy dotychczasowej nawigacji, ogólne porządki w komponentach i nieaktualne opisy stosu technologicznego oraz decyzji poza dokumentami źródłowymi należą do osobnych prac dokumentacyjnych i utrzymaniowych.
 
 ---
 
-## Planning Contract
+<a id="planning-contract"></a>
 
-### Evidence Baseline
+## Ustalenia planistyczne
 
-- Inspected baseline: commit `65abf5ded40fda8c242ec7b6da97b8fcb24164ec` on `feat/mvp-zero-recipes`. The preexisting untracked `docs/ideation/` directory is user work.
-- `package.json`, `src/app/(app)/`, `src/app/(payload)/` and `src/payload.config.ts` establish React 19.3.1, Next 16.4.6, Payload 3.94.2 and local SQLite. Root `AGENTS.md` has an older runtime description; `docs/index.md` points to the actual manifest.
-- Recipe publication freezes JSON in `src/collections/recipes.ts`; `Publications` rejects user writes. `src/features/recipes/schema.ts` validates the frozen data and `scaling.ts` always computes from its base. Its target accepts any positive safe integer even though `Catalog.tsx` offers four presets.
-- The recipe process currently contains free-text instructions, not structured timing or equipment. Scenario operations must be explicitly entered and linked to publication/step identity; no extraction of timings from prose is assumed.
-- `Catalog.tsx` authenticates through Payload REST and retains older publication IDs. `src/features/hydration/hydration.actions.ts` shows a validated server function but no persistent actor authorization pattern to copy wholesale.
-- `src/db/sqlite.ts` owns an enabled, dedicated-connection transaction boundary. `src/tests/recipes.integration.test.ts` contains contention, actual COMMIT-failure and independent-readback tests. Those are source evidence, not tests rerun during planning.
-- `TASK-REC-005` records implemented behavior with verification in progress; `docs/verification/mvp-zero.md` and the linked browser receipt are the existing evidence pointers. Reprove this dependency in the connected demonstration rather than treating its status label as final approval.
-- `docs/decisions.md#dec-001` is ACCEPTED; older OPEN summaries in other documents do not override it. DEC-002 explicitly excludes manual INV observations without an actual event stream.
+<a id="evidence-baseline"></a>
 
-### Assumptions
+### Podstawy planu
 
-These are unvalidated agent defaults, not session-settled user decisions. They do not alter canonical requirements.
+- Sprawdzony punkt wyjścia: commit `65abf5ded40fda8c242ec7b6da97b8fcb24164ec` na gałęzi `feat/mvp-zero-recipes`. Istniejący już nieśledzony katalog `docs/ideation/` zawiera pracę użytkownika.
+- `package.json`, `src/app/(app)/`, `src/app/(payload)/` i `src/payload.config.ts` wskazują React 19.3.1, Next 16.4.6, Payload 3.94.2 i lokalną bazę SQLite. Główny `AGENTS.md` zawiera starszy opis środowiska; `docs/index.md` odsyła do faktycznego manifestu.
+- Publikacja receptury utrwala niezmienny JSON w `src/collections/recipes.ts`; `Publications` odrzuca zapisy użytkowników. `src/features/recipes/schema.ts` waliduje utrwalone dane, a `scaling.ts` zawsze liczy na podstawie wartości bazowych. Jako docelową liczbę sztuk przyjmuje dowolną dodatnią bezpieczną liczbę całkowitą, choć `Catalog.tsx` oferuje cztery gotowe ustawienia.
+- Proces w recepturze zawiera obecnie instrukcje tekstowe, bez ustrukturyzowanych danych o czasie i urządzeniach. Operacje scenariusza trzeba wprowadzić jawnie i powiązać z identyfikatorem publikacji i kroku; plan nie zakłada pozyskiwania czasów z opisu.
+- `Catalog.tsx` uwierzytelnia przez REST w Payload i zachowuje identyfikatory starszych publikacji. `src/features/hydration/hydration.actions.ts` pokazuje funkcję serwerową z walidacją, ale nie daje gotowego wzorca autoryzacji użytkownika przy dostępie do trwałych danych.
+- `src/db/sqlite.ts` zarządza aktywną obsługą transakcji na wydzielonym połączeniu. `src/tests/recipes.integration.test.ts` zawiera testy rywalizacji o dostęp, rzeczywistego błędu COMMIT i niezależnego odczytu po zapisie. Podstawą planu jest ich kod; podczas planowania nie uruchamiano ich ponownie.
+- Według `TASK-REC-005` funkcję zaimplementowano, a weryfikacja trwa; dotychczasowe dowody wskazuje `docs/verification/mvp-zero.md` wraz z odnośnikiem do wyników sprawdzenia w przeglądarce. Potwierdzić tę zależność w demonstracji całej ścieżki, zamiast uznawać sam status za ostateczną akceptację.
+- `docs/decisions.md#dec-001` ma status ACCEPTED; starsze wzmianki o statusie OPEN w innych dokumentach tego nie zmieniają. DEC-002 wyraźnie wyłącza ręczne obserwacje INV bez strumienia rzeczywistych zdarzeń.
 
-- AS1. Use existing `administrator` accounts as scenario-owner accounts for this increment. Each owns only their scenarios; another administrator, editor or baker has no scenario access. This avoids inventing an organization model or treating recipe-edit permission as financial-data permission. The repository owner may replace this default before implementation if a distinct owner role is required.
-- AS2. The first evaluation surface edits one explicit dated interval, normally a day, with timezone and offset-qualified instants. The same calculation can evaluate a larger explicit interval needed by AE2, without claiming representative-week/month qualification or recurrence.
-- AS3. No actual-account/data release is requested by this implementation plan. Synthetic proof is the initial delivery target; P0 release ownership and legal applicability remain explicit conditions of real use.
+<a id="assumptions"></a>
 
-### Key Technical Decisions
+### Założenia
 
-- KTD1. **Keep one application and one owning function per domain rule.** Add `src/features/investment-scenarios/` for SCN orchestration, with pure PRC, STK and ECO modules under `src/features/process-execution/`, `src/features/stock-inventory/` and `src/features/economics-investment/`. R1–R10 govern behavior. This keeps reusable calculation ownership without introducing services, a solver or another source of truth.
-- KTD2. **Use explicit structured scenario inputs and tagged evidence values.** Every source-bearing quantity, duration, capacity, price and cost carries measured/estimated/missing status, source/date/version, period, unit and relevant context. A measured operation includes recipe publication, batch scale, staffing, machine and conditions; applying it to a different context requires an explicit estimate with a reference to the original observation. Missing values are persisted as missing, not zero. Server validation rejects contradictory known data while permitting useful incomplete variants (R1, R3–R8).
-- KTD3. **Persist immutable scenario revisions and immutable runs.** Two Payload collections, `scenario-revisions` and `scenario-runs`, store validated, versioned JSON plus indexed identity/ownership metadata. Revision fields include scenario key, revision number, previous revision, owner, save request key, content fingerprint and input schema version. A run references one revision, its fingerprint, engine version, exact input snapshot and output. Save server-resolved authorized publication snapshots with their IDs/version keys; never trust a client-supplied recipe copy. This append-only snapshot model is smaller than an event ledger and preserves R1–R2 without solving DEC-002.
-- KTD4. **Serialize append checks and writes through the existing SQLite transaction adapter.** A save command carries an opaque request key and expected latest revision. Within one request-scoped transaction, authorize the owner, check replay identity, read the current head and append the next revision. Unique owner/scenario/revision and owner/request identities back the checks. Identical retry returns the existing receipt; the same key with different content conflicts. A stale expected revision conflicts; no silent overwrite or automatic retry. Run persistence follows the same receipt rule, keyed to the immutable revision and request identity. Return success only after COMMIT. Reuse `src/db/sqlite.ts`, not custom unlocked read-then-write logic (R2, R9).
-- KTD5. **Use a deterministic serial schedule-generation evaluator, not optimization.** Validate dependency acyclicity and user-supplied priority order. For each ready operation, find its earliest feasible interval at or after its requested start and predecessor finish using already reserved role/equipment intervals; ties follow saved priority then stable operation ID. Intervals are half-open, so a resource released at 06:30 can be reused at 06:30. Reserve simultaneous demands together and include all active/auxiliary segments. A batch larger than known capacity is a conflict, not automatically split. Missing duration/capacity/conversion blocks certification of the affected branch, not unrelated known branches. Record causal waiting and missed deadlines, never a global-optimum claim (R3–R4).
-- KTD6. **Keep phase duration, labor segments and resource occupation distinct.** Passive phases may contain explicitly timed active child operations; their dependency is the phase start plus the entered offset, not phase completion. Preserve declared phase boundaries and flag a child that cannot fit after resource waiting instead of silently extending the phase. Other dependencies may require a phase finish. Validate chronological consistency and labor segments independently. Check applicable wait windows against actual next start, with equality allowed. Unknown windows keep technology unverified even when machine scheduling succeeds (R3–R4).
-- KTD7. **Evaluate quantities and costs with exact decimal arithmetic.** Reuse recipe scaling and DEC-001 rational mass rules; add zero-capable stock quantity parsing without weakening positive recipe-mass validation. Normalize g/kg exactly, keep pieces distinct, and require an explicit yield conversion for mass/pieces. Persist decimal strings, never BigInt JSON or floating-point money. ECO uses exact rational decimal calculation, PLN amounts and signed totals, rounding monetary report boundaries to 0.01 PLN half away from zero; unit prices/rates retain entered precision. Record this engineering rounding convention with the result version (R5–R7).
-- KTD8. **Propagate independent qualifications through PRC → STK → ECO.** Each output carries known values, estimates and specific unmet prerequisites. STK consumes readiness, admitted quantities and time-bound movements before ECO recognizes hypothetical sales. ECO separately evaluates actual scenario totals and required sales from the entered mix/budget. A period-mismatched capacity comparison is unverified, not a numerical deficit. The first increment never certifies recurring month, owner-net goal or payback solely from a day (R5–R8).
-- KTD9. **Put actor enforcement in the server service and collection boundary.** Next server functions obtain Payload authentication from request headers/cookies, validate commands and call the feature service. Every user Local API operation uses actor context and `overrideAccess: false`. Collection reads enforce AS1; direct REST/Admin create/update/delete of revisions/runs are denied. Only a server-created request context allows validated service append operations, with the same actor/ownership checks. GraphQL remains disabled. Owner, sequence, recipe snapshots and computed outputs are server-controlled (R9).
-- KTD10. **Use a Polish feature workspace with an explicit saved-input/run boundary.** `/investment-scenarios` lists variants and offers creation; `/investment-scenarios/[scenarioKey]` contains parameters and report. Client feature state distinguishes loading, empty, draft, saving, saved, running, result, changed inputs, denied and error. Run the last confirmed revision; unsaved changes are labeled and cannot masquerade as a new saved run. Reuse `PageLayout`, `InputField`, `Button`, shared tokens and custom-media breakpoints (R2, R9–R10).
+Są to niezweryfikowane założenia robocze agenta, a nie decyzje uzgodnione z użytkownikiem podczas sesji. Nie zmieniają wiążących wymagań.
 
-KTD3 and KTD5 are the consequential design choices. Event sourcing and a constraint solver were rejected because this task needs repeatable snapshots and evaluation of a supplied order, not actual-event replay or an optimal order. No competing mechanism survived the bounded scope strongly enough to require a bake-off.
+- AS1. Na tym etapie używać istniejących kont `administrator` jako kont właścicieli scenariuszy. Każdy ma dostęp tylko do własnych scenariuszy; inny administrator, redaktor ani piekarz nie mają do nich dostępu. Nie trzeba w ten sposób tworzyć modelu organizacji ani utożsamiać prawa do edycji receptur z dostępem do danych finansowych. Właściciel repozytorium może zmienić to założenie przed implementacją, jeśli potrzebna jest osobna rola właściciela.
+- AS2. Pierwszy interfejs oceny pozwala edytować jeden jawny przedział o określonej dacie, zwykle dzień, ze strefą czasową i chwilami podanymi z przesunięciem względem UTC. Te same obliczenia można wykonać dla dłuższego jawnego przedziału wymaganego przez AE2, bez potwierdzania reprezentatywności tygodnia lub miesiąca ani powtarzalności.
+- AS3. Ten plan nie przewiduje wydania do użytku z rzeczywistymi kontami lub danymi. Pierwszym celem jest demonstracja na danych syntetycznych; przed rzeczywistym użyciem obowiązują jawne warunki dotyczące odpowiedzialności za wydanie zgodnie z P0 i ustalenia mających zastosowanie wymogów prawnych.
 
-### High-Level Technical Design
+<a id="key-technical-decisions"></a>
 
-The following sketches map the architecture, data flow, protocol, lifecycle, decision branches and persistent shape governed by KTD1–KTD10. Arrows show ownership handoffs; they do not imply a new event bus.
+### Kluczowe decyzje techniczne
 
-**Architecture and data-flow sketch**
+- KTD1. **Zachować jedną aplikację i jedną funkcję odpowiedzialną za każdą regułę dziedzinową.** Dodać `src/features/investment-scenarios/` do koordynacji SCN, a czyste moduły PRC, STK i ECO umieścić odpowiednio w `src/features/process-execution/`, `src/features/stock-inventory/` i `src/features/economics-investment/`. Zachowanie określają R1–R10. Dzięki temu każde obliczenie ma jedno miejsce definicji i nadaje się do ponownego użycia, bez nowych usług, solvera czy kolejnego źródła prawdy.
+- KTD2. **Jawnie strukturyzować wejścia scenariusza i oznaczać podstawę każdej wartości.** Każda ilość, czas trwania, pojemność, cena i koszt wymagające podstawy mają status wartości zmierzonej, oszacowanej lub brakującej, źródło, datę, wersję, okres, jednostkę i istotny kontekst. Pomiar operacji obejmuje publikację receptury, wielkość partii, obsadę, urządzenie i warunki; użycie go w innym kontekście wymaga jawnego oszacowania z odniesieniem do pierwotnej obserwacji. Brak zapisuje się jako brak, nie jako zero. Walidacja serwerowa odrzuca sprzeczne znane dane, ale dopuszcza użyteczne niepełne warianty (R1, R3–R8).
+- KTD3. **Zapisywać niezmienne rewizje scenariuszy i niezmienne przebiegi obliczeń.** Dwie kolekcje Payload, `scenario-revisions` i `scenario-runs`, przechowują zwalidowany, wersjonowany JSON oraz indeksowane metadane tożsamości i własności. Rewizja zawiera klucz scenariusza, numer rewizji, odwołanie do poprzedniej rewizji, właściciela, klucz żądania zapisu, odcisk treści i wersję schematu wejścia. Przebieg wskazuje jedną rewizję i jej odcisk oraz zawiera wersję silnika, dokładną migawkę wejść i wynik. Zapisywać migawki publikacji pobrane przez serwer po sprawdzeniu uprawnień, wraz z ich identyfikatorami i kluczami wersji; nigdy nie ufać kopii receptury przesłanej przez klienta. Model wyłącznie dopisywanych migawek jest prostszy niż rejestr zdarzeń i spełnia R1–R2 bez rozstrzygania DEC-002.
+- KTD4. **Szeregować sprawdzenia i operacje dopisywania za pomocą istniejącego adaptera transakcji SQLite.** Polecenie zapisu zawiera nieinterpretowany klucz żądania i oczekiwaną najnowszą rewizję. W jednej transakcji w obrębie żądania sprawdzić uprawnienia właściciela i tożsamość ponowionego żądania, odczytać najnowszą rewizję i dopisać następną. Sprawdzenia opierają się na unikalności kombinacji właściciel/scenariusz/rewizja oraz właściciel/żądanie. Identyczne ponowienie zwraca istniejące potwierdzenie; ten sam klucz z inną treścią powoduje konflikt. Nieaktualna oczekiwana rewizja również powoduje konflikt; nie ma cichego nadpisania ani automatycznego ponowienia. Przy zapisie przebiegu obowiązuje ta sama reguła potwierdzeń, z odniesieniem do niezmiennej rewizji i tożsamości żądania. Zwrócić sukces dopiero po COMMIT. Użyć `src/db/sqlite.ts`, nie własnego mechanizmu odczytu i następującego po nim zapisu bez blokady (R2, R9).
+- KTD5. **Wyznaczać harmonogram deterministycznie, szeregując operacje, bez optymalizacji.** Sprawdzić brak cykli zależności i podaną przez użytkownika kolejność priorytetów. Dla każdej gotowej do zaplanowania operacji znaleźć najwcześniejszy dopuszczalny przedział, który zaczyna się nie wcześniej niż zadany początek i zakończenie poprzednika, z uwzględnieniem już zarezerwowanego czasu ról i urządzeń. Remisy rozstrzyga zapisany priorytet, następnie stały identyfikator operacji. Przedziały są prawostronnie otwarte: zasób zwolniony o 06:30 jest dostępny o 06:30. Zasoby potrzebne równocześnie rezerwować łącznie, uwzględniając wszystkie odcinki aktywne i pomocnicze. Partia większa niż znana pojemność powoduje konflikt, nie automatyczny podział. Brak czasu trwania, pojemności lub przelicznika uniemożliwia potwierdzenie wyniku danej gałęzi, ale nie niezależnych gałęzi o znanych danych. Odnotować przyczyny oczekiwania i przekroczone terminy; nie deklarować globalnego optimum (R3–R4).
+- KTD6. **Rozróżniać czas trwania fazy, odcinki pracy i zajętość zasobów.** Faza pasywna może obejmować aktywne operacje podrzędne o jawnie określonym czasie; ich początek zależy od początku fazy i podanego przesunięcia, nie od zakończenia fazy. Zachować zadane granice fazy i oznaczyć operację, która po oczekiwaniu na zasób nie mieści się w fazie, zamiast ją po cichu wydłużać. Inne zależności mogą wymagać zakończenia fazy. Osobno sprawdzać spójność chronologiczną i odcinki pracy. Właściwe okna oczekiwania porównywać z faktycznym początkiem kolejnej operacji; równość z granicą jest dopuszczalna. Przy nieznanych oknach technologia pozostaje niezweryfikowana, nawet gdy harmonogram urządzeń jest wykonalny (R3–R4).
+- KTD7. **Obliczać ilości i koszty dokładną arytmetyką dziesiętną.** Użyć istniejącego skalowania receptur i reguł DEC-001 dotyczących mas wyrażonych liczbami wymiernymi; dodać odczyt ilości magazynowych dopuszczający zero, nie osłabiając wymogu dodatniej masy w recepturze. Dokładnie przeliczać g/kg, sztuki traktować osobno, a do przeliczenia masy na sztuki lub odwrotnie wymagać jawnej wydajności. Zapisywać wartości dziesiętne jako ciągi znaków; nie zapisywać BigInt w JSON ani pieniędzy jako liczb zmiennoprzecinkowych. ECO oblicza wartości dziesiętne dokładnie, na liczbach wymiernych, z kwotami w PLN i sumami ze znakiem. Kwoty końcowe w raporcie zaokrąglać do 0.01 PLN, w połowie od zera; ceny jednostkowe i stawki zachowują wprowadzoną precyzję. Zapisać tę techniczną konwencję zaokrąglania wraz z wersją wyniku (R5–R7).
+- KTD8. **Przekazywać niezależne oceny wiarygodności w kolejności PRC → STK → ECO.** Każdy wynik zawiera wartości znane, oszacowania i konkretne niespełnione warunki. Zanim ECO uwzględni hipotetyczną sprzedaż, STK bierze pod uwagę gotowość, ilości dopuszczone oraz ruchy w określonym czasie. ECO osobno oblicza sumy wynikające ze scenariusza i sprzedaż wymaganą przy zadanym miksie oraz budżecie. Porównanie zdolności dla różnych okresów jest niezweryfikowane; nie daje liczbowego deficytu. W pierwszym przyroście sam dzień nigdy nie potwierdza powtarzalnego miesiąca, docelowego dochodu netto właściciela ani zwrotu z inwestycji (R5–R8).
+- KTD9. **Egzekwować uprawnienia użytkownika w usłudze serwerowej i na poziomie kolekcji.** Funkcje serwerowe Next uzyskują dane uwierzytelnienia Payload z nagłówków lub ciasteczek żądania, walidują polecenia i wywołują usługę scenariuszy. Każda operacja użytkownika przez Local API korzysta z jego kontekstu i `overrideAccess: false`. Przy odczycie kolekcje egzekwują AS1; bezpośrednie tworzenie, aktualizowanie i usuwanie rewizji lub przebiegów przez REST/Admin jest zabronione. Tylko kontekst żądania utworzony przez serwer pozwala usłudze dopisywać dane po walidacji, z tym samym sprawdzeniem użytkownika i własności. GraphQL pozostaje wyłączony. Właściciel, kolejność, migawki receptur i obliczone wyniki są pod kontrolą serwera (R9).
+- KTD10. **Udostępnić polski ekran scenariuszy i wyraźnie oddzielić zapis wejść od uruchomienia obliczeń.** `/investment-scenarios` pokazuje listę wariantów i umożliwia ich tworzenie; `/investment-scenarios/[scenarioKey]` zawiera parametry i raport. Klient rozróżnia wczytywanie, pustą listę, szkic, zapisywanie, udany zapis, trwające obliczenia, wynik, zmienione wejścia, odmowę dostępu i błąd. Uruchamiać ostatnią potwierdzoną rewizję; oznaczać niezapisane zmiany, aby nie wyglądały jak nowy zapisany przebieg. Wykorzystać `PageLayout`, `InputField`, `Button`, wspólne tokeny stylów i progi responsywności custom-media (R2, R9–R10).
 
-`Next pages + feature workspace` → `authenticated scenario server functions` → `scenario service` → `Payload revisions/runs`.
+Największe konsekwencje dla projektu mają KTD3 i KTD5. Odrzucono odtwarzanie stanu z rejestru zdarzeń oraz solver ograniczeń, ponieważ zadanie wymaga powtarzalnych migawek i oceny podanej kolejności, a nie odtwarzania rzeczywistych zdarzeń ani wyznaczania optymalnej kolejności. W granicach tego zadania żadne konkurencyjne rozwiązanie nie uzasadniało osobnej próby porównawczej.
 
-`authorized Publications snapshot + saved manual inputs` → `PRC chronological evaluation` → `STK availability/balance` → `ECO finance + required sales` → `version-bound report`.
+<a id="high-level-technical-design"></a>
 
-PRC/STK/ECO are pure functions used by the service. None can write recipe, production, stock or workforce collections. Presentation state is not a calculation input.
+### Ogólny projekt techniczny
 
-**Persistent-shape sketch**
+Poniższe schematy przedstawiają architekturę, przepływ danych, protokół, cykl życia, ścieżki decyzji i strukturę zapisu wynikające z KTD1–KTD10. Strzałki wskazują przekazanie odpowiedzialności; nie oznaczają nowej magistrali zdarzeń.
 
-| Record | Identity | Stored body | Relations | Mutability |
+**Schemat architektury i przepływu danych**
+
+`Strony Next + ekran scenariuszy` → `funkcje serwerowe scenariuszy z uwierzytelnieniem` → `usługa scenariuszy` → `rewizje i przebiegi w Payload`.
+
+`migawka Publications dostępna dla użytkownika + zapisane dane ręczne` → `PRC: ocena chronologii` → `STK: dostępność i bilans` → `ECO: finanse i wymagana sprzedaż` → `raport powiązany z wersją`.
+
+PRC/STK/ECO to czyste funkcje wywoływane przez usługę. Żadna nie może zapisywać danych w kolekcjach receptur, produkcji, zapasów ani personelu. Stan interfejsu nie jest wejściem obliczeń.
+
+**Struktura zapisanych danych**
+
+| Rekord | Tożsamość | Zapisywana treść | Powiązania | Możliwość zmiany |
 |---|---|---|---|---|
-| Scenario revision | Owner + scenario key + revision | Input schema version, fingerprint, full sourced inputs | Previous revision, publication IDs/version keys | Append only |
-| Recipe selection | Product key within input | Frozen publication + target count + scaled requirements | Authorized publication | Frozen within revision |
-| Operation | Operation key within input | Dependencies, phase/child link, priority, evidence, role/resource segments | Product and publication step | Frozen within revision |
-| Stock movement | Movement key within input | Time, kind, signed direction, quantity, admission/expiry/provenance | Material/product/lot and source parts | Frozen within revision |
-| Scenario run | Owner + request key | Engine version, input identity, outputs and qualifications | Exactly one revision | Append only |
+| Rewizja scenariusza | Właściciel + klucz scenariusza + rewizja | Wersja schematu wejść, odcisk treści, pełne dane wejściowe ze źródłami | Poprzednia rewizja, identyfikatory publikacji i klucze wersji | Tylko dopisywanie |
+| Wybór receptury | Klucz produktu w danych wejściowych | Utrwalona publikacja + docelowa liczba sztuk + przeskalowane zapotrzebowanie | Publikacja dostępna dla użytkownika | Niezmienny w obrębie rewizji |
+| Operacja | Klucz operacji w danych wejściowych | Zależności, powiązanie fazy z operacją podrzędną, priorytet, podstawy wartości, odcinki zajętości ról i zasobów | Produkt i krok opublikowanej receptury | Niezmienna w obrębie rewizji |
+| Ruch magazynowy | Klucz ruchu w danych wejściowych | Czas, rodzaj, kierunek wyrażony znakiem, ilość, dopuszczenie, termin ważności i pochodzenie | Materiał, produkt lub partia oraz części źródłowe | Niezmienny w obrębie rewizji |
+| Przebieg scenariusza | Właściciel + klucz żądania | Wersja silnika, tożsamość wejść, wyniki i zakres ich potwierdzenia | Dokładnie jedna rewizja | Tylko dopisywanie |
 
-**Save/run protocol sketch**
+**Protokół zapisu i uruchomienia**
 
-| Step | Save revision | Evaluate saved revision |
+| Krok | Zapis rewizji | Ocena zapisanej rewizji |
 |---|---|---|
-| 1 | Authenticate and validate command | Authenticate and authorize revision |
-| 2 | Resolve publication IDs and validate snapshot/context | Load exact immutable input and engine version |
-| 3 | Begin transaction; replay check and expected-head check | Compute PRC/STK/ECO without writes |
-| 4 | Append revision under request identity | Begin transaction; replay check and append run |
-| 5 | Commit; return confirmed revision | Commit; return confirmed run |
+| 1 | Uwierzytelnić użytkownika i zwalidować polecenie | Uwierzytelnić użytkownika i sprawdzić dostęp do rewizji |
+| 2 | Pobrać publikacje według identyfikatorów i zwalidować migawkę oraz kontekst | Wczytać dokładne, niezmienne wejścia i wersję silnika |
+| 3 | Rozpocząć transakcję; sprawdzić ponowienie i zgodność najnowszej rewizji z oczekiwaną | Wykonać obliczenia PRC/STK/ECO bez zapisu |
+| 4 | Dopisać rewizję z identyfikatorem żądania | Rozpocząć transakcję; sprawdzić ponowienie i dopisać przebieg |
+| 5 | Zatwierdzić transakcję; zwrócić potwierdzoną rewizję | Zatwierdzić transakcję; zwrócić potwierdzony przebieg |
 
-Authorization is repeated at the append boundary. Any failure before confirmed commit yields an error, not the step-5 receipt. A lost response after commit is recovered by repeating the same request identity (KTD4).
+Przy dopisywaniu ponownie sprawdza się uprawnienia. Każde niepowodzenie przed potwierdzonym zatwierdzeniem transakcji daje błąd zamiast potwierdzenia z kroku 5. Jeśli po zatwierdzeniu odpowiedź zaginie, można ją odzyskać, ponawiając żądanie z tym samym identyfikatorem (KTD4).
 
-**Client lifecycle sketch**
+**Cykl życia po stronie klienta**
 
-| State | User/system event | Next state and retained data |
+| Stan | Zdarzenie po stronie użytkownika lub systemu | Następny stan i zachowane dane |
 |---|---|---|
-| Loading | Read succeeds with no records | Empty; offer create |
-| Loading | Read denied/fails | Denied/error; no foreign data or empty-success message |
-| Draft/changed inputs | Save | Saving; retain local input and prior confirmed identity |
-| Saving | Commit receipt | Saved; bind confirmed revision |
-| Saving | Conflict/write error | Changed inputs + error; retain prior confirmed revision/run |
-| Saved | Run | Running on named revision |
-| Running | Commit receipt | Result on named revision/run |
-| Result | Edit any input | Changed inputs; old result remains labeled with its old revision |
-| Running/loading | Switch variant or logout | Ignore obsolete responses; clear inaccessible data |
+| Wczytywanie | Udany odczyt, brak rekordów | Pusta lista; zaproponować utworzenie wariantu |
+| Wczytywanie | Odmowa lub błąd odczytu | Odmowa lub błąd; nie pokazywać cudzych danych ani komunikatu o poprawnym odczycie pustej listy |
+| Szkic lub zmienione wejścia | Polecenie zapisu | Zapisywanie; zachować lokalne wejścia i poprzedni potwierdzony identyfikator |
+| Zapisywanie | Potwierdzenie zatwierdzenia transakcji | Zapisano; powiązać dane z potwierdzoną rewizją |
+| Zapisywanie | Konflikt lub błąd zapisu | Zmienione wejścia i błąd; zachować poprzednią potwierdzoną rewizję i przebieg |
+| Zapisano | Polecenie uruchomienia | Obliczenia dla wskazanej rewizji |
+| Obliczenia | Potwierdzenie zatwierdzenia transakcji | Wynik ze wskazaniem rewizji i przebiegu |
+| Wynik | Edycja dowolnej danej wejściowej | Zmienione wejścia; poprzedni wynik nadal oznaczony poprzednią rewizją |
+| Obliczenia lub wczytywanie | Zmiana wariantu lub wylogowanie | Zignorować nieaktualne odpowiedzi; usunąć dane, do których użytkownik nie ma już dostępu |
 
-**Evaluation decision sketch**
+**Reguły decyzyjne oceny**
 
-1. Invalid structure, negative values, impossible identity or dependency cycle → reject the command with field-linked errors.
-2. Missing evidence needed by one branch → retain its unverified reasons and evaluate independent branches.
-3. Known resource demand exceeds capacity or cannot fit availability → report a conflict and affected readiness; do not invent a completion time.
-4. Known resource fit with waiting → compare the applicable technology window, then pass readiness to STK.
-5. Sale before readiness, without admission, beyond stock or beyond expiry → expose unmet sale quantity; only supported hypothetical sales reach ECO.
-6. Missing costs or period qualifications → preserve computed components and withhold the dependent financial conclusion.
+1. Nieprawidłowa struktura, wartości ujemne, niemożliwa tożsamość lub cykl zależności → odrzucić polecenie i wskazać pola z błędami.
+2. Brak danych źródłowych potrzebnych w jednej gałęzi → zachować powody braku potwierdzenia i ocenić niezależne gałęzie.
+3. Znane zapotrzebowanie na zasób przekracza jego pojemność lub nie mieści się w czasie dostępności → zgłosić konflikt i jego wpływ na gotowość; nie wymyślać czasu zakończenia.
+4. Zasoby wystarczają po odczekaniu → sprawdzić właściwe okno technologiczne, a następnie przekazać gotowość do STK.
+5. Sprzedaż przed uzyskaniem gotowości, bez dopuszczenia, powyżej dostępnego zapasu lub po terminie ważności → wskazać liczbę sztuk, których nie można sprzedać; do ECO przekazać tylko hipotetyczną sprzedaż uzasadnioną danymi.
+6. Brak kosztów lub podstaw do oceny okresu → zachować obliczone składniki i wstrzymać zależny od nich wniosek finansowy.
 
-### Domain Calculation Boundaries
+<a id="domain-calculation-boundaries"></a>
 
-**PRC.** Inputs include stable phase/operation/product/resource keys, explicit timestamps and timezone, saved order, precedence edges, evidence-bearing duration and staffing segments, equipment quantities/units and availability, ready-by deadlines and applicable sourced windows. There is no automatic scaling of time by headcount. Compare simultaneous reservations, not only daily totals. A larger explicit interval under AS2 uses the same rules; beginning-before-interval passive input remains visible for PRC-AC-006 without claiming the full MVP-2 WIP workflow.
+### Zakres obliczeń dziedzinowych
 
-**STK.** Compute hypothetical balances from explicit opening material/WIP/finished lots, deliveries, recipe-scaled consumption, losses with reasons, readiness receipts, admitted returns, sales, transfers/carry and waste. Each movement has a stable identity; identical duplicates are counted once and conflicting duplicates are errors. Preserve source part identities when splitting/merging. Refunds have no quantity effect; inadmissible physical returns do not enter saleable stock. Reject over-issue without partial balance mutation. Unknown opening stock or missing conversion qualifies the material result independently of machine feasibility. Only admitted, usable stock at the sale time can cover demand (R5).
+**PRC.** Wejścia obejmują stałe klucze faz, operacji, produktów i zasobów, jawne znaczniki czasu i strefę czasową, zapisaną kolejność, zależności poprzedzania, czasy trwania i odcinki obsady ze wskazaniem źródeł, ilości, jednostki i dostępność urządzeń, terminy osiągnięcia gotowości oraz właściwe okna z podanym źródłem. Nie skaluje się automatycznie czasu według liczby osób. Porównywać równoczesne rezerwacje, nie tylko sumy dobowe. Dłuższy jawny przedział zgodny z AS2 podlega tym samym regułom; dane fazy pasywnej rozpoczętej przed początkiem przedziału pozostają widoczne na potrzeby PRC-AC-006, bez deklarowania pełnej obsługi produkcji w toku z MVP-2.
 
-**ECO.** Cost rows identify category, historical ingredient/product reference, basis, period, gross/net basis, rate/quantity and source. Support ingredient, packaging, batch, measured/estimated energy, equipment, labor, rent and other fixed costs. Explicit zero is permitted; absence is not zero. Cost-basis alternatives are mutually exclusive for the same expense identity: a full unit-cost estimate may be used with disclosed basis, but not added to the same component costs again. Labor allocations split one identified cost pool and show unresolved allocation rather than guessing unique workers (R6).
+**STK.** Obliczać hipotetyczne bilanse na podstawie jawnych partii początkowych materiałów, produkcji w toku i wyrobów gotowych, dostaw, zużycia według przeskalowanych receptur, strat z przyczynami, przyjęć po osiągnięciu gotowości, dopuszczonych zwrotów, sprzedaży, przesunięć i przeniesień na kolejny okres oraz odpadów. Każdy ruch ma stały identyfikator; identyczne duplikaty liczą się raz, a sprzeczne są błędem. Przy podziale i łączeniu zachować identyfikatory części źródłowych. Zwroty pieniędzy nie wpływają na ilość; niedopuszczone zwroty fizyczne nie zwiększają zapasu dostępnego do sprzedaży. Odrzucić wydanie ponad stan bez częściowej zmiany salda. Nieznany zapas początkowy lub brak przelicznika ogranicza ocenę materiałową niezależnie od wykonalności harmonogramu urządzeń. Zapotrzebowanie może pokryć tylko zapas dopuszczony i zdatny do użycia w chwili sprzedaży (R5).
 
-For R7, sales mix is explicitly a mix of sold pieces. Compute required sold quantities from weighted contribution after production losses and the sourced period budget, then round to a whole-piece mix bundle and recompute produced quantities/costs so the displayed result covers the budget. Preserve the exact mix basis and disclose rounding. A positive budget with nonpositive contribution has no finite solution. A 100% loss cannot produce a finite sold quantity. Do not substitute the 6 000 PLN monthly net goal directly into a daily budget. A sourced total budget may support a conditional required-sales calculation even when its tax decomposition is missing; owner-net qualification remains separate.
+**ECO.** Pozycja kosztowa określa kategorię, odniesienie do historycznego składnika lub produktu, podstawę wyliczenia, okres, podstawę brutto/netto, stawkę i ilość oraz źródło. Uwzględnić koszty składników, opakowań, partii, energii zmierzonej lub oszacowanej, urządzeń, pracy, czynszu i pozostałe koszty stałe. Jawne zero jest dozwolone; brak wartości nie oznacza zera. Alternatywne podstawy wyceny tego samego wydatku wzajemnie się wykluczają: można użyć oszacowania pełnego kosztu jednostkowego z podaniem podstawy, ale nie można ponownie doliczyć tych samych składników. Rozdzielać koszt pracy w ramach jednej zidentyfikowanej puli i wskazywać nieustalony podział, zamiast zgadywać, ilu było różnych pracowników (R6).
 
-ECO reports gross margin on its disclosed product-cost basis, contribution, fixed costs, operating remainder and cash surplus only from explicit cash receipts/payments. It shows contribution per piece/batch/person-hour/bottleneck minute with an identified denominator; missing or zero denominators yield a reason, not infinity. Planned staff cost, actual-time cost, employment cost, operation labor and owner economic value remain distinct categories; unused actual categories display “nie dotyczy / brak danych”, not invented actual observations. Owner economic value is shown without a second deduction from the same financial basis. AE1's 56 PLN is an operating remainder before owner charges/income, not verified cash surplus or owner profit.
+W R7 miks sprzedaży oznacza wprost proporcje sprzedanych sztuk. Obliczyć wymaganą liczbę sprzedanych sztuk z ważonej marży pokrycia po uwzględnieniu strat produkcyjnych oraz z budżetu okresu o wskazanym źródle. Następnie zaokrąglić wynik do zestawu całych sztuk w zadanych proporcjach i przeliczyć produkcję oraz koszty tak, aby przedstawiony wynik pokrywał budżet. Zachować dokładną podstawę miksu i ujawnić zaokrąglenie. Dodatni budżet przy niedodatniej marży pokrycia nie ma skończonego rozwiązania. Przy stracie 100% nie można wyznaczyć skończonej wymaganej liczby sprzedanych sztuk. Nie podstawiać miesięcznego celu 6 000 PLN netto bezpośrednio do budżetu dziennego. Znany łączny budżet ze źródłem może stanowić podstawę warunkowego wyliczenia wymaganej sprzedaży nawet bez rozbicia podatków; ocena dochodu netto właściciela pozostaje odrębna.
 
-### System-Wide Impact and Assurance
+ECO pokazuje marżę brutto według ujawnionej podstawy kosztu produktu, marżę pokrycia, koszty stałe, pozostałą kwotę operacyjną oraz nadwyżkę pieniężną obliczaną wyłącznie z jawnych wpływów i płatności. Pokazuje marżę pokrycia na sztukę, partię, osobogodzinę i minutę pracy wąskiego gardła, wskazując mianownik; przy zerowym lub brakującym mianowniku podaje przyczynę zamiast nieskończoności. Planowany koszt personelu, koszt rzeczywistego czasu pracy, koszt zatrudnienia, praca przy operacji i wartość ekonomiczna pracy właściciela pozostają odrębnymi kategoriami; niewykorzystane kategorie danych rzeczywistych wyświetlają „nie dotyczy / brak danych”, bez fikcyjnych obserwacji. Wartość ekonomiczną pracy właściciela pokazać bez powtórnego odliczenia od tej samej podstawy finansowej. Kwota 56 PLN w AE1 to pozostała kwota operacyjna przed obciążeniami i dochodem właściciela, nie potwierdzona nadwyżka pieniężna ani zysk właściciela.
 
-- **Data:** Recipe publications are internal/business-sensitive; scenario costs, assumptions and results are business-sensitive. Existing user account/session identifiers are personal. Resource roles contain no employee identities. Provenance fields should describe the source without collecting unnecessary names.
-- **Actors and rights:** AS1 governs every list/detail/revision/run read and append. Anonymous, editor, baker and other-owner administrator requests deny. No scenario approval operation exists, and scenario access does not grant recipe publication rights.
-- **Trust boundary:** Browser → authenticated server function → validated service → collection ACL/hooks → local SQLite. Server pages do not make action checks redundant. Direct REST reads are ownership-filtered; native writes deny; GraphQL stays disabled. Reject unknown/control fields and apply bounded text/array/request sizes without imposing a business one/two-product cap.
-- **Integrity:** KTD3–KTD4 protect stale edits, duplicate saves and historical results. Server re-resolves publication access and rejects forged snapshots. No partial success is reported after an adapter failure. Run computations are deterministic and side-effect-free until a separate run append commits.
-- **Observability:** Record operation type, sanitized error category, request/revision/run identity and engine version. Do not log credentials, full financial payloads, personal provenance or foreign resource existence. UI separates denied, validation, version conflict, persistence and source-read failures.
-- **Recovery:** Additive migration registers only new collections/indexes and Payload relation changes. Preserve existing recipe rows/publications. Back up the stopped local database and required configuration under ADR-001; restore to an isolated nonpublic target and verify revision/run JSON, ownership and publication identity. No media is introduced. Production rollback uses the prior app and verified pre-migration backup; destructive down migration is test-only.
-- **Risk ownership:** Implementer owns technical access/integrity evidence; repository/service owner owns deployment, retention, backup schedule and release; business owner validates input applicability and financial assumptions. Review date: 2026-11-25. No actual deployment approval or named legal approver is assumed.
-- **Legal applicability:** Account/log/privacy assessment remains to be completed by the actual controller before real data. No employee attendance, payroll, monitoring, food-safety certification or external AI processing is introduced. Financial outputs are calculations on sourced assumptions, not validated tax advice.
+<a id="system-wide-impact-and-assurance"></a>
 
-### Risks and Dependencies
+### Wpływ na cały system i zabezpieczenia
 
-| Risk/dependency | Consequence | Treatment and evidence | Accountable owner |
+- **Dane:** Publikacje receptur są wewnętrzne i wrażliwe biznesowo; koszty, założenia i wyniki scenariuszy również są wrażliwe biznesowo. Istniejące identyfikatory kont i sesji użytkowników to dane osobowe. Role zasobów nie zawierają tożsamości pracowników. Pola pochodzenia powinny opisywać źródło bez zbierania zbędnych nazwisk.
+- **Użytkownicy i uprawnienia:** AS1 obowiązuje przy każdym odczycie listy, szczegółów, rewizji i przebiegów oraz przy dopisywaniu. Odrzucać żądania anonimowe oraz żądania redaktora, piekarza i administratora innego niż właściciel. Nie ma operacji zatwierdzenia scenariusza, a dostęp do niego nie nadaje prawa publikacji receptur.
+- **Granica zaufania:** Przeglądarka → funkcja serwerowa z uwierzytelnieniem → usługa z walidacją → listy kontroli dostępu i procedury kolekcji → lokalna baza SQLite. Strony serwerowe nie zastępują kontroli w akcjach. Bezpośrednie odczyty REST są filtrowane według właściciela; zapis przez natywny interfejs jest zabroniony; GraphQL pozostaje wyłączony. Odrzucać pola nieznane i sterujące oraz ograniczać rozmiary tekstów, tablic i żądań bez nakładania biznesowego limitu jednego lub dwóch produktów.
+- **Integralność:** KTD3–KTD4 zabezpieczają przed zapisem nieaktualnych zmian, dublowaniem zapisów i zmianą historycznych wyników. Serwer ponownie sprawdza dostęp do publikacji i odrzuca podrobione migawki. Po błędzie adaptera nie zgłasza częściowego sukcesu. Obliczenia przebiegu są deterministyczne i nie wywołują skutków ubocznych; trwała zmiana następuje dopiero po zatwierdzeniu osobnej operacji dopisania przebiegu.
+- **Diagnostyka:** Rejestrować typ operacji, kategorię błędu oczyszczoną z wrażliwych szczegółów, identyfikator żądania, rewizji i przebiegu oraz wersję silnika. Nie zapisywać w logach danych uwierzytelniających, pełnych danych finansowych, danych osobowych opisujących źródła ani informacji o istnieniu cudzych zasobów. Interfejs odróżnia odmowę dostępu, błąd walidacji, konflikt wersji, błąd zapisu i błąd odczytu źródła.
+- **Odtwarzanie:** Migracja rozszerzająca rejestruje jedynie nowe kolekcje, indeksy i zmiany relacji Payload. Zachować istniejące rekordy receptur i publikacje. Zgodnie z ADR-001 wykonać kopię zatrzymanej lokalnej bazy i wymaganej konfiguracji; odtworzyć ją w odizolowanym, niepublicznym miejscu i sprawdzić JSON rewizji i przebiegów, własność oraz tożsamość publikacji. Nie wprowadza się plików multimedialnych. Przy wycofaniu produkcyjnym użyć poprzedniej aplikacji i sprawdzonej kopii sprzed migracji; destrukcyjna migracja wsteczna służy wyłącznie do testów.
+- **Odpowiedzialność za ryzyko:** Osoba wdrażająca odpowiada za techniczne dowody kontroli dostępu i integralności; właściciel repozytorium lub usługi za wdrożenie, retencję, harmonogram kopii i wydanie; właściciel biznesowy sprawdza przydatność danych wejściowych i założenia finansowe. Data przeglądu: 2026-11-25. Plan nie zakłada zgody na rzeczywiste wdrożenie ani wskazania osoby udzielającej akceptacji prawnej.
+- **Wymogi prawne:** Przed użyciem rzeczywistych danych faktyczny administrator danych musi ocenić kwestie kont, logów i prywatności. Plan nie wprowadza ewidencji obecności, płac, monitoringu, certyfikacji bezpieczeństwa żywności ani przetwarzania przez zewnętrzną AI. Wyniki finansowe to obliczenia na podstawie założeń o wskazanych źródłach, nie zweryfikowana porada podatkowa.
+
+<a id="risks-and-dependencies"></a>
+
+### Ryzyka i zależności
+
+| Ryzyko lub zależność | Konsekwencja | Działanie i dowód | Odpowiedzialność |
 |---|---|---|---|
-| TASK-REC-005 verification still in progress | Fixture-only demo could hide broken catalog integration | U2/U8 use real authorized publications and scaling; preserve recipe regressions | Implementer |
-| SQLite transaction/COMMIT behavior | False confirmation or duplicate revision | U2 migrated integration includes independent readback, contention and commit-failure receipt tests | Implementer |
-| Cross-owner financial-data access | Disclosure through actions, REST or populated relations | U2 ownership matrix and deny tests for every exposed path | Implementer |
-| Missing/changed measurement context | False target-machine capacity | U1/U3 reject unmarked reuse and preserve estimates/missing branches | Business owner + implementer |
-| Day result interpreted as monthly net/payback | Misleading investment decision | U5/U7 enforce independent qualifications under R8 | Business owner + implementer |
-| Rounding, units, mixed periods or tax bases | Incorrect money/capacity conclusion | U1/U4/U5 exact arithmetic and explicit basis tests | Implementer |
-| Real-data P0 not approved | Synthetic delivery mistaken for release approval | U8 records actual-use gates and named release-owner handoff | Repository/service owner |
+| Weryfikacja TASK-REC-005 nadal trwa | Demonstracja tylko na gotowych danych testowych mogłaby ukryć błąd integracji z katalogiem | U2/U8 korzystają z rzeczywistych publikacji dostępnych dla użytkownika i ze skalowania; zachować testy regresji receptur | Osoba wdrażająca |
+| Zachowanie transakcji SQLite i COMMIT | Fałszywe potwierdzenie lub zduplikowana rewizja | W U2 testy integracyjne po migracji sprawdzają niezależny odczyt, rywalizację o zapis oraz potwierdzenia przy błędzie zatwierdzania | Osoba wdrażająca |
+| Dostęp do danych finansowych innego właściciela | Ujawnienie przez akcje, REST lub dane dołączone przez relacje | W U2 macierz uprawnień właścicieli i testy odmowy dla każdej udostępnionej ścieżki | Osoba wdrażająca |
+| Brak lub zmiana kontekstu pomiaru | Fałszywa ocena zdolności urządzenia docelowego | U1/U3 odrzucają nieoznaczone ponowne użycie pomiaru i zachowują oszacowania oraz gałęzie z brakami | Właściciel biznesowy i osoba wdrażająca |
+| Interpretacja wyniku dnia jako miesięcznego dochodu netto lub zwrotu | Myląca podstawa decyzji inwestycyjnej | U5/U7 wymuszają osobną ocenę podstaw każdego wniosku zgodnie z R8 | Właściciel biznesowy i osoba wdrażająca |
+| Zaokrąglenia, jednostki, różne okresy lub podstawy podatkowe | Błędny wniosek finansowy lub błędna ocena zdolności | U1/U4/U5 sprawdzają dokładność arytmetyki i jawność podstaw wyliczeń | Osoba wdrażająca |
+| Brak zgody P0 na użycie rzeczywistych danych | Uznanie demonstracji syntetycznej za zgodę na wydanie | U8 dokumentuje warunki rzeczywistego użycia i przekazanie ich wskazanej osobie odpowiedzialnej za wydanie | Właściciel repozytorium lub usługi |
 
-### Research Shaping the Design
+<a id="research-shaping-the-design"></a>
 
-- `docs/architecture/mvp-zero.md` constrains deployment and recovery to a persistent single-host local SQLite file; no new provider or framework migration is planned.
-- Official Payload v3 docs: [Local API access control](https://github.com/payloadcms/payload/blob/v3.85.0/docs/local-api/access-control.mdx) and [transactions](https://github.com/payloadcms/payload/blob/v3.85.0/docs/database/transactions.mdx) require explicit user access enforcement and shared request transaction identity. These shape KTD4/KTD9. Context7's available version is 3.85.0, not installed 3.94.2; the repo adapter and its regression evidence remain essential for exact-version durability.
-- Official Next [Server Function security](https://github.com/vercel/next.js/blob/v16.4.5/docs/01-app/03-api-reference/01-directives/use-server.mdx) and [data security](https://github.com/vercel/next.js/blob/v16.4.5/docs/01-app/02-guides/data-security.mdx) treat actions as independent untrusted entry points. This shapes KTD9; documentation is the adjacent available 16.4.5 version, while the manifest pins 16.4.6.
+### Źródła decyzji projektowych
 
-### Deferred Implementation Details
+- `docs/architecture/mvp-zero.md` ogranicza wdrożenie i odtwarzanie do trwałego, lokalnego pliku SQLite na jednym hoście; nie planuje się nowego dostawcy ani migracji do innego frameworka.
+- Oficjalna dokumentacja Payload v3 dotycząca [kontroli dostępu w Local API](https://github.com/payloadcms/payload/blob/v3.85.0/docs/local-api/access-control.mdx) i [transakcji](https://github.com/payloadcms/payload/blob/v3.85.0/docs/database/transactions.mdx) wymaga jawnego egzekwowania uprawnień użytkownika i wspólnego identyfikatora transakcji w żądaniu. Stąd wynikają KTD4/KTD9. W Context7 dostępna jest wersja 3.85.0, a nie zainstalowana 3.94.2; dla potwierdzenia trwałości zapisu w używanej wersji nadal kluczowe są adapter z repozytorium i jego testy regresji.
+- Oficjalna dokumentacja Next dotycząca [bezpieczeństwa funkcji serwerowych](https://github.com/vercel/next.js/blob/v16.4.5/docs/01-app/03-api-reference/01-directives/use-server.mdx) i [bezpieczeństwa danych](https://github.com/vercel/next.js/blob/v16.4.5/docs/01-app/02-guides/data-security.mdx) traktuje akcje jako niezależne, niezaufane punkty wejścia. To podstawa KTD9; dostępna dokumentacja dotyczy sąsiedniej wersji 16.4.5, a manifest wskazuje dokładnie 16.4.6.
 
-Final helper names, migration timestamp and generated schema files depend on implementation. The exact migration must be generated/reviewed against installed Payload, including its metadata/relationship tables. Runtime duration, database busy behavior and built HTTP action wiring require execution evidence; they are not claimed verified by static inspection.
+<a id="deferred-implementation-details"></a>
+
+### Szczegóły do ustalenia podczas implementacji
+
+Ostateczne nazwy funkcji pomocniczych, znacznik czasu migracji i wygenerowane pliki schematu zależą od implementacji. Właściwą migrację trzeba wygenerować i sprawdzić na zainstalowanej wersji Payload, uwzględniając tabele metadanych i relacji. Czas wykonania, zachowanie przy zajętej bazie i podłączenie akcji HTTP w zbudowanej aplikacji wymagają sprawdzenia podczas działania; sama analiza statyczna ich nie potwierdza.
 
 ---
 
-## Implementation Units
+<a id="implementation-units"></a>
 
-### U1. Define sourced scenario inputs and calculation identities
+## Etapy implementacji
 
-**Goal:** Give the editor and server one validated input/result contract with explicit missing values.
+<a id="u1-define-sourced-scenario-inputs-and-calculation-identities"></a>
 
-**Requirements:** R1, R3–R10; F1–F3; KTD2, KTD6–KTD8.
+### U1. Zdefiniować wejścia scenariusza wraz ze źródłami i identyfikatorami używanymi w obliczeniach
 
-**Dependencies:** None.
+**Cel:** Zapewnić edytorowi i serwerowi jeden walidowany kontrakt wejść i wyników, w którym braki wartości są jawne.
 
-**Files:** Create `src/features/investment-scenarios/schema.ts`, `identity.ts`, `schema.test.ts`, `identity.test.ts`; create domain input/output types alongside `src/features/process-execution/schema.ts`, `src/features/stock-inventory/schema.ts`, `src/features/economics-investment/schema.ts`.
+**Wymagania:** R1, R3–R10; F1–F3; KTD2, KTD6–KTD8.
 
-**Approach:**
-1. Define the versioned contracts from the domain boundaries above, with stable operation/movement/cost identities and typed qualification reasons.
-2. Reuse `snapshotSchema` and recipe precision without changing their positive-mass contract; define separate nonnegative inventory and signed financial representations.
-3. Normalize units, exact instants and canonical content fingerprinting independently of presentation, request IDs and generated record metadata.
+**Zależności:** Brak.
 
-**Patterns to follow:** `src/features/recipes/schema.ts`, `precision.ts`; canonical terminology in `docs/domain/glossary.md`.
+**Pliki:** Utworzyć `src/features/investment-scenarios/schema.ts`, `identity.ts`, `schema.test.ts`, `identity.test.ts`; utworzyć dziedzinowe typy wejść i wyjść przy `src/features/process-execution/schema.ts`, `src/features/stock-inventory/schema.ts`, `src/features/economics-investment/schema.ts`.
 
-**Test scenarios:**
-1. Preserve a measured time, estimated price, missing rent and explicit zero loss across schema serialization.
-2. Reject negative time/quantity, staffing −1 or 1.5, contradictory availability, duplicate IDs with different content, dependency cycles and invalid unit combinations.
-3. Preserve original context for a 20 kg/two-person/X measurement; reject its use as a measurement for one-person/Y without an explicit estimate or missing target time.
-4. Accept known zero stock; reject a 0-quantity movement and a mass with more than three decimal places; normalize 1 kg to 1000 g without converting it to pieces.
-5. Equal normalized inputs yield the same fingerprint after reload; changing a source, order, quantity or cost changes it.
-6. Reject ambiguous local time without offset and contradictory offset/zone data; preserve an interval crossing midnight without restarting it.
+**Sposób realizacji:**
+1. Zdefiniować wersjonowane kontrakty zgodne z opisanym wyżej zakresem dziedzin, ze stałymi identyfikatorami operacji, ruchów i kosztów oraz typami określającymi powody ograniczeń wyniku.
+2. Wykorzystać `snapshotSchema` i mechanizmy precyzji receptur bez zmiany wymogu dodatniej masy; osobno zdefiniować nieujemne ilości magazynowe i wartości finansowe ze znakiem.
+3. Normalizować jednostki i dokładne chwile oraz wyznaczać kanoniczny odcisk treści niezależnie od prezentacji, identyfikatorów żądań i wygenerowanych metadanych rekordów.
 
-**Verification:** Client and server can share a JSON-safe contract whose qualifiers survive round-trip and whose errors identify the affected field/identity.
+**Wzorce:** `src/features/recipes/schema.ts`, `precision.ts`; obowiązująca terminologia w `docs/domain/glossary.md`.
 
-### U2. Persist authorized immutable revisions and run receipts
+**Scenariusze testowe:**
+1. Zmierzony czas, oszacowana cena, brak czynszu i jawna zerowa strata zachowują znaczenie po serializacji zgodnej ze schematem.
+2. Odrzucić ujemny czas lub ilość, obsadę −1 lub 1.5, sprzeczne dane o dostępności, powtórzone identyfikatory o różnej treści, cykle zależności i niepoprawne kombinacje jednostek.
+3. Zachować pierwotny kontekst pomiaru dla 20 kg, dwóch osób i urządzenia X; nie dopuścić do użycia go jako pomiaru dla jednej osoby i urządzenia Y bez jawnego oszacowania albo oznaczenia braku docelowego czasu.
+4. Przyjąć znany zerowy zapas; odrzucić ruch o ilości 0 i masę z więcej niż trzema miejscami po przecinku; przeliczyć 1 kg na 1000 g bez zamiany na sztuki.
+5. Jednakowe znormalizowane wejścia po ponownym wczytaniu dają ten sam odcisk; zmiana źródła, kolejności, ilości lub kosztu zmienia odcisk.
+6. Odrzucić niejednoznaczny czas lokalny bez przesunięcia oraz sprzeczność przesunięcia ze strefą; zachować przedział przechodzący przez północ bez rozpoczynania go od nowa.
 
-**Goal:** Owners save/reopen versions safely, with no alternate API path bypassing ownership or integrity.
+**Weryfikacja:** Klient i serwer mogą korzystać ze wspólnego kontraktu zgodnego z JSON; oznaczenia podstawy wartości pozostają niezmienione po zapisie i odczycie, a błędy wskazują konkretne pole lub identyfikator.
 
-**Requirements:** R1–R2, R9; F1/F3; KTD3–KTD4, KTD9; AS1.
+<a id="u2-persist-authorized-immutable-revisions-and-run-receipts"></a>
 
-**Dependencies:** U1 and the existing publication/scaling code.
+### U2. Zapisywać niezmienne rewizje i potwierdzenia przebiegów po sprawdzeniu uprawnień
 
-**Files:** Create `src/collections/investment-scenarios.ts`, `src/features/investment-scenarios/service.ts`, `access.ts`, `scenario.actions.ts`, `src/tests/investment-scenarios.integration.test.ts`; modify `src/payload.config.ts`, `src/migrations/index.ts`, `package.json`, `vitest.config.ts`; add the generated additive migration and schema snapshot in `src/migrations/`.
+**Cel:** Właściciele mogą bezpiecznie zapisywać i ponownie otwierać wersje, a żadna alternatywna ścieżka API nie pozwala ominąć kontroli własności ani integralności.
 
-**Approach:**
-1. Register append-only collections and unique indexes, with server-controlled metadata and protected JSON payloads.
-2. Implement authenticated list/read/save and trusted run-append service operations under KTD4/KTD9; wire validated feature server functions to this service.
-3. Resolve each publication using the actor, freeze it in the revision and calculate scaled requirements from its saved base.
-4. Extend the integration script to discover both recipe and scenario integration files; retain a way to run the scenario file alone. Exclude both node:test database integration files from Vitest discovery in `vitest.config.ts`. Keep temporary target selection inside the integration tests, not dependent on an ambient production URI.
+**Wymagania:** R1–R2, R9; F1/F3; KTD3–KTD4, KTD9; AS1.
 
-**Execution note:** Establish migrated database and failure-path integration evidence before treating server persistence as usable by the workspace.
+**Zależności:** U1 i istniejący kod publikacji oraz skalowania.
 
-**Patterns to follow:** `src/collections/recipes.ts` for ACL/hook boundaries; `src/db/sqlite.ts` for transaction ownership; `src/tests/recipes.integration.test.ts` for isolated migration, independent reads and restore.
+**Pliki:** Utworzyć `src/collections/investment-scenarios.ts`, `src/features/investment-scenarios/service.ts`, `access.ts`, `scenario.actions.ts`, `src/tests/investment-scenarios.integration.test.ts`; zmienić `src/payload.config.ts`, `src/migrations/index.ts`, `package.json`, `vitest.config.ts`; dodać wygenerowaną migrację rozszerzającą i migawkę schematu w `src/migrations/`.
 
-**Test scenarios:**
-1. Covers AE1/F1. Save A20/B12 using real publications; reopen the same sources, snapshots and scale. Publish recipe v2/edit ingredients and verify the stored v1 remains unchanged.
-2. Anonymous, editor, baker and other-owner administrator cannot list/read/save/run another owner's data through Local API, REST or feature action; denied responses leak no snapshot/financial fields.
-3. Forge owner/revision/snapshot/output fields and attempt native REST/Admin mutations; refuse without writes. GraphQL remains disabled.
-4. Repeat an identical save key after losing its response: one revision and the same receipt. Reuse the key with different inputs: conflict.
-5. Two saves with one expected revision cannot both append a successor; a failed contender does not prevent a subsequent valid independently durable write.
-6. Inject failure after append and at COMMIT: no success receipt or partial record survives; confirmed earlier revisions remain readable.
-7. Invalid/unreadable publication rejects the save without partial revision. Local API calls enforce actor access rather than implicit privileged defaults.
-8. Migrate a populated MVP-0 copy; recipe values remain intact. Restore populated scenario revisions/runs to another database and verify identities, qualifiers and relations.
+**Sposób realizacji:**
+1. Zarejestrować kolekcje pozwalające jedynie dopisywać rekordy oraz unikalne indeksy, z metadanymi pod kontrolą serwera i chronioną treścią JSON.
+2. W usłudze zaimplementować uwierzytelnione operacje listowania, odczytu i zapisu oraz zaufaną operację dopisywania przebiegu według KTD4/KTD9; połączyć z usługą funkcje serwerowe walidujące polecenia scenariuszy.
+3. Pobrać każdą publikację z uprawnieniami użytkownika, utrwalić ją w rewizji i obliczyć przeskalowane zapotrzebowanie na podstawie zapisanych wartości bazowych.
+4. Rozszerzyć skrypt integracyjny tak, aby wykrywał pliki testów integracyjnych receptur i scenariuszy; zachować możliwość uruchomienia samego pliku scenariuszy. W `vitest.config.ts` wykluczyć oba pliki testów integracyjnych bazy dla node:test z wykrywania przez Vitest. Tymczasową bazę docelową wybierać w testach integracyjnych, niezależnie od produkcyjnego URI dostępnego w środowisku.
 
-**Verification:** Migrated persistent records can be independently read after success, and retries/concurrent/failing writes preserve one valid history. Cross-interface denial is executable evidence, not a UI-only assertion.
+**Uwaga wykonawcza:** Zanim ekran scenariuszy zacznie korzystać z zapisu serwerowego, potwierdzić jego działanie testami integracyjnymi na bazie po migracji, również dla ścieżek błędów.
 
-### U3. Evaluate the supplied process order and shared capacity
+**Wzorce:** `src/collections/recipes.ts` dla kontroli dostępu i procedur kolekcji; `src/db/sqlite.ts` dla zarządzania transakcjami; `src/tests/recipes.integration.test.ts` dla izolowanej migracji, niezależnych odczytów i odtwarzania.
 
-**Goal:** Produce deterministic chronology, waiting and independent resource/technology qualifications.
+**Scenariusze testowe:**
+1. Obejmuje AE1/F1. Zapisać A20/B12 z użyciem rzeczywistych publikacji; po otwarciu uzyskać te same źródła, migawki i skalę. Opublikować recepturę v2 lub zmienić składniki i sprawdzić, że zapisana v1 pozostaje bez zmian.
+2. Użytkownik anonimowy, redaktor, piekarz ani administrator niebędący właścicielem nie może listować, odczytywać, zapisywać ani uruchamiać cudzych danych przez Local API, REST ani akcję scenariuszy; odpowiedź odmowna nie ujawnia pól migawki ani danych finansowych.
+3. Podstawić fałszywe pola właściciela, rewizji, migawki lub wyniku i spróbować zmienić dane bezpośrednio przez REST/Admin; odmowa nie powoduje zapisu. GraphQL pozostaje wyłączony.
+4. Po utracie odpowiedzi ponowić identyczny zapis z tym samym kluczem: powstaje jedna rewizja i wraca to samo potwierdzenie. Ten sam klucz z innymi wejściami powoduje konflikt.
+5. Dwa zapisy z tą samą oczekiwaną rewizją nie mogą oba dopisać jej następcy; niepowodzenie konkurencyjnego zapisu nie blokuje kolejnego poprawnego zapisu, którego trwałość można niezależnie potwierdzić.
+6. Wymusić błąd po dopisaniu oraz przy COMMIT: nie ma potwierdzenia sukcesu ani częściowego rekordu; wcześniejsze potwierdzone rewizje pozostają czytelne.
+7. Niepoprawna lub niedostępna do odczytu publikacja uniemożliwia zapis bez pozostawienia częściowej rewizji. Wywołania Local API egzekwują prawa użytkownika, zamiast korzystać z domyślnych uprawnień podwyższonych.
+8. Przeprowadzić migrację kopii MVP-0 zawierającej dane; wartości receptur pozostają nienaruszone. Odtworzyć zapisane rewizje i przebiegi scenariuszy w innej bazie, po czym sprawdzić identyfikatory, oznaczenia podstawy wyników i relacje.
 
-**Requirements:** R3–R4, R8; KTD5–KTD6; PRC-AC-001–006, PRC-AC-008.
+**Weryfikacja:** Po udanym zapisie rekordy w bazie po migracji dają się niezależnie odczytać; ponowienia, zapisy współbieżne i zapisy nieudane zachowują jedną poprawną historię. Odmowę dostępu w różnych interfejsach potwierdzają wykonywalne testy, nie tylko zachowanie interfejsu użytkownika.
 
-**Dependencies:** U1.
+<a id="u3-evaluate-the-supplied-process-order-and-shared-capacity"></a>
 
-**Files:** Create `src/features/process-execution/evaluate.ts`, `evaluate.test.ts`; create `src/tests/fixtures/investment-scenarios.ts` for reusable sourced synthetic inputs.
+### U3. Ocenić zadaną kolejność operacji i możliwości wspólnych zasobów
 
-**Approach:** Implement the evaluator and causal waiting records from KTD5/KTD6, leaving absent dependent outputs unknown and preserving independent known branches. Expose readiness and reservation/labor outputs for U4/U5.
+**Cel:** Deterministycznie wyznaczyć chronologię i czas oczekiwania oraz osobno ocenić ograniczenia zasobowe i technologiczne.
 
-**Patterns to follow:** Pure calculation separation in `src/features/recipes/scaling.ts`; avoid reusing `src/utils/schedule.utils.ts` as a resource-capacity engine without separate evidence.
+**Wymagania:** R3–R4, R8; KTD5–KTD6; PRC-AC-001–006, PRC-AC-008.
 
-**Test scenarios:**
-1. Covers AE1. A20 occupies the oven 06:00–06:30, B12 waits from 06:15 and finishes 06:50; labor is 30 person-minutes, not 50 baking minutes.
-2. Two 12-piece loads cannot occupy a 20-piece oven together; a 21-piece single load reports a conflict rather than an invented split.
-3. Two active tasks need one baker each at 05:00; one available baker causes waiting/conflict even with a free seller or spare hours later.
-4. A 45-minute passive phase containing a five-minute child task preserves the phase and charges only declared active labor; an impossible queued child remains a visible conflict.
-5. A 30-minute maximum wait accepts exactly 30 and flags 45 as 15 over; missing window only unqualifies technology, not an otherwise known machine result.
-6. Missing duration/capacity or kg/piece conversion yields the affected unknown readiness/capacity; known independent chronology remains available.
-7. Labor segments of 10×1 plus 20×2 yield 30 elapsed minutes/50 person-minutes; declared 15-minute cleaning retains its resource occupation.
-8. Explicit start before predecessor is reported as requested-order deviation with any adopted waiting; cycles reject. Passive intervals crossing midnight retain their original start.
-9. Repeated inputs, reordered display rows or added presentation coordinates cannot change the calculation output.
+**Zależności:** U1.
 
-**Verification:** The same saved inputs give identical domain outputs with no system clock, database or rendering dependency.
+**Pliki:** Utworzyć `src/features/process-execution/evaluate.ts`, `evaluate.test.ts`; utworzyć `src/tests/fixtures/investment-scenarios.ts` na syntetyczne wejścia ze źródłami do wykorzystania w wielu testach.
 
-### U4. Balance hypothetical materials and ready products
+**Sposób realizacji:** Zaimplementować ocenę i rejestrowanie przyczyn oczekiwania według KTD5/KTD6. Wyniki zależne od brakujących danych pozostawić nieznane, zachowując znane wyniki niezależnych gałęzi. Udostępnić U4/U5 wyniki dotyczące gotowości, rezerwacji i nakładu pracy.
 
-**Goal:** Supply truthful time-dependent quantities and sales availability to the financial evaluation.
+**Wzorce:** Wydzielenie czystych obliczeń jak w `src/features/recipes/scaling.ts`; nie stosować `src/utils/schedule.utils.ts` jako mechanizmu oceny zdolności zasobów bez osobnego potwierdzenia jego przydatności.
 
-**Requirements:** R5, R8; KTD7–KTD8; STK-AC-003, STK-AC-006, STK-AC-009; SCN-AC-010.
+**Scenariusze testowe:**
+1. Obejmuje AE1. A20 zajmuje piec od 06:00 do 06:30, B12 czeka od 06:15 i kończy się o 06:50; nakład pracy wynosi 30 osobominut, nie 50 minut pieczenia.
+2. Dwa wsady po 12 sztuk nie mieszczą się jednocześnie w piecu na 20 sztuk; jeden wsad 21 sztuk daje konflikt zamiast fikcyjnego podziału.
+3. Dwa aktywne zadania wymagają po jednym piekarzu o 05:00; dostępność jednego piekarza oznacza oczekiwanie lub konflikt, nawet jeśli sprzedawca jest wolny lub później są wolne godziny.
+4. Faza pasywna trwająca 45 minut z pięciominutowym zadaniem podrzędnym zachowuje swój czas, a do nakładu pracy wlicza się tylko zadeklarowaną pracę aktywną; zadanie, którego po oczekiwaniu nie da się wykonać w fazie, pozostaje widocznym konfliktem.
+5. Okno o maksymalnym czasie oczekiwania 30 minut dopuszcza dokładnie 30, a przy 45 wskazuje przekroczenie o 15; brak okna uniemożliwia jedynie potwierdzenie technologii, nie podważa znanego wyniku dla urządzenia.
+6. Brak czasu trwania, pojemności lub przelicznika kg/szt. pozostawia nieznaną tylko zależną od niego gotowość lub zdolność; znana chronologia niezależnej gałęzi pozostaje dostępna.
+7. Odcinki pracy 10×1 i 20×2 dają 30 minut czasu zegarowego i 50 osobominut; zadeklarowane 15 minut sprzątania nadal zajmuje zasób.
+8. Jawnie zadany początek wcześniejszy niż pozwala poprzednik zgłosić jako odstępstwo od zadanej kolejności, wraz z przyjętym czasem oczekiwania; cykle odrzucać. Przedziały pasywne przechodzące przez północ zachowują pierwotny początek.
+9. Ponowne użycie tych samych wejść, przestawienie wierszy w widoku lub dodanie współrzędnych prezentacji nie może zmienić wyniku obliczeń.
 
-**Dependencies:** U1, U3.
+**Weryfikacja:** Te same zapisane wejścia dają identyczne wyniki dziedzinowe bez zależności od zegara systemowego, bazy danych czy renderowania.
 
-**Files:** Create `src/features/stock-inventory/evaluate.ts`, `quantity.ts`, `evaluate.test.ts`, `quantity.test.ts`; extend `src/tests/fixtures/investment-scenarios.ts`.
+<a id="u4-balance-hypothetical-materials-and-ready-products"></a>
 
-**Approach:** Apply the STK boundary to isolated time-ordered movements, recipe requirements and U3 readiness. Preserve unknown material availability without manufacturing zero consumption or stock.
+### U4. Zbilansować hipotetyczne stany materiałów i wyrobów gotowych
 
-**Patterns to follow:** Recipe rational helpers and frozen ingredient IDs, not live ingredient classification or rounded display values.
+**Cel:** Dostarczyć do oceny finansowej wiarygodne dane o ilościach w danym czasie i dostępności do sprzedaży.
 
-**Test scenarios:**
-1. 20 kg opening −19.5 kg consumption −0.5 kg loss gives zero with the reason; another 1 kg issue fails atomically.
-2. Unknown opening stock stays unknown; zero/negative movement rejects. 1000 g and 1 kg reconcile exactly, while mass/piece conversion requires an entered basis.
-3. 100 ready/admitted at 09:00 divides into 80 sold, 10 carry, 10 waste; only 80 reach revenue. A requested sale of 20 at 08:00 is unmet.
-4. A request for 110 from 100 available reports 10 unmet and never creates 110 units of revenue.
-5. Identical movement ID/content applies once; conflicting content fails without partial balances, including after revision readback.
-6. Physical inadmissible returns increase physical stock only; refunds do not change quantity; a later waste removes the returned stock once.
-7. Splitting/merging conserves quantity and source-part references; expired/nonadmitted stock cannot satisfy sale. Missing expiry/admission basis leaves that availability unverified.
-8. Carry/opening WIP retains source and original preparation context for future ECO handoff without certifying weekly replenishment.
+**Wymagania:** R5, R8; KTD7–KTD8; STK-AC-003, STK-AC-006, STK-AC-009; SCN-AC-010.
 
-**Verification:** Every reported end quantity reconciles to entered/scaled movements; no sale precedes supported readiness/admission.
+**Zależności:** U1, U3.
 
-### U5. Calculate sourced economics and conditional required sales
+**Pliki:** Utworzyć `src/features/stock-inventory/evaluate.ts`, `quantity.ts`, `evaluate.test.ts`, `quantity.test.ts`; rozszerzyć `src/tests/fixtures/investment-scenarios.ts`.
 
-**Goal:** Convert supported quantities and costs into distinct financial components without overstating investment conclusions.
+**Sposób realizacji:** Zastosować reguły STK do wyizolowanych, uporządkowanych w czasie ruchów, zapotrzebowania z receptur i gotowości z U3. Gdy dostępność materiału jest nieznana, nie przyjmować fikcyjnego zerowego zużycia ani zapasu.
 
-**Requirements:** R6–R8; KTD7–KTD8; ECO-AC-001–006, ECO-AC-013.
+**Wzorce:** Funkcje pomocnicze receptur do obliczeń na liczbach wymiernych i utrwalone identyfikatory składników, nie bieżąca klasyfikacja składników ani zaokrąglone wartości z widoku.
 
-**Dependencies:** U1, U3–U4.
+**Scenariusze testowe:**
+1. Zapas początkowy 20 kg pomniejszony o zużycie 19.5 kg i stratę 0.5 kg daje zero ze wskazaniem przyczyny; kolejne wydanie 1 kg zostaje w całości odrzucone.
+2. Nieznany zapas początkowy pozostaje nieznany; ruch zerowy lub ujemny jest odrzucany. 1000 g dokładnie odpowiada 1 kg, natomiast przeliczenie masy na sztuki wymaga podania podstawy.
+3. Ze 100 sztuk gotowych i dopuszczonych o 09:00 sprzedano 80, przeniesiono 10 i odpisano 10 jako odpad; tylko 80 przynosi przychód. Żądana sprzedaż 20 sztuk o 08:00 nie może dojść do skutku.
+4. Przy zapotrzebowaniu na 110 sztuk i dostępności 100 raport wskazuje 10 brakujących; nigdy nie wykazuje przychodu ze 110 sztuk.
+5. Ruch o tym samym identyfikatorze i treści jest uwzględniany raz; sprzeczna treść powoduje błąd bez częściowej zmiany sald, również po ponownym odczycie rewizji.
+6. Niedopuszczone zwroty fizyczne zwiększają tylko stan fizyczny; zwroty pieniędzy nie zmieniają ilości; późniejszy odpis na odpady usuwa zwrócony towar tylko raz.
+7. Podział i łączenie zachowują ilość i odniesienia do części źródłowych; zapas przeterminowany lub niedopuszczony nie może pokryć sprzedaży. Bez podstawy określenia ważności lub dopuszczenia dostępność pozostaje niezweryfikowana.
+8. Produkcja w toku przeniesiona lub ujęta w stanie początkowym zachowuje źródło i pierwotny kontekst przygotowania do późniejszego przekazania do ECO, bez potwierdzania tygodniowego uzupełniania zapasów.
 
-**Files:** Create `src/features/economics-investment/evaluate.ts`, `money.ts`, `required-sales.ts`, `evaluate.test.ts`, `money.test.ts`, `required-sales.test.ts`; extend shared scenario fixtures.
+**Weryfikacja:** Każdy stan końcowy w raporcie zgadza się z bilansem wprowadzonych lub przeskalowanych ruchów; żadna sprzedaż nie wyprzedza gotowości i dopuszczenia potwierdzonych danymi.
 
-**Approach:** Implement ECO at its owning boundary, consume only supported U4 sales and expose each missing prerequisite. Keep money arithmetic exact, cost identities exclusive and contribution/budget period-aligned.
+<a id="u5-calculate-sourced-economics-and-conditional-required-sales"></a>
 
-**Patterns to follow:** Rational calculation discipline in `src/features/recipes/precision.ts`; canonical ECO bases, not a duplicated financial calculation in the UI.
+### U5. Obliczyć wyniki finansowe na podstawie źródeł i warunkowo wyznaczyć wymaganą sprzedaż
 
-**Test scenarios:**
-1. Covers AE1. A20/B12 at 20/5 PLN with full variable unit costs 10/2 PLN gives 460 revenue, 224 cost, 236 contribution and 56 after 100 day costs/80 seller cost; owner-net/month/payback remain unverified.
-2. Covers AE2. 20 price/10 cost/24 000 budget/zero loss requires 2 400 sold and 48 000 revenue; same-period readiness of 2 200 gives deficit 200, with no demand forecast.
-3. Sold mix 50/50, A20/10 without loss, B30/10 with 20% production loss and 2 200 budget gives sold 80/80, produced 80/100, revenue 4 000 and variable cost 1 800.
-4. Positive budget with zero/negative contribution or 100% loss produces no finite requirement, never division by zero or negative sales. Whole-piece rounding recomputes cost coverage on non-divisible cases.
-5. One 30-minute labor pool at 60 PLN/h split 50/50 gives 15+15 minutes and 15+15 PLN once; missing allocation shows unresolved exact allocation.
-6. Ingredient 10 kg×4 plus packaging 5 plus estimated energy 2×1 gives 47 PLN; later prices and measured energy create new inputs without rewriting the prior basis.
-7. Gross margin 140, contribution 100 and operating remainder 50 remain separate for ECO-AC-003; explicit cash receipts 180/payments 130 produce cash surplus 50 on a distinct basis.
-8. Missing rent, energy rate, owner charges or seller cost preserves known contribution but withholds dependent conclusions. Mixed gross/net or daily/monthly bases require explicit reconciliation.
-9. Owner economic work value is disclosed without duplicate deduction; absent actual-time/payroll data is not invented. A full unit-cost estimate and its component rows cannot double-charge the same expense.
-10. Zero/missing person-hours or bottleneck minutes produce no finite ratio. Positive and negative half-cent results round symmetrically under KTD7.
+**Cel:** Na podstawie uzasadnionych ilości i kosztów obliczyć odrębne składniki wyniku finansowego, bez wyciągania nieuprawnionych wniosków o inwestycji.
 
-**Verification:** Canonical numerical examples and partial-result cases reconcile from sourced rows; a positive contribution cannot become a blanket feasibility/net/payback verdict.
+**Wymagania:** R6–R8; KTD7–KTD8; ECO-AC-001–006, ECO-AC-013.
 
-### U6. Connect saved inputs, evaluation and immutable result readback
+**Zależności:** U1, U3–U4.
 
-**Goal:** One authenticated run consumes the saved revision and persists the combined report.
+**Pliki:** Utworzyć `src/features/economics-investment/evaluate.ts`, `money.ts`, `required-sales.ts`, `evaluate.test.ts`, `money.test.ts`, `required-sales.test.ts`; rozszerzyć wspólne dane testowe scenariuszy.
 
-**Requirements:** R1–R9; F1–F3; AE1–AE3; KTD3–KTD4, KTD8–KTD9.
+**Sposób realizacji:** Zaimplementować reguły ECO w jego module dziedzinowym, uwzględniać tylko sprzedaż uzasadnioną przez U4 i wskazywać każdy brakujący warunek. Zachować dokładność obliczeń pieniężnych, wykluczyć wielokrotne naliczenie kosztu o tej samej tożsamości i odnosić marżę pokrycia oraz budżet do tego samego okresu.
 
-**Dependencies:** U2–U5.
+**Wzorce:** Zasady dokładnych obliczeń na liczbach wymiernych z `src/features/recipes/precision.ts`; obowiązujące podstawy wyliczeń ECO, bez powielania obliczeń finansowych w interfejsie.
 
-**Files:** Create `src/features/investment-scenarios/evaluate.ts`, `evaluate.test.ts`; extend `service.ts`, `scenario.actions.ts`, `src/tests/investment-scenarios.integration.test.ts`, shared scenario fixtures.
+**Scenariusze testowe:**
+1. Obejmuje AE1. A20/B12 przy cenach 20/5 PLN i pełnych jednostkowych kosztach zmiennych 10/2 PLN daje 460 przychodu, 224 kosztu, 236 marży pokrycia i 56 po odjęciu 100 kosztów dnia oraz 80 kosztu sprzedawcy; dochód netto właściciela, wynik miesiąca i zwrot pozostają niezweryfikowane.
+2. Obejmuje AE2. Przy cenie 20, koszcie 10, budżecie 24 000 i zerowych stratach trzeba sprzedać 2 400 sztuk za 48 000; gotowość 2 200 sztuk w tym samym okresie daje deficyt 200, bez prognozowania popytu.
+3. Miks sprzedanych sztuk 50/50, A20/10 bez strat, B30/10 z 20% stratą produkcyjną i budżet 2 200 dają sprzedaż 80/80, produkcję 80/100, przychód 4 000 i koszt zmienny 1 800.
+4. Dodatni budżet przy zerowej lub ujemnej marży pokrycia albo stracie 100% nie daje skończonej wymaganej sprzedaży; nie występuje dzielenie przez zero ani ujemna sprzedaż. Gdy podział nie daje całych sztuk, po zaokrągleniu ponownie obliczyć pokrycie kosztów.
+5. Podział jednej puli 30 minut pracy po 60 PLN/h w proporcji 50/50 daje 15+15 minut i 15+15 PLN naliczonych raz; brak danych o podziale oznacza wskazanie, że dokładny przydział jest nieustalony.
+6. Składnik 10 kg×4, opakowanie za 5 i oszacowana energia 2×1 dają 47 PLN; późniejsze ceny i zmierzona energia tworzą nowe wejścia, nie zmieniając wcześniejszej podstawy.
+7. W ECO-AC-003 marża brutto 140, marża pokrycia 100 i pozostała kwota operacyjna 50 pozostają odrębne; jawne wpływy 180 i płatności 130 dają nadwyżkę pieniężną 50 na osobnej podstawie.
+8. Brak czynszu, stawki energii, obciążeń właściciela lub kosztu sprzedawcy nie usuwa znanej marży pokrycia, ale wstrzymuje zależne wnioski. Łączenie podstaw brutto i netto lub dziennych i miesięcznych wymaga jawnego uzgodnienia.
+9. Wartość ekonomiczną pracy właściciela ujawnia się bez powtórnego odliczenia; nie tworzy się fikcyjnych danych o faktycznym czasie pracy ani płacach. Szacunek pełnego kosztu jednostkowego i pozycje składowe nie mogą dwukrotnie obciążać tym samym wydatkiem.
+10. Zerowa lub brakująca liczba osobogodzin albo minut pracy wąskiego gardła nie daje skończonego wskaźnika. Dodatnie i ujemne wyniki przypadające na pół grosza zaokrąglać symetrycznie według KTD7.
 
-**Approach:** Compose pure domain outputs, bind the result to its revision/fingerprint/engine version and use U2's run append receipt. Reauthorize publication dependencies at the run boundary, and refuse unavailable source access without exposing the saved snapshot. Preserve old reports under their original identities.
+**Weryfikacja:** Wzorcowe przykłady liczbowe i wyniki częściowe zgadzają się z wyliczeniami z pozycji źródłowych; dodatnia marża pokrycia nie stanowi ogólnego potwierdzenia wykonalności, dochodu netto ani zwrotu.
 
-**Patterns to follow:** `Catalog.tsx` stale-response protection for the eventual client; persisted JSON validation from recipe publication tests.
+<a id="u6-connect-saved-inputs-evaluation-and-immutable-result-readback"></a>
 
-**Test scenarios:**
-1. Covers AE1/F1–F2. Create real A/B publications, save/reopen and run through PRC/STK/ECO; persisted readback retains the full expected chronology, money and qualification reasons.
-2. Covers AE2. Produce 2 200 ready units from structured saved operations/resources in an explicit aligned interval and compare to required 2 400; a supplied fixture total alone does not prove the integration.
-3. Covers AE3/F3. Edit/save a new revision after a run; the previous report still references the previous inputs and is not relabeled by the new form.
-4. Run twice on identical inputs yields identical domain results; generated run timestamps/IDs may differ outside that result. Retry one request key returns its existing receipt.
-5. Inject a run persistence failure and lose a successful response; neither case creates a fake confirmed result or duplicates under retry.
-6. Deny unauthorized run/read and unavailable publication access before returning snapshots; malformed input and source-read errors leave the last confirmed state intact.
-7. Compare recipe/ingredient and all available non-scenario collection state before/after; hypothetical runs mutate only scenario collections.
+### U6. Połączyć zapisane wejścia, ocenę i odczyt niezmiennego wyniku
 
-**Verification:** The connected demonstration uses the real catalog/publication path and durable database, not a hardcoded financial summary or independent calculator pages.
+**Cel:** Jedno uwierzytelnione uruchomienie pobiera zapisaną rewizję i trwale zapisuje wspólny raport.
 
-### U7. Deliver the Polish scenario workspace and report
+**Wymagania:** R1–R9; F1–F3; AE1–AE3; KTD3–KTD4, KTD8–KTD9.
 
-**Goal:** Owners can complete F1–F3 with readable partial results and recoverable errors.
+**Zależności:** U2–U5.
 
-**Requirements:** R1–R10; AE1–AE3; KTD10; AS1–AS2.
+**Pliki:** Utworzyć `src/features/investment-scenarios/evaluate.ts`, `evaluate.test.ts`; rozszerzyć `service.ts`, `scenario.actions.ts`, `src/tests/investment-scenarios.integration.test.ts` i wspólne dane testowe scenariuszy.
 
-**Dependencies:** U2, U6.
+**Sposób realizacji:** Połączyć wyniki czystych funkcji dziedzinowych, powiązać wynik z rewizją, odciskiem i wersją silnika, a do potwierdzenia dopisania przebiegu użyć mechanizmu U2. Przy uruchomieniu ponownie sprawdzić dostęp do wymaganych publikacji; jeśli źródło jest niedostępne, odmówić bez ujawniania zapisanej migawki. Zachować poprzednie raporty pod ich pierwotnymi identyfikatorami.
 
-**Files:** Create `src/app/(app)/investment-scenarios/page.tsx`, `src/app/(app)/investment-scenarios/[scenarioKey]/page.tsx`, `src/features/investment-scenarios/components/ScenarioWorkspace.tsx`, `ScenarioInputs.tsx`, `ScenarioReport.tsx`, `ScenarioWorkspace.module.css`, `ScenarioWorkspace.test.tsx`; create `src/features/investment-scenarios/scenarioMachine.ts`, `scenarioMachine.test.ts`; modify `src/components/Header/index.tsx` and its navigation test where needed.
+**Wzorce:** Ochrona przed nieaktualnymi odpowiedziami w `Catalog.tsx` jako wzór dla przyszłego klienta; walidacja zapisanego JSON z testów publikacji receptur.
 
-**Approach:**
-1. Keep route pages thin and ownership-sensitive reads uncached across users; use the authenticated service for initial data and feature server functions for commands.
-2. Group product/version selection, manual evidence, process order, resources/roles, stock/sales and cost assumptions into labeled feature sections. Allow adding/removing products rather than a two-product-only form.
-3. Use an XState feature machine for KTD10 lifecycle and request generations; preserve local input on recoverable failures and clear protected data after logout/denial.
-4. Present chronology as an accessible ordered list/table, alongside separate people/machines/technology/material qualifications and finance. Link each limitation to its source input.
-5. Add a Polish navigation link and use existing styles/components. Reuse existing Payload login capability rather than introducing a second account store; the unauthenticated view can direct to `/recipes` login with an explicit return link.
+**Scenariusze testowe:**
+1. Obejmuje AE1/F1–F2. Utworzyć rzeczywiste publikacje A/B, zapisać wariant, ponownie go otworzyć i uruchomić PRC/STK/ECO; odczyt z bazy zachowuje całą oczekiwaną chronologię, kwoty i powody ograniczeń wyniku.
+2. Obejmuje AE2. Wyprowadzić 2 200 gotowych sztuk ze struktury zapisanych operacji i zasobów w jawnie określonym, zgodnym okresie i porównać z wymaganymi 2 400; sama suma podana w danych testowych nie dowodzi integracji.
+3. Obejmuje AE3/F3. Po przebiegu zmienić dane i zapisać nową rewizję; poprzedni raport nadal wskazuje poprzednie wejścia, a nowy formularz nie zmienia jego oznaczenia.
+4. Dwa uruchomienia na identycznych wejściach dają identyczne wyniki dziedzinowe; poza wynikiem mogą się różnić wygenerowane znaczniki czasu i identyfikatory przebiegów. Ponowienie z tym samym kluczem żądania zwraca istniejące potwierdzenie.
+5. Sprawdzić wymuszony błąd zapisu przebiegu oraz utratę odpowiedzi po powodzeniu; żaden przypadek nie prowadzi do fałszywego potwierdzenia wyniku ani duplikatu przy ponowieniu.
+6. Przed zwróceniem migawek odmówić nieuprawnionego uruchomienia lub odczytu oraz dostępu do niedostępnej publikacji; niepoprawne wejście i błędy odczytu źródła nie zmieniają ostatniego potwierdzonego stanu.
+7. Porównać stan receptur, składników i wszystkich dostępnych kolekcji poza scenariuszami przed obliczeniami i po nich; hipotetyczne przebiegi zmieniają wyłącznie kolekcje scenariuszy.
 
-**Patterns to follow:** `PageLayout`, `InputField`, `Button`, `src/styles.css`, `src/media-queries.css`, `Catalog.tsx` loading/login/error semantics and `src/features/bake-a-long/bakeAlongMachine.ts` machine placement.
+**Weryfikacja:** Demonstracja całej ścieżki korzysta z rzeczywistego katalogu, mechanizmu publikacji i trwałej bazy, a nie z wpisanego na stałe zestawienia finansowego czy niezależnych stron kalkulatorów.
 
-**Test scenarios:**
-1. Covers AE1/F1–F2. Select real publication IDs, enter source/context, save/reopen/run and display the exact joined outcome.
-2. Covers AE3/F3. Edit after a result and see old revision labeling; failure/conflict leaves unsaved inputs and last confirmed identity visible without a success notice.
-3. Missing cost/window/capacity displays Polish limitation text while known chronology/contribution remains readable.
-4. Distinguish first-load empty, source-read error, denied, saving and running states; disable duplicate commands while keeping receipt-based recovery possible.
-5. Late read/run responses after switching scenario or logging out cannot replace the active state or reveal old protected data.
-6. Product addition supports at least three products; the reference roles expose separate availability/cost and 5–7 days/8–12 hours as availability, not required labor.
-7. Labels, error links, status announcements and focus allow keyboard save/open/run; semantic report values remain understandable without color or motion.
+<a id="u7-deliver-the-polish-scenario-workspace-and-report"></a>
 
-**Verification:** Browser proof on actual changed screens at phone/tablet/desktop and high zoom exercises F1–F3; component tests alone do not establish visual/accessibility acceptance.
+### U7. Udostępnić polski ekran pracy ze scenariuszem i raport
 
-### U8. Close the connected proof and release evidence
+**Cel:** Właściciele mogą przejść F1–F3, odczytać wyniki częściowe i wznowić pracę po błędzie.
 
-**Goal:** Supply task-scoped acceptance receipts and preserve the distinction between synthetic delivery and actual-data release.
+**Wymagania:** R1–R10; AE1–AE3; KTD10; AS1–AS2.
 
-**Requirements:** R1–R10; AE1–AE3; `docs/projects/README.md#common-evidence`; assurance and design-system owners.
+**Zależności:** U2, U6.
 
-**Dependencies:** U1–U7.
+**Pliki:** Utworzyć `src/app/(app)/investment-scenarios/page.tsx`, `src/app/(app)/investment-scenarios/[scenarioKey]/page.tsx`, `src/features/investment-scenarios/components/ScenarioWorkspace.tsx`, `ScenarioInputs.tsx`, `ScenarioReport.tsx`, `ScenarioWorkspace.module.css`, `ScenarioWorkspace.test.tsx`; utworzyć `src/features/investment-scenarios/scenarioMachine.ts`, `scenarioMachine.test.ts`; w razie potrzeby zmienić `src/components/Header/index.tsx` i powiązany test nawigacji.
 
-**Files:** Extend `scripts/production-smoke.mjs` or add `scripts/investment-scenarios-smoke.mjs` with an explicit script entry in `package.json`; extend `src/tests/fixtures/restore-readback.ts` or add `src/tests/fixtures/scenario-restore-readback.ts`; create `docs/verification/mvp-one.md`, `docs/architecture/investment-scenarios.md`; update only the selected task section in `docs/projects/investment-scenarios.md` and relevant commands/route guidance in `docs/index.md`.
+**Sposób realizacji:**
+1. Ograniczyć logikę stron tras do minimum; odczytów zależnych od właściciela nie przechowywać w pamięci podręcznej wspólnej dla użytkowników. Dane początkowe pobierać z uwierzytelnionej usługi, a polecenia obsługiwać funkcjami serwerowymi scenariuszy.
+2. Podzielić formularz na opisane sekcje: wybór produktów i wersji, dane źródłowe wprowadzane ręcznie, kolejność operacji, zasoby i role, zapasy i sprzedaż oraz założenia kosztowe. Pozwolić dodawać i usuwać produkty zamiast narzucać formularz dla dwóch produktów.
+3. Użyć maszyny stanów XState dla cyklu życia z KTD10 i śledzenia kolejnych generacji żądań; zachowywać lokalne wejścia po błędach umożliwiających ponowienie i usuwać chronione dane po wylogowaniu lub odmowie dostępu.
+4. Przedstawić chronologię w dostępnej liście uporządkowanej lub tabeli, a obok osobno pokazać ocenę ludzi, maszyn, technologii, materiałów i finanse. Każde ograniczenie powiązać z odpowiednim polem wejściowym.
+5. Dodać polski odnośnik w nawigacji i użyć istniejących stylów oraz komponentów. Wykorzystać logowanie Payload zamiast wprowadzać drugą bazę kont; widok dla niezalogowanych może kierować do logowania w `/recipes` z wyraźnym odnośnikiem powrotnym.
 
-**Approach:** Connect U2/U6 integration into existing CI/check scripts, exercise built HTTP authentication/actions/REST and actual UI, then record requirement-level results. Extend populated recovery proof for the new records without replacing the recipe proof. Describe the AS1 role mapping, data model, migration and retry semantics. Attach evidence to the task; do not mark unrelated tasks or all ASS controls complete.
+**Wzorce:** `PageLayout`, `InputField`, `Button`, `src/styles.css`, `src/media-queries.css`, obsługa wczytywania, logowania i błędów w `Catalog.tsx` oraz umiejscowienie maszyny stanów w `src/features/bake-a-long/bakeAlongMachine.ts`.
 
-**Test scenarios:**
-1. Covers AE1. Built-app authenticated save/reopen/run uses real publications and exact A/B chronology/money, with all missing-month qualifiers visible.
-2. Covers AE3. Built HTTP requests deny anonymous/cross-owner reads and forged writes through all exposed scenario surfaces; error UI does not report success.
-3. Additive migration and populated restore preserve recipe v1 plus scenario revision/run/source/ownership data; an injected migration failure leaves the source database unchanged.
-4. Phone, tablet, desktop, high zoom, keyboard and reduced-motion checks preserve navigation/form/report meaning and visible focus.
-5. Existing recipe publication/history/scaling, navigation and calculator regressions still pass after registration and shell changes.
+**Scenariusze testowe:**
+1. Obejmuje AE1/F1–F2. Wybrać rzeczywiste identyfikatory publikacji, podać źródło i kontekst, zapisać, ponownie otworzyć i uruchomić wariant, a następnie wyświetlić dokładny łączny wynik.
+2. Obejmuje AE3/F3. Po uzyskaniu wyniku zmienić dane i sprawdzić oznaczenie starej rewizji; po błędzie lub konflikcie nadal widać niezapisane wejścia i ostatni potwierdzony identyfikator, bez komunikatu o sukcesie.
+3. Przy braku kosztu, okna lub pojemności wyświetla się polski opis ograniczenia, a znana chronologia lub marża pokrycia pozostaje czytelna.
+4. Odróżniać pustą listę przy pierwszym odczycie, błąd odczytu źródła, odmowę, zapisywanie i trwające obliczenia; blokować zdublowane polecenia, zachowując możliwość odzyskania wyniku na podstawie potwierdzenia.
+5. Spóźniona odpowiedź na odczyt lub uruchomienie po zmianie scenariusza albo wylogowaniu nie może zastąpić aktywnego stanu ani ujawnić dawnych chronionych danych.
+6. Można dodać co najmniej trzy produkty; przykładowe role mają osobno określone dostępność i koszt, a 5–7 dni/8–12 godzin to dostępność, nie wymagany nakład pracy.
+7. Etykiety, odnośniki do błędów, komunikaty o stanie i prowadzenie fokusu umożliwiają zapis, otwarcie i uruchomienie klawiaturą; semantycznie opisane wartości raportu pozostają zrozumiałe bez koloru i animacji.
 
-**Verification:** Evidence names the actual SHA, environment, isolated target, commands, results and omissions. The task may claim delivery only to the extent supported by these receipts.
+**Weryfikacja:** Sprawdzić F1–F3 w przeglądarce na rzeczywiście zmienionych ekranach telefonu, tabletu i komputera oraz przy dużym powiększeniu; same testy komponentów nie wystarczają do akceptacji wyglądu i dostępności.
+
+<a id="u8-close-the-connected-proof-and-release-evidence"></a>
+
+### U8. Potwierdzić działanie całej ścieżki i zebrać dowody na potrzeby wydania
+
+**Cel:** Dostarczyć potwierdzenia akceptacji w zakresie zadania i zachować rozróżnienie między dostarczeniem rozwiązania na danych syntetycznych a wydaniem do pracy na danych rzeczywistych.
+
+**Wymagania:** R1–R10; AE1–AE3; `docs/projects/README.md#common-evidence`; właściwe zasady zapewnienia jakości i bezpieczeństwa oraz systemu projektowego.
+
+**Zależności:** U1–U7.
+
+**Pliki:** Rozszerzyć `scripts/production-smoke.mjs` lub dodać `scripts/investment-scenarios-smoke.mjs` z jawnym wpisem skryptu w `package.json`; rozszerzyć `src/tests/fixtures/restore-readback.ts` lub dodać `src/tests/fixtures/scenario-restore-readback.ts`; utworzyć `docs/verification/mvp-one.md`, `docs/architecture/investment-scenarios.md`; zaktualizować tylko sekcję wybranego zadania w `docs/projects/investment-scenarios.md` oraz odpowiednie polecenia i wskazówki dotyczące tras w `docs/index.md`.
+
+**Sposób realizacji:** Włączyć testy integracyjne U2/U6 do istniejących skryptów CI i kontroli, sprawdzić uwierzytelnienie, akcje i REST przez HTTP po zbudowaniu aplikacji oraz rzeczywisty interfejs, a następnie zapisać wyniki dla poszczególnych wymagań. Rozszerzyć sprawdzenie odtwarzania bazy zawierającej dane o nowe rekordy, zachowując sprawdzenie receptur. Opisać odwzorowanie ról z AS1, model danych, migrację i zasady ponawiania. Dołączyć dowody do zadania; nie oznaczać jako ukończonych innych zadań ani wszystkich zabezpieczeń ASS.
+
+**Scenariusze testowe:**
+1. Obejmuje AE1. W zbudowanej aplikacji uwierzytelniony zapis, ponowne otwarcie i uruchomienie wykorzystują rzeczywiste publikacje i dają dokładną chronologię oraz kwoty dla A/B; widać wszystkie zastrzeżenia wynikające z braku danych dla miesiąca.
+2. Obejmuje AE3. Żądania HTTP kierowane do zbudowanej aplikacji przez każdy udostępniony interfejs scenariuszy spotykają się z odmową przy odczycie anonimowym, odczycie cudzych danych i sfałszowanym zapisie; interfejs błędu nie informuje o sukcesie.
+3. Migracja rozszerzająca i odtworzenie bazy zawierającej dane zachowują recepturę v1 oraz dane rewizji, przebiegu, źródła i właściciela scenariusza; wymuszony błąd migracji pozostawia bazę źródłową bez zmian.
+4. Sprawdzenia na telefonie, tablecie i komputerze, przy dużym powiększeniu, obsłudze klawiaturą i ograniczonych animacjach potwierdzają czytelność nawigacji, formularza i raportu oraz widoczność fokusu.
+5. Po zarejestrowaniu nowych elementów i zmianach we wspólnej części aplikacji nadal przechodzą dotychczasowe testy regresji publikacji receptur, ich historii i skalowania, nawigacji oraz kalkulatorów.
+
+**Weryfikacja:** Dowody wskazują faktyczny SHA, środowisko, odizolowane miejsce wykonania, polecenia, wyniki i pominięcia. Można zadeklarować dostarczenie zadania tylko w zakresie, który potwierdzają te dowody.
 
 ---
 
-## Verification Contract
+<a id="verification-contract"></a>
 
-Implementation verification follows `docs/index.md` and the assurance policy. No application tests, build or runtime probes were executed to produce this plan.
+## Zasady weryfikacji
 
-| Check | Concrete entry point | Scope / required outcome |
+Weryfikacja implementacji jest zgodna z `docs/index.md` i zasadami zapewnienia jakości i bezpieczeństwa. Podczas opracowywania planu nie uruchamiano testów aplikacji, kompilacji ani prób działania w środowisku wykonawczym.
+
+| Sprawdzenie | Sposób wykonania | Zakres i wymagany wynik |
 |---|---|---|
-| Reproducible environment | `.node-version`, lockfile install via `npm ci` | Installed manifest combination, no unreviewed dependency upgrades |
-| Static checks | `npm run lint`, `npm run typecheck` | New domain/server/UI code and existing app compile cleanly |
-| Unit/component checks | `npm run test` | U1/U3–U7 numerical, lifecycle, partial-result and UI behavior; neither node:test database integration file is discovered |
-| Persistent integration | `npm run test:integration` after U2 script extension | Existing recipes and new `src/tests/investment-scenarios.integration.test.ts` actually execute under the intended node:test harness |
-| Production build | `npm run build` | Native Next/Payload routes/actions and registered migrations build |
-| Built HTTP smoke | `npm run test:production`, plus U8 scenario smoke entry if separate | Real authentication, action wiring, ownership-filtered REST, save/read/run and refusal paths |
-| Dependency/security checks | `npm run security` | Applicable findings assessed with owner/justification/review date for any accepted deviation |
-| Browser checks | U7/U8 real changed routes in the built app | AE1–AE3 and design-system mobile/tablet/desktop, keyboard/focus, high zoom and reduced-motion evidence |
-| Recovery | Scenario integration + restore-readback fixture | Separate restored database reproduces frozen recipe/revision/run values and owner boundaries |
-| Delivery receipt | `docs/verification/mvp-one.md` | Qualified REQ/AC → test/check → result/log, SHA/date/runtime/target and omissions |
+| Odtwarzalne środowisko | `.node-version`, instalacja według pliku blokady przez `npm ci` | Zainstalowany zestaw wersji z manifestu, bez nieprzejrzanych aktualizacji zależności |
+| Kontrole statyczne | `npm run lint`, `npm run typecheck` | Nowy kod dziedzinowy, serwerowy i interfejsu oraz dotychczasowa aplikacja przechodzą sprawdzenia bez błędów kompilacji |
+| Testy jednostkowe i komponentowe | `npm run test` | Obliczenia, cykl życia, wyniki częściowe i zachowanie interfejsu z U1/U3–U7; żaden z dwóch plików integracji bazodanowej node:test nie jest wykrywany |
+| Integracja z trwałym zapisem | `npm run test:integration` po rozszerzeniu skryptu w U2 | Dotychczasowe testy receptur oraz nowy `src/tests/investment-scenarios.integration.test.ts` rzeczywiście wykonują się w przewidzianym środowisku node:test |
+| Kompilacja produkcyjna | `npm run build` | Natywne trasy i akcje Next/Payload oraz zarejestrowane migracje przechodzą kompilację |
+| Podstawowy test HTTP zbudowanej aplikacji | `npm run test:production` oraz osobne polecenie podstawowego testu scenariuszy z U8, jeśli powstanie | Rzeczywiste uwierzytelnienie, podłączenie akcji, filtrowanie REST według właściciela, zapis, odczyt, uruchomienie i ścieżki odmowy |
+| Kontrole zależności i bezpieczeństwa | `npm run security` | Ocena istotnych ustaleń; dla każdego zaakceptowanego odstępstwa wskazano właściciela, uzasadnienie i datę przeglądu |
+| Sprawdzenia w przeglądarce | Faktycznie zmienione trasy U7/U8 w zbudowanej aplikacji | Dowody dla AE1–AE3 i wymogów systemu projektowego dotyczących telefonu, tabletu, komputera, klawiatury, fokusu, dużego powiększenia i ograniczonych animacji |
+| Odtwarzanie | Test integracyjny scenariuszy i odczyt testowy po odtworzeniu | Osobno odtworzona baza zachowuje utrwalone wartości receptur, rewizji i przebiegów oraz granice dostępu właścicieli |
+| Potwierdzenie dostarczenia | `docs/verification/mvp-one.md` | REQ/AC z określeniem zakresu → test lub kontrola → wynik lub log, a także SHA, data, środowisko wykonawcze, miejsce wykonania i pominięcia |
 
-All database tests create explicitly isolated OS-temporary targets with synthetic accounts/data and reject ambient/unknown production targets. Follow ADR-001 migration confirmation and backup requirements. A failed or skipped check is not a pass. Broader reruns are justified by new changes, failures or unresolved concerns, not repetition alone.
+Wszystkie testy bazodanowe tworzą jawnie odizolowane bazy w katalogach tymczasowych systemu, z syntetycznymi kontami i danymi; odrzucają produkcyjne bazy wskazane przez środowisko lub o nieustalonej tożsamości. Przestrzegać wymagań ADR-001 dotyczących potwierdzenia migracji i kopii zapasowej. Test nieudany lub pominięty nie jest zaliczony. Ponowne sprawdzenie szerszego zakresu uzasadniają nowe zmiany, błędy lub nierozstrzygnięte wątpliwości, nie samo powtarzanie prób.
 
-Real-account/data use requires P0 approval under `docs/engineering-assurance.md`, including reviewed threat/privacy scope, restore and release controls. P1 applies only if actual production events are introduced; this plan does not introduce them. Activated branch protection, tax assumptions and legal approval are not inferred from a green local run.
+Użycie rzeczywistych kont lub danych wymaga zgody P0 zgodnej z `docs/engineering-assurance.md`, w tym przeglądu zagrożeń i kwestii prywatności oraz mechanizmów odtwarzania i kontroli wydania. P1 ma zastosowanie tylko po wprowadzeniu rzeczywistych zdarzeń produkcyjnych; ten plan ich nie wprowadza. Pomyślny przebieg lokalny nie dowodzi włączenia ochrony gałęzi, poprawności założeń podatkowych ani uzyskania zgody prawnej.
 
-### Acceptance Trace
+<a id="acceptance-trace"></a>
 
-| Canonical acceptance scope from TASK-INV-001 | Owning proof units |
+### Powiązanie kryteriów akceptacji z weryfikacją
+
+| Wiążący zakres akceptacji z TASK-INV-001 | Etapy odpowiedzialne za weryfikację |
 |---|---|
 | SCN-AC-001–002, SCN-AC-005 | U1, U2, U6 |
 | SCN-AC-003–004, SCN-AC-008–009, SCN-AC-016 | U3, U7 |
@@ -483,23 +547,25 @@ Real-account/data use requires P0 approval under `docs/engineering-assurance.md`
 | SCN-AC-010 | U4, U6 |
 | SCN-AC-011 | U5 |
 | SCN-AC-017–019 | U2, U6–U8 |
-| SCN-AC-021 | U2–U8, connected proof in U6/U8 |
-| PRC-AC-001–006, PRC-AC-008 | U1, U3; applicable day windows only |
+| SCN-AC-021 | U2–U8, sprawdzenie całej ścieżki w U6/U8 |
+| PRC-AC-001–006, PRC-AC-008 | U1, U3; tylko właściwe okna badanego dnia |
 | STK-AC-003, STK-AC-006, STK-AC-009 | U2, U4, U6 |
 | ECO-AC-001–006, ECO-AC-013 | U2, U5, U6–U8 |
 
-Requirements without a distinct listed AC in the task remain covered by their owning R-ID/U-ID and feature-specific scenarios; the acceptance trace does not reduce the requirement scope.
+Wymagania, dla których zadanie nie wymienia osobnego AC, nadal podlegają sprawdzeniu według właściwych R-ID/U-ID i scenariuszy danej funkcji; tabela powiązań nie zawęża zakresu wymagań.
 
 ---
 
-## Definition of Done
+<a id="definition-of-done"></a>
 
-- U1–U8 each satisfy their stated verification outcomes and feature-bearing test scenarios.
-- AE1 executes from actual authorized published recipe selections through persisted inputs, reopen, constrained process, stock and economics. AE2 is derived from structured readiness inputs, not an injected capacity summary.
-- Every canonical acceptance item in the trace has an actual result or an explicit unresolved failure; completion is not claimed over missing proof.
-- Access, retries, stale versions, source failures, persistence failures and old-result labeling are verified across the real exposed interfaces.
-- The new migration and restore preserve existing recipe history and new immutable scenario history. No simulation changes operational records.
-- Actual Polish UI evidence covers the design-system acceptance boundary, and recipe/navigation regressions pass.
-- Documentation describes the model, access default, recovery and qualification limits. Delivery state and evidence live only in `TASK-INV-001`; this plan has no execution lifecycle.
-- Remove abandoned implementation attempts, temporary fixtures outside the intended synthetic test set and unused APIs/components before delivery. Preserve unrelated user work, including `docs/ideation/`.
-- The release owner receives unresolved real-data gates and input-validity limitations. A synthetic demonstration does not certify capacity, customers, owner-net income, payback or legal compliance.
+## Warunki ukończenia
+
+- Każdy etap U1–U8 osiąga określony dla niego wynik weryfikacji i spełnia scenariusze testowe sprawdzające jego funkcje.
+- AE1 przebiega od rzeczywistego wyboru opublikowanych receptur dostępnych dla użytkownika przez zapis wejść i ponowne otwarcie aż po obliczenie przebiegu procesu z ograniczeniami, bilansu zapasów i wyniku finansowego. AE2 wynika z ustrukturyzowanych danych gotowości, nie z podstawionej sumarycznej zdolności.
+- Dla każdego wiążącego kryterium w tabeli powiązań istnieje rzeczywisty wynik albo jawnie wskazane nierozwiązane niepowodzenie; przy braku dowodu nie deklaruje się ukończenia.
+- Kontrolę dostępu, ponowienia, nieaktualne wersje, błędy źródeł, błędy zapisu i oznaczenie starych wyników sprawdzono w rzeczywiście udostępnionych interfejsach.
+- Nowa migracja i odtworzenie zachowują dotychczasową historię receptur oraz nową niezmienną historię scenariuszy. Żadna symulacja nie zmienia rekordów operacyjnych.
+- Dowody z rzeczywistego polskiego interfejsu obejmują zakres akceptacji systemu projektowego, a testy regresji receptur i nawigacji przechodzą pomyślnie.
+- Dokumentacja opisuje model, domyślne zasady dostępu, odtwarzanie i granice potwierdzanych wniosków. Stan dostarczenia i dowody są prowadzone wyłącznie w `TASK-INV-001`; ten plan nie służy do śledzenia stanu realizacji.
+- Przed dostarczeniem usunąć porzucone próby implementacji, tymczasowe dane spoza przewidzianego syntetycznego zestawu testowego i nieużywane interfejsy API lub komponenty. Zachować niezwiązaną z zadaniem pracę użytkownika, w tym `docs/ideation/`.
+- Osoba odpowiedzialna za wydanie otrzymuje listę niespełnionych warunków użycia danych rzeczywistych oraz ograniczeń wiarygodności wejść. Demonstracja syntetyczna nie potwierdza zdolności produkcyjnej, pozyskania klientów, dochodu netto właściciela, zwrotu z inwestycji ani zgodności z prawem.

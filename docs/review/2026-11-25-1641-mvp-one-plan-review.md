@@ -1,30 +1,33 @@
-# MVP-1 plan review receipt
+<a id="mvp-1-plan-review-receipt"></a>
+# Protokół przeglądu planu MVP-1
 
-Reviewed document: `docs/plans/2026-11-25-1641-feat-mvp-one-investment-scenario-plan.md`.
-Baseline: `65abf5ded40fda8c242ec7b6da97b8fcb24164ec`, 2026-11-25.
-Final reviewed plan SHA-256: `f2afaa6aee6f702ed892cd773e04b188d439a2993b50d9551dd8fa8a24a6e844`.
-Mode: non-interactive. Classification: unified-plan.
-Origin: `docs/projects/investment-scenarios.md#task-inv-001`; canonical SCN/PRC/STK/ECO scope. Session-settled decisions: none.
+Dokument objęty przeglądem: `docs/plans/2026-11-25-1641-feat-mvp-one-investment-scenario-plan.md`.
+Punkt odniesienia: `65abf5ded40fda8c242ec7b6da97b8fcb24164ec`, 2026-11-25.
+SHA-256 ostatecznej wersji planu po przeglądzie: `f2afaa6aee6f702ed892cd773e04b188d439a2993b50d9551dd8fa8a24a6e844`.
+Tryb: nieinteraktywny. Klasyfikacja: unified-plan.
+Źródło: `docs/projects/investment-scenarios.md#task-inv-001`; zakres określony w SCN/PRC/STK/ECO. W trakcie sesji nie podjęto żadnych decyzji.
 
-## Authority and coverage
+<a id="authority-and-coverage"></a>
+## Uprawnienia i zakres przeglądu
 
-The planning request authorizes corrections to implementation and verification needed to satisfy the established Product Contract. Product outcomes and constraints are preserved.
-All local lenses ran serially inline because this harness exposes no subagent primitive. These are same-context checks, not independent reviewers; no agreement-based confidence promotion applies.
+Zlecenie przygotowania planu upoważnia do wprowadzenia w sposobie implementacji i weryfikacji poprawek niezbędnych do spełnienia ustalonego kontraktu produktowego. Zakładane efekty i ograniczenia produktu pozostają bez zmian.
+Wszystkie lokalne oceny wykonano kolejno w tym samym kontekście, ponieważ środowisko nie udostępnia mechanizmu uruchamiania subagentów. Nie były to niezależne recenzje; zgodność ocen nie zwiększa poziomu pewności.
 
-| Lens | Reason selected | Outcome |
+| Perspektywa | Powód wyboru | Wynik |
 |---|---|---|
-| Coherence | Always required | Complete; no retained findings |
-| Feasibility | Always required | Complete; one retained localized verification-wiring correction |
-| Scope guardian | Implementation plan | Complete; no retained findings |
-| Design | New forms, routes, lifecycle and responsive report | Complete; no retained findings |
-| Security | Owner ACLs, actions and business-sensitive financial data | Complete; no retained findings |
-| Adversarial | Persistent migration and new calculation/persistence boundaries | Complete; no retained findings |
+| Spójność | Zawsze wymagana | Zakończono; brak uwag do uwzględnienia |
+| Wykonalność | Zawsze wymagana | Zakończono; przyjęto jedną miejscową poprawkę konfiguracji testów |
+| Kontrola zakresu | Plan implementacji | Zakończono; brak uwag do uwzględnienia |
+| Projekt interfejsu | Nowe formularze, trasy, cykl życia i responsywny raport | Zakończono; brak uwag do uwzględnienia |
+| Bezpieczeństwo | Listy kontroli dostępu właścicieli, akcje i poufne dane finansowe firmy | Zakończono; brak uwag do uwzględnienia |
+| Próba podważenia założeń | Migracja danych trwałych oraz nowe granice obliczeń i zapisu | Zakończono; brak uwag do uwzględnienia |
 
-Product lens was not selected: the named repository task/capability owners establish the product position and this plan does not change it or introduce a separate strategic direction.
-Cross-model corroboration/whole-document sweep did not run: no `claude`, `grok`, `antigravity` or `codex` CLI was found by `command -v`. No peer job started and no document was sent to a peer provider.
-Pack discovery returned zero roots, warnings and errors. No persona failed or remains queued.
+Pominięto ocenę produktową: kierunek produktu określają wskazani właściciele zadań i funkcji w repozytorium. Plan nie zmienia tego kierunku ani nie wprowadza osobnej strategii.
+Nie przeprowadzono weryfikacji przez inny model ani dodatkowego przeglądu całego dokumentu: `command -v` nie znalazło żadnego z narzędzi CLI: `claude`, `grok`, `antigravity` ani `codex`. Nie uruchomiono zadania u innego dostawcy ani nie przesłano mu dokumentu.
+Wyszukiwanie pakietów zwróciło zero katalogów głównych, ostrzeżeń i błędów. Żadna z ról recenzentów nie zakończyła pracy błędem ani nie pozostała w kolejce.
 
-## Original finding evidence
+<a id="original-finding-evidence"></a>
+## Oryginalny zapis ustalenia
 
 ```json
 {
@@ -50,26 +53,28 @@ Pack discovery returned zero roots, warnings and errors. No persona failed or re
 }
 ```
 
-Project evidence: `vitest.config.ts` excludes `src/tests/recipes.integration.test.ts` by exact path. `package.json` runs the recipe integration file with `tsx --test`; `src/tests/recipes.integration.test.ts` imports `node:test` and provisions an isolated migrated SQLite database. The plan adds a second file with the same integration naming convention but originally changed only the integration command.
+Dowody z projektu: `vitest.config.ts` wyklucza `src/tests/recipes.integration.test.ts` według dokładnej ścieżki. `package.json` uruchamia testy integracyjne receptur poleceniem `tsx --test`; `src/tests/recipes.integration.test.ts` importuje `node:test` i przygotowuje izolowaną bazę SQLite po migracjach. Plan dodaje drugi plik zgodny z tą samą konwencją nazewniczą, ale pierwotnie zmieniał tylko polecenie uruchamiające testy integracyjne.
 
-## Resolved review
+<a id="resolved-review"></a>
+## Rozstrzygnięcie uwagi
 
-- Finding disposition: **Apply**. The existing separate unit/integration verification contract is insufficient if both runners discover the new database suite. This is a local implementation/verification correction covered by the supplied edit authority, not a product choice.
-- Mechanism sizing: required by the existing isolated integration-test architecture and the plan's verification contract. One additional exclusion closes the gap; no new test framework or guard is added.
-- Intended edit: add `vitest.config.ts` to U2's files, require exclusions for both node:test suites in U2's approach, and make the Verification Contract state that each suite runs only in its intended harness.
-- All other local lenses returned empty findings, residual-risk and deferred-question arrays. Existing AS1–AS3 and actual-data release gates remain labeled plan assumptions/conditions; they are not new unresolved review findings.
+- Decyzja: **zastosować poprawkę**. Rozdzielenie testów jednostkowych i integracyjnych w kontrakcie weryfikacyjnym nie wystarcza, jeśli oba narzędzia wykrywają nowy zestaw testów bazodanowych. To lokalna poprawka implementacji i weryfikacji mieszcząca się w uprawnieniach do edycji, a nie decyzja produktowa.
+- Zakres poprawki wynika z istniejącej architektury izolowanych testów integracyjnych i kontraktu weryfikacyjnego planu. Wystarczy jedno dodatkowe wykluczenie; nie potrzeba nowego frameworka testowego ani zabezpieczenia.
+- Zamierzona zmiana: dodać `vitest.config.ts` do listy plików U2, w opisie podejścia U2 wymagać wykluczenia obu zestawów node:test, a w kontrakcie weryfikacyjnym zaznaczyć, że każdy zestaw uruchamia się wyłącznie w przeznaczonym dla niego środowisku.
+- Pozostałe oceny lokalne zwróciły puste tablice ustaleń, ryzyk rezydualnych i odroczonych pytań. AS1–AS3 oraz warunki dopuszczenia wydania z rzeczywistymi danymi pozostają oznaczone jako założenia lub warunki planu. Nie są nowymi, nierozstrzygniętymi uwagami z przeglądu.
 
-## Final result
+<a id="final-result"></a>
+## Wynik końcowy
 
-The preceding plan-confidence check classified this as Deep, with authorization, financial interpretation and persistent-migration risk. External documentation shaped the access/transaction choices, so checklist scoring was required. Requirements, research and technical-design sections scored 0; technical decisions, implementation units, system-wide impact and risks scored 1 each from the critical-section bonus alone. No section reached the 2-point deepening threshold. The later document review independently used its own lens criteria and found the test-runner wiring correction above. No model elevation was requested or configured.
+Wcześniejsza ocena pewności planu nadała mu kategorię Deep ze względu na ryzyko dotyczące autoryzacji, interpretacji finansowej i migracji danych trwałych. Dokumentacja zewnętrzna wpłynęła na wybory dotyczące dostępu i transakcji, dlatego wymagana była ocena punktowa według listy kontrolnej. Sekcje wymagań, badań i projektu technicznego otrzymały po 0 punktów. Decyzje techniczne, jednostki implementacji, wpływ na cały system i ryzyka otrzymały po 1 punkcie wyłącznie za status sekcji krytycznej. Żadna sekcja nie osiągnęła progu 2 punktów wymagającego pogłębienia analizy. Późniejszy przegląd dokumentu niezależnie zastosował własne kryteria oceny i wskazał opisaną wyżej poprawkę konfiguracji testów. Nie wnioskowano o użycie mocniejszego modelu ani go nie skonfigurowano.
 
-Document review complete (non-interactive mode).
+Zakończono przegląd dokumentu w trybie nieinteraktywnym.
 
-Applied 1 fix:
-- U2 (persistent revision delivery) and the Verification Contract: separate both database integration suites from Vitest discovery and retain them in the integration entry point (feasibility).
+Zastosowano 1 poprawkę:
+- U2 (trwały zapis rewizji) i kontrakt weryfikacyjny: wyłączono oba zestawy testów integracyjnych bazy danych z wykrywania przez Vitest, zachowując ich uruchamianie poleceniem testów integracyjnych (ocena wykonalności).
 
-The edit was checked against the saved plan: U2 names `vitest.config.ts`, its approach excludes both database suites, and the unit/integration verification rows name the split.
-No product code or tests were changed or run.
+Sprawdzono zapisany plan: U2 wymienia `vitest.config.ts`, opis podejścia wyklucza oba zestawy testów bazodanowych, a wiersze poświęcone weryfikacji jednostkowej i integracyjnej wskazują ten podział.
+Nie zmieniano ani nie uruchamiano kodu produktu ani testów.
 
 ```json
 {
@@ -85,4 +90,4 @@ No product code or tests were changed or run.
 }
 ```
 
-Review complete
+Przegląd zakończony

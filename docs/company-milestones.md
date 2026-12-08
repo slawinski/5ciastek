@@ -10,13 +10,13 @@ Rewizja 2 · 2026-12-08: dodano zasady decyzji przed najmem lub zakupem sprzętu
 
 [Mapa rozwoju](company-roadmap.md) określa kierunek firmy. Ten dokument jest właścicielem warunków uznania jej kamieni milowych i pytań strategicznych, które pozostają otwarte. Nie jest nową specyfikacją zdolności aplikacji. Zachowanie oprogramowania nadal należy do właścicieli z [rejestru zdolności](specs/README.md#capability-registry); wdrożenie śledzi się wyłącznie w [projektach](projects/README.md).
 
-Identyfikatory `MILESTONE-*`, `GATE-*`, `CHECK-*` i `ROADMAP-GAP-*` są lokalnymi odwołaniami strategicznymi. Nie tworzą nowych prefiksów REQ/AC ani projektów. Przykłady sprawdzają osiągnięcia firmy, nie zastępują testów produktu.
+Identyfikatory `MILESTONE-*`, `GATE-*`, `CHECK-*` i `ROADMAP-GAP-*` są lokalnymi odwołaniami strategicznymi. Nie tworzą nowych prefiksów REQ/AC ani projektów. Przykłady służą ocenie osiągnięć firmy. Testy produktu pozostają odrębną kontrolą.
 
-Uzgodniono znaczenie pięciu etapów. Nie ustalono wszystkich parametrów ich oceny. **Brak parametru lub dowodu oznacza brak podstaw do uznania danej bramki, nie domyślną zgodę.** Żaden kamień nie jest tu oznaczony jako osiągnięty.
+Uzgodniono znaczenie pięciu etapów. Część parametrów oceny pozostaje otwarta. **Warunek można uznać za spełniony dopiero po ustaleniu wymaganych parametrów i przedstawieniu dowodów.** Żaden kamień nie jest tu oznaczony jako osiągnięty.
 
 ## Wspólne znaczenia
 
-- **Opłacalność wariantu:** wniosek warunkowy dla jawnych wejść; nie dowód przyszłego popytu.
+- **Opłacalność wariantu:** wniosek warunkowy oparty na jawnych danych wejściowych. Przyszły popyt wymaga osobnego sprawdzenia.
 - **Samodzielne utrzymanie piekarni:** powtarzalna zdolność pokrycia uzgodnionych kosztów i wynagrodzenia pracy właściciela z działalności piekarni. Szczegółową podstawę wyniku, płynności i okresu określa ROADMAP-GAP-002.
 - **Cyfrowy bliźniak:** odtwarzalny model rzeczywistego stanu i przebiegu produkcji, z tożsamością partii i zasobów, pochodzeniem danych, ich aktualnością i jawnymi lukami. Sama animacja lub model hipotetyczny nie wystarcza.
 - **Rutynowe ręczne zbieranie:** czynność potrzebna w zwykłym przebiegu pracy, aby model uzyskał wymagany fakt, np. wpis początku operacji albo regularne przepisywanie odczytu. Kliknięcie obowiązkowego potwierdzenia po każdej partii nadal jest rutynowym zbieraniem.
@@ -48,7 +48,7 @@ Ocena musi odróżniać wynik korzystny, niekorzystny i niezweryfikowany z powod
 
 Dotyczy GATE-KOPCZYK-001/002. Osoba oceniająca odtwarza zapisany wariant przykładowy, sprawdza go niezależnie i zmienia koszt najmu przez zwykłą ścieżkę danych. Wynik zmienia się zgodnie z obliczeniami, a dawny wariant pozostaje rozpoznawalny. Usunięcie istotnego kosztu pozostawia odpowiedni wniosek niezweryfikowany zamiast przyjmować zero. Wariant o znanej niedodatniej nadwyżce nie pokazuje potwierdzonego skończonego zwrotu.
 
-**Poza bramką:** otwarcie zakładu, potwierdzony popyt, automatyczny recorder, czujniki, pełny solver i ukończenie wszystkich przyszłych funkcji. Rzeczywista ocena inwestycji wymaga rzeczywistych wejść; osiągnięcie Kopczyka na danych przykładowych nie jest zgodą na inwestycję.
+**Poza bramką:** otwarcie zakładu, potwierdzony popyt, automatyczny rejestrator, czujniki, pełny mechanizm optymalizacji i ukończenie wszystkich przyszłych funkcji. Decyzja o inwestycji wymaga osobnej oceny na podstawie rzeczywistych danych wejściowych.
 
 ## Przed najmem lub zakupem sprzętu
 
@@ -93,7 +93,7 @@ Dotyczy GATE-KOPIEC-001/002. W uzgodnionym okresie istnieją powiązane dane pla
 
 ### GATE-KURHAN-001
 
-Przed próbą trzeba ustalić granicę produkcji, wymagane fakty i źródło każdego z nich. Zakres musi obejmować uzgodniony zwykły przebieg produkcji piekarni, a nie tylko wygodny do obserwacji fragment. Wyłączenia, fakty nieobserwowalne i estymacje muszą pozostać jawne. Wymagany fakt nie może znikać z zakresu po nieudanej próbie jego automatyzacji. Dokładną granicę ustala ROADMAP-GAP-004.
+Przed próbą trzeba ustalić granicę produkcji, wymagane fakty i źródło każdego z nich. Zakres musi obejmować cały uzgodniony zwykły przebieg produkcji piekarni. Wyłączenia, fakty nieobserwowalne i estymacje muszą pozostać jawne. Wymagany fakt pozostaje w zakresie także po nieudanej próbie jego automatyzacji. Dokładną granicę ustala ROADMAP-GAP-004.
 
 ### GATE-KURHAN-002
 
@@ -155,7 +155,9 @@ Dotyczy GATE-KALDERA-001/002. Płatne zastosowanie w nowej branży przechodzi do
 
 **Poza bramką:** z góry ustalona branża, uniwersalny model całej produkcji, własna sieć zakładów w nowych branżach, obowiązkowe finansowanie zewnętrzne, przejęcia i globalna ekspansja.
 
-## Roadmap-gaps
+<a id="roadmap-gaps"></a>
+
+## Otwarte decyzje i brakujące kryteria
 
 Poniższe pozycje są lukami kontraktu lub decyzjami strategicznymi, nie stanami realizacji zadań. Role to proponowani odpowiedzialni za rozstrzygnięcie; konkretne osoby trzeba wskazać. Parametry oceny trzeba zatwierdzić przed okresem używanym do potwierdzenia sukcesu, aby uniknąć dobierania kryteriów do wyniku.
 
@@ -178,9 +180,11 @@ Poniższe pozycje są lukami kontraktu lub decyzjami strategicznymi, nie stanami
 
 **Granica pokrycia:** obecny [EVT](specs/production-records.md#purpose-and-scope) wyłącza automatyczną detekcję maszyn, czujników i obrazu. [QLT](specs/quality-monitoring.md#purpose-and-scope) zaczyna od jednego krytycznego urządzenia, a CV jakości jest opcjonalne. [MAP](specs/flow-map-demo.md) przedstawia fakty, nie wytwarza ich. Dokumenty te nie zamykają ROADMAP-GAP-004/005/006. Nowy kontrakt nie może po cichu rozszerzyć ich obecnego znaczenia.
 
-ROADMAP-GAP-010/011 to przyszły zakres wymagający kontraktów przed odpowiednim użyciem, nie deklaracja braków bezpieczeństwa obecnej aplikacji. Istniejące [decyzje techniczne](decisions.md) oraz [polityka zapewnienia](engineering-assurance.md) zachowują własność. Ta tabela nie ustala na nowo ich reguł ani stanu.
+ROADMAP-GAP-010/011 opisują warunki, które trzeba ustalić przed wdrożeniem u klienta. Bieżące reguły aplikacji określają [decyzje techniczne](decisions.md) i [polityka zapewnienia](engineering-assurance.md).
 
-## Milestone-review
+<a id="milestone-review"></a>
+
+## Ocena osiągnięcia etapu
 
 ### Pakiet dowodowy
 

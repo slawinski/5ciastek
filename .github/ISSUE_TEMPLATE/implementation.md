@@ -1,29 +1,37 @@
 ---
-name: "KoPieC OS — repository task pointer"
-about: "Point to canonical repository work; do not create a second delivery tracker"
-title: "[Repository reference] "
+name: "KoPieC OS — odsyłacz do zadania w repozytorium"
+about: "Wskaż zadanie w repozytorium. Nie twórz drugiego rejestru realizacji."
+title: "[Odsyłacz do repozytorium] "
 ---
 
-## Repository authority
+<a id="repository-authority"></a>
 
-Implementation work is specified and tracked in the repository, not in this issue. Start at the [documentation index](../../docs/index.md), follow the [portfolio](../../docs/product-plan.md) to a bounded task in [projects](../../docs/projects/README.md), then read its canonical REQ/AC, decisions and policies. Existing GitHub issues are historical provenance; their state and checkboxes do not establish task completion.
+## Gdzie opisujemy i śledzimy prace
 
-## Canonical task link
+Prace implementacyjne opisujemy i śledzimy w repozytorium. Zacznij od [indeksu dokumentacji](../../docs/index.md). Z [portfela projektów](../../docs/product-plan.md) przejdź do [zadania o określonym zakresie](../../docs/projects/README.md), a następnie przeczytaj wskazane w nim kanoniczne REQ/AC, decyzje i zasady. Istniejące zgłoszenia w GitHubie dokumentują pochodzenie ustaleń. Ani stan zgłoszenia, ani zaznaczone pola wyboru nie dowodzą ukończenia zadania.
 
-<!-- Link the exact project task heading, for example docs/projects/recipes.md#task-rec-005. If no task exists, propose a repository change first using the conventions below. Do not allocate issue-local REQ/AC or duplicate task state here. -->
+<a id="canonical-task-link"></a>
 
-## Context for the repository change
+## Odsyłacz do zadania w repozytorium
 
-<!-- Describe the observation, evidence or proposed scope change, without creating a parallel requirements/acceptance checklist. Business requirements, examples and UI wording are Polish; engineering guidance and identifiers are English. -->
+<!-- Podaj odsyłacz bezpośrednio do nagłówka zadania w pliku projektu, np. docs/projects/recipes.md#task-rec-005. Jeśli zadanie jeszcze nie istnieje, najpierw zaproponuj zmianę w repozytorium zgodnie z poniższymi zasadami. Nie nadawaj identyfikatorów REQ/AC na potrzeby zgłoszenia ani nie powielaj tu informacji o stanie zadania. -->
 
-## What belongs in the repository task
+<a id="context-for-the-repository-change"></a>
 
-Use the [task conventions](../../docs/specs/README.md#project-and-task-conventions) and [specification style](../../docs/specification-style.md): actor/goal, one bounded demonstrable flow, qualified canonical REQ/AC coverage, inputs/units/source authority, exclusions, typed dependencies (target, scope, condition, phase), decision gates, implementation state, separate readiness and evidence. Keep shared rules at their canonical owner. A new requirement belongs in that owner, not this issue.
+## Uzasadnienie zmiany w repozytorium
 
-Record applicable [design/reuse](../../docs/design-system.md#ui-design) and [accessibility](../../docs/design-system.md#ui-accessibility) controls in the task: existing tokens/components, reasons and placement for new components, visual comparison, relevant states, keyboard/focus/contrast, phone/desktop and production tablet.
+<!-- Opisz obserwację, przedstaw dowody lub zaproponuj zmianę zakresu. Nie twórz osobnej listy wymagań ani kryteriów akceptacji. Wymagania biznesowe, przykłady, teksty interfejsu i wytyczne inżynierskie pisz po polsku. Kod, identyfikatory, literały techniczne i adresy URL zachowuj w oryginalnej postaci. -->
 
-Apply [assurance](../../docs/engineering-assurance.md#ass-risk): data class/purpose/minimum/retention/owner, server read/write/approval rights, validation/trust boundary, write failure/retry/concurrency, history, persistent migration/backup/restore, legal applicability and responsible approver. State why a control is inapplicable rather than silently omitting it. Link source-specific controls, not just a generic promise of security.
+<a id="what-belongs-in-the-repository-task"></a>
 
-Completion evidence belongs only in the repository task: artifact/PR/commit SHA, date/environment, exact REQ/AC results, permission/error/boundary checks, recovery evidence and explicit omissions. Preserve history and recovery; do not call a skipped check passed. Legal/operational review must be complete before applicable actual use, or that use remains blocked. Distinguish parent scope, contract input, implementation prerequisite, optional adapter and release gate; a synthetic demonstration is not real-data approval. Technical proposals stay separate from mandatory behavior.
+## Co zapisać w zadaniu w repozytorium
 
-Do not maintain a second task checklist, dependency graph or implementation status here. A historical issue's migration/retirement note describes moved requirements, never a completed feature. Retirement requires the separately authorized postmerge [protocol](../../docs/migrations/spec-library/retirement.md).
+Stosuj [konwencje opisu zadań](../../docs/specs/README.md#project-and-task-conventions) i [zasady pisania wymagań](../../docs/specification-style.md). Wskaż wykonawcę i cel. Opisz jeden ograniczony przepływ, który można zademonstrować. Podaj pełne identyfikatory kanonicznych REQ/AC objętych zadaniem, dane wejściowe, jednostki, źródła rozstrzygające o danych oraz wyłączenia z zakresu. Dla każdej zależności określ typ, cel, zakres, warunek i fazę. Wskaż decyzje warunkujące dalsze prace, stan implementacji, osobną ocenę gotowości oraz dowody realizacji. Wspólne reguły utrzymuj w specyfikacji, która za nie odpowiada. Tam też dodawaj nowe wymagania.
+
+W zadaniu zapisz właściwe dla niego kontrole dotyczące [projektowania i ponownego użycia komponentów](../../docs/design-system.md#ui-design) oraz [dostępności](../../docs/design-system.md#ui-accessibility). Wskaż istniejące tokeny i komponenty, a dla nowych komponentów podaj uzasadnienie i miejsce w projekcie. Uwzględnij porównanie wizualne, istotne stany interfejsu, obsługę klawiaturą, fokus i kontrast. Sprawdź interfejs na telefonie, komputerze i tablecie używanym na produkcji.
+
+Zastosuj [zasady zapewnienia jakości i bezpieczeństwa](../../docs/engineering-assurance.md#ass-risk). Określ klasę danych, cel przetwarzania, minimalny zakres danych, okres przechowywania i właściciela. Opisz uprawnienia do odczytu, zapisu i zatwierdzania po stronie serwera, walidację, granicę zaufania, obsługę błędów zapisu, ponowień i operacji współbieżnych. Uwzględnij historię zmian oraz migrację, tworzenie kopii zapasowych i odtwarzanie danych trwałych. Wskaż, które wymogi prawne mają zastosowanie i kto odpowiada za zatwierdzenie. Jeśli dana kontrola nie ma zastosowania, wyjaśnij dlaczego. Podaj odsyłacze do konkretnych kontroli w dokumentach źródłowych; ogólna deklaracja bezpieczeństwa nie wystarcza.
+
+Dowody ukończenia zapisz wyłącznie w zadaniu w repozytorium. Wskaż artefakt, PR lub SHA commitu, datę i środowisko weryfikacji, dokładne wyniki dla poszczególnych REQ/AC, wyniki sprawdzenia uprawnień, błędów i przypadków granicznych oraz dowody odtworzenia działania. Wymień pominięte kontrole. Zachowaj historię i możliwość odtworzenia; nie oznaczaj pominiętej kontroli jako zaliczonej. Dopóki wymagany przegląd prawny i operacyjny się nie zakończy, rzeczywiste użycie objęte tym przeglądem pozostaje zablokowane. Rozróżniaj zakres funkcji nadrzędnej, kontrakt wejściowy, warunek implementacyjny, adapter opcjonalny i warunek wydania. Demonstracja na danych syntetycznych nie oznacza zgody na użycie danych rzeczywistych. Oddziel propozycje techniczne od wymaganego zachowania.
+
+Nie prowadź w zgłoszeniu drugiej listy kontrolnej zadania ani grafu zależności. Nie aktualizuj tu stanu implementacji. W historycznym zgłoszeniu notatka o migracji lub wycofaniu opisuje przeniesienie wymagań, a nie ukończenie funkcji. Wycofanie zgłoszenia po scaleniu zmian wymaga odrębnego upoważnienia i zastosowania [procedury wycofania](../../docs/migrations/spec-library/retirement.md).

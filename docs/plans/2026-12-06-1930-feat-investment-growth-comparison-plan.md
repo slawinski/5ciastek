@@ -1,5 +1,5 @@
 ---
-title: Investment Growth Comparison - Plan
+title: Porównanie inwestycji w rozwój piekarni — plan
 type: feat
 date: 2026-12-06
 artifact_contract: ce-unified-plan/v1
@@ -7,29 +7,41 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-# Investment Growth Comparison - Plan
+<a id="investment-growth-comparison---plan"></a>
 
-## Goal Capsule
+# Porównanie inwestycji w rozwój piekarni — plan
 
-- **Objective:** Właściciel działającej piekarni może porównać opcje rozwoju i ustalić, które są wykonalne na podanych warunkach, ile gotówki wymagają i jak zmienia się wynik przy innych założeniach.
-- **Means:** Extend the existing saved scenario and pinned comparison workflow with a separate growth mode (KTD1, KTD4).
-- **Authority:** `docs/index.md` → `docs/product-plan.md` → [TASK-INV-006](../projects/investment-scenarios.md#task-inv-006) → [SCN](../specs/scenarios-comparison.md) and [ECO](../specs/economics-investment.md) → applicable decisions and assurance. The task owns delivery state; SCN/ECO own behavior. AST is a consumer only.
-- **Execution profile:** Target `feat/investment-growth-comparison` at `e4da405`. This artifact is planning only. A later executor owns implementation and synthetic verification; the caller owns queue progression and authorized merge after green required CI. No actual-use approval is implied.
-- **Stop conditions:** Do not widen to operational writes or actual-event integration. If existing pinned history cannot be preserved or the working MVP-2 comparison prerequisite fails characterization, stop the dependent demonstration and report the exact failure. Do not claim real-use or empirical readiness without its separate evidence.
+<a id="goal-capsule"></a>
+
+## Cel w skrócie
+
+- **Cel:** Właściciel działającej piekarni może porównać opcje rozwoju i ustalić, które są wykonalne na podanych warunkach, ile gotówki wymagają i jak zmienia się wynik przy innych założeniach.
+- **Sposób realizacji:** Rozszerzyć istniejący mechanizm zapisywania scenariuszy i przypinania porównań o osobny tryb rozwoju (KTD1, KTD4).
+- **Źródła wiążących ustaleń:** `docs/index.md` → `docs/product-plan.md` → [TASK-INV-006](../projects/investment-scenarios.md#task-inv-006) → [SCN](../specs/scenarios-comparison.md) i [ECO](../specs/economics-investment.md) → właściwe decyzje oraz zasady zapewnienia jakości i bezpieczeństwa. Stan realizacji określa zadanie, a zachowanie — SCN/ECO. AST tylko korzysta z wyników.
+- **Warunki realizacji:** Punktem odniesienia jest `feat/investment-growth-comparison` w rewizji `e4da405`. Dokument jest wyłącznie planem. Za implementację i weryfikację na danych syntetycznych odpowiada późniejszy wykonawca; za przejście do kolejnej pozycji w kolejce i uprawnione scalenie po zaliczeniu wymaganych kontroli CI odpowiada zlecający. Plan nie stanowi zgody na rzeczywiste użycie.
+- **Warunki zatrzymania:** Nie rozszerzać zakresu o zapis danych operacyjnych ani integrację z rzeczywistymi zdarzeniami. Jeśli nie da się zachować przypiętej historii lub test dotychczasowego zachowania nie potwierdzi wymaganego działania porównań MVP-2, przerwać zależną od niego demonstrację i dokładnie opisać niepowodzenie. Gotowość do rzeczywistego użycia i potwierdzenie empiryczne wymagają odrębnych dowodów.
 
 ---
 
-## Product Contract
+<a id="product-contract"></a>
 
-### Summary
+## Kontrakt produktowy
+
+<a id="summary"></a>
+
+### Podsumowanie
 
 Tryb „Rozwój piekarni” pozwoli zapisać wariant, obliczyć jego wynik i porównać zapisane przebiegi. Raport pokaże, które dane i założenia odpowiadają za różnice oraz jakich wniosków nie można jeszcze potwierdzić.
 
-### Problem Frame
+<a id="problem-frame"></a>
 
-Porównanie przed otwarciem nie odpowiada na pytanie o koszt i ograniczenia zmiany w działającej piekarni. Dodatkowy piec może zwiększyć zdolność wypieku, ale nie skróci oczekiwania na pracownika ani nie zagwarantuje sprzedaży. Dodatni wynik operacyjny również nie pokazuje, ile gotówki trzeba wydać przed pierwszą płatnością od odbiorcy.
+### Opis problemu
 
-### Requirements
+Ocena rozwoju działającej piekarni wymaga osobnego sprawdzenia kosztów i ograniczeń. Dodatkowy piec może zwiększyć zdolność wypieku, lecz nadal trzeba uwzględnić oczekiwanie na pracownika i niepewność sprzedaży. Nawet przy dodatnim wyniku operacyjnym trzeba ustalić, ile gotówki pochłoną wydatki przed pierwszą płatnością od odbiorcy.
+
+<a id="requirements"></a>
+
+### Wymagania
 
 **Warianty i kwalifikacja**
 
@@ -47,19 +59,25 @@ Porównanie przed otwarciem nie odpowiada na pytanie o koszt i ograniczenia zmia
 - R6. Zapis, odczyt, obliczenie i porównanie są autoryzowane i walidowane po stronie serwera. Błąd, odmowa i konflikt nie dają sukcesu ani zmiany ostatniego potwierdzonego wyniku. Przeliczenie jest deterministyczne, a symulacja nie zmienia rzeczywistych receptur, partii, stanów, cen, obsady ani zamówień. SCN-REQ-001/020, SCN-AC-001/017, ECO-REQ-017/ECO-AC-013.
 - R7. Polski interfejs rozróżnia pomiar, estymację, brak, błąd i poprawną liczbę, nie polegając na kolorze. Uprawniony odbiorca może prześledzić wynik do wersji wejść i źródeł bez własnego kalkulatora AST lub LLM. SCN-REQ-019/021/022, ECO-REQ-017, AST-REQ-008.
 
-### Key Flows
+<a id="key-flows"></a>
 
-- F1. Właściciel wybiera „Nowy wariant rozwoju”, rodzinę i wejścia; zapisuje rewizję, otwiera ją ponownie i przelicza. Edycja tworzy szkic, nie nowy podpis starego wyniku. Covers R1, R3, R6.
-- F2. Właściciel wybiera zapisane warianty i uruchamia przebiegi, otwiera porównanie z różnicami wejść i kwalifikacji, zapisuje je i wraca do tej samej historii. Covers R2, R6, R7.
-- F3. Po upływie badanego okresu uprawniony właściciel porównuje źródłowy wynik wykonania z wybranym przypiętym przebiegiem. Covers R4, R6.
+### Główne ścieżki użytkownika
 
-### Acceptance Examples
+- F1. Właściciel wybiera „Nowy wariant rozwoju”, rodzinę i wejścia; zapisuje rewizję, otwiera ją ponownie i przelicza. Edycja tworzy szkic, nie nowy podpis starego wyniku. Obejmuje R1, R3, R6.
+- F2. Właściciel wybiera zapisane warianty i uruchamia przebiegi, otwiera porównanie z różnicami wejść i kwalifikacji, zapisuje je i wraca do tej samej historii. Obejmuje R2, R6, R7.
+- F3. Po upływie badanego okresu uprawniony właściciel porównuje źródłowy wynik wykonania z wybranym przypiętym przebiegiem. Obejmuje R4, R6.
 
-- AE1. Covers R1, R2, R7. W demonstracji dodatkowa osoba i piec przechodzą udokumentowane sprawdzenie technologiczne; drugi sklep bez dowodu przepustowości sprzedaży pozostaje widoczny jako „Wykonalność technologiczna niezweryfikowana”. Osobna para osoba/miesiarka sprawdza kontrakt odbiorcy AST bez uruchamiania asystenta. SCN-AC-020, AST-AC-007.
-- AE2. Covers R3, R4, R5. CAPEX 12 000 PLN przed rozpoczęciem trzech miesięcy, miesięczne wpływy 9 000/10 000/11 000 PLN i OPEX 8 000 PLN dają miesięczne saldo +1 000/+2 000/+3 000 PLN, końcowe −9 000/−6 000/−3 000 PLN i próg 8 000 PLN/miesiąc. Zakres miesięcznego salda to 1 000–3 000 PLN dla tych założeń. Nieznana podstawa jednego skrajnego przypadku pozostawia niepewność niewyznaczoną. ECO-AC-012.
-- AE3. Covers R1, R5, R6. Ponowienie zapisu lub odczyt przypiętego porównania po zmianie ceny zachowuje dawne dane. Usunięcie najmu z nowego wariantu nie ukrywa jego znanej chronologii lub wkładu ani nie produkuje potwierdzonych netto i zwrotu. Obcy właściciel nie otrzymuje żadnej z wersji. SCN-AC-001/015/017, ECO-AC-006/013.
+<a id="acceptance-examples"></a>
 
-### Scope Boundaries
+### Przykłady akceptacyjne
+
+- AE1. Obejmuje R1, R2, R7. W demonstracji dodatkowa osoba i piec przechodzą udokumentowane sprawdzenie technologiczne; drugi sklep bez dowodu przepustowości sprzedaży pozostaje widoczny jako „Wykonalność technologiczna niezweryfikowana”. Osobna para osoba/miesiarka sprawdza kontrakt odbiorcy AST bez uruchamiania asystenta. SCN-AC-020, AST-AC-007.
+- AE2. Obejmuje R3, R4, R5. CAPEX 12 000 PLN przed rozpoczęciem trzech miesięcy, miesięczne wpływy 9 000/10 000/11 000 PLN i OPEX 8 000 PLN dają miesięczne saldo +1 000/+2 000/+3 000 PLN, końcowe −9 000/−6 000/−3 000 PLN i próg 8 000 PLN/miesiąc. Zakres miesięcznego salda to 1 000–3 000 PLN dla tych założeń. Nieznana podstawa jednego skrajnego przypadku pozostawia niepewność niewyznaczoną. ECO-AC-012.
+- AE3. Obejmuje R1, R5, R6. Ponowienie zapisu lub odczyt przypiętego porównania po zmianie ceny zachowuje dawne dane. Usunięcie najmu z nowego wariantu nie ukrywa jego znanej chronologii lub wkładu ani nie produkuje potwierdzonych netto i zwrotu. Obcy właściciel nie otrzymuje żadnej z wersji. SCN-AC-001/015/017, ECO-AC-006/013.
+
+<a id="scope-boundaries"></a>
+
+### Granice zakresu
 
 - Nie jest to bramka finansowania otwarcia. Nie dodawać optymalizatora, rzeczywistej prognozy popytu, planowania inwestycji budowlanej, symulacji fermentacji, księgowości, automatyzacji finansowania ani obsługi płatności.
 - Bez modyfikacji operacyjnej i bez zbierania danych imiennych pracowników/klientów. Ręczne źródła wystarczą. DEM/OPT/B2B/AST, rzeczywiste strumienie EVT, POS i import księgowości nie blokują demonstracji.
@@ -67,254 +85,292 @@ Porównanie przed otwarciem nie odpowiada na pytanie o koszt i ograniczenia zmia
 
 ---
 
-## Planning Contract
+<a id="planning-contract"></a>
 
-### Assumptions
+## Kontrakt planistyczny
 
-- Planning defaults, not user-settled decisions: compare incremental effects against an explicitly named, versioned operating baseline; use nominal PLN and calendar-month reporting on a user-entered date horizon. No universal horizon, payment lag, tax burden, volume or recurring month is implied.
-- Start with one shared production envelope per variant. The three economic cases may change prices, costs, sales volumes, timing and other economic drivers within it. A different roster/device/calendar or production envelope is another variant, not a financial override. Reuse an existing week as an explicit starting copy, never silently change it or infer monthly capacity from it.
-- A later outcome can be manually entered as a sourced aggregate for comparison only. The demonstration uses synthetic outcome data and never labels it a real observation.
+<a id="assumptions"></a>
 
-### Key Technical Decisions
+### Założenia
 
-- KTD1. **Add a growth-only v3 input and engine inside the existing collections.** Use a strict envelope with common `name`, family, baseline identity/source, a nested v2 operational input and a growth section. The growth run records the frozen input/publications and v3 output (v2 operating evidence plus growth economics and scoped qualifications). Dispatch by exact version in `versioned.ts`/`service.ts`; normalize publication selection and scaling through the operational input. Do not derive growth cash by adding new lines to the opening result. Existing collection fields are numeric/text discriminators and JSON bodies, so no DB migration or backfill is planned. A separate ledger/collection would duplicate ownership and history for no current requirement; an optional field on v2 would make old hashes and semantics ambiguous. The static code trace resolves this choice without a bake-off.
-- KTD2. **Make accrual, payment and qualification distinct.** A growth envelope owns an explicit horizon, common comparison basis (baseline reference, PLN and gross/net treatment), and three named cases. Each case declares sourced driver values and rationale for its spread versus base. Keep separate earned sales (date, SKU/channel, units, unit price), incurred costs (date, fixed/variable, optional gross-cost subset, amount) and outlays/other cash (date, amount, flow category). Link cash allocations to accruals by stable ID per the Calendar and Settlement Contract. Keep source identity, as-of/covered period, unit and context with measured/estimated/missing evidence; explicitly sourced zero is not missing. Source notes are text, not fetched or executable links. Reject contradictions and duplicates, but allow missing evidence with reasons. Validate on server and frozen-body read, and bound dates/rows/source text before calculation using existing scenario validation/request conventions.
-- KTD3. **ECO owns the arithmetic and dependent nulls.** Use the exact decimal/rational helpers in `src/features/economics-investment/money.ts`; round ordinary display to grosz, and round required break-even revenue up to grosz without using rounded intermediates. Revenue is earned price × sold quantity, not receipts or production. Show gross margin on the named subset, contribution after variable costs, fixed costs and operating result, with unit, batch, labor-hour and bottleneck-minute ratios only where their matching denominator is known and positive. OPEX is incurred operating cost; cash buckets sum paid receipts less paid OPEX, CAPEX and signed other flows. Classify deposits and initial stock separately from equipment CAPEX and consumed OPEX. Opening and subsequent replenishment are distinct lines; link working-capital reconciliation to the pinned week’s WIP, replenishment and outside-period work. Apply the existing ECO allocation and monthly qualification to the corresponding basis; a costed roster and allocated labor cannot charge twice. An explicit no-change/none evidence entry can close a category, not an empty field. Unreconciled boundaries do not suppress a known dated ledger subtotal, but block dependent claims about surplus, repeatability or payback. Keep owner economic labor, withdrawals and taxes distinct and do not infer owner net from growth cash. Never include sunk baseline costs or opening-surplus totals twice.
-- KTD4. **Pin disjoint comparison modes through the existing protocol.** Keep manifest v1/engine v2 byte-compatible. A growth manifest v2 pins only exact engine-v3 run IDs, scenario keys (one run per distinct variant), revision IDs/numbers and input fingerprints, in chosen order; growth and opening runs cannot mix. Extend `readPinnedRun`, collection create-hook and reopen checks together, including body/revision/engine/fingerprint consistency and relationship order; reauthorize each run, revision and publication edge. The report reads stored runs, not latest revisions or today’s calculator. Reuse owner append context, optimistic revision, idempotency keys and transactions. Same key and same command replay; mismatched content conflicts. Separate prepare and save, so a failed comparison may leave valid previously prepared runs but never a partial manifest. Editing resets intent; ambiguous persistence failure keeps the same key. No new public consumer API: keep typed read projection with source IDs/version and qualification for later AST work.
-- KTD5. **Compute two different thresholds without conflating them.** For each case and operating month, break-even revenue at the stated mix and variable-cost behavior is fixed OPEX divided by contribution margin rate (`(revenue − variable OPEX) / revenue`), or fixed OPEX directly for explicitly all-fixed costs. Source the mix and constant-ratio assumption; if the basis is missing or contradictory, return „Nie wyznaczono”. With a known nonpositive contribution rate and positive fixed budget, return „Brak skończonego progu”; a known zero fixed budget with nonnegative contribution has a zero threshold. Do not compare this threshold with production capacity in PLN unless the same sourced mix/price and eligible quantities support it. Show dated cumulative CAPEX recovery separately per the Calendar and Settlement Contract, not the MVP-2 simple-payback ratio. Distinguish no CAPEX, no recovery in horizon, and not determinable. Use end-of-day netting for same-day events. Calculate per-case values first; take min/max across all three for aligned qualified metrics with documented driver bounds, even if labels are not numerical order. A missing basis or nonnumeric endpoint makes that metric’s range unavailable, not zero or a confidence interval.
-- KTD6. **Use proved scope, not a free-form feasibility flag.** Reuse `evaluateWeek` and weekly stock readiness for the pinned operating input. Compare case-specific planned units and due dates by SKU/channel to sourced sale-ready allocations and repeat calendar (including shifts, WIP and stock) without allocating the same units twice. Require source-backed family constraints below and attributable labor by role. Distinguish explicit constraint breach from evidence gap with typed reasons, not text parsing or missing=unbounded. A case passes only its named schedule, capacity and coverage checks. A variant counts as feasible in the demonstration when all three cases pass; label the scope and list per-case outcomes regardless of finance. Comparisons show valid partial numbers and an explicit feasible count; allow selecting v3 runs with missing evidence. Only offer numeric deltas for matching period, measure, unit, case, tax and baseline basis when both values are qualified; for three-plus display columns and omit a single aggregate delta.
-- KTD7. **Compare later observations without rewriting forecasts.** Provide a transient owner-only comparison form on pinned growth history. Submit an aggregate with selected run/case and metric, unit, matching period/baseline/basis, source, measurement date and actual/synthetic classification. Reauthorize the pinned run; ECO returns observed minus forecast and whether the observation falls inside the saved scenario range where it exists. Incompatible, missing, pre-period or unauthorized input yields no accuracy claim. Do not persist the entered observation or attach it to any actual domain record in this increment. A compatible source comparison is a single observation, not statistical validation.
+- Na potrzeby planu przyjęto następujące założenia robocze, których użytkownik jeszcze nie zatwierdził: skutki przyrostowe porównuje się z jawnie nazwaną i wersjonowaną bazą operacyjną, a wyniki podaje w nominalnych PLN za miesiące kalendarzowe w przedziale dat wskazanym przez użytkownika. Nie zakłada się uniwersalnego horyzontu, opóźnienia płatności, obciążenia podatkowego, wolumenu ani powtarzalnego miesiąca.
+- Każdy wariant ma początkowo jeden wspólny zestaw warunków produkcji. W jego granicach trzy przypadki ekonomiczne mogą różnić się cenami, kosztami, wielkością sprzedaży, terminami i innymi czynnikami ekonomicznymi. Zmiana grafiku, urządzenia, kalendarza lub warunków produkcji oznacza inny wariant, a nie korektę finansową. Istniejący tydzień można jawnie skopiować jako punkt wyjścia; nie wolno go zmieniać bez wiedzy użytkownika ani wywodzić z niego miesięcznej zdolności produkcyjnej.
+- Późniejszy wynik można ręcznie wprowadzić jako wartość zbiorczą ze wskazaniem źródła, wyłącznie do porównania. Demonstracja korzysta z syntetycznych danych o wykonaniu i nigdy nie oznacza ich jako rzeczywistej obserwacji.
 
-### Family Evidence
+<a id="key-technical-decisions"></a>
 
-Each family has editable typed source-backed constraints and changes to the common operating envelope. Missing evidence is a valid saved state under KTD6. Examples are not defaults or limitations on what the owner may enter.
+### Kluczowe decyzje techniczne
 
-| Family label | Evidence to model in the variant | Example economic inputs |
+- KTD1. **Dodać dane wejściowe i silnik v3 wyłącznie dla trybu rozwoju, w istniejących kolekcjach.** Zastosować ścisły schemat ze wspólnym polem `name`, rodziną, identyfikatorem i źródłem bazy odniesienia, zagnieżdżonymi danymi operacyjnymi v2 oraz sekcją rozwoju. Przebieg rozwoju zapisuje utrwalone dane wejściowe i publikacje oraz wynik v3 (dowody operacyjne v2, ekonomię rozwoju i kwalifikacje o określonym zakresie). W `versioned.ts`/`service.ts` wybierać obsługę według dokładnej wersji; ujednolicić wybór publikacji i skalowanie za pośrednictwem danych operacyjnych. Nie wyliczać przepływów pieniężnych rozwoju przez dopisywanie pozycji do wyniku otwarcia. Istniejące kolekcje mają pola liczbowe i tekstowe rozróżniające typy oraz treść w JSON, więc nie planuje się migracji bazy ani uzupełniania starych rekordów. Osobny rejestr lub kolekcja powielałyby informacje o właścicielu i historię bez uzasadnienia w obecnych wymaganiach; opcjonalne pole w v2 wprowadziłoby niejednoznaczność starych skrótów i znaczenia danych. Analiza ścieżki w kodzie rozstrzyga ten wybór bez budowania konkurencyjnych rozwiązań.
+- KTD2. **Rozdzielić ujęcie memoriałowe, płatności i kwalifikację wyników.** Dane wariantu rozwoju określają jawny horyzont, wspólną podstawę porównania (odwołanie do bazy, PLN i sposób ujęcia kwot brutto/netto) oraz trzy nazwane przypadki. Dla każdego podać wartości czynników ekonomicznych wraz ze źródłami i uzasadnić odchylenia od przypadku bazowego. Osobno ująć sprzedaż należną (data, SKU/kanał, liczba sztuk, cena jednostkowa), poniesione koszty (data, koszt stały/zmienny, opcjonalne przypisanie do podzbioru kosztów uwzględnianych w marży brutto, kwota) oraz nakłady i inne przepływy pieniężne (data, kwota, kategoria przepływu). Przypisywać płatności do pozycji memoriałowych za pomocą stałych identyfikatorów zgodnie z kontraktem kalendarza i rozliczeń. Przy pomiarach, szacunkach i brakach zachować identyfikator źródła, datę aktualności lub okres, jednostkę i kontekst; zero jawnie potwierdzone źródłem nie oznacza braku. Notatki źródłowe to tekst, a nie odsyłacze do pobrania lub wykonania. Odrzucać sprzeczności i duplikaty, ale dopuszczać braki z uzasadnieniem. Walidować dane na serwerze i przy odczycie utrwalonej treści. Przed obliczeniami ograniczyć zakres dat, liczbę wierszy i długość opisów źródeł zgodnie z istniejącymi regułami walidacji scenariuszy i obsługi żądań.
+- KTD3. **ECO odpowiada za obliczenia oraz wskazanie wyników niewyznaczalnych z powodu braków.** Używać funkcji do dokładnych obliczeń na liczbach dziesiętnych i wymiernych z `src/features/economics-investment/money.ts`. Kwoty zaokrąglać przy wyświetlaniu do grosza, a przychód wymagany do osiągnięcia progu rentowności — w górę do grosza, bez zaokrąglania wyników pośrednich. Przychód to cena uzyskana × sprzedana ilość, a nie wpływy ani produkcja. Pokazać marżę brutto dla wskazanego podzbioru kosztów, wkład po odjęciu kosztów zmiennych, koszty stałe i wynik operacyjny. Wskaźniki na sztukę, partię, roboczogodzinę i minutę pracy wąskiego gardła podawać tylko wtedy, gdy właściwy mianownik jest znany i dodatni. OPEX to poniesione koszty operacyjne; saldo gotówki w okresie uwzględnia otrzymane płatności pomniejszone o zapłacone OPEX i CAPEX oraz pozostałe przepływy zgodnie z ich znakiem. Kaucje i zapas początkowy klasyfikować odrębnie od nakładów CAPEX na sprzęt i kosztów OPEX z tytułu zużycia. Uzupełnienie zapasu na otwarcie i późniejsze odtworzenie zapasu to osobne pozycje; uzgodnienie kapitału obrotowego powiązać z produkcją w toku (WIP), odtworzeniem zapasu i pracą poza okresem w przypiętym tygodniu. Do odpowiedniej podstawy stosować istniejące zasady alokacji ECO i kwalifikacji miesięcznej; nie naliczać dwukrotnie tej samej pracy przez wycenę grafiku i alokację robocizny. Kategorię może zamknąć jawny wpis potwierdzający brak zmian lub brak pozycji, a nie puste pole. Nieuzgodnione rozliczenia na granicach okresu nie ukrywają znanej sumy częściowej pozycji z datami, ale blokują zależne od nich wnioski o nadwyżce, powtarzalności i zwrocie. Rozróżniać ekonomiczny koszt pracy właściciela, wypłaty i podatki; nie wywodzić kwoty netto właściciela z przepływów rozwoju. Nie liczyć dwukrotnie kosztów już poniesionych w bazie ani sum nadwyżki na otwarcie.
+- KTD4. **Przypinać porównania w rozłącznych trybach za pomocą istniejącego protokołu.** Zachować zgodność manifestu v1 i silnika v2 co do bajtu. Manifest rozwoju v2 przypina w wybranej kolejności wyłącznie dokładne identyfikatory przebiegów silnika v3, klucze scenariuszy (jeden przebieg na odrębny wariant), identyfikatory i numery rewizji oraz odciski danych wejściowych. Nie wolno łączyć przebiegów rozwoju i otwarcia. Razem rozszerzyć `readPinnedRun`, procedurę wywoływaną przy tworzeniu rekordu w kolekcji i kontrole przy ponownym otwarciu. Sprawdzać zgodność treści, rewizji, silnika i odcisku oraz kolejność powiązań; ponownie sprawdzać uprawnienia przy każdym powiązaniu z przebiegiem, rewizją i publikacją. Raport odczytuje zapisane przebiegi, a nie najnowsze rewizje ani wynik dzisiejszego kalkulatora. Wykorzystać istniejący kontekst dopisywania danych właściciela, optymistyczną kontrolę rewizji, klucze idempotencji i transakcje. Ten sam klucz z tym samym poleceniem odtwarza wynik; inna treść wywołuje konflikt. Oddzielić przygotowanie od zapisu: po nieudanym porównaniu mogą pozostać poprawne, wcześniej przygotowane przebiegi, ale nigdy częściowy manifest. Edycja rozpoczyna nową operację; jeśli nie wiadomo, czy zapis się powiódł, zachować ten sam klucz. Nie tworzyć nowego publicznego API dla odbiorców: na potrzeby późniejszych prac nad AST zachować typowaną projekcję odczytu z identyfikatorami i wersją źródeł oraz kwalifikacją.
+- KTD5. **Obliczać osobno dwa różne progi.** Dla każdego przypadku i miesiąca działalności przychód na progu rentowności przy podanej strukturze sprzedaży i zależności kosztów zmiennych to stały OPEX podzielony przez stopę marży pokrycia (`(revenue − variable OPEX) / revenue`). Jeśli jawnie wskazano, że wszystkie koszty są stałe, próg jest równy stałemu OPEX. Podać źródło struktury sprzedaży i założenia o stałości proporcji; jeśli podstawa jest nieznana lub sprzeczna, zwrócić „Nie wyznaczono”. Przy znanej niedodatniej stopie marży pokrycia i dodatnim budżecie kosztów stałych zwrócić „Brak skończonego progu”; przy znanym zerowym budżecie kosztów stałych i nieujemnym wkładzie próg wynosi zero. Nie porównywać tego progu ze zdolnością produkcyjną wyrażoną w PLN, chyba że przeliczenie uzasadniają ta sama udokumentowana struktura sprzedaży i cena oraz ilości spełniające kryteria. Osobno pokazać datę odzyskania CAPEX na podstawie skumulowanego salda zgodnie z kontraktem kalendarza i rozliczeń, zamiast wskaźnika prostego okresu zwrotu z MVP-2. Rozróżniać brak CAPEX, brak zwrotu w horyzoncie i brak możliwości wyznaczenia zwrotu. Zdarzenia z tego samego dnia bilansować na koniec dnia. Najpierw obliczyć wartości dla poszczególnych przypadków. Dla porównywalnych, zakwalifikowanych miar o udokumentowanych granicach założeń wybrać minimum i maksimum ze wszystkich trzech wyników, nawet gdy kolejność etykiet nie odpowiada kolejności liczb. Brak podstawy lub nieliczbowy koniec zakresu oznacza niedostępność zakresu tej miary, a nie zero ani przedział ufności.
+- KTD6. **Potwierdzać wykonalność w udokumentowanym zakresie, zamiast przyjmować dowolnie ustawiony znacznik.** Dla przypiętych danych operacyjnych wykorzystać `evaluateWeek` i tygodniową ocenę gotowości zapasu. Dla każdego przypadku porównać planowane ilości i terminy według SKU i kanału z udokumentowanym przydziałem sztuk gotowych do sprzedaży i kalendarzem powtórzeń (z uwzględnieniem zmian, WIP i zapasu), nie przydzielając tych samych sztuk dwukrotnie. Wymagać udokumentowania ograniczeń właściwych dla rodziny, wymienionych poniżej, oraz przypisania pracy do ról. Naruszenie ograniczenia odróżniać od braku dowodów na podstawie typu przyczyny, a nie analizy tekstu ani założenia, że brak danych oznacza brak ograniczeń. Pozytywna ocena przypadku dotyczy tylko wskazanych kontroli harmonogramu, zdolności i pokrycia. W demonstracji wariant liczy się jako wykonalny, gdy wszystkie trzy przypadki przejdą kontrole. Wskazać zakres oceny i wymienić wyniki każdego przypadku niezależnie od finansów. Porównania pokazują poprawne wyniki częściowe i jawną liczbę wykonalnych wariantów; można wybrać przebiegi v3 z brakami dowodowymi. Różnice liczbowe podawać tylko dla dwóch zakwalifikowanych wartości o zgodnym okresie, mierze, jednostce, przypadku, ujęciu podatków i bazie odniesienia. Przy co najmniej trzech wariantach pokazać kolumny bez jednej zbiorczej różnicy.
+- KTD7. **Porównywać późniejsze obserwacje bez zmieniania prognoz.** W przypiętej historii rozwoju udostępnić wyłącznie właścicielowi tymczasowy formularz porównania. Przesłać wartość zbiorczą wraz z wybranym przebiegiem, przypadkiem i miarą, jednostką, zgodnym okresem, bazą i podstawą obliczeń, źródłem, datą pomiaru oraz oznaczeniem danych jako rzeczywistych lub syntetycznych. Ponownie sprawdzić uprawnienia do przypiętego przebiegu; ECO zwraca różnicę „obserwacja minus prognoza” oraz informację, czy obserwacja mieści się w zapisanym zakresie scenariusza, jeśli taki zakres istnieje. Dane niezgodne, brakujące, sprzed okresu lub podane bez uprawnień nie pozwalają wnioskować o trafności. Na tym etapie nie utrwalać obserwacji ani nie dołączać jej do żadnego rzeczywistego rekordu domenowego. Porównanie oparte na zgodnych danych źródłowych stanowi pojedynczą obserwację, a nie walidację statystyczną.
+
+<a id="family-evidence"></a>
+
+### Dane źródłowe dla poszczególnych rodzin wariantów
+
+Każda rodzina pozwala edytować typowane ograniczenia ze wskazaniem źródeł oraz zmiany względem wspólnych warunków operacyjnych. Zgodnie z KTD6 można zapisać wariant, dla którego brakuje dowodów. Przykłady nie są wartościami domyślnymi ani nie ograniczają tego, co może wprowadzić właściciel.
+
+| Nazwa rodziny | Dane źródłowe do uwzględnienia w wariancie | Przykładowe dane ekonomiczne |
 |---|---|---|
-| Dodatkowa osoba | Anonymous role/count, skills, availability and operation allocation; new time evidence if staffing changes a task | Onboarding outlay if any, wage and role cost basis |
-| Dodatkowa zmiana | Shift dates/slots, crew, handoff and overnight equipment coverage | Incremental labor, utilities, cleaning |
-| Miesiarka | Model, capacity/unit, setup/cleaning, batch context and sourced duration | Equipment/installation, energy/service |
-| Retarder | Capacity/unit, occupancy slots, handoff and sourced technological window | Equipment/installation, electricity/service |
-| Piec | Chamber/slot capacity, bake/turnaround data for each relevant load, downstream readiness | Equipment/installation, energy/service |
-| Drugi sklep | Store allocation, source-backed transfer time/window and staffed sales capacity; no reuse of first-store units | Fit-out, deposit, rent, selling staff, transfer cash |
-| Wzrost B2B | Order-size and due-window assumptions, ready/pack/dispatch capacity, and source-backed payment terms; no live orders | Packing and delivery OPEX, dated receivables, outlays if any |
+| Dodatkowa osoba | Role i liczba osób bez danych imiennych, umiejętności, dostępność i przydział do operacji; nowe dane o czasie, jeśli zmiana obsady wpływa na zadanie | Ewentualny wydatek na wdrożenie, wynagrodzenie i podstawa wyceny pracy w danej roli |
+| Dodatkowa zmiana | Daty i przedziały czasowe zmian, obsada, przekazanie pracy między zmianami i dostępność sprzętu przez noc | Dodatkowe koszty pracy, mediów i sprzątania |
+| Miesiarka | Model, pojemność z jednostką, przygotowanie i czyszczenie, charakterystyka partii i udokumentowany czas pracy | Sprzęt i instalacja, energia i serwis |
+| Retarder | Pojemność z jednostką, przedziały zajętości, przekazanie do następnego etapu i udokumentowane okno technologiczne | Sprzęt i instalacja, prąd i serwis |
+| Piec | Pojemność komory w danym przedziale, czas wypieku i przygotowania do następnego wsadu dla każdego rozpatrywanego załadunku, gotowość kolejnych etapów | Sprzęt i instalacja, energia i serwis |
+| Drugi sklep | Przydział towaru do sklepu, udokumentowany czas i okno przewozu oraz zdolność sprzedaży przy danej obsadzie; bez ponownego przydzielania sztuk przeznaczonych dla pierwszego sklepu | Adaptacja lokalu, kaucja, czynsz, personel sprzedaży i przepływy pieniężne związane z przewozem |
+| Wzrost B2B | Założenia co do wielkości zamówień i okien realizacji, ilości gotowe na czas, możliwości pakowania i wysyłki oraz udokumentowane warunki płatności; bez rzeczywistych zamówień | OPEX pakowania i dostaw, należności z datami oraz ewentualne nakłady |
 
-### Calendar and Settlement Contract
+<a id="calendar-and-settlement-contract"></a>
 
-- KTD2 uses three ordered local calendar dates: assessment start, operating start and assessment end. Dates before operating start belong to the opening bucket; no operating break-even is reported there. Assign later dates to their intersecting calendar months and label partial months as partial. Use date-only comparison for cash (no browser timezone conversion); use the existing timestamp and availability checks for the operational week. A payment expected after assessment end is listed but excluded from in-horizon cash. A known unpaid amount or a missing date never becomes an invented on-time receipt.
-- For KTD6, each planned service day has a sourced mapping to a validated day/profile from the pinned week. Map slots by local day and time; an exception, uncovered day, overnight overlap or unreconciled opening/closing commitment cannot inherit a pass from another day. Consume lot/profile quantities once per mapped day, roll forward only explicitly reconciled carryover, and check sale/dispatch due times against readiness and usable windows. Allocate each case independently. A missing calendar mapping leaves that case unverified; a complete mapping with an explicit quantity shortfall fails the case. This is coverage of a supplied schedule, not a calendar generator or solver.
-- Keep one source sales/cost line per accrual, with zero or more dated cash allocations beneath it. Multiple installments never duplicate sold units, earned revenue or incurred cost. A known not-yet-settled remainder is disclosed; an unexplained difference leaves dependent cash incomplete while retaining known receipts. Costs, transfers and equipment cash use distinct classifications; corrections or credits use a separately identified reversing item with source rather than a negative sold quantity. The baseline identifier is an immutable cited input (description, version, period and basis), not a mutable live lookup or an implicit subtraction.
-- For KTD5, label cumulative recovery as the first crossing after the final scheduled in-horizon CAPEX payment. Carry the subsequent cumulative sequence and disclose any later drop below zero. This is a timed result on the stated horizon, not a sustained-payout or funding claim.
+### Kontrakt kalendarza i rozliczeń
 
-### High-Level Technical Design
+- KTD2 posługuje się trzema lokalnymi datami kalendarzowymi w określonej kolejności: początek oceny, początek działalności i koniec oceny. Daty przed rozpoczęciem działalności należą do okresu otwarcia; nie podaje się dla niego operacyjnego progu rentowności. Pozostałe daty przypisać do odpowiednich miesięcy kalendarzowych, zaznaczając, które miesiące objęto tylko częściowo. Przy przepływach pieniężnych porównywać same daty, bez przeliczania strefy czasowej przez przeglądarkę; dla tygodnia operacyjnego stosować istniejące kontrole znaczników czasu i dostępności. Płatność spodziewaną po zakończeniu oceny wymienić, lecz nie wliczać do przepływów w horyzoncie. Znanej niezapłaconej kwoty ani pozycji bez daty nie przedstawiać jako terminowego wpływu.
+- Na potrzeby KTD6 każdy planowany dzień obsługi ma udokumentowane przyporządkowanie do zweryfikowanego dnia lub profilu z przypiętego tygodnia. Przedziały czasowe przypisywać według lokalnego dnia i godziny. Wyjątek, nieobjęty dzień, kolizja terminów w nocy lub nieuzgodnione zobowiązanie na początku bądź końcu okresu nie mogą przejąć pozytywnej oceny z innego dnia. Ilość z partii lub profilu wykorzystać tylko raz na przypisany dzień, na kolejny dzień przenosić wyłącznie jawnie uzgodnioną pozostałość, a terminy sprzedaży i wysyłki sprawdzać względem gotowości i dopuszczalnych okien. Przydział przeprowadzać niezależnie dla każdego przypadku. Brak przyporządkowania w kalendarzu pozostawia przypadek niezweryfikowany; pełne przyporządkowanie z wykazanym niedoborem ilości oznacza ocenę negatywną. Sprawdzamy pokrycie podanego harmonogramu, nie generujemy kalendarza ani nie szukamy rozwiązania harmonogramowego.
+- Dla każdej pozycji memoriałowej zachować jeden źródłowy wiersz sprzedaży lub kosztu; pod nim może być dowolna liczba przypisanych płatności z datami, także zero. Rozłożenie na raty nie powiela liczby sprzedanych sztuk, przychodu należnego ani poniesionego kosztu. Wykazać znaną nierozliczoną resztę; niewyjaśniona różnica oznacza, że zależne od niej dane o gotówce są niepełne, ale znane wpływy pozostają widoczne. Odrębnie klasyfikować koszty, przesunięcia i płatności za sprzęt. Korekty lub uznania wykazywać jako oddzielnie oznaczone pozycje odwracające ze źródłem, a nie jako ujemną liczbę sprzedanych sztuk. Identyfikator bazy odniesienia stanowi niezmienne, wskazane w źródłach wejście (opis, wersja, okres i podstawa), a nie odwołanie do zmiennych danych bieżących ani domyślne pomniejszenie wyniku.
+- W KTD5 moment odzyskania nakładów oznaczyć jako pierwsze przejście skumulowanego salda z wartości ujemnej do nieujemnej po ostatniej zaplanowanej płatności CAPEX w horyzoncie. Pokazać dalszy przebieg salda skumulowanego i każdy późniejszy spadek poniżej zera. To wynik dla określonej daty i horyzontu, a nie potwierdzenie trwałego zwrotu ani zapewnionego finansowania.
+
+<a id="high-level-technical-design"></a>
+
+### Ogólny projekt techniczny
 
 ```mermaid
 flowchart TB
-  UI[Protected scenario workspace] --> SCN[SCN actions and version dispatch]
-  SCN --> DB[Owner-scoped immutable revisions runs comparisons]
-  SCN --> OPS[Existing process and stock evaluation]
-  SCN --> ECO[Growth economics]
+  UI[Chroniona przestrzeń pracy ze scenariuszami] --> SCN[Akcje SCN i wybór obsługi według wersji]
+  SCN --> DB[Niezmienne rewizje, przebiegi i porównania właściciela]
+  SCN --> OPS[Istniejąca ocena procesu i zapasów]
+  SCN --> ECO[Ekonomia rozwoju]
   OPS --> SCN
   ECO --> SCN
-  DB --> CMP[Authorized pinned projection]
+  DB --> CMP[Odczyt przypiętych danych po sprawdzeniu uprawnień]
   CMP --> UI
 ```
 
 ```mermaid
 sequenceDiagram
-  actor Owner
-  participant Action
-  participant History
-  Owner->>Action: Save validated draft with expected revision
-  Action->>History: Append revision and freeze sources
-  Owner->>Action: Run exact saved revision
-  Action->>History: Append qualified immutable result
-  Owner->>Action: Pin distinct runs
-  Action->>History: Verify all edges and commit manifest
-  Owner->>Action: Reopen by comparison key
-  Action->>History: Reauthorize and read pinned records
-  Action-->>Owner: Same comparison or explicit failure
+  actor Owner as Właściciel
+  participant Action as Akcja
+  participant History as Historia
+  Owner->>Action: Zapisz zweryfikowany szkic z oczekiwaną rewizją
+  Action->>History: Dopisz rewizję i utrwal źródła
+  Owner->>Action: Przelicz dokładnie tę zapisaną rewizję
+  Action->>History: Dopisz niezmienny wynik wraz z kwalifikacją
+  Owner->>Action: Przypnij odrębne przebiegi
+  Action->>History: Sprawdź wszystkie powiązania i zatwierdź manifest
+  Owner->>Action: Otwórz ponownie według klucza porównania
+  Action->>History: Ponownie sprawdź uprawnienia i odczytaj przypięte rekordy
+  Action-->>Owner: To samo porównanie albo jawna informacja o niepowodzeniu
 ```
 
 ```mermaid
 stateDiagram-v2
+  state "Szkic" as Draft
+  state "Zapisana rewizja" as Saved
+  state "Przebieg" as Run
+  state "Przypięte porównanie" as Pinned
   [*] --> Draft
-  Draft --> Saved: confirmed save
-  Saved --> Run: confirmed calculation
-  Run --> Pinned: comparison confirmed
-  Run --> Draft: edit without replacing run
-  Draft --> Draft: invalid or unconfirmed write
-  Saved --> Saved: run failure
-  Run --> Run: comparison failure
-  Pinned --> Pinned: authorized reopen
+  Draft --> Saved: potwierdzony zapis
+  Saved --> Run: potwierdzone obliczenie
+  Run --> Pinned: potwierdzone porównanie
+  Run --> Draft: edycja bez zastępowania przebiegu
+  Draft --> Draft: niepoprawny lub niepotwierdzony zapis
+  Saved --> Saved: nieudany przebieg
+  Run --> Run: nieudane porównanie
+  Pinned --> Pinned: ponowne otwarcie po sprawdzeniu uprawnień
 ```
 
 ```mermaid
 flowchart TB
-  INPUT[Parse sources and calendars] --> OPS[Run process and stock checks]
-  INPUT --> MONEY[Earned and incurred entries plus dated settlements]
-  OPS --> CHECK{Breach or evidence gap?}
-  CHECK --> QUAL[Per-case feasibility and reasons]
-  MONEY --> TOTALS[Monthly and cumulative metrics]
-  TOTALS --> BASIS{Qualified bounds and common basis?}
-  BASIS --> RANGE[Range or explicit unavailable reason]
-  QUAL --> REPORT[Pinned partial or complete report]
+  INPUT[Analiza źródeł i kalendarzy] --> OPS[Kontrola procesu i zapasów]
+  INPUT --> MONEY[Przychody należne i koszty poniesione oraz rozliczenia z datami]
+  OPS --> CHECK{Naruszenie ograniczenia czy brak dowodu?}
+  CHECK --> QUAL[Wykonalność z uzasadnieniem dla każdego przypadku]
+  MONEY --> TOTALS[Miary miesięczne i skumulowane]
+  TOTALS --> BASIS{Czy granice są potwierdzone i podstawa jest wspólna?}
+  BASIS --> RANGE[Zakres lub jawna przyczyna jego niedostępności]
+  QUAL --> REPORT[Przypięty raport częściowy lub pełny]
   RANGE --> REPORT
 ```
 
-- **Mode sketch:** opening v1 → existing opening engine and report; opening v2 → existing week/month/investment report and manifest v1; growth v3 → growth report and manifest v2. A mismatch fails closed before projection. F3 takes a pinned metric and aggregate evidence and returns only a transient comparison, without a write.
-- **Screen sketch:** scenario page shows variant family and saved revision first, then operational inputs and three labelled case panels, then run results; pinned comparison shows variant identity and qualifications first, matched-case metrics next, and expandable source rows plus the observation form last.
+- **Schemat trybów:** otwarcie v1 → istniejący silnik i raport otwarcia; otwarcie v2 → istniejący raport tygodnia, miesiąca i inwestycji oraz manifest v1; rozwój v3 → raport rozwoju i manifest v2. Niezgodność blokuje udostępnienie danych przed utworzeniem projekcji. F3 przyjmuje przypiętą miarę i zbiorcze dane źródłowe, a zwraca jedynie tymczasowe porównanie, bez zapisu.
+- **Układ ekranów:** strona scenariusza pokazuje najpierw rodzinę wariantu i zapisaną rewizję, potem dane operacyjne i trzy podpisane panele przypadków, a na końcu wyniki przebiegu. Przypięte porównanie pokazuje najpierw dane identyfikujące warianty i ich kwalifikacje, następnie miary odpowiadających sobie przypadków, a na końcu rozwijane wiersze ze źródłami i formularz obserwacji.
 
-### Sources and Implementation Constraints
+<a id="sources-and-implementation-constraints"></a>
 
-- `package.json` and the target worktree’s `docs/index.md` describe the code at this base: Next.js App Router, React 19, Payload with SQLite, Zod, TanStack Query, XState and Vitest. The older stack note in `AGENTS.md` does not match the manifest or scenario routes. Extend current code rather than migrating runtime or adding libraries.
-- `src/features/investment-scenarios/service.ts` validates, reads publications, appends revisions/runs and reports after commit; `comparison-service.ts` currently accepts only engine v2, and the `scenario-comparisons` hook also checks the v1 envelope. `comparison.actions.ts` filters v2 options; `components/ScenarioWorkspace.tsx` chooses v2 editors and saved comparison IDs. These boundaries all need explicit growth handling, not a cosmetic dropdown.
-- `src/features/investment-scenarios/evaluate-v2.ts` calls process, stock and ECO in sequence; `comparison.ts` diffs sourced inputs and suppresses deltas for mismatched basis. Neither calculates dated growth cash. Preserve these behaviors and reuse the seams.
-- [DEC-001](../decisions.md#dec-001) is accepted for dependent masses; retain published precision. Open DEC-002 is irrelevant without a durable operational event stream. DEC-004/005 are irrelevant without B2B intake reconciliation or order fulfillment writes. `docs/design-system.md` and `docs/engineering-assurance.md` govern UI and controls. TASK-INV-005's working comparison prerequisite has source at base and [historical synthetic DB, built HTTP and browser evidence](../verification/mvp-two.md#pipeline-browser-result-pass). This is sufficient to plan/start; rerun the characterization during implementation before relying on it for the growth demonstration. It is not proof of green hosted CI or the current checkout's runtime.
+### Źródła i ograniczenia implementacyjne
 
----
-
-## Implementation Units
-
-### U1. Define growth input and operational evidence
-
-**Goal:** Validate all seven variant shapes and produce scoped operational evidence for the three cases.
-
-**Requirements:** R1, R2, R5, R6; F1; AE1.
-
-**Dependencies:** Existing v2 process/stock inputs and recipe publication contracts.
-
-**Files:** Add `src/features/investment-scenarios/schema-growth.ts`, `src/features/investment-scenarios/growth-feasibility.ts`, `src/features/investment-scenarios/growth-schema.test.ts`, `src/features/investment-scenarios/growth-feasibility.test.ts`. Read `src/features/investment-scenarios/schema-v2.ts`, `src/features/process-execution/week.ts`, `src/features/stock-inventory/recipe-coverage.ts`.
-
-**Approach:** Model KTD1/2/6 and the family table. Reuse v2 operational constraints and add a typed SCN projection for period/calendar coverage and family evidence. Keep operation failures separate from downstream dispatch, store and payment assumptions. If PRC/STK result categories cannot distinguish violated from missing for a reused constraint, expose the smallest typed evidence at the owner; do not infer it from localized messages.
-
-**Patterns to follow:** Sourced units and strict schemas in `schema-v2.ts`; PRC window checks and stock allocations.
-
-**Test scenarios:**
-
-- Round-trip one valid draft per family and preserve source identity/date/context, the three unique labels and explicit zero.
-- Reject duplicate case/row IDs, impossible dates, unsupported units, negative quantities and contradictory allocations. Accept explicit missing capacity and report it distinctly from structural validation failure.
-- Covers AE1. Qualify people and oven when ready quantities cover the high case; make second-store missing staffed sales limit unverified despite a positive ledger. Double allocation of ready stock fails the affected case.
-- Covers SCN-AC-005. Copy 30 minutes from 20 kg/two people/mixer X to one person/mixer Y; require an explicit sourced estimate or mark it missing, never scale the time automatically.
-
-**Verification:** Each family survives a boundary round-trip and missing evidence never becomes an evidenced pass.
-
-### U2. Calculate and qualify growth economics
-
-**Goal:** Produce reproducible, source-linked finance, uncertainty and later-observation results.
-
-**Requirements:** R3–R5; F3; AE2.
-
-**Dependencies:** U1.
-
-**Files:** Add `src/features/economics-investment/growth.ts`, `src/features/economics-investment/growth.test.ts`. Reuse `src/features/economics-investment/money.ts`, `src/features/economics-investment/evaluate.ts`, `src/features/economics-investment/month.ts`.
-
-**Approach:** Implement KTD2/3/5/7 as pure ECO calculations. Return qualifications and relevant input IDs alongside each result. Keep the existing ECO evaluation as owner of allocations and denominators for its input basis; adapt growth costs explicitly rather than reusing a total from an incompatible week. Wire one report case at a time; calculate the assumption envelope only after aligning the cases.
-
-**Patterns to follow:** ECO exact rational helpers and qualified outputs; no LLM output, duplicate economics in SCN, or client arithmetic.
-
-**Test scenarios:**
-
-- Covers AE2. Assert all three monthly values, CAPEX opening bucket, cumulative end values, threshold and assumption-only ranges. Remove the optimistic driver source and retain other computable results without a range.
-- A 1 000 PLN invoice earned in month 1 with 400 PLN paid in month 1 and 600 PLN in month 3 creates 1 000 PLN revenue once and the two separate cash amounts. Move the second payment after the horizon; disclose it and keep it outside month 3. Remove its date; retain the known 400 PLN cash component but leave the dependent total unverified. Count equipment and independent replenishment once each; do not report an operating threshold for the opening bucket. Verify same-day netting and recovery after the final in-horizon CAPEX payment.
-- Covers ECO-AC-001/003/006/008. Thirty minutes at 60 PLN/h allocated 50/50 costs 15 + 15 PLN once; unallocated labor reports a gap. Known 200/60/40/50 inputs yield 140 gross margin, 100 contribution and 50 operating result on the stated basis. Preserve 50 PLN of independently known cash from 180−130. Missing rent/tax/owner charges blocks dependent net conclusions; 10 kg WIP and incomplete replacement cannot qualify repeatability. Source 4 kg external replacement and the 36 PLN preparation once to allow requalification only when timing and remaining costs are known.
-- Verify fixed-only, mixed-cost, zero/nonpositive margin, missing basis and exact rounding edges. Suppress ratios for zero or unknown denominator. A base-case result outside the labelled extreme pair remains included in the observed min/max of all three.
-- A later same-basis synthetic result of 1 500 PLN against a saved base of 2 000 PLN yields −500 PLN and in-range for 1 000–3 000 PLN. A different period/basis or pre-period date has no comparison. Synthetic observation is still labelled synthetic.
-
-**Verification:** Canonical numeric examples and edge scenarios assert both values and their scope/qualification.
-
-### U3. Save, run and pin growth history without changing opening history
-
-**Goal:** Use the same owner boundary and recovery protocol for a new versioned result.
-
-**Requirements:** R1, R2, R4, R6, R7; F1–F3; AE3.
-
-**Dependencies:** U1, U2, existing TASK-INV-005 comparison path.
-
-**Files:** Modify `src/features/investment-scenarios/versioned.ts`, `src/features/investment-scenarios/service.ts`, `src/features/investment-scenarios/scenario.actions.ts`, `src/features/investment-scenarios/comparison.ts`, `src/features/investment-scenarios/comparison-service.ts`, `src/features/investment-scenarios/comparison.actions.ts`, `src/collections/scenario-comparisons.ts`; keep `src/collections/investment-scenarios.ts` policy. Add `src/features/investment-scenarios/evaluate-growth.ts`; extend `src/features/investment-scenarios/versioning.test.ts`, `src/features/investment-scenarios/comparison.test.ts`, `src/tests/investment-scenarios.integration.test.ts`, `src/tests/fixtures/scenario-restore-readback.ts`.
-
-**Execution note:** Characterize v1/v2 history and manifest v1 first; keep unchanged receipts alongside v3 proof.
-
-**Approach:** Apply KTD1/4 to service, action and collection-hook schemas together. Include the version and ordered dispositions in the read projection. Derive v3 membership server-side, do not accept computed reports, identity, eligibility or ownership from the browser. Gate F3 through the protected pinned read and return only the derived result. Ensure append errors, unsupported versions and mismatched relations fail closed in Polish without protected details. Use already-migrated SQLite, not a new migration by default.
-
-**Patterns to follow:** Existing explicit Local API actor, transaction helper, immutable collections and canonical fingerprint handling.
-
-**Test scenarios:**
-
-- Covers AE3. Save/reopen/re-run all source JSON and outcomes; open pinned growth history after revising inputs, and reopen old v1/v2 records and manifest v1 byte-for-byte unchanged. Reorder or tamper with a pinned relationship, hash or engine tag; deny projection.
-- Reject cross-owner or wrong-role selections and direct writes. Validate authorization on every action and read edge including observation. Matching command replay returns one row; altered replay conflicts; concurrent stale revisions cannot overwrite history.
-- Failure during append or commit leaves no partial revision/run/manifest for that operation. A failed manifest still allows reusing the explicitly prepared runs. Isolated backup/restore and separate-process readback reopen exact pinned v2 and v3 lineage and confirm replay. Actual-domain tables with seeded rows are unchanged.
-- Show three distinct growth runs together even with missing rent/technology. Reject duplicate scenario key and mixed opening/growth selections. Suppress delta on different tax/horizon/baseline while keeping numbers and reasons. A source-only change has a distinct diff.
-
-**Verification:** Isolated DB proof demonstrates append-only version compatibility, restore, owner filtering and mutation isolation.
-
-### U4. Add Polish growth editing and comparison views
-
-**Goal:** Let an owner complete F1–F3 in the same workspace without seeing a stale run as current.
-
-**Requirements:** R1–R7; F1–F3; AE1–AE3.
-
-**Dependencies:** U1–U3.
-
-**Files:** Add `src/features/investment-scenarios/components/ScenarioGrowthInputs.tsx`, `src/features/investment-scenarios/components/ScenarioGrowthReport.tsx`, `src/features/investment-scenarios/components/ScenarioGrowthInputs.test.tsx`. Extend `src/features/investment-scenarios/components/ScenarioWorkspace.tsx`, `src/features/investment-scenarios/components/ScenarioComparison.tsx`, `src/features/investment-scenarios/components/ScenarioWorkspace.module.css`, `src/features/investment-scenarios/components/ScenarioWorkspace.test.tsx`, `src/features/investment-scenarios/components/ScenarioComparison.test.tsx`, `src/app/(app)/investment-scenarios/page.tsx`, `src/app/(app)/investment-scenarios/[scenarioKey]/page.tsx`, `src/app/(app)/investment-scenarios/comparisons/[comparisonKey]/page.tsx` as needed.
-
-**Approach:** Offer explicit growth creation and optional copy of saved v2 operational inputs into a new scenario key; reuse week form pieces, not opening economics in the growth form. Follow the screen sketch and KTD6. Use Polish date/PLN display, source status text, semantic table headers or labelled stacked cards, unique input IDs, focused error summary and per-field messages. Keep XState lifecycle plus existing stale-response/denial cleanup, including expired session/logout; use CSS Modules, shared components/tokens and custom-media breakpoints. Pinned mode is read-only except the transient F3 form.
-
-**Patterns to follow:** Existing `ScenarioWorkspace`, `ScenarioComparison`, `ScenarioWeekInputs`, and `docs/design-system.md#ui-accessibility`.
-
-**Test scenarios:**
-
-- Choose each family, edit a meaningful constraint, save and reopen the same form with its three labels and source notes; opening variant creation and upgrade remain available.
-- Covers AE1–AE3. In a saved comparison read two feasible variants and the missing explanation for the third. Expand source/date and cases via keyboard; no stale labels after editing. Show stale-write conflict, missing cost and insufficient evidence in text. Receive a delayed success after denial/logout and do not restore sensitive state.
-- On phone, tablet and desktop/zoom, navigate fields and comparisons with keyboard/touch, focus visible; contrast and meaning survive reduced motion or no color. Confirm readable time rows and names, not horizontal clipping of the decision summary.
-
-**Verification:** Owner completes the protected create → run → pin → reopen flow and can inspect reasons and provenance with a keyboard on the built app.
-
-### U5. Establish synthetic acceptance and delivery evidence
-
-**Goal:** Prove the bounded task without asserting real readiness or making TASK-INV-005 complete by implication.
-
-**Requirements:** R1–R7; AE1–AE3; consumer-compatibility of AST-AC-007.
-
-**Dependencies:** U2–U4.
-
-**Files:** Add `src/tests/fixtures/investment-growth.ts` and `docs/verification/investment-growth.md`; extend `src/tests/investment-scenarios.integration.test.ts`, `scripts/investment-scenarios-smoke.ts`, `docs/architecture/investment-scenarios.md`, `docs/index.md`, and the evidence section of `docs/projects/investment-scenarios.md` when results exist.
-
-**Approach:** Build the fixture below on top of existing synthetic recipe/publication, process, stock, owner and restore patterns. Maintain an ASS risk/evidence table for commercial amounts, scenario and publication ownership, replay and personal-data minimization. Map the exact task REQ/AC to results, SHA and environment. Document that unavailability means stop interpreting the last result as current; retain the exact delivered evidence and rollback boundary. Use sanitized artifacts, no real quotes, credentials or identities.
-
-**Test scenarios:**
-
-- Covers AE1/AE2. On disposable SQLite with the built app, create and reopen three growth variants, run each, save/pin comparison and reopen after new input revision. Assert A and B feasible under the fixture conditions, C explicitly unverified, B numeric oracle, and full visibility of source differences. Separately verify A/mixer through the read projection without implementing AST.
-- Covers AE3. Verify approved role and anonymous/wrong/foreign owner access paths, preserved MVP-2 pinned behavior and actual-domain isolation on a nonempty synthetic baseline, plus restored readback before claiming recovery evidence.
-
-**Verification:** Attach actual integration, built-smoke and browser evidence separately from planned checks and actual-use approvals.
+- `package.json` i `docs/index.md` w docelowym drzewie roboczym opisują kod w rewizji bazowej: Next.js App Router, React 19, Payload z SQLite, Zod, TanStack Query, XState i Vitest. Starsza informacja o stosie technologicznym w `AGENTS.md` nie odpowiada manifestowi ani trasom scenariuszy. Rozszerzyć obecny kod bez migracji środowiska uruchomieniowego i bez dodawania bibliotek.
+- `src/features/investment-scenarios/service.ts` waliduje dane, odczytuje publikacje, dopisuje rewizje i przebiegi oraz raportuje wynik po zatwierdzeniu transakcji. `comparison-service.ts` przyjmuje obecnie tylko silnik v2, a procedura kolekcji `scenario-comparisons` sprawdza również strukturę v1. `comparison.actions.ts` filtruje opcje v2; `components/ScenarioWorkspace.tsx` wybiera edytory v2 i identyfikatory zapisanych porównań. W każdym z tych miejsc trzeba jawnie obsłużyć rozwój; sama lista wyboru w interfejsie nie wystarczy.
+- `src/features/investment-scenarios/evaluate-v2.ts` kolejno wywołuje ocenę procesu, zapasów i ECO; `comparison.ts` wykazuje różnice w danych wejściowych ze źródłami i pomija różnice liczbowe przy niezgodnych podstawach. Żaden z tych modułów nie oblicza przepływów pieniężnych rozwoju według dat. Zachować te zachowania i wykorzystać istniejące punkty integracji.
+- [DEC-001](../decisions.md#dec-001) przyjęto dla mas zależnych; zachować opublikowaną precyzję. Otwarta decyzja DEC-002 nie ma zastosowania bez trwale zapisywanego strumienia zdarzeń operacyjnych. DEC-004/005 nie mają zastosowania bez uzgadniania przyjętych zamówień B2B lub zapisu ich realizacji. Interfejs i zabezpieczenia podlegają zasadom z `docs/design-system.md` i `docs/engineering-assurance.md`. Działające porównanie z TASK-INV-005 jest warunkiem wstępnym; w rewizji bazowej dostępny jest jego kod, a także [wcześniejsze dowody z testów syntetycznej bazy danych, żądań HTTP do zbudowanej aplikacji i testów w przeglądarce](../verification/mvp-two.md#pipeline-browser-result-pass). To wystarcza do zaplanowania i rozpoczęcia prac. Podczas implementacji ponownie sprawdzić dotychczasowe zachowanie przed oparciem na nim demonstracji rozwoju. Dotychczasowe dowody nie potwierdzają powodzenia zdalnego CI ani działania aktualnej kopii kodu.
 
 ---
 
-## Verification Contract
+<a id="implementation-units"></a>
 
-### Synthetic Evidence Design
+## Etapy implementacji
 
-Use Q1 2027 for illustration, with CAPEX dated 2026-12-31 in the explicit opening bucket, and report calendar-month cash for January–March. List 20 selected service days per month inside the source calendar, not a blanket 4-week multiplier. All values below are **synthetic input agreements**, not observed prices, productivity, orders or demand. Make numeric and open-ended sources inspectable (e.g. `SYN-A-CREW-v1`, `SYN-B-OVEN-v1`, `SYN-B-QUOTE-v1`, `SYN-Q1-SALES-v1`, `SYN-Q1-WIP-v1`) with frozen dates, recipe versions, load, staffing and conditions. Source the case-dependent volumes, prices and known explicit zeros per KTD2.
+<a id="u1-define-growth-input-and-operational-evidence"></a>
 
-| Variant | Operational oracle | Financial fixture/oracle |
+### U1. Zdefiniować dane wejściowe rozwoju i dowody operacyjne
+
+**Cel:** Walidować dane wszystkich siedmiu rodzin wariantów i dla każdego z trzech przypadków udokumentować, w jakim zakresie spełnia warunki operacyjne.
+
+**Wymagania:** R1, R2, R5, R6; F1; AE1.
+
+**Zależności:** Istniejące dane wejściowe v2 dla procesu i zapasów oraz kontrakty publikacji receptur.
+
+**Pliki:** Dodać `src/features/investment-scenarios/schema-growth.ts`, `src/features/investment-scenarios/growth-feasibility.ts`, `src/features/investment-scenarios/growth-schema.test.ts`, `src/features/investment-scenarios/growth-feasibility.test.ts`. Zapoznać się z `src/features/investment-scenarios/schema-v2.ts`, `src/features/process-execution/week.ts`, `src/features/stock-inventory/recipe-coverage.ts`.
+
+**Sposób realizacji:** Odwzorować KTD1/2/6 oraz tabelę rodzin. Wykorzystać ograniczenia operacyjne v2 i dodać typowaną projekcję SCN dla pokrycia okresu i kalendarza oraz dowodów właściwych dla rodziny. Oddzielić niepowodzenia operacji od założeń dotyczących późniejszej wysyłki, sklepu i płatności. Jeśli kategorie wyników PRC/STK dla ponownie używanego ograniczenia nie pozwalają odróżnić naruszenia od braku danych, udostępnić w odpowiedzialnym module minimalny typowany zestaw danych pozwalający je rozróżnić. Nie wywodzić tego rozróżnienia z tłumaczonych komunikatów.
+
+**Wzorce:** Jednostki ze wskazaniem źródła i ścisłe schematy w `schema-v2.ts`; kontrola okien czasowych w PRC i przydziały zapasów.
+
+**Scenariusze testowe:**
+
+- Zapisać i odczytać po jednym poprawnym szkicu każdej rodziny; zachować identyfikator, datę i kontekst źródła, trzy odrębne etykiety oraz jawnie podane zero.
+- Odrzucać powielone identyfikatory przypadków lub wierszy, niemożliwe daty, nieobsługiwane jednostki, ujemne ilości i sprzeczne przydziały. Akceptować jawny brak danych o zdolności i zgłaszać go inaczej niż błąd struktury danych.
+- Obejmuje AE1. Potwierdzić wykonalność wariantów dodatkowej osoby i pieca, gdy gotowe ilości pokrywają przypadek o najwyższym zapotrzebowaniu. Drugi sklep bez danych o limicie sprzedaży przy danej obsadzie pozostaje niezweryfikowany mimo dodatniego salda. Podwójny przydział gotowego zapasu daje negatywny wynik dla przypadku, którego dotyczy.
+- Obejmuje SCN-AC-005. Przy kopiowaniu czasu 30 minut z warunków „20 kg, dwie osoby, miesiarka X” do warunków „jedna osoba, miesiarka Y” wymagać jawnego oszacowania ze źródłem lub oznaczyć brak; nigdy nie skalować czasu automatycznie.
+
+**Weryfikacja:** Dla każdej rodziny dane przechodzą przez granicę modułu i wracają bez zmian, a brak dowodu nigdy nie staje się potwierdzeniem wykonalności.
+
+<a id="u2-calculate-and-qualify-growth-economics"></a>
+
+### U2. Obliczyć wyniki ekonomiczne rozwoju i określić ich miarodajność
+
+**Cel:** Uzyskać odtwarzalne, powiązane ze źródłami wyniki finansowe, zakresy niepewności i porównania z późniejszymi obserwacjami.
+
+**Wymagania:** R3–R5; F3; AE2.
+
+**Zależności:** U1.
+
+**Pliki:** Dodać `src/features/economics-investment/growth.ts`, `src/features/economics-investment/growth.test.ts`. Wykorzystać `src/features/economics-investment/money.ts`, `src/features/economics-investment/evaluate.ts`, `src/features/economics-investment/month.ts`.
+
+**Sposób realizacji:** Wdrożyć KTD2/3/5/7 jako obliczenia bez efektów ubocznych w ECO. Z każdym wynikiem zwracać jego kwalifikację i identyfikatory odpowiednich danych wejściowych. Za alokacje i mianowniki dla danej podstawy wejściowej nadal odpowiada istniejąca ocena ECO. Jawnie dostosować koszty rozwoju, zamiast przenosić sumę z nieporównywalnego tygodnia. Włączać do raportu po jednym przypadku; zakres wynikający z założeń obliczać dopiero po uzgodnieniu podstaw przypadków.
+
+**Wzorce:** Funkcje ECO do dokładnych obliczeń na liczbach wymiernych oraz wyniki z kwalifikacją; bez wyników generowanych przez LLM, powielania ekonomii w SCN i obliczeń po stronie klienta.
+
+**Scenariusze testowe:**
+
+- Obejmuje AE2. Sprawdzić wszystkie trzy wartości miesięczne, przypisanie CAPEX do okresu otwarcia, końcowe salda skumulowane, próg i zakresy wynikające wyłącznie z założeń. Usunąć źródło czynnika w przypadku optymistycznym; zachować pozostałe policzalne wyniki bez wyznaczania zakresu.
+- Faktura na 1 000 PLN za sprzedaż w miesiącu 1, z płatnościami 400 PLN w miesiącu 1 i 600 PLN w miesiącu 3, daje jednokrotnie przychód 1 000 PLN i dwa odrębne wpływy. Przenieść drugą płatność poza horyzont; wykazać ją, ale nie wliczać do miesiąca 3. Usunąć jej datę; zachować znany wpływ 400 PLN, lecz pozostawić zależną od niej sumę niezweryfikowaną. Sprzęt i niezależne od niego odtworzenie zapasu policzyć po jednym razie; nie podawać progu operacyjnego dla okresu otwarcia. Sprawdzić bilansowanie zdarzeń tego samego dnia oraz zwrot po ostatniej płatności CAPEX w horyzoncie.
+- Obejmuje ECO-AC-001/003/006/008. Trzydzieści minut pracy po 60 PLN/h w podziale 50/50 daje koszt naliczony raz: 15 + 15 PLN; brak przydziału pracy jest zgłaszany jako luka. Znane dane 200/60/40/50 dają na wskazanej podstawie marżę brutto 140, wkład 100 i wynik operacyjny 50. Zachować niezależnie ustalone saldo gotówki 50 PLN z różnicy 180−130. Brak czynszu, podatku lub obciążeń właściciela blokuje zależne wnioski o kwocie netto; 10 kg WIP i niepełne odtworzenie zapasu nie pozwalają potwierdzić powtarzalności. Udokumentować i uwzględnić jednokrotnie odtworzenie 4 kg z zewnątrz oraz koszt przygotowania 36 PLN; kwalifikację można zmienić dopiero po ustaleniu terminów i pozostałych kosztów.
+- Sprawdzić koszty wyłącznie stałe i mieszane, marżę zerową i niedodatnią, brak podstawy oraz przypadki graniczne dokładnego zaokrąglania. Nie podawać wskaźników dla zerowego lub nieznanego mianownika. Jeśli wynik bazowy wypada poza parą przypadków oznaczonych jako skrajne, nadal uwzględniać go przy wyznaczaniu minimum i maksimum ze wszystkich trzech.
+- Późniejszy syntetyczny wynik 1 500 PLN na tej samej podstawie w porównaniu z zapisanym wynikiem bazowym 2 000 PLN daje różnicę −500 PLN i mieści się w zakresie 1 000–3 000 PLN. Inny okres, inna podstawa lub data sprzed okresu wykluczają porównanie. Obserwacja syntetyczna zachowuje oznaczenie danych syntetycznych.
+
+**Weryfikacja:** Dla wzorcowych przykładów liczbowych i przypadków granicznych sprawdzić zarówno wartości, jak i ich zakres oraz kwalifikację.
+
+<a id="u3-save-run-and-pin-growth-history-without-changing-opening-history"></a>
+
+### U3. Zapisywać i przeliczać warianty rozwoju oraz przypinać ich historię bez zmiany historii otwarcia
+
+**Cel:** Zastosować do nowej wersji wyniku te same ograniczenia dostępu właściciela i ten sam protokół odtwarzania.
+
+**Wymagania:** R1, R2, R4, R6, R7; F1–F3; AE3.
+
+**Zależności:** U1, U2 oraz istniejąca ścieżka porównania z TASK-INV-005.
+
+**Pliki:** Zmodyfikować `src/features/investment-scenarios/versioned.ts`, `src/features/investment-scenarios/service.ts`, `src/features/investment-scenarios/scenario.actions.ts`, `src/features/investment-scenarios/comparison.ts`, `src/features/investment-scenarios/comparison-service.ts`, `src/features/investment-scenarios/comparison.actions.ts`, `src/collections/scenario-comparisons.ts`; zachować reguły z `src/collections/investment-scenarios.ts`. Dodać `src/features/investment-scenarios/evaluate-growth.ts`; rozszerzyć `src/features/investment-scenarios/versioning.test.ts`, `src/features/investment-scenarios/comparison.test.ts`, `src/tests/investment-scenarios.integration.test.ts`, `src/tests/fixtures/scenario-restore-readback.ts`.
+
+**Kolejność prac:** Najpierw udokumentować dotychczasowe zachowanie historii v1/v2 i manifestu v1; zachować niezmienione dowody obok dowodów dla v3.
+
+**Sposób realizacji:** Zastosować KTD1/4 łącznie do schematów usługi, akcji i procedur kolekcji. W projekcji odczytu uwzględnić wersję i rozstrzygnięcia w ustalonej kolejności. Skład porównania v3 ustalać na serwerze; nie przyjmować z przeglądarki obliczonych raportów, tożsamości, informacji o spełnieniu kryteriów ani o własności. Dostęp do F3 uzależnić od chronionego odczytu przypiętych danych i zwracać tylko wynik porównania. Błędy dopisywania, nieobsługiwane wersje i niezgodne powiązania mają blokować operację z komunikatem po polsku, bez ujawniania chronionych szczegółów. Użyć bazy SQLite po istniejących migracjach; nie zakładać potrzeby nowej migracji.
+
+**Wzorce:** Istniejące rozwiązania: jawnie wskazany wykonawca operacji w Local API, funkcja pomocnicza do transakcji, niezmienne kolekcje i standardowa obsługa odcisków danych.
+
+**Scenariusze testowe:**
+
+- Obejmuje AE3. Sprawdzić zapis, ponowne otwarcie i przeliczenie dla wszystkich źródłowych danych JSON i wyników. Otworzyć przypiętą historię rozwoju po zmianie danych wejściowych; stare rekordy v1/v2 i manifest v1 po ponownym otwarciu muszą pozostać identyczne co do bajtu. Po zmianie kolejności powiązań lub naruszeniu przypiętego powiązania, skrótu bądź oznaczenia silnika odmówić udostępnienia projekcji.
+- Odrzucać wybór danych innego właściciela, wybór przez osobę z niewłaściwą rolą i bezpośredni zapis. Sprawdzać uprawnienia przy każdej akcji i na każdym powiązaniu odczytywanym przez system, także przy porównaniu obserwacji. Ponowienie identycznego polecenia zwraca jeden wiersz; ponowienie ze zmianą treści powoduje konflikt. Równoległe operacje oparte na nieaktualnych rewizjach nie mogą nadpisać historii.
+- Błąd przy dopisywaniu lub zatwierdzaniu transakcji nie pozostawia częściowej rewizji, przebiegu ani manifestu z tej operacji. Po nieudanym zapisie manifestu nadal można wykorzystać jawnie przygotowane przebiegi. W izolacji wykonać kopię zapasową i ją odtworzyć; odczyt w osobnym procesie ma przywrócić dokładne powiązania przypiętej historii v2 i v3 oraz potwierdzić odtworzenie wyniku polecenia. Tabele rzeczywistej działalności z wcześniej wstawionymi wierszami pozostają bez zmian.
+- Pokazać razem trzy odrębne przebiegi rozwoju, nawet jeśli brakuje danych o czynszu lub technologii. Odrzucać powtórzony klucz scenariusza i łączenie otwarcia z rozwojem. Przy różnicach podatkowych, horyzontu lub bazy nie wyświetlać różnicy liczbowej, ale zachować wartości i uzasadnienie. Zmiana samego źródła ma być widoczna jako odrębna różnica.
+
+**Weryfikacja:** Dowód z izolowanej bazy danych potwierdza zgodność wersji przy zapisie wyłącznie przez dopisywanie, możliwość odtworzenia, filtrowanie według właściciela oraz izolację zmian.
+
+<a id="u4-add-polish-growth-editing-and-comparison-views"></a>
+
+### U4. Dodać polskie widoki edycji i porównania wariantów rozwoju
+
+**Cel:** Umożliwić właścicielowi przejście ścieżek F1–F3 w tej samej przestrzeni pracy, bez przedstawiania nieaktualnego przebiegu jako bieżącego.
+
+**Wymagania:** R1–R7; F1–F3; AE1–AE3.
+
+**Zależności:** U1–U3.
+
+**Pliki:** Dodać `src/features/investment-scenarios/components/ScenarioGrowthInputs.tsx`, `src/features/investment-scenarios/components/ScenarioGrowthReport.tsx`, `src/features/investment-scenarios/components/ScenarioGrowthInputs.test.tsx`. W miarę potrzeb rozszerzyć `src/features/investment-scenarios/components/ScenarioWorkspace.tsx`, `src/features/investment-scenarios/components/ScenarioComparison.tsx`, `src/features/investment-scenarios/components/ScenarioWorkspace.module.css`, `src/features/investment-scenarios/components/ScenarioWorkspace.test.tsx`, `src/features/investment-scenarios/components/ScenarioComparison.test.tsx`, `src/app/(app)/investment-scenarios/page.tsx`, `src/app/(app)/investment-scenarios/[scenarioKey]/page.tsx`, `src/app/(app)/investment-scenarios/comparisons/[comparisonKey]/page.tsx`.
+
+**Sposób realizacji:** Udostępnić osobną akcję tworzenia wariantu rozwoju z możliwością skopiowania zapisanych danych operacyjnych v2 do scenariusza z nowym kluczem. W formularzu rozwoju wykorzystać elementy formularza tygodnia, ale nie obliczenia ekonomiczne otwarcia. Trzymać się opisanego układu ekranów i KTD6. Stosować polski format dat i kwot w PLN, tekstowe oznaczenia stanu źródeł, semantyczne nagłówki tabel lub podpisane karty ułożone jedna pod drugą, unikalne identyfikatory pól, podsumowanie błędów przejmujące fokus i komunikaty przy poszczególnych polach. Zachować cykl życia XState oraz istniejącą obsługę usuwania nieaktualnego stanu po spóźnionej odpowiedzi lub odmowie dostępu, także po wygaśnięciu sesji lub wylogowaniu. Używać CSS Modules, wspólnych komponentów i tokenów oraz progów responsywności custom-media. Poza tymczasowym formularzem F3 tryb przypięty służy wyłącznie do odczytu.
+
+**Wzorce:** Istniejące `ScenarioWorkspace`, `ScenarioComparison`, `ScenarioWeekInputs` oraz `docs/design-system.md#ui-accessibility`.
+
+**Scenariusze testowe:**
+
+- Dla każdej rodziny wybrać wariant, zmienić istotne ograniczenie, zapisać i ponownie otworzyć ten sam formularz z trzema etykietami przypadków i notatkami źródłowymi. Tworzenie wariantów otwarcia i podnoszenie ich wersji nadal ma być dostępne.
+- Obejmuje AE1–AE3. W zapisanym porównaniu odczytać dwa wykonalne warianty i wyjaśnienie, jakich danych brakuje dla trzeciego. Klawiaturą rozwinąć źródło z datą i poszczególne przypadki; po edycji nie mogą pozostać nieaktualne etykiety. Tekstowo wskazać konflikt zapisu nieaktualnej rewizji, brak kosztu i niewystarczające dowody. Spóźniona odpowiedź o sukcesie po odmowie lub wylogowaniu nie może przywrócić poufnych danych w interfejsie.
+- Na telefonie, tablecie i komputerze, także przy powiększeniu, przejść przez pola i porównania klawiaturą lub dotykiem; fokus musi być widoczny. Kontrast i znaczenie informacji mają pozostać czytelne przy ograniczonym ruchu i bez koloru. Sprawdzić czytelność wierszy z czasami i nazw oraz upewnić się, że podsumowanie potrzebne do decyzji nie jest przycięte w poziomie.
+
+**Weryfikacja:** W zbudowanej aplikacji właściciel przechodzi chronioną ścieżkę: utworzenie → przeliczenie → przypięcie → ponowne otwarcie. Za pomocą klawiatury może sprawdzić uzasadnienia i pochodzenie danych.
+
+<a id="u5-establish-synthetic-acceptance-and-delivery-evidence"></a>
+
+### U5. Udokumentować odbiór na danych syntetycznych i wyniki realizacji
+
+**Cel:** Wykazać realizację zadania w ustalonym zakresie, bez deklarowania gotowości do rzeczywistego użycia ani traktowania tego dowodu jako potwierdzenia ukończenia TASK-INV-005.
+
+**Wymagania:** R1–R7; AE1–AE3; zgodność z kontraktem odbiorcy według AST-AC-007.
+
+**Zależności:** U2–U4.
+
+**Pliki:** Dodać `src/tests/fixtures/investment-growth.ts` i `docs/verification/investment-growth.md`; po uzyskaniu wyników rozszerzyć `src/tests/investment-scenarios.integration.test.ts`, `scripts/investment-scenarios-smoke.ts`, `docs/architecture/investment-scenarios.md`, `docs/index.md` oraz sekcję dowodów w `docs/projects/investment-scenarios.md`.
+
+**Sposób realizacji:** Przygotować opisane niżej dane testowe na podstawie istniejących wzorców syntetycznych receptur i publikacji, procesów, zapasów, właścicieli i odtwarzania. Prowadzić tabelę ryzyk i dowodów ASS dla kwot handlowych, własności scenariuszy i publikacji, ponawiania operacji i minimalizacji danych osobowych. Powiązać konkretne REQ/AC zadania z wynikami, SHA i środowiskiem. Udokumentować, że w razie niedostępności nie wolno już traktować ostatniego wyniku jako bieżącego; zachować dokładne dowody dostarczone wraz z rozwiązaniem i określić granicę wycofania zmian. Używać materiałów oczyszczonych z danych wrażliwych, bez rzeczywistych ofert cenowych, danych uwierzytelniających ani tożsamości.
+
+**Scenariusze testowe:**
+
+- Obejmuje AE1/AE2. W zbudowanej aplikacji z jednorazową bazą SQLite utworzyć i ponownie otworzyć trzy warianty rozwoju, przeliczyć każdy z nich, zapisać i przypiąć porównanie, a następnie otworzyć je po utworzeniu nowej rewizji danych wejściowych. Sprawdzić wykonalność A i B w warunkach testu, jawne oznaczenie C jako niezweryfikowanego, zgodność wartości liczbowych B ze wzorcem i widoczność wszystkich różnic między źródłami. Osobno sprawdzić parę A/miesiarka przez projekcję odczytu, bez implementacji AST.
+- Obejmuje AE3. Sprawdzić dostęp dla uprawnionej roli oraz próby dostępu anonimowego, z niewłaściwą rolą i przez innego właściciela. Na niepustej syntetycznej bazie odniesienia potwierdzić zachowanie przypiętych porównań MVP-2 i izolację danych rzeczywistej działalności; przed uznaniem możliwości odtworzenia za udowodnioną sprawdzić odczyt odtworzonych danych.
+
+**Weryfikacja:** Dołączyć faktycznie uzyskane dowody z testów integracyjnych, podstawowego testu zbudowanej aplikacji i testów w przeglądarce, oddzielając je od planowanych kontroli i zgód na rzeczywiste użycie.
+
+---
+
+<a id="verification-contract"></a>
+
+## Kontrakt weryfikacyjny
+
+<a id="synthetic-evidence-design"></a>
+
+### Projekt weryfikacji na danych syntetycznych
+
+Jako przykład przyjąć I kwartał 2027 r. CAPEX z datą 2026-12-31 przypisać do jawnie wyodrębnionego okresu otwarcia, a przepływy pieniężne od stycznia do marca podać za miesiące kalendarzowe. W kalendarzu źródłowym wymienić po 20 wybranych dni obsługi na miesiąc zamiast stosować ogólny mnożnik czterotygodniowy. Wszystkie poniższe wartości to **syntetyczne założenia dotyczące danych wejściowych**, a nie zaobserwowane ceny, wydajność, zamówienia czy popyt. Udostępnić do wglądu źródła danych liczbowych i opisowych (np. `SYN-A-CREW-v1`, `SYN-B-OVEN-v1`, `SYN-B-QUOTE-v1`, `SYN-Q1-SALES-v1`, `SYN-Q1-WIP-v1`) z utrwalonymi datami, wersjami receptur, wielkością załadunku, obsadą i warunkami. Zgodnie z KTD2 podać źródła ilości i cen właściwych dla przypadku oraz jawnych, potwierdzonych wartości zerowych.
+
+| Wariant | Oczekiwany wynik operacyjny | Dane finansowe i oczekiwany wynik |
 |---|---|---|
-| A · Dodatkowa osoba | Synthetic staffing adds a second qualified baker slot. On each selected day ready capacity 25 units: two 12/13-unit loads, verified mixing and ready dates, shared oven slots nonoverlapping, 40 min of assigned prep divided by roles and documented selling window. Peak case 25 units/day fits. | Explicit 0 PLN CAPEX. 20/22/25 units/day × 20 days × 20 PLN = 8 000/8 800/10 000 PLN receipts monthly. Fixed OPEX 9 000 PLN includes the additional role cost once. Monthly cash −1 000/−200/+1 000 PLN; threshold 9 000 PLN. A remains feasible despite negative base cash. |
-| B · Piec | Synthetic additional chamber covers distinct ready lots 15+15 units/day, validated chamber slots, crew availability, technological windows and on-time sale stock. Peak 27.5 units/day on average is represented as whole-unit days (ten × 27 and ten × 28) below the daily cap. | 12 000 PLN equipment CAPEX at opening. Per month 450/500/550 sold units × 20 PLN, accrued and paid in the same month, 8 000 PLN fixed OPEX paid at month-end. Reproduce AE2 and no cumulative recovery by horizon end. |
-| C · Drugi sklep | Source sets planned transfer/ready quantities but explicitly lacks staffed sales capacity and permitted transfer window; these gaps cannot pass KTD6. | Source fitting-out and transfer expenses, leave rent unknown; show known entries and dependent blocked outputs. Keep C visible in A/B/C comparison and count only A/B. |
+| A · Dodatkowa osoba | W syntetycznym grafiku uwzględnić drugiego wykwalifikowanego piekarza. Każdego wybranego dnia można przygotować 25 sztuk: dwa wsady po 12 i 13 sztuk, sprawdzone terminy mieszania i gotowości, rozłączne przedziały korzystania ze wspólnego pieca, 40 min przygotowania rozdzielonego między role oraz udokumentowane okno sprzedaży. Przypadek szczytowy, 25 sztuk dziennie, mieści się w tych granicach. | Jawny CAPEX 0 PLN. Wpływy miesięczne: 20/22/25 sztuk dziennie × 20 dni × 20 PLN = 8 000/8 800/10 000 PLN. Stały OPEX 9 000 PLN uwzględnia koszt dodatkowej roli jeden raz. Miesięczne saldo gotówki −1 000/−200/+1 000 PLN; próg 9 000 PLN. Wariant A jest wykonalny mimo ujemnego salda w przypadku bazowym. |
+| B · Piec | Dodatkowa komora w danych syntetycznych obsługuje odrębne gotowe partie po 15+15 sztuk dziennie. Zweryfikowano przedziały zajętości komory, dostępność załogi, okna technologiczne i dostępność na czas zapasu do sprzedaży. Średnią szczytową 27,5 sztuki dziennie rozłożyć na dni z całkowitą liczbą sztuk (dziesięć × 27 i dziesięć × 28), poniżej dziennego limitu. | CAPEX na sprzęt w okresie otwarcia: 12 000 PLN. Miesięcznie 450/500/550 sprzedanych sztuk × 20 PLN; przychód należny i płatność w tym samym miesiącu, stały OPEX 8 000 PLN płatny na koniec miesiąca. Odtworzyć wyniki AE2 i wykazać brak zwrotu nakładów w ujęciu skumulowanym do końca horyzontu. |
+| C · Drugi sklep | Źródło określa planowane ilości do przewozu i ilości gotowe, lecz jawnie wskazuje brak danych o zdolności sprzedaży przy danej obsadzie i dopuszczalnym oknie przewozu. Przy tych brakach nie można potwierdzić wykonalności według KTD6. | Udokumentować wydatki na adaptację lokalu i przewóz, a czynsz pozostawić nieznany. Pokazać znane pozycje i wskazać wyniki, których nie można wyznaczyć z powodu braków. Zachować C w porównaniu A/B/C, ale jako wykonalne policzyć tylko A/B. |
 
-For A and B, use illustrative month-end settlement dates for receipts and known costs, known explicit zero/minimal opening WIP impact with documented replenishment and out-of-week work treatment, same incremental baseline/tax basis, and source-backed per-day coverage. Pin a passing mixer fixture by supplying its capacity, installation/cost and batch timing context for the separate AST compatibility example. For a dated cash regression, move one B receipt after its earned month while keeping the accounting amount unchanged. For later observation regression, use the synthetic aggregate in U2; absence of any later real measurements is a release/evidence limitation, not failure of the synthetic flow.
+W A i B przyjąć przykładowe daty rozliczeń wpływów i znanych kosztów na koniec miesiąca. Jawnie podać znany zerowy lub minimalny wpływ początkowej produkcji w toku, dokumentując odtworzenie zapasu i sposób ujęcia pracy poza tygodniem. Przyjąć tę samą bazę dla zmian przyrostowych i tę samą podstawę podatkową oraz udokumentować pokrycie każdego dnia. Do osobnego przykładu zgodności z AST przypiąć wariant testowy miesiarki, który przechodzi kontrole; podać jej pojemność, dane o instalacji i kosztach oraz uwarunkowania czasowe partii. W teście regresji przepływów według dat przesunąć jeden wpływ B poza miesiąc uzyskania przychodu, bez zmiany kwoty memoriałowej. W teście regresji porównania z późniejszą obserwacją użyć syntetycznej wartości zbiorczej z U2. Brak późniejszych rzeczywistych pomiarów ogranicza możliwość wydania i zakres dowodów, a nie oznacza niepowodzenia ścieżki syntetycznej.
 
-### Future Checks
+<a id="future-checks"></a>
 
-- Use the repository manifest checks: lockfile installation, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:integration`, `npm run build`, and `npm run security`. `npm run test:scenarios` is the focused SQLite suite; `npm run test:scenarios:production` is the post-build authenticated smoke. Use explicit disposable test targets per `docs/architecture/investment-scenarios.md` and verify no implicit default/reset. No test has been executed by this plan.
-- Collect browser evidence for F1–F3 and the UI scenarios in U4. Built smoke, SQLite tests and browser evidence are distinct receipts. Record exact SHA, date, environment and command/outcome in `docs/verification/investment-growth.md`, including omissions or failed runs. Verify existing TASK-INV-005 comparison behavior as a prerequisite, not its historical completion metadata.
-- Engineering assurance: owner administrator may edit/run/pin/read their data; other users cannot read or append it. Browser actions and REST remain untrusted. Feature implementer owns regression evidence for actor/identity, validation and integrity; repository operator owns backup/restore and confirms targets; business/release owner assesses actual-use data and approves release. Cover stale client/ambiguous commit by U3 replay, source/fingerprint mismatch by U3 restore/readback, and disclosure by U3/U4 denials and sanitized logs. Review these risks at implementation and again before any actual-data release; do not set RPO/RTO or retained personal-data policy from fixtures.
+### Zaplanowane kontrole
+
+- Wykonać kontrole z manifestu repozytorium: instalacja zależności zgodnie z plikiem blokady wersji, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:integration`, `npm run build` i `npm run security`. `npm run test:scenarios` uruchamia testy scenariuszy w SQLite; `npm run test:scenarios:production` wykonuje po zbudowaniu aplikacji podstawowy test z uwierzytelnieniem. Korzystać z jawnie wskazanych jednorazowych środowisk testowych zgodnie z `docs/architecture/investment-scenarios.md`; upewnić się, że nie dochodzi do niejawnego wyboru środowiska domyślnego ani resetu. W ramach opracowania tego planu nie wykonano żadnego testu.
+- Zebrać dowody z przeglądarki dla F1–F3 i scenariuszy interfejsu w U4. Podstawowy test zbudowanej aplikacji, testy SQLite i testy w przeglądarce dostarczają odrębnych dowodów. W `docs/verification/investment-growth.md` zapisać dokładny SHA, datę, środowisko oraz polecenie i wynik; uwzględnić pominięte kontrole i nieudane przebiegi. Jako warunek wstępny sprawdzić faktyczne działanie istniejącego porównania z TASK-INV-005, a nie historyczne metadane o ukończeniu zadania.
+- Zapewnienie jakości i bezpieczeństwa: właściciel z rolą administratora może edytować, przeliczać, przypinać i odczytywać własne dane; inni użytkownicy nie mogą ich odczytywać ani niczego do nich dopisywać. Akcje z przeglądarki i żądania REST pozostają niezaufane. Wykonawca funkcji odpowiada za dowody z testów regresji dotyczące wykonawcy operacji i jego tożsamości, walidacji oraz integralności. Operator repozytorium odpowiada za kopie zapasowe i odtwarzanie oraz potwierdza środowiska docelowe. Osoba odpowiedzialna za stronę biznesową i wydanie ocenia dane z rzeczywistego użycia i zatwierdza wydanie. Ryzyko nieaktualnego stanu klienta lub niejednoznacznego zatwierdzenia transakcji sprawdzić przez ponowienie operacji w U3, niezgodność źródła i odcisku — przez odtworzenie i odczyt w U3, a ujawnienie danych — przez testy odmowy w U3/U4 i kontrolę logów oczyszczonych z danych wrażliwych. Przeanalizować te ryzyka podczas implementacji i ponownie przed każdym wydaniem do pracy na rzeczywistych danych. Nie ustalać RPO/RTO ani zasad przechowywania danych osobowych na podstawie danych testowych.
 
 ---
 
-## Definition of Done
+<a id="definition-of-done"></a>
 
-- All U1–U5 verification outcomes have evidence; R1–R7 and TASK-INV-006’s canonical ACs trace to actual checks. The seven-family form, two qualified variants, visible third, three case calculations and later-observation limitation are demonstrable end to end.
-- Existing opening history and comparisons remain intact. Isolation, denied paths, idempotency, exact source replay and independent restore are verified on synthetic targets. Remove abandoned attempts and temporary artifacts; do not add packages or migrate historical records without a new evidenced need.
-- Required CI is green before caller-owned merge. P0 actual accounts/data, applicable P1/P2, and later same-basis measured execution remain separate from this synthetic result. Until those applicable gates close, do not claim empirical accuracy, real capacity, regulatory approval or actual-data readiness.
+## Kryteria ukończenia
+
+- Wszystkie wyniki weryfikacji U1–U5 mają dowody; R1–R7 i obowiązujące kryteria akceptacji TASK-INV-006 mają odniesienia do faktycznie przeprowadzonych kontroli. Na pełnej ścieżce można zademonstrować formularz dla siedmiu rodzin, dwa warianty o potwierdzonej wykonalności, widoczny trzeci wariant, obliczenia dla trzech przypadków i ograniczenie dotyczące późniejszej obserwacji.
+- Dotychczasowa historia otwarcia i porównania pozostały nienaruszone. W środowiskach syntetycznych zweryfikowano izolację, odmowy dostępu, idempotencję, dokładne odtworzenie obliczeń z danych źródłowych oraz niezależne odtworzenie z kopii. Usunąć pozostałości porzuconych prób i materiały tymczasowe. Nie dodawać pakietów ani nie migrować rekordów historycznych bez nowej, udokumentowanej potrzeby.
+- Wymagane kontrole CI muszą zakończyć się powodzeniem przed scaleniem, za które odpowiada zlecający. Warunki P0 dla rzeczywistych kont i danych, właściwe warunki P1/P2 oraz późniejszy pomiar wykonania na tej samej podstawie pozostają odrębne od wyniku syntetycznego. Dopóki odpowiednie warunki nie zostaną spełnione, nie deklarować trafności empirycznej, rzeczywistej zdolności produkcyjnej, zgody organu regulacyjnego ani gotowości do pracy na rzeczywistych danych.

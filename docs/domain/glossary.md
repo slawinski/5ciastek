@@ -1,10 +1,10 @@
 # Słownik pojęć domenowych
 
-Polskie definicje i angielskie nazwy tworzą jeden słownik, nie tłumaczenie wymagań. Właścicielem reguły jest wskazana kanoniczna specyfikacja; słownik jest odniesieniem pochodnym. Nazwy są tożsamościami pojęć, **nie nakazem tworzenia nowych tabel, kolekcji, pól ani schematów**. Stan realizacji znajduje się wyłącznie w sekcjach zadań w [projektach](../projects/README.md); dawne Issue są źródłem historycznym.
+Polskie definicje i angielskie nazwy tworzą jeden słownik, nie tłumaczenie wymagań. Właścicielem reguły jest wskazana kanoniczna specyfikacja; słownik jest odniesieniem pochodnym. Nazwy są tożsamościami pojęć, **nie nakazem tworzenia nowych tabel, kolekcji, pól ani schematów**. Stan realizacji znajduje się wyłącznie w sekcjach zadań w [projektach](../projects/README.md); dawne zgłoszenia są źródłem historycznym.
 
-Czytaj także [indeks](../index.md), [przykłady](../reference-examples.md), [otwarte decyzje](../decisions.md) i [opis Workforce Planning](../workforce-planning.md).
+Czytaj także [indeks](../index.md), [przykłady](../reference-examples.md), [otwarte decyzje](../decisions.md) i [opis planowania pracy zespołu](../workforce-planning.md).
 
-| Termin polski / English identity | Znaczenie i granica | Właściciel kontraktu i źródło |
+| Termin polski / angielska nazwa pojęcia | Znaczenie i granica | Właściciel kontraktu i źródło |
 |---|---|---|
 | Plan produkcji / `ProductionPlan` | Zapisane pozycje ilości i terminów gotowości, powiązane z opublikowanymi wersjami receptur. Nie jest wynikiem kalkulatora, grafikiem osób ani wykonaniem partii. | [PLN-REQ-002](../specs/production-plans.md#pln-req-002), [PLN-AC-001](../specs/production-plans.md#pln-ac-001), [REC-REQ-012](../specs/recipes.md#rec-req-012) |
 | Zatwierdzona wersja planu / approved `ProductionPlan` version | Konkretna wersja udostępniana odbiorcom z identyfikatorem i wersją. Nowy szkic nie zastępuje jej przed zatwierdzeniem następcy. Zatwierdzenie ilości nie potwierdza wykonalności zasobów ani nie tworzy rzeczywistej partii. | [PLN-REQ-001](../specs/production-plans.md#pln-req-001), [PLN-REQ-004](../specs/production-plans.md#pln-req-004), [PLN-AC-002](../specs/production-plans.md#pln-ac-002) |

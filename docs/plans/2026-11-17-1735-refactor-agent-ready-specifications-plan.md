@@ -1,5 +1,5 @@
 ---
-title: "Agent-ready repository and issue specifications - Plan"
+title: "Repozytorium i specyfikacje zgłoszeń przygotowane do pracy agentów — plan"
 type: refactor
 date: 2026-11-17
 created_at: "2026-11-17T17:35:22+01:00"
@@ -8,475 +8,545 @@ product_contract_source: ce-ideate-plus-user-approved-scope
 execution: code
 ---
 
-# Agent-ready repository and issue specifications - Plan
+<a id="agent-ready-repository-and-issue-specifications---plan"></a>
 
-## Goal Capsule
+# Repozytorium i specyfikacje zgłoszeń przygotowane do pracy agentów — plan
 
-- **Objective:** A fresh implementation agent can identify the effective bakery rules, choose a bounded task, and explain its completion evidence without reconstructing amendment history or inventing policy.
-- **Means:** Consolidate existing specifications in place and provide a short shared reading route, terminology, examples and typed relationships (KTD1–KTD6).
-- **Authority:** The approved scope in this contract governs the refactor. Existing issue contracts remain behavioral authority; each topic has the explicit source owner described in KTD1. New docs are user-approved shared derived references and engineering policy, published as pinned snapshots while their repository PR is pending. Examples cannot amend issue behavior.
-- **Execution profile:** Repository documentation refactor on `docs/agent-ready-specifications`, based on `d88cadc8154cd6815fdc69853b80bc082392b7da`. Documentation verification precedes any remote publication. This plan authorizes no product implementation.
-- **Finishing owner:** The later orchestrator owns the pushed documentation commit, open PR, authorized GitHub body updates and exact-body readback under KTD7. All six directions, including issue synchronization, must complete in that execution run with the PR pending. LFG authorizes push/open PR, not merge.
-- **Stop conditions:** Stop an affected edit on an unresolved behavioral conflict, lost identifier/control, changed upstream body, unavailable history provenance, or unverifiable published body. Evidence invalidating a settled decision must be returned as `settled-decision-invalidated`, naming the decision and evidence.
+<a id="goal-capsule"></a>
 
----
+## Cel w skrócie
 
-## Product Contract
-
-### Summary
-
-Implement all six approved directions embedded in this contract across repository guidance and the 43 existing GitHub specifications.
-Keep domain authority in its existing issue/document homes, make current rules readable without appendices, and synchronize issues using verified immutable pushed-commit references while the documentation PR remains pending.
-
-### Problem Frame
-
-The backlog contains useful REQ/AC identifiers and bounded children, but current rules are spread across original sections and dated clarifications.
-`docs/workforce-planning.md` attributes the saved manual production plan to #17, although #33 owns it.
-The starter README, tool-specific mandates and target migration backlog do not give an agent a consistent current-versus-target reading route.
-This creates repeated interpretation work and risks weakening controls or implementing the wrong capability.
-
-### Requirements
-
-**Authority and preservation**
-
-- R1. Audit and synchronize all existing specifications #1–#43 and affected repository docs; preserve every issue-local REQ/AC identifier and its behavioral meaning.
-- R2. Consolidate accepted amendments into effective sections in each issue, retaining linked history and an explicit source owner for shared rules.
-- R3. Preserve every security/legal control, exclusion, release condition, existing parent/child relationship and unchecked completion obligation; document changes are not evidence that product controls work.
-
-**Language and navigation**
-
-- R4. Keep Polish authoritative for business specifications and application UI, English for engineering guidance and identifiers, and a single bilingual concept glossary.
-- R5. Give agents one short entry point with current/target applicability, accurate commands and links to existing policies instead of copied policy frameworks.
-
-**Examples and implementation boundaries**
-
-- R6. Publish separate per-domain reference tables derived from cited acceptance criteria, including literal Polish UI examples where relevant, without adding a test platform or translating application code.
-- R7. Type task relationships as parent feature, contract input, implementation prerequisite, optional adapter or release gate, with conditions that distinguish starting, demonstrating and releasing a capability.
-- R8. Define a task as one bounded, coherent, independently demonstrable capability; keep atomic requirements without using literal verb count to split tasks.
-- R9. Record unresolved precision and stream-order domain decisions explicitly, separating them from engineering discretion and limiting their blocking effect to affected implementations.
-
-**Verification and publication**
-
-- R10. Verify local Markdown targets/anchors, source-to-example/glossary consistency, issue-local identifier and semantic preservation, and the absence of contradictory live appendices.
-- R11. Publish issue changes through the later orchestrator with fresh concurrency checks, exact-body verification and live repository links under KTD7.
-
-### Success Criteria
-
-A cold reader starting at `AGENTS.md` can explain why maintenance uses TanStack, why only #13/#16 select and perform migration, why #17 is not a saved plan, and which child belongs to #18/#27/#31.
-The same reader can distinguish a synthetic demo from a real-data release, anonymous person-minutes from individual attendance, and an unresolved domain choice from an implementation detail.
-Every original issue has a reviewed disposition and preserved qualified identifiers; every modified issue has a verified published body before synchronization is reported complete.
-
-### Scope Boundaries
-
-In scope: the six ranked ideas only; existing issue bodies #1–#43; `README.md`, new `AGENTS.md`, thin `GEMINI.md`, new `docs/index.md`, `docs/specification-style.md`, `docs/workforce-planning.md`, `.github/ISSUE_TEMPLATE/implementation.md`, new `docs/domain/glossary.md`, new `docs/reference-examples.md`, and new `docs/decisions.md`.
-`docs/engineering-assurance.md` and `docs/design-system.md` remain governing policies; edit them only if an actual cross-reference/applicability correction is needed to deliver R2/R3/R5.
-Existing subordinate design/responsive documents may receive a short authority pointer when their current presentation conflicts with the selected owner; do not rewrite their design content.
-
-Excluded: wholesale backlog relocation, independent English mirrors, new instruction frameworks, compilers, lockfiles, schemas, reverse-impact graph tooling, mandatory receipts/task capsules, new slicing/ownership bureaucracy, separate counterexample packs or UI-translation initiatives, language benchmarks, new product/API code, migrations, CI/ruleset activation, new test infrastructure, legal determinations and invented precision/order policy.
-Do not create issues, change issue states/labels/milestones/native parents, close checklists, or infer feature completion from editorial cleanup.
-Preserve the untracked user-owned origin HTML unchanged and do not stage it.
-The accepted six directions and their boundaries are embedded in this contract; the HTML path is provenance only. No staged document may require that HTML to be shipped or link to it as a repository target.
-
-#### Deferred to Follow-Up Work
-
-Actual UI translation, executable fixtures with their relevant implementation slices, #13/#16 migration work, and delivery of controls in #20–#24 remain their existing backlog work.
-They are not prerequisites for this documentation refactor.
-
-### Acceptance Examples
-
-- AE1. Covers R1–R3. After consolidating #17, `REQ-09`–`REQ-12`, `AC-09`–`AC-11` and `AC-HIST-01` remain under the same issue, with unchanged meaning and no competing percentage-mode addendum.
-- AE2. Covers R5/R7. A reader can select #41/#42 demo work using the #18 contract and a #30 fixture without claiming live quantities before #35 or actual occupancy before #36.
-- AE3. Covers R4/R6/R9. The 30-minute unpaid-break example is labeled a test assumption, not labor-law policy, and no glossary/table invents a persisted mass precision or stream partition.
-- AE4. Covers R10/R11. If a maintainer edits #28 after preparation, the publisher does not overwrite it; that issue is reconciled against a fresh body while already verified independent updates remain recorded.
+- **Cel:** Agent rozpoczynający implementację potrafi wskazać obowiązujące zasady działania piekarni, wybrać zadanie o określonym zakresie i wyjaśnić, co potwierdzi jego ukończenie, bez odtwarzania historii poprawek ani wymyślania zasad.
+- **Środki:** Scal istniejące specyfikacje tam, gdzie się znajdują, i zapewnij wspólną, krótką ścieżkę lektury, terminologię, przykłady oraz relacje z określonym typem (KTD1–KTD6).
+- **Co jest wiążące:** O refaktoryzacji rozstrzyga zakres zatwierdzony w tym kontrakcie. Zachowanie nadal określają kontrakty w istniejących zgłoszeniach; dla każdego tematu KTD1 wskazuje źródło rozstrzygające. Nowe dokumenty zawierają zatwierdzone przez użytkownika wspólne materiały oparte na tych źródłach oraz zasady techniczne. Dopóki PR czeka na scalenie, materiały te są publikowane w postaci odsyłaczy do ustalonej wersji. Przykłady nie mogą zmieniać zachowania określonego w zgłoszeniach.
+- **Tryb realizacji:** Refaktoryzacja dokumentacji repozytorium na gałęzi `docs/agent-ready-specifications`, od wersji `d88cadc8154cd6815fdc69853b80bc082392b7da`. Każdą publikację zdalną poprzedza weryfikacja dokumentacji. Plan nie upoważnia do implementacji produktu.
+- **Odpowiedzialność za zakończenie:** Na etapie realizacji orkiestrator odpowiada za wysłanie commitu z dokumentacją, otwarcie PR, dozwolone zmiany treści zgłoszeń na GitHubie i sprawdzenie ich dokładnej treści przez ponowny odczyt zgodnie z KTD7. Wszystkie sześć kierunków prac, w tym synchronizację zgłoszeń, należy ukończyć w tym samym przebiegu, gdy PR wciąż jest otwarty. LFG upoważnia do wysłania zmian i otwarcia PR, ale nie do scalenia.
+- **Warunki wstrzymania prac:** Wstrzymaj daną zmianę, jeśli pozostaje nierozstrzygnięta sprzeczność dotycząca zachowania, zniknął identyfikator lub zabezpieczenie, zmieniła się zdalna treść zgłoszenia, nie można udokumentować historii albo zweryfikować opublikowanej treści. Dowód podważający przyjętą decyzję zgłoś jako `settled-decision-invalidated`, wskazując decyzję i dowód.
 
 ---
 
-## Planning Contract
+<a id="product-contract"></a>
 
-### Key Technical Decisions
+## Kontrakt produktowy
 
-- KTD1. **Keep rule ownership where it already lives; consolidate each body in place.** Governed by R1–R3 and the source-owner table below. (session-settled: user-approved — chosen over chronological appendices: agents need one current reading rather than historical reconciliation.)
-- KTD2. **Use one bilingual glossary, not translated requirement mirrors.** Governed by R4/R6. Keep the glossary's definitions in Polish with English identities and short English distinctions as needed. (session-settled: user-approved — chosen over wholesale English translation or two editable mirrors: preserve owner-reviewable meaning without translation drift.)
-- KTD3. **Use a thin `AGENTS.md` and `GEMINI.md` pointer.** Governed by R5. `docs/index.md` owns the reading route and current engineering guidance; domain, design and assurance policies retain their own homes. (session-settled: user-approved — chosen over a duplicated instruction framework: avoid independently drifting mandates.)
-- KTD4. **Use Markdown reference tables with issue-qualified AC citations.** Governed by R6/R10. Each row has input, observation, qualification, owner and source AC; fixtures are future implementation work. (session-settled: user-approved — chosen over a new test platform: reuse the backlog's existing evidence.)
-- KTD5. **Add the five relationship meanings to the existing template and issue dependency sections.** Governed by R7/R8. Parentage is scope, contract input is an agreed interface, prerequisite is implemented behavior needed for the stated slice, optional adapter expands a slice, and release gate constrains its use on specified data/stage. One target may have several explicitly scoped roles. (session-settled: user-approved — chosen over flat ambiguous links: preserve incremental starts without hiding release conditions.)
-- KTD6. **Keep precision and ordering open in `docs/decisions.md`.** Governed by R9. Use question, affected qualified IDs, currently binding constraints, decision owner, affected work and permitted discretion; do not label proposals accepted. (session-settled: user-approved — chosen over invented policy: cross-consumer meaning needs an explicit domain decision.)
-- KTD7. **Publish issue references to verified immutable pushed documentation commits with the PR pending.** Governed by R11. Use full commit-SHA file/anchor URLs as durable version-specific references and include the actual PR URL in each affected issue's shared-reference section. Existing issue contracts remain behavioral authority; the new shared references/policy are user-approved and pending repository merge. Neither merge nor postmerge link rewriting is required. (session-settled: user-directed — chosen over merge-first publication: push/open-PR authority must suffice to complete all six directions, including issue synchronization, in the execution run.)
-- KTD8. **Verify documents and publication outcomes without adding prose tests.** Governed by R10. Use a temporary deterministic check plus semantic review, retaining only the verification outcome in normal PR evidence rather than a new committed checking platform.
+<a id="summary"></a>
 
-### Source Owners and Reading Route
+### Podsumowanie
 
-| Subject | Authoritative home | Consumers and boundary |
-|---|---|---|
-| Current engineering setup and commands | `package.json` for actual scripts; `docs/index.md` for guidance | `README.md` and `AGENTS.md` link here; #13 chooses target architecture, #16 performs migration |
-| Specification form and language policy | `docs/specification-style.md` | Existing template and issue bodies link instead of copying full policies |
-| Design/UI system | `docs/design-system.md`, #25 | `docs/design_system/neo_brutalist_spec.md` is supporting detail, not a competing token authority |
-| Assurance policy | `docs/engineering-assurance.md`, #20–#24 for delivery requirements | Do not present planned checks as installed controls |
-| Recipe versions and frozen ingredient composition | #14 | #15/#17/#22 and costing consume published historical values |
-| Scaling | #17 | Takes quantities; does not save/approve a production plan |
-| Production plan and approved versions | #33 | #27/#29/#7/#9 consume identity and version; approval is not execution or feasibility |
-| Production events and projection contract | #18; implementation children #34–#37 | #19 writes, #30 emits isolated equivalents, #31 reads; actual transfer/occupancy needs its own fact |
-| Workforce planning and individual time | #26/#27/#28/#29; `docs/workforce-planning.md` explains the domain | #38–#40 implement bounded #27 capabilities; `ShiftPlan`, `WorkSession`, `LaborSegment` remain distinct |
-| Map presentation and layout | #31, children #41–#43; #32 owns geometry | Layout never changes production results; #32 does not implement a second renderer/list |
-| Sales balance and cost allocation | #4 and #5 respectively | Keep physical returns/refunds distinct and anonymous labor unallocated without explicit split |
-| Concept lookup, examples and unresolved decisions | `docs/domain/glossary.md`, `docs/reference-examples.md`, `docs/decisions.md` | Derived references cite the rule owner; none silently supersedes an issue AC |
+Zrealizuj wszystkie sześć zatwierdzonych kierunków opisanych w tym kontrakcie, zarówno w wytycznych repozytorium, jak i w 43 istniejących specyfikacjach na GitHubie.
+Zachowaj reguły domenowe w zgłoszeniach i dokumentach, które już je określają. Przedstaw aktualne zasady tak, by nie wymagały czytania aneksów, i zsynchronizuj zgłoszenia, korzystając ze sprawdzonych, niezmiennych odsyłaczy do wysłanego commitu, gdy PR z dokumentacją nadal czeka na scalenie.
 
-Until the repository PR is merged, KTD7's pinned snapshots expose these user-approved shared references and engineering policies to issue readers.
-Each affected issue's shared-reference section states in Polish that the issue's effective requirements apply now, identifies the pinned documentation revision, and discloses the actual pending PR URL.
-The pending state describes repository integration, not whether the consolidated issue instructions are effective; do not present old and revised issue rules as two competing alternatives.
+<a id="problem-frame"></a>
 
-An explicit owner is a source document/issue, not a newly invented person or approval committee.
-Keep existing named decision owners; where no person is assigned, record the repository owner as the party who must designate the domain decision-maker.
-If owner text and an accepted clarification disagree, fold the clarification into the owner only where its acceptance is evidenced by the existing approved body/history.
-A genuinely incompatible business rule is an affected-edit blocker, not permission to choose a convenient interpretation.
+### Opis problemu
 
-The reading route is: project entry → `docs/index.md` → selected child issue → only its contract owners, applicable policy and cited examples.
-Preserve useful GEMINI engineering constraints by moving each unique rule to that shared guidance or its existing owner before replacing GEMINI with a pointer.
-Resolve its generic-versus-feature component placement using the existing distinction in `docs/design-system.md`; do not delete validation, accessibility, typing or security guidance by accident.
+Lista zadań zawiera przydatne identyfikatory REQ/AC i zgłoszenia podrzędne o określonym zakresie, ale obowiązujące reguły są rozproszone między pierwotnymi sekcjami a późniejszymi, datowanymi uściśleniami.
+`docs/workforce-planning.md` przypisuje zapisywany ręczny plan produkcji do #17, choć określa go #33.
+Początkowy README, instrukcje dla poszczególnych narzędzi i lista zadań migracji nie wskazują agentowi spójnej ścieżki lektury, która odróżniałaby stan obecny od docelowego.
+W efekcie trzeba wielokrotnie interpretować te same zapisy, co grozi osłabieniem zabezpieczeń lub wdrożeniem niewłaściwej funkcji.
 
-### High-Level Technical Design
+<a id="requirements"></a>
 
-**Reference topology**
+### Wymagania
 
-| Reader entry | Directed reference | Result |
-|---|---|---|
-| `README.md` / `AGENTS.md` | `docs/index.md` | Current stack, task applicability and existing commands |
-| `GEMINI.md` | `AGENTS.md` | Same engineering entry, no independent mandate set |
-| Selected implementation issue | Parent + contract owner + applicable policy | Local requirements remain executable without reading all 43 issues |
-| Glossary/example/decision row | Qualified issue and stable REQ/AC | Derived meaning stays traceable |
-| Effective issue body | Linked pre-edit history | Provenance is available without being a second live rule set |
+**Źródła wiążące i zachowanie treści**
 
-**Publication protocol and lifecycle (KTD7)**
+- R1. Sprawdź i zsynchronizuj wszystkie istniejące specyfikacje #1–#43 oraz powiązane dokumenty repozytorium. Zachowaj każdy identyfikator REQ/AC w jego zgłoszeniu wraz ze znaczeniem dla zachowania systemu.
+- R2. Włącz przyjęte poprawki do obowiązujących sekcji każdego zgłoszenia, zachowując odsyłacze do historii i wyraźnie wskazując źródło rozstrzygające dla wspólnych reguł.
+- R3. Zachowaj wszystkie zabezpieczenia techniczne i prawne, wyłączenia, warunki wydania, istniejące relacje nadrzędności i nieodhaczone obowiązki do wykonania. Zmiany dokumentacji nie dowodzą, że zabezpieczenia produktu działają.
 
-| Phase | Required condition | Action and terminal condition |
-|---|---|---|
-| Prepare | Fresh #1–#43 bodies, comments/history, metadata and native parents captured privately | Produce candidate bodies and a preservation/disposition ledger outside the committed backlog; no remote mutation |
-| Review | Candidate docs and all bodies satisfy R1–R10 | Review semantic diffs, controls and local links; unresolved conflict holds its affected batch |
-| Repository delivery | Orchestrator has push/open-PR authority | Push the checked documentation commit and open its PR without merging; record the full commit SHA and actual PR URL |
-| Commit-target preflight | Pushed documentation revision is remotely accessible | Verify every new `blob/<full-commit-SHA>/...` file/anchor target and its linked local-document closure at that revision; verify the PR URL before any issue edits |
-| Body preflight | Candidate shared-reference section names the verified revision and pending PR | Reread each issue body immediately before its write; retain effective issue authority and the durable pinned references |
-| Publish and verify | Fresh body equals the recorded baseline byte-for-byte | Apply that candidate body only, reread and compare exact body text, then record verified outcome |
-| Conflict or partial failure | Changed body, inaccessible target or unequal readback | Stop that issue and dependent cross-reference edits, preserve original/candidate/actual text, report residuals; do not force overwrite or roll back unrelated verified edits |
-| Reconcile | All intended updates verified | Audit all 43 dispositions, linked owners, parent references, history links, pinned targets and pending-PR disclosures; complete synchronization without merging |
+**Język i nawigacja**
 
-The immediate pre-write body comparison reduces concurrency risk but is not a claim of atomic GitHub compare-and-swap.
-An unexpected post-write value is a conflict requiring reconciliation, never a successful publication.
-Do not blindly restore an old snapshot after a failure: it may erase someone else's intervening edit.
-Do not use moving branch links or absent `main` targets for new documentation references.
-Pinned snapshots remain valid provenance after merge and need not be rewritten; the PR URL provides integration visibility without becoming a competing behavioral specification.
-If docs change after the verified push but before publication, push the corrected revision and reverify the affected pinned targets/candidates before editing issues.
-If a later correction affects already published references, reconcile only those issue references with fresh concurrency checks; never silently substitute a different revision.
+- R4. Zachowaj polski jako język wiążący dla specyfikacji biznesowych i interfejsu aplikacji, angielski dla wytycznych technicznych i identyfikatorów oraz jeden dwujęzyczny słownik pojęć.
+- R5. Zapewnij agentom jeden krótki punkt wejścia, który wyjaśnia, co dotyczy stanu obecnego, a co docelowego, podaje poprawne polecenia i odsyła do istniejących zasad zamiast powielać całe zbiory wytycznych.
 
-**Preservation data flow**
+**Przykłady i granice implementacji**
 
-| Stage | Input | Output |
-|---|---|---|
-| Inventory | Original body + comments/history + native parent | Qualified ID occurrence list, effective rule/control/exclusion map and baseline body |
-| Consolidate | Accepted changes + explicit owner | One effective body with stable IDs and linked historical provenance |
-| Check | Original and candidate | Exact ID-set comparison plus semantic disposition for every original normative paragraph, including unnumbered rules |
-| Publish | Checked candidate + fresh unchanged body | Exact readback equality or a named unresolved publication conflict |
+- R6. Opublikuj osobne tabele referencyjne dla poszczególnych domen na podstawie przytoczonych kryteriów akceptacji. Tam, gdzie to istotne, podaj dosłowne polskie teksty interfejsu; nie dodawaj platformy testowej ani nie tłumacz kodu aplikacji.
+- R7. Określaj typ relacji między zadaniami: funkcja nadrzędna, dane wejściowe wynikające z kontraktu, warunek wstępny implementacji, opcjonalny adapter lub warunek dopuszczenia do wydania. Podaj warunki osobno dla rozpoczęcia prac, demonstracji i wydania funkcji.
+- R8. Definiuj zadanie jako jedną spójną funkcję o wyraźnych granicach, którą można niezależnie zademonstrować. Zachowaj niepodzielność poszczególnych wymagań, ale nie dziel zadań według liczby czasowników.
+- R9. Odnotuj wprost nierozstrzygnięte kwestie domenowe dotyczące precyzji i kolejności w strumieniu. Odróżnij je od wyborów pozostawionych wykonawcom i ogranicz ich skutek blokujący do implementacji, których dotyczą.
 
-### Consolidation Rules
+**Weryfikacja i publikacja**
 
-Use `(issue number, identifier)` as identity, not an unqualified `AC-01` across the backlog.
-Preserve spellings, suffixes and meaning of all `REQ-*` and `AC-*`, including `AC-HIST-*`, `AC-DEP-*`, `AC-CONTRACT-*`, `AC-ENFORCE-*` and other named families.
-Apply the same preservation review to `NFR-*`, `SEC-*`, `REL-*`, `LAW-*`, `GATE-*`, `UI-*`, formulas, literal messages, permissions and exclusions.
-Keep AC checkbox state and existing task links unless an explicit noneditorial change has separate authority.
-Do not renumber, transfer IDs to another issue, or replace their statements with a bare link.
+- R10. Sprawdź lokalne cele odsyłaczy Markdown i kotwice, zgodność przykładów i słownika ze źródłami, zachowanie identyfikatorów i znaczenia w obrębie zgłoszeń oraz brak sprzecznych aneksów przedstawianych jako obowiązujące.
+- R11. Publikację zmian zgłoszeń powierz orkiestratorowi na etapie realizacji. Zgodnie z KTD7 ma on bezpośrednio przed zapisem sprawdzić, czy ktoś nie zmienił treści, zweryfikować dokładną treść po zapisie i podać działające odsyłacze do repozytorium.
 
-Move amendments into their governing sections and merge split lists such as #16/#17's “additional requirements/criteria” while keeping each original ID.
-Separate binding recipe/history behavior from #14's proposed storage model.
-Keep proposed implementation alternatives explicitly provisional rather than turning them into requirements.
-Eliminate competing dated “Doprecyzowanie”/“additional” instruction layers after their content is accounted for.
+<a id="success-criteria"></a>
 
-History must remain accessible: use a stable pre-edit GitHub issue revision/permalink when available.
-If no stable revision URL is accessible, the later publisher may create one clearly labeled historical comment containing the exact pre-edit body, then link its comment permalink from the effective body.
-Only this narrowly scoped provenance comment is permitted in addition to body edits; no status or policy discussions are added.
-If neither route is authorized/available, block publication rather than invent a revision URL or commit all issue snapshots into the repository.
-Historical content must say that it is superseded and not current instructions.
-Existing comments with consequential decisions must be linked and incorporated only when accepted; proposals and unresolved discussion remain proposals/open decisions.
+### Kryteria sukcesu
 
-### Assumptions
+Osoba nieznająca projektu, która zacznie od `AGENTS.md`, potrafi wyjaśnić, dlaczego w pracach utrzymaniowych używa się TanStack, dlaczego wyłącznie #13/#16 odpowiadają za wybór rozwiązania docelowego i migrację, dlaczego #17 nie jest zapisywanym planem oraz które zgłoszenia podrzędne należą do #18/#27/#31.
+Ta sama osoba odróżnia demonstrację na danych syntetycznych od wydania dla danych rzeczywistych, anonimowe osobominuty od indywidualnej obecności oraz otwartą kwestię domenową od szczegółu implementacji.
+Dla każdego pierwotnego zgłoszenia sprawdzono decyzję o sposobie jego potraktowania i zachowano identyfikatory wraz z numerem zgłoszenia. Zanim synchronizacja zostanie uznana za zakończoną, opublikowana treść każdego zmienionego zgłoszenia musi być zweryfikowana.
 
-- The 43 issue bodies read on 2026-11-17 remain the editorial starting set; U1 must refresh their comments/history and metadata before edits because this plan does not freeze remote content.
-- The orchestrator can push the checked documentation commit and open its PR before issue publication; KTD7 requires verification of these remote targets, not merge authority.
-- Temporary preservation/checking output can live in the executor's private working area and normal PR evidence; it need not become a new repository framework.
-- No repository strategy/concepts document, CE config, stored solutions or configured packs were present to add a conflicting authority.
+<a id="scope-boundaries"></a>
 
-### Research and Conflict Findings
+### Granice zakresu
 
-The local branch and `origin/main` both resolved to `d88cadc8154cd6815fdc69853b80bc082392b7da`.
-GitHub returned exactly 43 issues, #1–#43; native sub-issue reads confirmed #18 → #34–#37, #27 → #38–#40 and #31 → #41–#43.
-The current #1 wording that its roadmap checklist is not native sub-issues needs clarification: the checklist itself is not native hierarchy, but native parent/child relationships now exist.
-This is stale presentation to repair, not a reason to rebuild the hierarchy.
+W zakresie: wyłącznie sześć pomysłów uszeregowanych według priorytetu; treść istniejących zgłoszeń #1–#43; `README.md`, nowy `AGENTS.md`, skrócony `GEMINI.md`, nowy `docs/index.md`, `docs/specification-style.md`, `docs/workforce-planning.md`, `.github/ISSUE_TEMPLATE/implementation.md`, nowy `docs/domain/glossary.md`, nowy `docs/reference-examples.md` i nowy `docs/decisions.md`.
+`docs/engineering-assurance.md` i `docs/design-system.md` pozostają wiążącymi zbiorami zasad; edytuj je wyłącznie wtedy, gdy realizacja R2/R3/R5 faktycznie wymaga poprawienia odsyłacza lub zakresu stosowania zasady.
+W istniejących dokumentach podrzędnych o projektowaniu i responsywności można dodać krótki odsyłacz do źródła rozstrzygającego, jeśli obecny opis jest z nim sprzeczny. Nie przeredagowuj ich treści projektowej.
 
-The inspected sources establish the #17/#33 ownership drift, #14 historical-composition amendments, #24 ruleset-enforcement requirement, #28 exact DST examples and #42 quiet-source distinction.
-No evidence invalidates the six settled choices.
-No runtime behavior needs probing for this refactor; manifest reads establish the command inventory, not command success.
-External library research adds no decision-relevant evidence to this business-rule documentation work.
-The approach needs no bake-off: the user settled the competing mechanisms, and publication ordering can be resolved from target-link availability without developing alternative architectures.
+Poza zakresem: przenoszenie całej listy zadań, niezależne kopie anglojęzyczne, nowe systemy instrukcji, kompilatory, pliki blokad wersji, schematy, narzędzia do grafów odwrotnych zależności, obowiązkowe potwierdzenia lub karty zadań, nowe formalności dotyczące dzielenia zadań i przypisywania odpowiedzialności, odrębne zestawy kontrprzykładów lub inicjatywy tłumaczenia interfejsu, benchmarki językowe, nowy kod produktu lub API, migracje, aktywacja CI lub zestawów reguł, nowa infrastruktura testowa, rozstrzygnięcia prawne oraz wymyślanie zasad precyzji lub kolejności.
+Nie twórz zgłoszeń, nie zmieniaj ich stanu, etykiet, kamieni milowych ani nadrzędnych zgłoszeń zapisanych w GitHubie, nie odhaczaj list kontrolnych i nie uznawaj porządków redakcyjnych za dowód ukończenia funkcji.
+Pozostaw nieśledzony źródłowy plik HTML użytkownika bez zmian i nie dodawaj go do indeksu Git.
+Ten kontrakt zawiera sześć przyjętych kierunków i ich granice. Ścieżka do HTML służy wyłącznie udokumentowaniu pochodzenia. Żaden dokument dodany do indeksu nie może wymagać dostarczenia tego pliku ani wskazywać go jako celu odsyłacza w repozytorium.
+
+<a id="deferred-to-follow-up-work"></a>
+
+#### Prace odłożone na później
+
+Właściwe tłumaczenie interfejsu, wykonywalne zestawy danych testowych wraz z odpowiednimi fragmentami implementacji, migracja #13/#16 oraz wdrożenie zabezpieczeń z #20–#24 pozostają w dotychczasowych zadaniach.
+Nie są warunkiem rozpoczęcia tej refaktoryzacji dokumentacji.
+
+<a id="acceptance-examples"></a>
+
+### Przykłady akceptacyjne
+
+- AE1. Dotyczy R1–R3. Po scaleniu treści #17 identyfikatory `REQ-09`–`REQ-12`, `AC-09`–`AC-11` i `AC-HIST-01` pozostają w tym samym zgłoszeniu, z niezmienionym znaczeniem i bez konkurencyjnego aneksu o trybie procentowym.
+- AE2. Dotyczy R5/R7. Czytelnik może wybrać prace demonstracyjne #41/#42 na podstawie kontraktu #18 i zestawu danych z #30, bez deklarowania dostępności bieżących ilości przed #35 ani faktycznego zajęcia zasobów przed #36.
+- AE3. Dotyczy R4/R6/R9. Przykład 30-minutowej bezpłatnej przerwy jest oznaczony jako założenie testowe, a nie norma prawa pracy. Ani słownik, ani tabele nie narzucają precyzji zapisu masy czy podziału strumienia.
+- AE4. Dotyczy R10/R11. Jeśli po przygotowaniu zmian opiekun projektu zmieni #28, publikujący nie nadpisuje tej zmiany. Uzgadnia wersję zgłoszenia z jego aktualną treścią, zachowując zapis niezależnych, już zweryfikowanych aktualizacji.
 
 ---
 
-## Implementation Units
+<a id="planning-contract"></a>
 
-### U1. Establish complete editorial baselines and preservation coverage
+## Kontrakt planistyczny
 
-**Goal:** Make every source rule accountable before any rewrite.
+<a id="key-technical-decisions"></a>
 
-**Requirements:** R1–R3, R10/R11; KTD1/KTD8.
+### Kluczowe decyzje techniczne
 
-**Dependencies:** None.
+- KTD1. **Pozostaw reguły w dotychczasowych źródłach i scal treść każdego zgłoszenia na miejscu.** Obowiązują R1–R3 i poniższa tabela źródeł rozstrzygających. (Ustalone w sesji i zatwierdzone przez użytkownika: zamiast chronologicznych aneksów agent potrzebuje jednego aktualnego opisu, bez uzgadniania dawnych wersji.)
+- KTD2. **Prowadź jeden dwujęzyczny słownik zamiast równoległych tłumaczeń wymagań.** Obowiązują R4/R6. Definicje podawaj po polsku, wraz z angielskimi nazwami pojęć i, w razie potrzeby, krótkim objaśnieniem różnic po angielsku. (Ustalone w sesji i zatwierdzone przez użytkownika: zamiast tłumaczyć całość na angielski lub utrzymywać dwie edytowalne kopie, zachowaj znaczenie możliwe do sprawdzenia przez właściciela, bez rozbieżności między tłumaczeniami.)
+- KTD3. **Utrzymuj zwięzły `AGENTS.md`, a w `GEMINI.md` umieść odsyłacz.** Obowiązuje R5. Ścieżkę lektury i bieżące wytyczne techniczne określa `docs/index.md`; zasady domenowe, projektowe oraz zasady zapewnienia jakości i bezpieczeństwa pozostają we własnych dokumentach. (Ustalone w sesji i zatwierdzone przez użytkownika: zamiast powielać system instrukcji, unikaj rozbieżności między niezależnie zmienianymi nakazami.)
+- KTD4. **Stosuj tabele referencyjne w Markdown z odwołaniami do AC i numerem zgłoszenia.** Obowiązują R6/R10. Każdy wiersz podaje dane wejściowe, obserwację, zastrzeżenie, źródło rozstrzygające i źródłowe AC. Przygotowanie wykonywalnych danych testowych należy do przyszłej implementacji. (Ustalone w sesji i zatwierdzone przez użytkownika: zamiast tworzyć platformę testową, wykorzystaj materiał dowodowy z istniejących zadań.)
+- KTD5. **Wprowadź pięć typów relacji do istniejącego szablonu i sekcji zależności w zgłoszeniach.** Obowiązują R7/R8. Relacja nadrzędności określa zakres; wejście kontraktowe to uzgodniony interfejs; warunek wstępny to już zaimplementowane zachowanie potrzebne do wykonania danego zakresu; opcjonalny adapter rozszerza ten zakres; warunek dopuszczenia do wydania ogranicza użycie funkcji dla określonych danych lub na danym etapie. To samo zgłoszenie może pełnić kilka ról o jawnie określonych zakresach. (Ustalone w sesji i zatwierdzone przez użytkownika: zamiast płaskiej listy niejednoznacznych odsyłaczy umożliwiaj stopniowe podejmowanie prac, nie ukrywając warunków wydania.)
+- KTD6. **Pozostaw precyzję i kolejność jako kwestie otwarte w `docs/decisions.md`.** Obowiązuje R9. Zapisz pytanie, identyfikatory wraz z numerami zgłoszeń, obowiązujące ograniczenia, osobę odpowiedzialną za decyzję, prace, których ona dotyczy, i zakres swobody wykonawcy. Nie przedstawiaj propozycji jako przyjętych. (Ustalone w sesji i zatwierdzone przez użytkownika: zamiast wymyślać zasady, uzyskaj wyraźną decyzję domenową tam, gdzie znaczenie musi być wspólne dla kilku odbiorców.)
+- KTD7. **W zgłoszeniach publikuj sprawdzone, niezmienne odsyłacze do wysłanych commitów z dokumentacją, gdy PR nadal czeka na scalenie.** Obowiązuje R11. Używaj adresów plików i kotwic z pełnym SHA commitu jako trwałych odsyłaczy do konkretnej wersji. W sekcji wspólnych materiałów każdego objętego zmianą zgłoszenia podaj rzeczywisty URL PR. Zachowanie nadal określają kontrakty w istniejących zgłoszeniach; użytkownik zatwierdził nowe wspólne materiały i zasady, które czekają na scalenie w repozytorium. Nie ma wymogu scalenia ani przepisywania odsyłaczy po scaleniu. (Ustalone w sesji na polecenie użytkownika: zamiast publikować dopiero po scaleniu, uprawnienia do wysłania commitu i otwarcia PR muszą wystarczyć do ukończenia wszystkich sześciu kierunków, w tym synchronizacji zgłoszeń, w tym samym przebiegu.)
+- KTD8. **Weryfikuj dokumenty i wyniki publikacji bez dodawania testów treści opisowej.** Obowiązuje R10. Połącz tymczasową kontrolę deterministyczną z przeglądem znaczenia. W zwykłej dokumentacji weryfikacyjnej PR zachowaj tylko wynik sprawdzenia, zamiast dodawać do repozytorium nową platformę kontrolną.
 
-**Files:** Existing policy/docs/template and `package.json`; temporary off-repository issue baselines and ledger, no committed backlog mirror. The source-path provenance in the Appendix may be consulted locally if available, but this plan's embedded contract is sufficient without shipping that input.
+<a id="source-owners-and-reading-route"></a>
 
-**Approach:**
-1. Refresh #1–#43 bodies, comments/history, `updatedAt`, URLs and native parent relationships; distinguish accepted decisions from suggestions.
-2. Record each qualified identifier and every unnumbered rule, control, exclusion, formula, example and current checklist state with its candidate destination.
-3. Assign each issue a disposition: body synchronization required, reference/dependency-only update, or verified no change with a specific reason. Every issue must be assessed; do not manufacture rewrites for already adequate prose.
-4. Identify provenance routes and conflicting meanings before editing shared source-owner sections.
+### Źródła rozstrzygające i ścieżka lektury
 
-**Patterns to follow:** Existing stable identifiers and native children; policy proportionality in `docs/engineering-assurance.md`.
-
-**Test expectation:** none — documentation inventory has no product behavior to test.
-
-**Verification:** All 43 issues appear once in the disposition ledger, all original normative content has a destination, and no conflict is silently resolved. The origin remains byte-identical and untracked.
-
-### U2. Establish the shared entry route and task-writing contract
-
-**Goal:** Let agents find the right current guidance and interpret task relationships.
-
-**Requirements:** R3–R5, R7/R8; KTD2/KTD3/KTD5.
-
-**Dependencies:** U1.
-
-**Files:** Modify `README.md`, `GEMINI.md`, `docs/specification-style.md`, `.github/ISSUE_TEMPLATE/implementation.md`; create `AGENTS.md`, `docs/index.md`. Conditional pointer-only corrections in `docs/engineering-assurance.md`, `docs/design-system.md`, `docs/design_system/neo_brutalist_spec.md`, `docs/RESPONSIVE_SYSTEM.md` if U1 establishes a competing authority.
-
-**Approach:**
-1. Replace starter tutorial prose with project purpose and accurate setup/command references; move unique useful engineering mandates into `docs/index.md` or their existing policy owner before slimming GEMINI.
-2. Keep `AGENTS.md` short enough to scan at entry: current stack, task-specific authority route, current-versus-migration applicability, and links. Keep GEMINI as a pointer to it.
-3. Put Polish business/UI and English engineering/identifier language rules in `docs/specification-style.md`; link the glossary/examples/decisions as forthcoming U3 deliverables within the same documentation change.
-4. Replace “one issue = one behavior” guidance with R8 while retaining atomic REQ and observable AC guidance. Add typed relationship fields with scope/condition to the existing template, preserving its assurance, UI and release obligations.
-
-**Patterns to follow:** Existing distinction between epic narrative and implementation specifications; generic/feature component distinction in `docs/design-system.md`.
-
-**Test expectation:** none — prose/navigation changes do not warrant automated product tests.
-
-**Verification:** Cold-read AE2 and the success criteria; `GEMINI.md` has no competing stack mandate. Current command claims match `package.json`, including build-before-production-start, and no installed lint/typecheck/security gate is claimed.
-
-### U3. Publish concept distinctions, domain examples and open decisions
-
-**Goal:** Make shared terminology and numerical evidence reusable without changing domain policy.
-
-**Requirements:** R2/R4/R6/R9/R10; KTD1/KTD2/KTD4/KTD6.
-
-**Dependencies:** U1, U2's reference conventions.
-
-**Files:** Create `docs/domain/glossary.md`, `docs/reference-examples.md`, `docs/decisions.md`; modify `docs/workforce-planning.md` and its index references.
-
-**Approach:**
-1. Define Polish terms and English identities for `ProductionPlan` and its approved version, `ShiftPlan`, `WorkSession`, `ProductionBatch`, phase/task, `LaborSegment`, recipe version, ingredient composition, SKU, physical/saleable stock, event/projection, planned versus actual resource reservation, and source freshness versus event age. Mark identities as terms, not mandated new schemas.
-2. Use the minimum examples in the source table below, with separate domain tables rather than a combined end-to-end fixture.
-3. Correct the workforce manual-plan owner to #33 and its incremental #27/#7/#29 routes using KTD1; preserve its 1–N architecture and all legal/privacy qualifications.
-4. Record persisted/calculation mass precision and stream partition/order guarantees as open decisions. Name affected #14/#17 and #18/#30/#34/#37/#42 identifiers from the refreshed source, required decision owner and earliest affected implementation. Keep display formatting/queue internals delegated where they do not alter these contracts.
-
-**Patterns to follow:** Exact AC examples in #17/#28/#34/#42 and domain distinctions already in `docs/workforce-planning.md`.
-
-**Test expectation:** none — verify arithmetic and citations, not new prose tests.
-
-**Verification:** Every glossary distinction and example cites an existing source; AE3 holds. Missing starter composition is not converted into false percentage precision, and stream order is not silently made global or per batch.
-
-### U4. Consolidate roadmap, recipe and planning integration specifications
-
-**Goal:** Make current foundation and integration rules readable in their existing issues.
-
-**Requirements:** R1–R3/R7/R8/R10; KTD1/KTD5.
-
-**Dependencies:** U1–U3.
-
-**Files:** Candidate GitHub bodies #1–#17 and #33; no corresponding backlog files added to the repository.
-
-**Approach:**
-1. Consolidate roadmap/architecture and recipe/quantity addenda in #1–#3/#13–#17/#33, separating target migration, approved historical recipe values, scaling and saved plans.
-2. Consolidate #4/#5 balance/returns and explicit cost-allocation rules; preserve #6/#7/#9/#11 incremental adapters and approval boundaries.
-3. Assess #8/#10/#12 for owner/dependency references and retained exclusions, with no speculative functional expansion.
-4. Apply KTD5 without turning optional forecasting/CAPP/B2B/#29 integrations into cyclic start prerequisites; retain epic-level presentation where appropriate.
-
-**Patterns to follow:** Existing #33 plan/version boundary and #13 → #16 → #14 → #15/#17 migration route.
-
-**Test expectation:** none — candidate issue prose only.
-
-**Verification:** AE1; #4 `AC-BAL-*`, #5 `AC-LAB-01`, #14/#15/#17 `AC-HIST-*`, #16 `AC-MIG-01` and all other baseline IDs survive. Forecast, plan, schedule and execution retain different owners; #33 does not claim resource feasibility.
-
-### U5. Consolidate production, workforce and map specifications
-
-**Goal:** Align functional parents, children and data consumers without changing capabilities.
-
-**Requirements:** R1–R3/R6–R10; KTD1/KTD4/KTD5/KTD6.
-
-**Dependencies:** U1–U3; coordinate shared references with U4.
-
-**Files:** Candidate GitHub bodies #18/#19, #26–#32 and #34–#43; supporting corrections to `docs/workforce-planning.md` only if U3 references need adjustment.
-
-**Approach:**
-1. Fold #18/#19 event, labor, correction and live-fact amendments into their effective sections; preserve #34–#37 child boundaries and IDs.
-2. Consolidate #26–#29 workforce/plan/source rules and #38–#40 references; distinguish planned availability, operational attendance and allocated person-minutes.
-3. Consolidate #30–#32/#41–#43 projection, layout/renderer, source freshness and aggregation rules. Preserve incremental demo/live capability and explicit unknown values.
-4. Retain native parentage and every integration AC under its original issue even when another owner supplies the rule. Parent AC remain integration obligations, not new duplicate implementations.
-
-**Patterns to follow:** Existing native children; #18 `AC-CONTRACT-*`, #28 `AC-DST-*`/`AC-BREAK-*`, #32 `AC-BOUNDARY-01`, #42 source semantics.
-
-**Test expectation:** none — semantic and link review of documentation.
-
-**Verification:** AE2/AE3; start/stop is not transfer/occupancy, layout never changes quantities/time, and anonymous counts never imply unique people. #42 demo can be prepared without a live backend; complete live quantities/resources depend on #35/#36.
-
-### U6. Preserve assurance and design controls across the synchronized backlog
-
-**Goal:** Keep all release, security, legal and design obligations effective after consolidation.
-
-**Requirements:** R1–R3/R5/R7/R10; KTD1/KTD5/KTD8.
-
-**Dependencies:** U2–U5.
-
-**Files:** Candidate GitHub bodies #20–#25; review all U4/U5 candidate controls against `docs/engineering-assurance.md` and `docs/design-system.md`; conditional source-pointer corrections only.
-
-**Approach:**
-1. Consolidate #22 correction/history and #24 ruleset-enforcement amendments into the appropriate existing sections.
-2. Preserve every NFR/SEC/REL/LAW/GATE/UI ID, AC, release stage, legal limitation, retention qualification and data-isolation control across all issue groups.
-3. Keep P0 for real accounts/data distinct from synthetic PoC, P1 for M1 integrity, and P2/high-risk review. Preserve actual enforcement as required work, not merely green CI.
-4. Replace duplicated generic policy text only where a specific live source link retains the obligation and local applicability; keep issue-specific controls and evidence requirements explicit.
-
-**Patterns to follow:** Proportional assurance policy and existing #24 enforcement AC; Payload Admin styling exception in #25.
-
-**Test expectation:** none — no controls are implemented by this unit.
-
-**Verification:** Every baseline security/legal/exclusion paragraph has a reviewed destination; retained links do not weaken applicability. No sentence declares certification, law compliance or activated CI/rulesets as the result of this edit.
-
-### U7. Verify repository documents and all candidate issue bodies
-
-**Goal:** Catch broken references and changed meaning before publication.
-
-**Requirements:** R1–R10; KTD8.
-
-**Dependencies:** U2–U6.
-
-**Files:** All modified/new Markdown documents and template; temporary check outputs, original/candidate issue bodies and preservation ledger.
-
-**Approach:** Apply the Verification Contract to the complete candidate set, fixing errors in their owning sections. Keep per-issue dispositions for all 43, including justified no-op cases, in normal review evidence rather than creating a permanent repository backlog mirror.
-
-**Test expectation:** none — temporary document checks and human/agent semantic review are adequate for this change.
-
-**Verification:** No missing local targets/anchors, missing/renamed qualified IDs, unaccounted original rules, contradictory live appendices, unexplained reference differences or invented decisions remain. Cold-read success criteria pass.
-
-### U8. Deliver repository docs and synchronize GitHub through the orchestrator
-
-**Goal:** Publish the checked effective instructions with working links and verifiable remote bodies.
-
-**Requirements:** R1–R3/R10/R11; KTD7.
-
-**Dependencies:** U7; orchestrator push/open-PR and issue-mutation authority, remotely accessible pinned documentation targets, and the actual PR URL. No merge authority or merged targets are required.
-
-**Files:** Published repository documentation from U2/U3/U6; existing GitHub issue bodies from U4–U6 and narrowly permitted history comments under the Consolidation Rules.
-
-**Approach:**
-1. Push the checked documentation revision and open its PR without merging, then execute KTD7's commit-target and body preflights.
-2. Publish source owners before consumer body batches, using pinned commit references and a shared-reference section with the actual pending PR URL. Preserve GitHub metadata/native relationships and issue checklist state.
-3. Reconcile changed sources and rerun affected preservation checks rather than overwriting them. Retain original/candidate/readback evidence until all intended bodies are verified.
-4. Complete all six directions, including issue synchronization, in this execution run and report the open PR alongside verified publication outcomes.
-
-**Test expectation:** none — exact readback, concurrency and link checks replace product tests.
-
-**Verification:** AE4; all 43 dispositions reconcile, all intended writes match candidate bodies exactly, and each history link resolves. Every new documentation target resolves at its recorded full pushed commit SHA, including linked document targets/anchors; each affected shared-reference section includes the actual pending PR URL and unambiguous issue authority. The PR remains open, pinned links remain valid, and no merge or postmerge rewrite is required. Any residual issue is reported by number; partial publication is not called complete.
-
----
-
-## Verification Contract
-
-### Current Repository Commands
-
-The manifest currently defines the following commands; their existence is not evidence they have been run or passed.
-
-| Script | Current purpose | Applicability to this refactor |
+| Temat | Źródło rozstrzygające | Odbiorcy i granice |
 |---|---|---|
-| `npm run dev` | Vite development server, port 3000 | Document as current local workflow |
-| `npm run build` | Vite production build | Document as build prerequisite for production start |
-| `npm run start` | Node entry at `.output/server/index.mjs` | Document as production start, not first-time dev setup |
-| `npm run serve` | Vite preview | Distinguish preview from development/production start |
-| `npm run test` | `vitest run` | Existing product tests; no new tests required for this prose-only change |
+| Obecna konfiguracja techniczna i polecenia | `package.json` definiuje rzeczywiste skrypty; `docs/index.md` zawiera wytyczne | Tutaj odsyłają `README.md` i `AGENTS.md`; #13 wybiera docelową architekturę, #16 przeprowadza migrację |
+| Forma specyfikacji i zasady językowe | `docs/specification-style.md` | Istniejący szablon i zgłoszenia odsyłają do zasad zamiast kopiować je w całości |
+| System projektowy i interfejs | `docs/design-system.md`, #25 | `docs/design_system/neo_brutalist_spec.md` podaje szczegóły pomocnicze; nie jest konkurencyjnym źródłem tokenów projektowych |
+| Zasady zapewnienia jakości i bezpieczeństwa | `docs/engineering-assurance.md`, a w zakresie wymagań wdrożeniowych #20–#24 | Nie przedstawiaj planowanych kontroli jako zainstalowanych zabezpieczeń |
+| Wersje receptur i utrwalony skład surowcowy | #14 | #15/#17/#22 i kalkulacja kosztów korzystają z opublikowanych wartości historycznych |
+| Skalowanie | #17 | Przyjmuje ilości; nie zapisuje ani nie zatwierdza planu produkcji |
+| Plan produkcji i zatwierdzone wersje | #33 | #27/#29/#7/#9 korzystają z tożsamości i wersji planu; zatwierdzenie nie oznacza realizacji ani wykonalności |
+| Zdarzenia produkcyjne i kontrakt projekcji | #18; zgłoszenia implementacyjne podrzędne: #34–#37 | #19 zapisuje zdarzenia, #30 emituje ich odizolowane odpowiedniki, #31 odczytuje; faktyczne przekazanie lub zajęcie zasobu wymaga osobnego zarejestrowanego faktu |
+| Planowanie obsady i indywidualny czas pracy | #26/#27/#28/#29; domenę objaśnia `docs/workforce-planning.md` | #38–#40 realizują wydzielone funkcje #27; `ShiftPlan`, `WorkSession` i `LaborSegment` pozostają odrębnymi pojęciami |
+| Prezentacja i układ mapy | #31 i zgłoszenia podrzędne #41–#43; geometrię określa #32 | Układ nigdy nie zmienia wyników produkcji; #32 nie implementuje drugiego mechanizmu renderowania ani drugiej listy |
+| Bilans sprzedaży i rozliczanie kosztów | Odpowiednio #4 i #5 | Odróżniaj fizyczny zwrot towaru od zwrotu pieniędzy; nie przypisuj anonimowej pracy do kosztów bez jawnego podziału |
+| Objaśnienia pojęć, przykłady i otwarte decyzje | `docs/domain/glossary.md`, `docs/reference-examples.md`, `docs/decisions.md` | Materiały pochodne wskazują źródło reguły; żaden nie zastępuje po cichu AC zgłoszenia |
 
-No `lint`, `typecheck`, security-gate or `release:validate` npm script is present.
-Do not add or claim them in this refactor; their future delivery remains #24.
-No application build/runtime/browser suite is required for unchanged product code.
+Do czasu scalenia PR w repozytorium czytelnicy zgłoszeń mają dostęp do zatwierdzonych przez użytkownika wspólnych materiałów i zasad technicznych poprzez odsyłacze do wersji ustalonej zgodnie z KTD7.
+W sekcji wspólnych materiałów każdego objętego zmianą zgłoszenia napisz po polsku, że jego wymagania już obowiązują, wskaż konkretną wersję dokumentacji i podaj rzeczywisty URL oczekującego PR.
+Oczekiwanie dotyczy integracji z repozytorium, a nie wejścia w życie scalonych instrukcji w zgłoszeniu. Nie przedstawiaj dawnych i zrewidowanych zasad jako dwóch równorzędnych możliwości.
 
-### Deterministic Document Checks
+Źródło rozstrzygające to konkretny dokument lub zgłoszenie, a nie nowo wyznaczona osoba czy komisja zatwierdzająca.
+Zachowaj dotychczas wskazane osoby odpowiedzialne za decyzje. Gdy nikogo nie przypisano, odnotuj, że właściciel repozytorium musi wyznaczyć osobę podejmującą decyzję domenową.
+Jeśli tekst źródłowy jest sprzeczny z przyjętym uściśleniem, włącz uściślenie do źródła tylko wtedy, gdy zatwierdzona treść lub historia potwierdza jego przyjęcie.
+Rzeczywista sprzeczność reguł biznesowych wstrzymuje daną zmianę; nie upoważnia do wyboru wygodnej interpretacji.
 
-Use an existing available Markdown-aware checker or a temporary scratch checker; do not add dependencies, package scripts or a checking framework to the repository.
-The implementation result must identify the checker/version or temporary procedure, reviewed revision, scanned files, outcomes and any deliberately excluded links.
+Ścieżka lektury: punkt wejścia do projektu → `docs/index.md` → wybrane zgłoszenie podrzędne → wyłącznie źródła jego kontraktów, mające zastosowanie zasady i przywołane przykłady.
+Zanim zastąpisz GEMINI odsyłaczem, zachowaj przydatne ograniczenia techniczne: każdą unikatową regułę przenieś do wspólnych wytycznych lub do dokumentu, który już ją określa.
+Rozstrzygnij, gdzie umieszczać komponenty wspólne, a gdzie komponenty funkcji, zgodnie z istniejącym rozróżnieniem w `docs/design-system.md`. Uważaj, by nie usunąć wytycznych dotyczących walidacji, dostępności, typowania ani bezpieczeństwa.
 
-1. Scan changed Markdown, the template, and local Markdown documents that link to changed paths/headings. Parse inline/reference links and images outside code fences, including fragment-only links.
-2. Resolve paths relative to the containing document, percent-decode URL paths/fragments, verify file existence and anchor targets, and handle GitHub heading slug punctuation/Unicode/duplicate suffixes. Match explicit anchors if present. Report each failure as source file, target and reason; uncertainty is unresolved, not a pass.
-   Validate against the intended shipped file set as well as the local filesystem: an untracked or deliberately unstaged file cannot satisfy a staged document's dependency. Source-path provenance in code form is not a navigable dependency.
-3. Classify placeholders in the unfilled issue template and literal issue references separately from real Markdown links. Do not treat a template slot as a live URL.
-4. Compare original/candidate qualified REQ/AC sets exactly; compare additional named control families and repeated ID occurrences. An original repeated heading/reference is not a second requirement; preserve all distinct meanings if one ID occurs in several normative statements.
-5. Use the U1 ledger to account for every original normative paragraph, including unnumbered source ownership, formula, access rule, exclusion and release gate. ID equality alone cannot establish semantic equivalence.
-6. Search candidates for dated clarification/additional-rule headings and compare all surviving occurrences semantically. No contradictory live layer may remain; a marked, linked historical record is permitted.
-7. Verify every glossary/example citation exists under its owning issue and agrees with its AC. Recompute exact example arithmetic from its stated inputs without deciding new precision/order policy.
-8. Before remote issue edits, verify every new documentation URL against the full pushed commit SHA, including file contents, anchors and the linked local-document closure at that revision. Verify the actual open PR URL and pending-merge disclosure separately. Do not substitute moving branch links or require `main` availability. Pinned links are durable provenance and remain valid after merge without rewriting. Verify issue/history links separately; external legal URLs are retained provenance, not newly certified legal advice.
+<a id="high-level-technical-design"></a>
 
-### Minimum Reference Coverage
+### Ogólny projekt techniczny
 
-| Domain table | Required source | Expected observation and qualification |
+**Układ odsyłaczy**
+
+| Punkt wejścia czytelnika | Dokąd prowadzi odsyłacz | Wynik |
 |---|---|---|
-| Scaling and percentage presentation | #17 `AC-01`–`AC-11`; #14/#17 `AC-HIST-01` | 5 × 800 g = 4000 g baseline; 10/15/20/30 → 8/12/16/24 kg; 10 → 30 → 10 invariant; starter flour counted once; historical composition unchanged |
-| Production labor and allocation | #18 `AC-04`/`AC-05`; #34 `AC-02`; #5 `AC-LAB-01`; #43 `AC-01`/`AC-02` | 30 × 2 = 60 person-minutes; 10 × 1 + 20 × 2 = 50; 30 minutes split 50/50 = 15 + 15, not 30 + 30; anonymous counts do not prove unique people |
-| Workforce time and breaks | #28 `AC-DST-01`–`AC-DST-03`, `AC-BREAK-01`; #27 `AC-04` | Warsaw nights 2026-03-28/29 = 7 h, 2026-10-24/25 = 9 h, 2026-11-17/18 = 8 h; test break yields 7.5/7.75 h and +0.25 h, not a universal legal rule |
-| Event projection and source freshness | #18/#30 `AC-CONTRACT-01`; #42 `AC-01`–`AC-03` | Equivalent normalized manual/simulation events project equally; four quiet hours with successful reads remain current; loss/reconnect never invents/replays duplicate transfers |
-| Quantity/resource/correction distinctions | #35 `AC-01`–`AC-04`; #36 `AC-01`–`AC-03`; #37 `AC-01`–`AC-03` | 20 − 0.5 − 19.5 = 0 kg; no implicit kg/piece conversion; 12 + 12 exceeds capacity 20; correction to 20 min × 2 = 40 person-minutes or rejection on dependent conflict |
-| Plan versus execution | #33 `AC-01`–`AC-04`; #29 `AC-DEP-01` | Approved v1 remains input while v2 is draft; no automatic batch creation, feasibility claim, purchase sending or schedule publication |
-| Stock balance and physical returns | #4 `AC-BAL-01`–`AC-BAL-03` | 10 + 20 − 15 = 15; two nonsaleable physical returns give physical 17/saleable 15, disposal returns physical to 15; refund alone changes no physical stock |
+| `README.md` / `AGENTS.md` | `docs/index.md` | Obecny zestaw technologii, ich zastosowanie do zadania i dostępne polecenia |
+| `GEMINI.md` | `AGENTS.md` | Ten sam punkt wejścia do wytycznych technicznych, bez osobnego zestawu nakazów |
+| Wybrane zgłoszenie implementacyjne | Zgłoszenie nadrzędne + źródło kontraktu + właściwe zasady | Można zrealizować lokalne wymagania bez czytania wszystkich 43 zgłoszeń |
+| Wiersz słownika, tabeli przykładów lub rejestru decyzji | Numer zgłoszenia i stały identyfikator REQ/AC | Można prześledzić pochodzenie interpretacji |
+| Obowiązująca treść zgłoszenia | Odsyłacz do historii sprzed edycji | Pochodzenie można sprawdzić, nie tworząc drugiego zbioru obowiązujących reguł |
 
-Add a short literal Polish UI-state subsection linked to relevant #15/#19/#25/#31/#42 AC: for example `Autoliza trwa` (#19 `AC-01`), `SYMULACJA` (#31 `AC-07`) and `brak aktualnych danych` (#31 `AC-06`).
-Where a source requires a loading/empty/error/accessibility state without exact wording, label any proposed Polish wording as illustrative rather than silently binding new acceptance copy.
-This is documentation of UI expectations, not application translation work.
+**Procedura i etapy publikacji (KTD7)**
 
-### Semantic Review and Failure Scenarios
+| Etap | Wymagany warunek | Działanie i warunek zakończenia |
+|---|---|---|
+| Przygotowanie | Prywatnie zapisano aktualną treść #1–#43, komentarze i historię, metadane oraz relacje nadrzędności z GitHuba | Przygotuj proponowane treści i rejestr zachowanych zapisów oraz decyzji dla zgłoszeń poza listą zadań w repozytorium; nie wprowadzaj zmian zdalnie |
+| Przegląd | Projekty dokumentów i treści wszystkich zgłoszeń spełniają R1–R10 | Sprawdź różnice znaczeniowe, zabezpieczenia i lokalne odsyłacze; nierozstrzygnięta sprzeczność wstrzymuje partię, której dotyczy |
+| Dostarczenie do repozytorium | Orkiestrator ma prawo wysyłać zmiany i otwierać PR | Wyślij sprawdzony commit z dokumentacją i otwórz PR bez scalania; zapisz pełny SHA commitu i rzeczywisty URL PR |
+| Kontrola odsyłaczy do commitu przed publikacją | Wysłana wersja dokumentacji jest dostępna zdalnie | Przed jakąkolwiek edycją zgłoszeń sprawdź każdy nowy odsyłacz `blob/<full-commit-SHA>/...` do pliku lub kotwicy, wszystkie lokalne dokumenty osiągalne z niego przez kolejne odsyłacze w tej wersji oraz URL PR |
+| Kontrola treści przed zapisem | Proponowana sekcja wspólnych materiałów wskazuje sprawdzoną wersję i oczekujący PR | Ponownie odczytaj treść każdego zgłoszenia bezpośrednio przed jego zapisem; zachowaj wiążącą moc wymagań zgłoszenia i trwałe odsyłacze do ustalonej wersji |
+| Publikacja i weryfikacja | Świeżo odczytana treść jest identyczna bajt po bajcie z zapisaną wersją wyjściową | Zapisz tylko proponowaną treść tego zgłoszenia, odczytaj ją ponownie, porównaj dokładny tekst i odnotuj zweryfikowany wynik |
+| Konflikt lub częściowe niepowodzenie | Zmieniona treść, niedostępny cel odsyłacza lub różnica po ponownym odczycie | Wstrzymaj edycję tego zgłoszenia i zależnych odsyłaczy, zachowaj tekst pierwotny, proponowany i faktyczny oraz zgłoś pozostałe prace; nie wymuszaj nadpisania ani nie wycofuj niezależnych, sprawdzonych zmian |
+| Uzgodnienie wyników | Zweryfikowano wszystkie zamierzone aktualizacje | Sprawdź decyzje dla wszystkich 43 zgłoszeń, odsyłacze do źródeł rozstrzygających, zgłoszeń nadrzędnych, historii i konkretnych wersji oraz informacje o oczekującym PR; zakończ synchronizację bez scalania |
 
-- Covers AE1. Move additional #17 criteria into the main lists: every identifier and the simultaneous percentage/mass/flour-total requirement still exists under #17.
-- Covers AE2. Trace #41/#42 fixture demonstration, partial live activity, and full quantity/resource support: each has explicit contract/prerequisite/release distinctions.
-- Covers AE3. Review #28 examples and the open precision/order records: none closes an undecided policy or removes a legal qualification.
-- Covers AE4. Compare a changed remote body against its baseline: skip publication of that candidate until reconciled; preserve verified independent results.
-- Review a simulated failed readback as a publication scenario: report the actual mismatch rather than claiming success or blindly restoring stale content.
-- Trace publication with the PR still pending: verified pinned targets permit completing issue synchronization without merge, while an inaccessible commit target blocks its affected issue edit before mutation.
-- Review a shipped checkout without the untracked origin HTML: the embedded six-direction contract remains sufficient, and no staged document contains a navigable link or required input dependency on that file.
-- Follow the cold reading route from both AGENTS and GEMINI; verify neither requires an agent to read the full backlog to find a selected child's applicable source owners.
+Porównanie treści bezpośrednio przed zapisem ogranicza ryzyko równoczesnej edycji, ale nie oznacza, że GitHub wykonuje atomową operację porównania i zamiany.
+Nieoczekiwana wartość po zapisie oznacza konflikt wymagający uzgodnienia, nigdy udaną publikację.
+Po błędzie nie przywracaj w ciemno starej kopii: możesz usunąć czyjąś późniejszą zmianę.
+W nowych odsyłaczach do dokumentacji nie używaj adresów wskazujących zmienny stan gałęzi ani celów, które jeszcze nie istnieją na `main`.
+Odsyłacze do ustalonej wersji pozostają świadectwem pochodzenia po scaleniu i nie wymagają przepisania. URL PR pozwala śledzić stan integracji, ale nie staje się konkurencyjną specyfikacją zachowania.
+Jeśli dokumentacja zmieni się po zweryfikowanym wysłaniu, ale przed publikacją, wyślij poprawioną wersję i przed edycją zgłoszeń ponownie sprawdź odsyłacze do tej wersji oraz proponowane treści, których dotyczy zmiana.
+Jeżeli późniejsza poprawka dotyczy już opublikowanych odsyłaczy, uzgodnij tylko te odsyłacze w zgłoszeniach, ponownie sprawdzając równoczesne zmiany. Nigdy nie podstawiaj innej wersji bez wyraźnej informacji.
+
+**Przepływ danych przy zachowywaniu treści**
+
+| Etap | Wejście | Wynik |
+|---|---|---|
+| Inwentaryzacja | Pierwotna treść + komentarze i historia + zgłoszenie nadrzędne w GitHubie | Lista wystąpień identyfikatorów z numerami zgłoszeń, zestawienie obowiązujących reguł, zabezpieczeń i wyłączeń oraz treść wyjściowa |
+| Scalanie | Przyjęte zmiany + wyraźnie wskazane źródło rozstrzygające | Jedna obowiązująca treść ze stałymi identyfikatorami i odsyłaczami dokumentującymi jej pochodzenie |
+| Sprawdzenie | Oryginał i proponowana wersja | Dokładne porównanie zbiorów identyfikatorów oraz decyzja, jak zachowano znaczenie każdego pierwotnego akapitu normatywnego, również reguł nienumerowanych |
+| Publikacja | Sprawdzona propozycja + świeżo odczytana, niezmieniona treść | Pełna zgodność ponownego odczytu albo wskazany nierozstrzygnięty konflikt publikacji |
+
+<a id="consolidation-rules"></a>
+
+### Zasady scalania treści
+
+Do identyfikacji stosuj parę `(issue number, identifier)`, a nie samo `AC-01` dla całej listy zadań.
+Zachowaj pisownię, przyrostki i znaczenie wszystkich `REQ-*` i `AC-*`, w tym `AC-HIST-*`, `AC-DEP-*`, `AC-CONTRACT-*`, `AC-ENFORCE-*` oraz pozostałych nazwanych rodzin.
+Tak samo sprawdź zachowanie `NFR-*`, `SEC-*`, `REL-*`, `LAW-*`, `GATE-*`, `UI-*`, wzorów, dosłownych komunikatów, uprawnień i wyłączeń.
+Zachowaj stan pól wyboru AC i dotychczasowe odsyłacze do zadań, chyba że wyraźną zmianę merytoryczną zatwierdzono odrębnie.
+Nie zmieniaj numeracji, nie przenoś identyfikatorów do innego zgłoszenia ani nie zastępuj ich treści samym odsyłaczem.
+
+Przenieś poprawki do sekcji, które określają daną regułę, i scal rozdzielone listy, takie jak „dodatkowe wymagania/kryteria” w #16/#17, zachowując każdy pierwotny identyfikator.
+Oddziel wiążące zachowanie receptur i ich historii od modelu zapisu proponowanego w #14.
+Wyraźnie oznacz proponowane warianty implementacji jako wstępne, zamiast przekształcać je w wymagania.
+Po uwzględnieniu ich treści usuń konkurencyjne warstwy instrukcji z datowanymi nagłówkami „Doprecyzowanie” lub „additional” (uzupełnienie).
+
+Historia musi pozostać dostępna: gdy to możliwe, użyj stałego odsyłacza do wersji zgłoszenia na GitHubie sprzed edycji.
+Jeśli stały URL wersji jest niedostępny, osoba publikująca może dodać jeden wyraźnie oznaczony komentarz historyczny z dokładną treścią sprzed edycji, a w obowiązującym opisie podać stały odsyłacz do komentarza.
+Oprócz edycji treści wolno dodać wyłącznie taki komentarz dokumentujący pochodzenie. Nie dodawaj dyskusji o stanie prac ani o zasadach.
+Jeżeli żadna z tych dróg nie jest dozwolona lub dostępna, wstrzymaj publikację zamiast wymyślać URL wersji albo dodawać do repozytorium kopie wszystkich zgłoszeń.
+Treść historyczna musi wskazywać, że została zastąpiona i nie zawiera aktualnych instrukcji.
+Podaj odsyłacze do istniejących komentarzy zawierających istotne decyzje i uwzględnij te decyzje tylko wtedy, gdy zostały przyjęte. Propozycje i nierozstrzygnięte dyskusje pozostają propozycjami lub kwestiami otwartymi.
+
+<a id="assumptions"></a>
+
+### Założenia
+
+- Punktem wyjścia dla redakcji pozostaje treść 43 zgłoszeń odczytanych 2026-11-17. Ponieważ plan nie zamraża zdalnej treści, w U1 trzeba przed edycją ponownie pobrać komentarze, historię i metadane.
+- Orkiestrator może wysłać sprawdzony commit z dokumentacją i otworzyć PR przed publikacją zmian zgłoszeń. KTD7 wymaga sprawdzenia tych zdalnych celów, a nie uprawnień do scalania.
+- Tymczasowe wyniki kontroli i ewidencję zachowanych treści można przechowywać w prywatnym obszarze roboczym wykonawcy i w zwykłych materiałach weryfikacyjnych PR. Nie trzeba tworzyć w repozytorium nowego systemu.
+- W repozytorium nie było dokumentu strategii lub koncepcji, konfiguracji CE, zapisanych rozwiązań ani skonfigurowanych pakietów, które stanowiłyby konkurencyjne źródło zasad.
+
+<a id="research-and-conflict-findings"></a>
+
+### Wyniki analizy źródeł i rozbieżności
+
+Zarówno lokalna gałąź, jak i `origin/main` wskazywały `d88cadc8154cd6815fdc69853b80bc082392b7da`.
+GitHub zwrócił dokładnie 43 zgłoszenia, #1–#43. Odczyt relacji podrzędności bezpośrednio z GitHuba potwierdził #18 → #34–#37, #27 → #38–#40 i #31 → #41–#43.
+Obecne stwierdzenie w #1, że lista kontrolna planu rozwoju nie stanowi zbioru natywnych podzgłoszeń, wymaga wyjaśnienia: sama lista nie jest hierarchią GitHuba, ale relacje nadrzędności i podrzędności już w nim istnieją.
+Należy poprawić nieaktualny opis, a nie przebudowywać hierarchię.
+
+Sprawdzone źródła potwierdzają błędne przypisanie odpowiedzialności między #17 i #33, poprawki do historycznego składu w #14, wymóg egzekwowania zestawu reguł w #24, dokładne przykłady zmiany czasu w #28 oraz rozróżnienie dotyczące źródła bez nowych zdarzeń w #42.
+Żaden dowód nie podważa sześciu przyjętych rozstrzygnięć.
+Ta refaktoryzacja nie wymaga badania zachowania uruchomionej aplikacji. Odczyt manifestu pozwala ustalić listę poleceń, ale nie potwierdza ich pomyślnego wykonania.
+Analiza bibliotek zewnętrznych nie dostarcza informacji istotnych dla decyzji dotyczących dokumentacji reguł biznesowych.
+Porównywanie konkurencyjnych rozwiązań nie jest potrzebne: użytkownik wybrał już mechanizmy, a kolejność publikacji można ustalić na podstawie dostępności celów odsyłaczy, bez projektowania alternatywnych architektur.
 
 ---
 
-## Definition of Done
+<a id="implementation-units"></a>
 
-- All six approved ideas map to active work: idea 1 → U1/U4–U8; idea 2 → U2/U3; idea 3 → U2; idea 4 → U3/U7; idea 5 → U2/U4–U6; idea 6 → U3/U5.
-- U1–U7 satisfy their local verification outcomes and all deterministic/semantic checks in the Verification Contract.
-- Every issue #1–#43 has a reviewed disposition, with qualified ID/control/exclusion preservation and no contradictory effective appendix.
-- Source owners and existing functional parents/children remain identifiable; no backlog relocation or invented dependency cycle is introduced.
-- Open domain decisions remain explicitly unresolved and block only the behavior that depends on them.
-- U8 satisfies KTD7 in the same execution run: checked docs are pushed with an open PR, all intended issue writes have exact-body readback, and pinned targets plus pending-PR disclosures are verified. No merge or removal/rewrite of pinned references is required; otherwise the orchestrator reports the specific outstanding issue numbers and publication state.
-- The origin HTML remains unchanged and unstaged. No product code, new prose tests, unwanted generated tools, temporary snapshots or abandoned checking experiments enter the repository diff.
-- No staged document relies on the origin HTML being shipped; source-path provenance is non-navigable and the accepted six directions are embedded in this plan.
-- Documentation changes do not claim deployed features, active gates, passed product tests, legal certification or automatic approval authority.
+## Etapy realizacji
+
+<a id="u1-establish-complete-editorial-baselines-and-preservation-coverage"></a>
+
+### U1. Ustal pełny stan wyjściowy i sposób zachowania treści
+
+**Cel:** Przed przeredagowaniem dokumentów ustal, jak rozliczyć każdą regułę źródłową.
+
+**Wymagania:** R1–R3, R10/R11; KTD1/KTD8.
+
+**Zależności:** Brak.
+
+**Pliki:** Istniejące zasady, dokumenty, szablon i `package.json`; tymczasowe kopie wyjściowych zgłoszeń i rejestr poza repozytorium, bez dodawania kopii listy zadań do historii Git. Jeśli źródło wskazane w dodatku jest dostępne lokalnie, można do niego zajrzeć, ale kontrakt zawarty w planie wystarcza bez dołączania tego materiału.
+
+**Sposób realizacji:**
+1. Pobierz aktualną treść #1–#43, komentarze i historię, `updatedAt`, adresy URL i relacje nadrzędności zapisane w GitHubie. Odróżnij przyjęte decyzje od sugestii.
+2. Zapisz każdy identyfikator z numerem zgłoszenia, każdą nienumerowaną regułę, zabezpieczenie, wyłączenie, wzór, przykład i bieżący stan list kontrolnych wraz z proponowanym miejscem docelowym.
+3. Dla każdego zgłoszenia odnotuj decyzję: wymaga synchronizacji treści, wymaga wyłącznie aktualizacji odsyłaczy lub zależności albo po sprawdzeniu nie wymaga zmian z podanego konkretnego powodu. Oceń każde zgłoszenie; nie przeredagowuj na siłę tekstu, który już spełnia wymagania.
+4. Zanim zmienisz wspólne sekcje źródłowe, ustal sposoby dokumentowania pochodzenia i wskaż sprzeczne interpretacje.
+
+**Wzorce:** Istniejące stałe identyfikatory i zgłoszenia podrzędne w GitHubie; zasada proporcjonalności z `docs/engineering-assurance.md`.
+
+**Oczekiwane testy:** Brak — inwentaryzacja dokumentacji nie wprowadza zachowania produktu, które można by testować.
+
+**Weryfikacja:** Każde z 43 zgłoszeń występuje w rejestrze decyzji dokładnie raz, cała pierwotna treść normatywna ma miejsce docelowe i żadnej sprzeczności nie rozstrzygnięto po cichu. Plik źródłowy pozostaje identyczny bajt po bajcie i nie jest śledzony.
+
+<a id="u2-establish-the-shared-entry-route-and-task-writing-contract"></a>
+
+### U2. Wyznacz wspólną ścieżkę lektury i zasady opisywania zadań
+
+**Cel:** Umożliw agentom znalezienie właściwych aktualnych wytycznych i poprawną interpretację relacji między zadaniami.
+
+**Wymagania:** R3–R5, R7/R8; KTD2/KTD3/KTD5.
+
+**Zależności:** U1.
+
+**Pliki:** Zmień `README.md`, `GEMINI.md`, `docs/specification-style.md`, `.github/ISSUE_TEMPLATE/implementation.md`; utwórz `AGENTS.md`, `docs/index.md`. Jeżeli U1 wykaże konkurencyjne źródło zasad, wprowadź poprawki ograniczone do odsyłaczy w `docs/engineering-assurance.md`, `docs/design-system.md`, `docs/design_system/neo_brutalist_spec.md`, `docs/RESPONSIVE_SYSTEM.md`.
+
+**Sposób realizacji:**
+1. Zastąp początkowy samouczek opisem celu projektu oraz poprawnymi odsyłaczami do instrukcji konfiguracji i poleceń. Przed skróceniem GEMINI przenieś przydatne, niepowtarzające się nakazy techniczne do `docs/index.md` lub do istniejącego dokumentu, który reguluje daną kwestię.
+2. Napisz `AGENTS.md` tak zwięźle, by można go było szybko przejrzeć na początek: obecne technologie, droga do wiążących źródeł dla wybranego zadania, rozróżnienie bieżących prac i migracji oraz odsyłacze. W GEMINI pozostaw odsyłacz do tego pliku.
+3. W `docs/specification-style.md` zapisz zasady używania polskiego w specyfikacjach biznesowych i interfejsie oraz angielskiego w wytycznych technicznych i identyfikatorach. Dodaj odsyłacze do słownika, przykładów i decyzji, które powstaną w U3 w ramach tej samej zmiany dokumentacji.
+4. Zastąp wytyczną „jedno zgłoszenie = jedno zachowanie” zasadą R8, zachowując wymaganie niepodzielnych REQ i obserwowalnych AC. Dodaj do istniejącego szablonu pola typu relacji oraz jej zakresu lub warunku, zachowując obowiązki w zakresie zapewnienia jakości i bezpieczeństwa, interfejsu oraz wydania.
+
+**Wzorce:** Istniejące rozróżnienie opisu epiku i specyfikacji implementacyjnych; podział komponentów na wspólne i właściwe poszczególnym funkcjom w `docs/design-system.md`.
+
+**Oczekiwane testy:** Brak — zmiany tekstu i nawigacji nie uzasadniają automatycznych testów produktu.
+
+**Weryfikacja:** Sprawdź AE2 i kryteria sukcesu z perspektywy nowego czytelnika. `GEMINI.md` nie narzuca konkurencyjnego zestawu technologii. Opis obecnych poleceń jest zgodny z `package.json`, w tym z koniecznością zbudowania aplikacji przed uruchomieniem produkcyjnym. Nie deklaruje zainstalowanych kontroli lintowania, typów ani bezpieczeństwa.
+
+<a id="u3-publish-concept-distinctions-domain-examples-and-open-decisions"></a>
+
+### U3. Opublikuj rozróżnienia pojęciowe, przykłady domenowe i kwestie otwarte
+
+**Cel:** Umożliw wielokrotne wykorzystanie wspólnej terminologii i przykładów liczbowych bez zmieniania reguł domeny.
+
+**Wymagania:** R2/R4/R6/R9/R10; KTD1/KTD2/KTD4/KTD6.
+
+**Zależności:** U1 oraz konwencje odsyłaczy z U2.
+
+**Pliki:** Utwórz `docs/domain/glossary.md`, `docs/reference-examples.md`, `docs/decisions.md`; zmień `docs/workforce-planning.md` i odsyłacze do niego w indeksie.
+
+**Sposób realizacji:**
+1. Zdefiniuj polskie pojęcia i ich angielskie odpowiedniki: `ProductionPlan` i jego zatwierdzona wersja, `ShiftPlan`, `WorkSession`, `ProductionBatch`, faza/zadanie, `LaborSegment`, wersja receptury, skład surowcowy, SKU, stan fizyczny i stan dostępny do sprzedaży, zdarzenie i projekcja, planowana a rzeczywista rezerwacja zasobu oraz aktualność źródła a wiek zdarzenia. Zaznacz, że są to nazwy pojęć, a nie wymagane nowe schematy.
+2. Uwzględnij co najmniej przykłady wskazane w poniższej tabeli źródeł. Przygotuj osobne tabele domenowe zamiast jednego zestawu danych testowych dla całego procesu.
+3. Zgodnie z KTD1 popraw w dokumentacji obsady wskazanie źródła ręcznego planu na #33 i opis stopniowej integracji z #27/#7/#29. Zachowaj architekturę 1–N oraz wszystkie zastrzeżenia prawne i dotyczące prywatności.
+4. Odnotuj jako otwarte kwestie precyzję zapisu i obliczeń masy oraz gwarancje podziału i kolejności w strumieniu. Na podstawie aktualnych źródeł wskaż identyfikatory z #14/#17 i #18/#30/#34/#37/#42, których to dotyczy, stronę odpowiedzialną za rozstrzygnięcie i najwcześniejszą zależną implementację. Format wyświetlania i wewnętrzne działanie kolejki pozostaw wykonawcom tam, gdzie nie zmieniają tych kontraktów.
+
+**Wzorce:** Dokładne przykłady AC w #17/#28/#34/#42 i istniejące rozróżnienia domenowe w `docs/workforce-planning.md`.
+
+**Oczekiwane testy:** Brak — sprawdź obliczenia i odniesienia do źródeł, nie dodawaj testów tekstu.
+
+**Weryfikacja:** Każde rozróżnienie w słowniku i każdy przykład ma wskazane istniejące źródło; AE3 jest spełniony. Brak danych o składzie zakwasu nie prowadzi do pozornie precyzyjnych udziałów procentowych, a kolejności w strumieniu nie uznaje się milcząco za globalną ani ustaloną dla każdej partii osobno.
+
+<a id="u4-consolidate-roadmap-recipe-and-planning-integration-specifications"></a>
+
+### U4. Scal specyfikacje planu rozwoju, receptur i integracji planowania
+
+**Cel:** Przedstaw aktualne reguły dotyczące podstaw systemu i integracji w czytelnej formie w dotychczasowych zgłoszeniach.
+
+**Wymagania:** R1–R3/R7/R8/R10; KTD1/KTD5.
+
+**Zależności:** U1–U3.
+
+**Pliki:** Proponowane treści zgłoszeń GitHuba #1–#17 i #33; nie dodawaj odpowiadających im plików zadań do repozytorium.
+
+**Sposób realizacji:**
+1. Włącz uzupełnienia dotyczące planu rozwoju, architektury, receptur i ilości do właściwych sekcji #1–#3/#13–#17/#33. Rozróżnij migrację do rozwiązania docelowego, zatwierdzone historyczne wartości receptur, skalowanie oraz zapisywane plany.
+2. Scal reguły bilansu i zwrotów z #4 oraz jawnego rozliczania kosztów z #5. Zachowaj możliwość stopniowego dołączania adapterów z #6/#7/#9/#11 oraz granice zatwierdzania.
+3. Sprawdź w #8/#10/#12 odsyłacze do źródeł i zależności oraz zachowanie wyłączeń, bez rozszerzania funkcjonalności na podstawie domysłów.
+4. Zastosuj KTD5 tak, by opcjonalne integracje z prognozowaniem, CAPP, B2B i #29 nie stały się cyklicznymi warunkami rozpoczęcia prac. Tam, gdzie to właściwe, zachowaj opis na poziomie epiku.
+
+**Wzorce:** Istniejące rozróżnienie planu i jego wersji w #33 oraz ścieżka migracji #13 → #16 → #14 → #15/#17.
+
+**Oczekiwane testy:** Brak — zmiany dotyczą wyłącznie proponowanej treści zgłoszeń.
+
+**Weryfikacja:** Sprawdź AE1 oraz zachowanie `AC-BAL-*` w #4, `AC-LAB-01` w #5, `AC-HIST-*` w #14/#15/#17, `AC-MIG-01` w #16 i wszystkich pozostałych identyfikatorów wyjściowych. Prognoza, plan, harmonogram i realizacja nadal mają różne źródła rozstrzygające; #33 nie gwarantuje wykonalności planu przy dostępnych zasobach.
+
+<a id="u5-consolidate-production-workforce-and-map-specifications"></a>
+
+### U5. Scal specyfikacje produkcji, obsady i mapy
+
+**Cel:** Uzgodnij zgłoszenia nadrzędne opisujące funkcje, ich zgłoszenia podrzędne i wymagania odbiorców danych bez zmiany możliwości systemu.
+
+**Wymagania:** R1–R3/R6–R10; KTD1/KTD4/KTD5/KTD6.
+
+**Zależności:** U1–U3; uzgodnij wspólne odsyłacze z U4.
+
+**Pliki:** Proponowane treści zgłoszeń GitHuba #18/#19, #26–#32 i #34–#43; pomocnicze poprawki w `docs/workforce-planning.md` wyłącznie wtedy, gdy wymagają tego odsyłacze z U3.
+
+**Sposób realizacji:**
+1. Włącz poprawki dotyczące zdarzeń, nakładu pracy, korekt i faktów z bieżącej produkcji do obowiązujących sekcji #18/#19. Zachowaj zakresy i identyfikatory zgłoszeń podrzędnych #34–#37.
+2. Scal reguły dotyczące obsady, planu i źródeł w #26–#29 oraz odniesienia do #38–#40. Rozróżnij planowaną dostępność, faktyczną obecność w pracy i przypisane osobominuty.
+3. Scal reguły projekcji, układu i renderowania, aktualności źródła oraz agregacji w #30–#32/#41–#43. Zachowaj możliwość stopniowego uruchamiania funkcji demonstracyjnych i funkcji na danych bieżących oraz jawne oznaczenia wartości nieznanych.
+4. Zachowaj relacje nadrzędności zapisane w GitHubie oraz każde integracyjne AC w pierwotnym zgłoszeniu, nawet jeśli źródłem reguły jest inne zgłoszenie. AC zgłoszeń nadrzędnych pozostają obowiązkami integracyjnymi, nie oznaczają konieczności ponownej implementacji.
+
+**Wzorce:** Istniejące zgłoszenia podrzędne w GitHubie; `AC-CONTRACT-*` w #18, `AC-DST-*`/`AC-BREAK-*` w #28, `AC-BOUNDARY-01` w #32 i znaczenie stanów źródła w #42.
+
+**Oczekiwane testy:** Brak — sprawdzeniu podlegają znaczenie zapisów dokumentacji i odsyłacze.
+
+**Weryfikacja:** Sprawdź AE2/AE3. Rozpoczęcie i zakończenie pracy nie oznaczają przekazania ani zajęcia zasobu, układ nigdy nie zmienia ilości ani czasu, a anonimowe liczebności nie pozwalają ustalić liczby różnych osób. Demonstrację #42 można przygotować bez działającego backendu; pełne dane bieżące o ilościach i zasobach zależą od #35/#36.
+
+<a id="u6-preserve-assurance-and-design-controls-across-the-synchronized-backlog"></a>
+
+### U6. Zachowaj zabezpieczenia i reguły projektowe we wszystkich synchronizowanych zadaniach
+
+**Cel:** Zachowaj po scaleniu moc wszystkich obowiązków związanych z wydaniem, bezpieczeństwem, prawem i projektowaniem.
+
+**Wymagania:** R1–R3/R5/R7/R10; KTD1/KTD5/KTD8.
+
+**Zależności:** U2–U5.
+
+**Pliki:** Proponowane treści zgłoszeń GitHuba #20–#25; sprawdź wszystkie zabezpieczenia w propozycjach U4/U5 względem `docs/engineering-assurance.md` i `docs/design-system.md`. Ewentualne poprawki ogranicz do odsyłaczy do źródeł.
+
+**Sposób realizacji:**
+1. Włącz poprawki dotyczące korekt i historii w #22 oraz egzekwowania zestawu reguł w #24 do właściwych istniejących sekcji.
+2. We wszystkich grupach zgłoszeń zachowaj każdy identyfikator NFR/SEC/REL/LAW/GATE/UI, każde AC, każdy etap wydania, ograniczenie prawne, zastrzeżenie dotyczące retencji oraz zabezpieczenie izolacji danych.
+3. Odróżnij P0 dla rzeczywistych kont i danych od próby koncepcji na danych syntetycznych. Zachowaj P1 dla integralności M1 oraz P2 i przegląd prac wysokiego ryzyka. Wymagaj faktycznego egzekwowania reguł, a nie tylko pomyślnego wyniku CI.
+4. Zastępuj powielone ogólne zasady odsyłaczem tylko wtedy, gdy konkretne, dostępne źródło zachowuje obowiązek i jego zastosowanie w danym zgłoszeniu. Wyraźnie opisuj zabezpieczenia i wymagane dowody właściwe temu zgłoszeniu.
+
+**Wzorce:** Zasada proporcjonalnego zapewnienia jakości i bezpieczeństwa, istniejące AC egzekwowania reguł w #24 oraz wyjątek dotyczący stylów Payload Admin w #25.
+
+**Oczekiwane testy:** Brak — ten etap nie wdraża żadnych zabezpieczeń.
+
+**Weryfikacja:** Sprawdzono miejsce docelowe każdego pierwotnego akapitu o bezpieczeństwie, prawie i wyłączeniach. Zachowane odsyłacze nie ograniczają stosowania reguł. Żadne zdanie nie przedstawia certyfikacji, zgodności z prawem ani aktywacji CI lub zestawu reguł jako skutku tej zmiany.
+
+<a id="u7-verify-repository-documents-and-all-candidate-issue-bodies"></a>
+
+### U7. Sprawdź dokumenty repozytorium i wszystkie proponowane treści zgłoszeń
+
+**Cel:** Wykryj niedziałające odsyłacze i zmiany znaczenia przed publikacją.
+
+**Wymagania:** R1–R10; KTD8.
+
+**Zależności:** U2–U6.
+
+**Pliki:** Wszystkie zmienione i nowe dokumenty Markdown oraz szablon; tymczasowe wyniki kontroli, pierwotne i proponowane treści zgłoszeń oraz rejestr zachowanych zapisów.
+
+**Sposób realizacji:** Zastosuj kontrakt weryfikacyjny do pełnego zestawu proponowanych zmian. Poprawiaj błędy w sekcjach, które określają daną kwestię. Decyzje dla wszystkich 43 zgłoszeń, w tym uzasadnione przypadki pozostawienia treści bez zmian, zachowaj w zwykłych materiałach z przeglądu, zamiast tworzyć w repozytorium stałą kopię listy zadań.
+
+**Oczekiwane testy:** Brak — wystarczą tymczasowe kontrole dokumentów i przegląd znaczenia przez człowieka lub agenta.
+
+**Weryfikacja:** Nie pozostały brakujące lokalne cele ani kotwice, pominięte lub przemianowane identyfikatory wraz z numerami zgłoszeń, nierozliczone pierwotne reguły, sprzeczne obowiązujące aneksy, niewyjaśnione różnice w odsyłaczach ani decyzje bez podstawy. Lektura bez wcześniejszej znajomości projektu spełnia kryteria sukcesu.
+
+<a id="u8-deliver-repository-docs-and-synchronize-github-through-the-orchestrator"></a>
+
+### U8. Dostarcz dokumentację do repozytorium i zsynchronizuj zgłoszenia na GitHubie za pośrednictwem orkiestratora
+
+**Cel:** Opublikuj sprawdzone, obowiązujące instrukcje z działającymi odsyłaczami i możliwością zweryfikowania zdalnej treści zgłoszeń.
+
+**Wymagania:** R1–R3/R10/R11; KTD7.
+
+**Zależności:** U7; uprawnienia orkiestratora do wysłania zmian, otwarcia PR i modyfikacji zgłoszeń, zdalnie dostępne cele odsyłaczy do konkretnej wersji dokumentacji oraz rzeczywisty URL PR. Nie są wymagane uprawnienia do scalania ani dostępność celów po scaleniu.
+
+**Pliki:** Opublikowana dokumentacja repozytorium z U2/U3/U6; treść istniejących zgłoszeń GitHuba z U4–U6 oraz komentarze historyczne dopuszczone w ściśle określonym zakresie przez zasady scalania treści.
+
+**Sposób realizacji:**
+1. Wyślij sprawdzoną wersję dokumentacji i otwórz PR bez scalania. Następnie wykonaj określone w KTD7 kontrole odsyłaczy do commitu i treści zgłoszeń przed zapisem.
+2. Najpierw publikuj zgłoszenia źródłowe, a potem partiami zgłoszenia, które z nich korzystają. Używaj odsyłaczy do konkretnego commitu i sekcji wspólnych materiałów z rzeczywistym URL oczekującego PR. Zachowaj metadane GitHuba, zapisane w nim relacje oraz stan list kontrolnych zgłoszeń.
+3. Uzgadniaj zmienione źródła i ponawiaj odpowiednie kontrole zachowania treści, zamiast nadpisywać zmiany. Przechowuj wersje pierwotne, proponowane i ponownie odczytane jako dowód aż do sprawdzenia wszystkich zamierzonych aktualizacji.
+4. Ukończ wszystkie sześć kierunków prac, w tym synchronizację zgłoszeń, w tym samym przebiegu. W raporcie podaj otwarty PR i zweryfikowane wyniki publikacji.
+
+**Oczekiwane testy:** Brak — zamiast testów produktu sprawdź dokładną zgodność ponownego odczytu, równoczesne zmiany i odsyłacze.
+
+**Weryfikacja:** Sprawdź AE4. Wyniki dla wszystkich 43 zgłoszeń są zgodne z rejestrem, wszystkie zamierzone zapisy odpowiadają dokładnie proponowanej treści i każdy odsyłacz do historii działa. Każdy nowy cel dokumentacyjny jest dostępny pod odnotowanym pełnym SHA wysłanego commitu, włącznie z dokumentami i kotwicami wskazywanymi przez dalsze odsyłacze. Każda objęta zmianą sekcja wspólnych materiałów zawiera rzeczywisty URL oczekującego PR i jednoznacznie wskazuje wiążącą rolę zgłoszenia. PR pozostaje otwarty, odsyłacze do ustalonej wersji działają i nie ma wymogu scalenia ani przepisywania ich po scaleniu. Podaj numer każdego zgłoszenia, w którym pozostał problem; częściowej publikacji nie uznawaj za ukończoną.
 
 ---
 
-## Appendix
+<a id="verification-contract"></a>
 
-### Sources
+## Kontrakt weryfikacyjny
 
-- Source-path provenance only: `docs/ideation/2026-11-17-agent-usable-documentation-ideation.html` is user-owned, untracked input preserved unstaged. Its six accepted directions are embedded in R1–R9 and KTD1–KTD6: effective-rule consolidation, audience-specific language/glossary, thin agent entry, reusable domain examples, typed dependencies and explicit unresolved domain decisions. Scope Boundaries records the exclusions. Implementation does not require this file in a shipped checkout.
-- [Specification rules](../specification-style.md), [implementation template](../../.github/ISSUE_TEMPLATE/implementation.md), [workforce domain](../workforce-planning.md), [assurance policy](../engineering-assurance.md), [design system](../design-system.md), [current commands](../../package.json), [current tool guidance](../../GEMINI.md) and [project entry](../../README.md).
-- [Roadmap #1](https://github.com/slawinski/5ciastek/issues/1), [architecture #2](https://github.com/slawinski/5ciastek/issues/2), and existing issue bodies #3–#43 in the same repository. U4/U5/U6 partition the complete 43-issue set without requiring a second backlog store.
-- [Recipe model #14](https://github.com/slawinski/5ciastek/issues/14), [scaling #17](https://github.com/slawinski/5ciastek/issues/17), [event owner #18](https://github.com/slawinski/5ciastek/issues/18), [release enforcement #24](https://github.com/slawinski/5ciastek/issues/24), [DST/breaks #28](https://github.com/slawinski/5ciastek/issues/28), [saved plan #33](https://github.com/slawinski/5ciastek/issues/33), [source freshness #42](https://github.com/slawinski/5ciastek/issues/42).
+<a id="current-repository-commands"></a>
 
-### Unresolved Implementation Dependencies
+### Obecne polecenia repozytorium
 
-No domain decision blocks starting the documentation refactor.
-Persisted mass precision and stream partition/order remain open product-contract decisions to record, not solve, in U3.
-Remote publication depends on orchestrator push/open-PR and issue-mutation authority, accessible history provenance, unchanged/freshly reconciled bodies, verified immutable pushed-commit targets and the actual pending PR URL. Merge is neither authorized by LFG nor a dependency; inability to meet the stated preflight conditions blocks the affected publication, not unrelated local consolidation.
+W manifeście zdefiniowano obecnie poniższe polecenia. Samo ich istnienie nie dowodzi, że zostały uruchomione ani że wykonały się pomyślnie.
+
+| Skrypt | Obecne przeznaczenie | Zastosowanie w tej refaktoryzacji |
+|---|---|---|
+| `npm run dev` | Serwer deweloperski Vite, port 3000 | Opisz jako obecny sposób pracy lokalnej |
+| `npm run build` | Budowanie wersji produkcyjnej przez Vite | Opisz jako warunek uruchomienia wersji produkcyjnej |
+| `npm run start` | Uruchomienie przez Node pliku `.output/server/index.mjs` | Opisz jako uruchomienie produkcyjne, nie jako początkową konfigurację środowiska deweloperskiego |
+| `npm run serve` | Podgląd w Vite | Odróżnij podgląd od uruchomienia deweloperskiego i produkcyjnego |
+| `npm run test` | `vitest run` | Istniejące testy produktu; zmiana samej treści opisowej nie wymaga nowych testów |
+
+Nie ma skryptów npm `lint`, `typecheck`, kontroli bezpieczeństwa ani `release:validate`.
+Nie dodawaj ich ani nie deklaruj ich dostępności w tej refaktoryzacji. Ich przyszłe wdrożenie pozostaje zadaniem #24.
+Niezmieniony kod produktu nie wymaga budowania aplikacji ani uruchamiania zestawów testów wykonawczych lub przeglądarkowych.
+
+<a id="deterministic-document-checks"></a>
+
+### Deterministyczne kontrole dokumentacji
+
+Użyj dostępnego narzędzia rozumiejącego składnię Markdown albo jednorazowego narzędzia roboczego. Nie dodawaj do repozytorium zależności, skryptów pakietu ani systemu kontroli.
+W wyniku prac wskaż narzędzie i jego wersję lub zastosowaną tymczasową procedurę, sprawdzoną wersję dokumentacji, przeskanowane pliki, wyniki i wszystkie celowo pominięte odsyłacze.
+
+1. Przeskanuj zmienione pliki Markdown, szablon oraz lokalne dokumenty Markdown odsyłające do zmienionych ścieżek lub nagłówków. Poza wydzielonymi blokami kodu rozpoznaj odsyłacze i obrazy zapisane bezpośrednio lub przez odwołanie do definicji, w tym odsyłacze zawierające tylko fragment.
+2. Rozwiązuj ścieżki względem dokumentu zawierającego odsyłacz, odkoduj zapis procentowy ścieżek i fragmentów URL, sprawdź istnienie plików i kotwic. Przy ustalaniu identyfikatorów nagłówków uwzględnij sposób, w jaki GitHub traktuje interpunkcję, Unicode i przyrostki przy powtórzeniach. Uwzględnij jawne kotwice, jeśli występują. Dla każdej usterki podaj plik źródłowy, cel i przyczynę; niepewny wynik pozostaje nierozstrzygnięty, nie jest zaliczeniem kontroli.
+   Sprawdzaj zarówno lokalny system plików, jak i zestaw plików przewidzianych do dostarczenia. Plik nieśledzony lub celowo pominięty w indeksie nie może spełniać zależności dokumentu dodanego do indeksu. Ścieżka podana jako kod dla udokumentowania pochodzenia nie jest odsyłaczem wymaganym do nawigacji.
+3. Klasyfikuj pola do uzupełnienia w niewypełnionym szablonie i dosłowne odniesienia do numerów zgłoszeń osobno od rzeczywistych odsyłaczy Markdown. Nie traktuj pola szablonu jako działającego adresu URL.
+4. Porównaj dokładnie zbiory REQ/AC wraz z numerami zgłoszeń w treści pierwotnej i proponowanej. Porównaj także pozostałe nazwane rodziny zabezpieczeń i powtórzone wystąpienia identyfikatorów. Powtórzenie nagłówka lub odwołania w oryginale nie tworzy drugiego wymagania. Jeśli jeden identyfikator występuje w kilku zapisach normatywnych, zachowaj wszystkie odrębne znaczenia.
+5. Za pomocą rejestru z U1 rozlicz każdy pierwotny akapit normatywny, w tym nienumerowane wskazania źródeł rozstrzygających, wzory, reguły dostępu, wyłączenia i warunki wydania. Sama zgodność identyfikatorów nie dowodzi równoważności znaczenia.
+6. W proponowanych wersjach wyszukaj datowane nagłówki uściśleń i dodatkowych reguł. Porównaj znaczenie wszystkich pozostałych wystąpień. Nie może pozostać konkurencyjna warstwa sprzecznych obowiązujących instrukcji; dopuszczalny jest oznaczony zapis historyczny z odsyłaczem.
+7. Sprawdź, czy każde odwołanie w słowniku i przykładach ma źródło we właściwym zgłoszeniu i jest zgodne z jego AC. Powtórz dokładne obliczenia przykładów na podstawie podanych danych, bez ustalania nowych zasad precyzji czy kolejności.
+8. Przed zdalną edycją zgłoszeń sprawdź każdy nowy URL dokumentacji względem pełnego SHA wysłanego commitu. W tej wersji sprawdź treść plików, kotwice i wszystkie lokalne dokumenty osiągalne przez kolejne odsyłacze. Osobno sprawdź rzeczywisty URL otwartego PR oraz informację, że czeka on na scalenie. Nie podstawiaj odsyłaczy do zmiennej gałęzi ani nie wymagaj dostępności na `main`. Odsyłacze do ustalonej wersji trwale dokumentują pochodzenie i zachowują ważność po scaleniu bez przepisywania. Osobno sprawdź odsyłacze do zgłoszeń i historii. Zachowane zewnętrzne adresy materiałów prawnych dokumentują pochodzenie, nie stanowią nowej, poświadczonej porady prawnej.
+
+<a id="minimum-reference-coverage"></a>
+
+### Minimalny zakres przykładów referencyjnych
+
+| Tabela domenowa | Wymagane źródło | Oczekiwana obserwacja i zastrzeżenie |
+|---|---|---|
+| Skalowanie i prezentacja procentowa | #17 `AC-01`–`AC-11`; #14/#17 `AC-HIST-01` | Wartość bazowa: 5 × 800 g = 4000 g; 10/15/20/30 → 8/12/16/24 kg; przejście 10 → 30 → 10 nie zmienia wyniku końcowego względem początkowego; mąka z zakwasu jest liczona raz; historyczny skład pozostaje bez zmian |
+| Nakład pracy przy produkcji i jego rozliczanie | #18 `AC-04`/`AC-05`; #34 `AC-02`; #5 `AC-LAB-01`; #43 `AC-01`/`AC-02` | 30 × 2 = 60 osobominut; 10 × 1 + 20 × 2 = 50; 30 minut podzielonych 50/50 daje 15 + 15, a nie 30 + 30; anonimowe liczebności nie dowodzą, ile było różnych osób |
+| Czas pracy i przerwy | #28 `AC-DST-01`–`AC-DST-03`, `AC-BREAK-01`; #27 `AC-04` | Noce w strefie czasowej Warszawy: 2026-03-28/29 = 7 h, 2026-10-24/25 = 9 h, 2026-11-17/18 = 8 h; przerwa przyjęta na potrzeby testu daje 7.5/7.75 h i +0.25 h, nie jest powszechnie obowiązującą normą prawną |
+| Projekcja zdarzeń i aktualność źródła | #18/#30 `AC-CONTRACT-01`; #42 `AC-01`–`AC-03` | Równoważne znormalizowane zdarzenia ręczne i symulowane dają tę samą projekcję; cztery godziny bez zdarzeń przy udanych odczytach nie oznaczają utraty aktualności; utrata i wznowienie połączenia nigdy nie tworzą fikcyjnych przekazań ani nie powielają już odtworzonych |
+| Rozróżnienie ilości, zasobów i korekt | #35 `AC-01`–`AC-04`; #36 `AC-01`–`AC-03`; #37 `AC-01`–`AC-03` | 20 − 0.5 − 19.5 = 0 kg; bez niejawnego przeliczania kg na sztuki lub odwrotnie; 12 + 12 przekracza pojemność 20; korekta do 20 min × 2 = 40 osobominut albo odrzucenie w razie konfliktu z zależnym zapisem |
+| Plan a realizacja | #33 `AC-01`–`AC-04`; #29 `AC-DEP-01` | Zatwierdzona v1 pozostaje podstawą dalszych prac, gdy v2 jest szkicem; bez automatycznego tworzenia partii, potwierdzania wykonalności, wysyłania zamówień zakupu ani publikacji harmonogramu |
+| Bilans zapasów i fizyczne zwroty | #4 `AC-BAL-01`–`AC-BAL-03` | 10 + 20 − 15 = 15; po fizycznym zwrocie dwóch sztuk nienadających się do sprzedaży stan fizyczny wynosi 17, a dostępny do sprzedaży 15; utylizacja przywraca stan fizyczny do 15; sam zwrot pieniędzy nie zmienia stanu fizycznego |
+
+Dodaj krótką podsekcję z dosłownymi polskimi tekstami stanów interfejsu i odsyłaczami do odpowiednich AC w #15/#19/#25/#31/#42, na przykład `Autoliza trwa` (#19 `AC-01`), `SYMULACJA` (#31 `AC-07`) oraz `brak aktualnych danych` (#31 `AC-06`).
+Jeśli źródło wymaga stanu ładowania, braku danych, błędu lub stanu związanego z dostępnością, ale nie określa brzmienia komunikatu, oznacz proponowany polski tekst jako przykład. Nie wprowadzaj milcząco nowego, wiążącego kryterium dotyczącego brzmienia.
+To dokumentacja oczekiwań wobec interfejsu, nie tłumaczenie aplikacji.
+
+<a id="semantic-review-and-failure-scenarios"></a>
+
+### Przegląd znaczenia i scenariusze niepowodzeń
+
+- Dotyczy AE1. Przenieś dodatkowe kryteria #17 do głównych list i sprawdź, czy w #17 nadal są wszystkie identyfikatory oraz wymóg jednoczesnego podania procentów, masy i łącznej ilości mąki.
+- Dotyczy AE2. Prześledź demonstrację #41/#42 na danych testowych, częściową obsługę aktywności bieżącej i pełną obsługę ilości oraz zasobów. Dla każdego przypadku wyraźnie odróżnij kontrakt, warunki wstępne i warunki wydania.
+- Dotyczy AE3. Sprawdź przykłady #28 i zapisy otwartych kwestii precyzji oraz kolejności. Żaden nie rozstrzyga nieustalonej zasady ani nie usuwa zastrzeżenia prawnego.
+- Dotyczy AE4. Porównaj zmienioną zdalną treść z wersją wyjściową. Pomiń publikację tej propozycji do czasu uzgodnienia wersji; zachowaj zweryfikowane wyniki niezależnych zmian.
+- Przeanalizuj symulowany przypadek nieudanego ponownego odczytu po publikacji: zgłoś faktyczną rozbieżność zamiast deklarować sukces lub przywracać w ciemno nieaktualną treść.
+- Prześledź publikację, gdy PR wciąż czeka na scalenie. Sprawdzone odsyłacze do ustalonej wersji pozwalają zakończyć synchronizację zgłoszeń bez scalania, natomiast niedostępny cel w danym commicie wstrzymuje edycję odpowiedniego zgłoszenia przed wprowadzeniem zmiany.
+- Sprawdź dostarczoną kopię repozytorium bez nieśledzonego źródłowego pliku HTML. Kontrakt obejmujący sześć kierunków, zawarty w planie, nadal wystarcza. Żaden dokument w indeksie nie zawiera odsyłacza do tego pliku ani nie wymaga go jako danych wejściowych.
+- Przejdź ścieżkę lektury jako osoba nowa w projekcie, zaczynając kolejno od AGENTS i GEMINI. Sprawdź, czy w obu przypadkach agent może ustalić właściwe źródła rozstrzygające dla wybranego zgłoszenia podrzędnego bez czytania całej listy zadań.
+
+---
+
+<a id="definition-of-done"></a>
+
+## Warunki ukończenia
+
+- Każdy z sześciu zatwierdzonych pomysłów ma przypisane prace: pomysł 1 → U1/U4–U8; pomysł 2 → U2/U3; pomysł 3 → U2; pomysł 4 → U3/U7; pomysł 5 → U2/U4–U6; pomysł 6 → U3/U5.
+- U1–U7 spełniają lokalne warunki weryfikacji i przechodzą wszystkie kontrole deterministyczne i znaczeniowe z kontraktu weryfikacyjnego.
+- Dla każdego zgłoszenia #1–#43 sprawdzono decyzję o sposobie jego potraktowania. Zachowano identyfikatory z numerem zgłoszenia, zabezpieczenia i wyłączenia; nie pozostał żaden sprzeczny aneks przedstawiany jako obowiązujący.
+- Nadal można wskazać źródła rozstrzygające oraz istniejące zgłoszenia nadrzędne i podrzędne dotyczące funkcji. Nie przeniesiono listy zadań ani nie wprowadzono sztucznego cyklu zależności.
+- Otwarte kwestie domenowe są wyraźnie oznaczone jako nierozstrzygnięte i blokują tylko zależne od nich zachowanie.
+- U8 spełnia KTD7 w tym samym przebiegu: wysłano sprawdzoną dokumentację i otwarto PR, dokładny ponowny odczyt potwierdza wszystkie zamierzone zapisy zgłoszeń, a cele odsyłaczy do ustalonej wersji i informacje o oczekującym PR zostały sprawdzone. Nie wymaga to scalenia ani usuwania czy przepisywania tych odsyłaczy. Jeśli warunki nie są spełnione, orkiestrator podaje numery konkretnych nierozliczonych zgłoszeń i stan publikacji.
+- Źródłowy HTML pozostaje bez zmian i poza indeksem Git. Zestaw zmian w repozytorium nie obejmuje kodu produktu, nowych testów treści opisowej, zbędnych wygenerowanych narzędzi, tymczasowych kopii ani porzuconych eksperymentów weryfikacyjnych.
+- Żaden dokument w indeksie nie wymaga dostarczenia źródłowego HTML. Ścieżka dokumentująca pochodzenie nie jest odsyłaczem, a sześć zatwierdzonych kierunków zawarto w tym planie.
+- Zmiany dokumentacji nie stanowią deklaracji wdrożenia funkcji, aktywacji kontroli, zaliczenia testów produktu, certyfikacji prawnej ani automatycznego uprawnienia do zatwierdzania.
+
+---
+
+<a id="appendix"></a>
+
+## Dodatek
+
+<a id="sources"></a>
+
+### Źródła
+
+- Ścieżka wyłącznie dla udokumentowania pochodzenia: `docs/ideation/2026-11-17-agent-usable-documentation-ideation.html` to nieśledzony materiał wejściowy użytkownika, pozostawiony poza indeksem. Sześć przyjętych kierunków zapisano w R1–R9 i KTD1–KTD6: scalenie obowiązujących reguł, język dobrany do odbiorców i słownik, zwięzły punkt wejścia dla agentów, przykłady domenowe do wielokrotnego wykorzystania, określenie typów zależności i jawne wskazanie nierozstrzygniętych kwestii domenowych. Wyłączenia podano w sekcji „Granice zakresu”. Realizacja nie wymaga obecności tego pliku w dostarczonej kopii repozytorium.
+- [Zasady redagowania specyfikacji](../specification-style.md), [szablon zgłoszenia implementacyjnego](../../.github/ISSUE_TEMPLATE/implementation.md), [domena planowania obsady](../workforce-planning.md), [zasady zapewnienia jakości i bezpieczeństwa](../engineering-assurance.md), [system projektowy](../design-system.md), [obecne polecenia](../../package.json), [obecne wytyczne dla narzędzia](../../GEMINI.md) i [punkt wejścia do projektu](../../README.md).
+- [Plan rozwoju #1](https://github.com/slawinski/5ciastek/issues/1), [architektura #2](https://github.com/slawinski/5ciastek/issues/2) oraz treść istniejących zgłoszeń #3–#43 w tym samym repozytorium. U4/U5/U6 rozdzielają między siebie pełny zestaw 43 zgłoszeń bez potrzeby utrzymywania drugiej listy zadań.
+- [Model receptury #14](https://github.com/slawinski/5ciastek/issues/14), [skalowanie #17](https://github.com/slawinski/5ciastek/issues/17), [źródło reguł zdarzeń #18](https://github.com/slawinski/5ciastek/issues/18), [egzekwowanie warunków wydania #24](https://github.com/slawinski/5ciastek/issues/24), [zmiana czasu i przerwy #28](https://github.com/slawinski/5ciastek/issues/28), [zapisywany plan #33](https://github.com/slawinski/5ciastek/issues/33), [aktualność źródła #42](https://github.com/slawinski/5ciastek/issues/42).
+
+<a id="unresolved-implementation-dependencies"></a>
+
+### Nierozstrzygnięte zależności realizacyjne
+
+Żadna decyzja domenowa nie blokuje rozpoczęcia refaktoryzacji dokumentacji.
+Precyzja zapisu masy oraz podział i kolejność w strumieniu pozostają otwartymi kwestiami kontraktu produktowego. W U3 należy je odnotować, a nie rozstrzygać.
+Publikacja zdalna zależy od uprawnień orkiestratora do wysłania zmian, otwarcia PR i modyfikacji zgłoszeń, dostępności materiałów dokumentujących historię, niezmienionej lub na nowo uzgodnionej treści zgłoszeń, sprawdzonych i niezmiennych celów odsyłaczy do wysłanego commitu oraz rzeczywistego URL oczekującego PR. LFG nie upoważnia do scalenia, a scalenie nie jest warunkiem realizacji. Niespełnienie wskazanych warunków kontroli wstępnej blokuje daną publikację, ale nie wstrzymuje niezależnych lokalnych prac nad scalaniem treści.

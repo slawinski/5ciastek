@@ -9,23 +9,33 @@ execution: code
 
 # Wspólne logowanie do aplikacji
 
-## Goal Capsule
+<a id="goal-capsule"></a>
 
-- **Objective:** Użytkownik loguje się raz i wraca do funkcji, którą zamierzał otworzyć.
-- **Product authority:** Zakres potwierdzony przez użytkownika; uprawnienia pozostają zgodne z [polityką dostępu](../engineering-assurance.md#ass-access).
-- **Open blockers:** Brak.
+## Cel w skrócie
 
-## Product Contract
+- **Cel:** Użytkownik loguje się raz i wraca do funkcji, którą zamierzał otworzyć.
+- **Podstawa ustaleń produktowych:** Zakres potwierdzony przez użytkownika; uprawnienia pozostają zgodne z [polityką dostępu](../engineering-assurance.md#ass-access).
+- **Nierozwiązane przeszkody:** Brak.
 
-### Summary
+<a id="product-contract"></a>
+
+## Ustalenia produktowe
+
+<a id="summary"></a>
+
+### Podsumowanie
 
 Aplikacja ma jeden ekran logowania i wspólną sesję. Użytkownik może rozpocząć logowanie z nagłówka lub przez wejście na chronioną stronę. Kalkulatory pozostają publiczne.
 
-### Problem Frame
+<a id="problem-frame"></a>
+
+### Opis problemu
 
 Obecnie formularz logowania znajduje się w Recepturach, nawet kiedy użytkownik chce otworzyć porównanie inwestycyjne. Inne strony nie pokazują wspólnej granicy dostępu, więc użytkownik nie wie, kiedy potrzebuje konta ani gdzie się zalogować.
 
-### Requirements
+<a id="requirements"></a>
+
+### Wymagania
 
 - R1. Kalkulatory fermentacji (`/`) i hydratacji (`/hydration`) otwierają się bez logowania.
 - R2. Receptury, scenariusze inwestycyjne wraz z historią i porównaniami, pieczenie krok po kroku, historia pieczenia i profil wymagają ważnej sesji przed udostępnieniem strony.
@@ -34,70 +44,94 @@ Obecnie formularz logowania znajduje się w Recepturach, nawet kiedy użytkownik
 - R5. Zalogowany użytkownik bez uprawnień otrzymuje odmowę zamiast ponownej prośby o logowanie. Dotychczasowe uprawnienia ról i właścicieli nadal obowiązują na serwerze.
 - R6. Receptury i scenariusze nie mają odrębnych formularzy ani instrukcji logowania przez inną funkcję.
 
-### Key Decisions
+<a id="key-decisions"></a>
 
-- Publiczne pozostają oba kalkulatory, ale nie pieczenie krok po kroku (session-settled: user-directed — chosen over making the entire app private or keeping guided baking public: leave standalone calculators usable without an account). Governs R1, R2.
-- Aplikacja używa centralnego ekranu z powrotem do żądanego widoku (session-settled: user-approved — chosen over the recipe-first flow: direct links resume the task that prompted sign-in). Governs R3, R6.
+### Kluczowe decyzje
 
-### Scope Boundaries
+- Publiczne pozostają oba kalkulatory, ale nie pieczenie krok po kroku (decyzja podjęta w trakcie sesji na polecenie użytkownika — zamiast wymagać konta w całej aplikacji lub pozostawić pieczenie krok po kroku dostępne publicznie, zachowujemy możliwość korzystania z samodzielnych kalkulatorów bez konta). Ta decyzja określa wymagania R1, R2.
+- Aplikacja używa wspólnego ekranu logowania z powrotem do żądanego widoku (decyzja zatwierdzona przez użytkownika w trakcie sesji — zamiast zaczynać od Receptur, użytkownik otwierający bezpośredni link wznawia po zalogowaniu zadanie, które wymagało logowania). Ta decyzja określa wymagania R3, R6.
+
+<a id="scope-boundaries"></a>
+
+### Granice zakresu
 
 - Poza zakresem: zmiany uprawnień, zakładanie kont, zmiana sposobu odzyskiwania hasła, przebudowa panelu administracyjnego i zmiana sposobu przechowywania danych pieczenia.
 
-### Acceptance Examples
+<a id="acceptance-examples"></a>
+
+### Przykłady akceptacyjne
 
 - AE1 (R1, R2). Gość otwiera oba kalkulatory bez logowania; wejście na każdą chronioną stronę prowadzi do logowania.
 - AE2 (R3, R6). Uprawniony użytkownik otwiera zapisane porównanie z bezpośredniego linku i po jednym logowaniu wraca do niego bez odwiedzania Receptur. Może następnie otworzyć Receptury bez ponownego logowania.
 - AE3 (R5). Zalogowany użytkownik bez uprawnień do scenariuszy lub do cudzego zapisu nie otrzymuje chronionych danych ani kolejnego formularza logowania.
 - AE4 (R2, R4). Po wylogowaniu kalkulatory pozostają dostępne; ponowne otwarcie chronionego linku wymaga zalogowania.
 
-## Planning Contract
+<a id="planning-contract"></a>
 
-**Product Contract preservation:** Product Contract unchanged; added trace links for settled decisions. The implementation baseline is `origin/main`. Other shipped account workspaces are protected. The existing [public synthetic flow-map demo](../architecture/flow-map.md) retains its documented access policy; it has no account data. The demo, the R1 calculators, and the sign-in entry are the explicit public routes.
+## Ustalenia dotyczące realizacji
 
-### Key Technical Decisions
+**Zachowanie ustaleń produktowych:** Ustalenia produktowe pozostają bez zmian; dodano odwołania łączące podjęte decyzje z wymaganiami. Punktem wyjścia do implementacji jest `origin/main`. Pozostałe wdrożone obszary robocze powiązane z kontem są chronione. Dotychczasowe zasady dostępu opisane dla [publicznej demonstracji mapy przepływu na danych syntetycznych](../architecture/flow-map.md) nadal obowiązują; demonstracja nie zawiera danych kont. Jawnie wskazane trasy publiczne to demonstracja, kalkulatory z R1 i strona logowania.
 
-- KTD1. Reuse the Payload Users REST login/logout cookie and server `payload.auth` with incoming headers. Do not copy tokens into application state or add a new account store. Confirm a current user on the server before running protected page code; feature actions and data handlers keep their own role and ownership enforcement. See [Payload authentication](https://payloadcms.com/docs/authentication/operations) and [Next.js authentication](https://nextjs.org/docs/app/guides/authentication#authorization).
-- KTD2. Check each protected page through a shared server helper, before data loading. Pass the page's actual route and query arguments explicitly to restore deep links without trusting a client-supplied request header. Do not rely on a shared layout running on every navigation. Add a route inventory test so newly added product pages require an explicit access decision.
-- KTD3. Validate return destinations against application navigation policy and use a local fallback. Use a full document navigation after session changes to discard the current client router/query tree. Preserve browser-local baking data unless the user separately requests account-scoped storage.
-- KTD4. Keep session-aware responses dynamic and private, including the public pages' session-aware header. Reuse Payload cookie and session settings; verify successful logout ends the current session and that expired sessions, access denials, and service failures produce distinct outcomes without returning protected data.
+<a id="key-technical-decisions"></a>
 
-### High-Level Technical Design
+### Kluczowe decyzje techniczne
 
-Directional flow: protected page → verify session → render with existing feature permissions, or redirect to sign-in with local destination → Payload sets its cookie → reopen destination. Header → Payload logout → return to public home. A successful session check never turns a feature denial into an authentication prompt.
+- KTD1. Wykorzystaj istniejący plik cookie używany przy logowaniu i wylogowaniu przez API REST kolekcji Users w Payload. Na serwerze wywołuj `payload.auth` z nagłówkami przychodzącego żądania. Nie kopiuj tokenów do stanu aplikacji ani nie dodawaj nowego magazynu kont. Zanim uruchomisz kod chronionej strony, potwierdź na serwerze tożsamość bieżącego użytkownika. Akcje i procedury obsługi danych poszczególnych funkcji nadal samodzielnie sprawdzają role i prawa właściciela. Zobacz [uwierzytelnianie w Payload](https://payloadcms.com/docs/authentication/operations) i [uwierzytelnianie w Next.js](https://nextjs.org/docs/app/guides/authentication#authorization).
+- KTD2. Na każdej chronionej stronie przed wczytaniem danych sprawdź sesję za pomocą wspólnej funkcji serwerowej. Przekazuj jej wprost rzeczywistą trasę strony i parametry zapytania, aby odtworzyć adres z bezpośredniego linku bez polegania na nagłówku żądania podanym przez klienta. Nie zakładaj, że wspólny układ strony wykona się przy każdym przejściu między stronami. Dodaj test wykazu tras, tak aby każda nowa strona produktu wymagała jawnej decyzji o dostępie.
+- KTD3. Sprawdzaj adres powrotu zgodnie z zasadami nawigacji aplikacji, a w razie potrzeby używaj zastępczego adresu lokalnego. Po zmianie sesji wczytaj cały dokument od nowa, aby odrzucić bieżące drzewo tras i zapytań po stronie klienta. Zachowaj dane pieczenia przechowywane lokalnie w przeglądarce, chyba że użytkownik osobno poprosi o powiązanie zapisu z kontem.
+- KTD4. Odpowiedzi zależne od sesji muszą być dynamiczne i prywatne. Dotyczy to również stron publicznych, których nagłówek zależy od stanu sesji. Wykorzystaj istniejące ustawienia plików cookie i sesji w Payload. Sprawdź, czy udane wylogowanie kończy bieżącą sesję oraz czy wygaśnięcie sesji, odmowa dostępu i awaria usługi dają różne wyniki, a w żadnym z tych przypadków aplikacja nie zwraca chronionych danych.
 
-## Implementation Units
+<a id="high-level-technical-design"></a>
 
-### U1. Shared session and sign-in entry
+### Zarys rozwiązania technicznego
 
-- **Requirements:** R3, R4, R5.
-- **Files:** `src/features/auth/`, `src/app/(app)/login/page.tsx`, `src/app/(app)/layout.tsx`, `src/components/Header/index.tsx` and its CSS module. Reuse current `PageLayout`, `InputField` and `Button` patterns.
-- **Approach:** Implement safe local return handling and the server session reader with request-scoped reuse. Pass only a signed-in boolean to the header. Render Polish labeled inputs and pending, invalid credential, and retryable request failure states. Use existing same-origin Payload endpoints. Logout errors must not claim success; an absent session can return home.
-- **Tests:** `src/features/auth/navigation.test.ts` exercises deep routes and repeated query values, missing/malformed destinations, and unsupported destinations. Built/browser smoke verifies sign-in failure, session continuity, sign-out and header state.
+Przebieg: chroniona strona → sprawdzenie sesji → wyświetlenie strony zgodnie z dotychczasowymi uprawnieniami do funkcji albo przekierowanie do logowania z lokalnym adresem powrotu → ustawienie pliku cookie przez Payload → ponowne otwarcie strony docelowej. Nagłówek → wylogowanie przez Payload → powrót na publiczną stronę główną. Po potwierdzeniu sesji odmowa dostępu do funkcji nigdy nie skutkuje ponowną prośbą o logowanie.
 
-### U2. Protect the current application route tree
+<a id="implementation-units"></a>
 
-- **Dependencies:** U1.
-- **Requirements:** R1, R2, R3, R5; AE1–AE4.
-- **Files:** page entries under `src/app/(app)/`, `src/tests/app-route-auth.test.ts`, and a built-server smoke based on `scripts/production-smoke.mjs` or `scripts/investment-scenarios-smoke.ts`.
-- **Approach:** Cover Recipes, scenarios and nested views, guided bake/history/profile, orders, demand history, fermentation observations, operational balances, owner dashboard, plans, quality journal and workforce. Retain each page's existing query semantics and the photo/API/action authorization paths. Add a guard before each protected page's feature work; leave the documented public exceptions above accessible.
-- **Tests:** Check the on-disk page inventory against public exceptions and guarded pages. A built server must redirect anonymous direct requests across protected roots and representative dynamic routes before feature rendering, preserve the query, allow both public calculators, and keep native admin behavior separate.
+## Etapy implementacji
 
-### U3. Retire Recipe-first instructions and verify permissions
+<a id="u1-shared-session-and-sign-in-entry"></a>
 
-- **Dependencies:** U1, U2.
-- **Requirements:** R5, R6; AE2, AE3.
-- **Files:** `src/features/recipes/components/Catalog.tsx` and `Catalog.test.tsx`, affected workspace pages/components and action message copy, `docs/index.md`, `docs/architecture/investment-scenarios.md`, `docs/projects/engineering-assurance.md` where applicable.
-- **Approach:** Distinguish missing session (central sign-in) from authenticated denial. Search all product pages, components and action/access messages for Recipe-first prompts, including scenarios, comparisons, production plans, demand, workforce, operational balances, observations, quality and owner dashboard. Use denial-only copy for authenticated users; keep the useful retry controls. Route the existing scenario/comparison logout controls through the same sign-out flow. Update active documentation; historical evidence need not be rewritten.
-- **Tests:** Catalog still displays an empty or loaded catalog and recovers from transport failures; unauthorized access does not render private contents or an embedded credential form. Use the existing scenario and collection permission suites for the role and owner boundaries.
+### U1. Wspólna sesja i ekran logowania
 
-## Verification Contract
+- **Wymagania:** R3, R4, R5.
+- **Pliki:** `src/features/auth/`, `src/app/(app)/login/page.tsx`, `src/app/(app)/layout.tsx`, `src/components/Header/index.tsx` i jego moduł CSS. Wykorzystaj istniejące wzorce `PageLayout`, `InputField` i `Button`.
+- **Sposób realizacji:** Zaimplementuj bezpieczną obsługę lokalnego adresu powrotu. Odczytuj sesję na serwerze tak, aby w obrębie jednego żądania można było ponownie wykorzystać wynik odczytu. Do nagłówka przekazuj tylko wartość logiczną określającą, czy użytkownik jest zalogowany. Nadaj polom formularza polskie etykiety. Pokaż stan oczekiwania, informację o błędnych danych logowania oraz komunikat o niepowodzeniu żądania, które można ponowić. Korzystaj z istniejących punktów końcowych Payload o tym samym pochodzeniu co aplikacja. W razie błędu nie informuj o pomyślnym wylogowaniu; jeśli sesji już nie ma, użytkownik może wrócić na stronę główną.
+- **Testy:** `src/features/auth/navigation.test.ts` sprawdza odnośniki do zagnieżdżonych tras i powtarzające się wartości parametrów zapytania, a także brak adresu docelowego, jego błędny format i adresy nieobsługiwane. Podstawowy test gotowej aplikacji w przeglądarce sprawdza nieudane logowanie, ciągłość sesji, wylogowanie i stan nagłówka.
 
-- Run lint, typecheck, unit and integration suites on the branch. Run the production build and isolated synthetic auth smoke, and exercise calculator → protected deep link → sign-in → another feature → sign-out in a browser. Also check narrow viewport and keyboard access.
-- Verify public/anonymous, signed-in authorized, signed-in wrong role, and cross-owner outcomes. A page redirect is not proof of API permissions; existing access tests must continue passing.
-- Record any check not executed. Real-data release remains governed by `docs/engineering-assurance.md`.
+<a id="u2-protect-the-current-application-route-tree"></a>
 
-## Definition of Done
+### U2. Ochrona obecnego drzewa tras aplikacji
 
-- R1–R6 and AE1–AE4 are implemented with the corresponding verification evidence.
-- Current feature routes are guarded, central sign-in restores deep links, and role/ownership checks remain enforced by the feature.
-- Active instructions no longer direct users to Receptury to sign in.
+- **Zależności:** U1.
+- **Wymagania:** R1, R2, R3, R5; AE1–AE4.
+- **Pliki:** pliki definiujące strony w `src/app/(app)/`, `src/tests/app-route-auth.test.ts` oraz podstawowy test zbudowanego serwera oparty na `scripts/production-smoke.mjs` lub `scripts/investment-scenarios-smoke.ts`.
+- **Sposób realizacji:** Obejmij ochroną Receptury, scenariusze i ich zagnieżdżone widoki, pieczenie krok po kroku, historię pieczenia i profil, zamówienia, historię popytu, obserwacje fermentacji, bilanse operacyjne, panel właściciela, plany, dziennik jakości i zarządzanie personelem. Zachowaj dotychczasową interpretację parametrów zapytania na każdej stronie oraz sposób sprawdzania uprawnień do zdjęć, API i akcji. Na każdej chronionej stronie sprawdź sesję przed wykonaniem kodu danej funkcji. Wymienione wyżej wyjątki pozostaw publicznie dostępne.
+- **Testy:** Porównaj wykaz stron w systemie plików z listą wyjątków publicznych i stron chronionych. W przypadku bezpośrednich żądań od niezalogowanych użytkowników zbudowany serwer musi przekierowywać z głównych tras chronionych i reprezentatywnych tras dynamicznych przed wyświetleniem funkcji, zachowując parametry zapytania. Oba publiczne kalkulatory muszą pozostać dostępne, a panel administracyjny musi zachować własny sposób obsługi dostępu.
+
+<a id="u3-retire-recipe-first-instructions-and-verify-permissions"></a>
+
+### U3. Usunięcie instrukcji logowania przez Receptury i sprawdzenie uprawnień
+
+- **Zależności:** U1, U2.
+- **Wymagania:** R5, R6; AE2, AE3.
+- **Pliki:** `src/features/recipes/components/Catalog.tsx` i `Catalog.test.tsx`, strony i komponenty obszarów roboczych objętych zmianą oraz treść komunikatów akcji; w stosownych miejscach także `docs/index.md`, `docs/architecture/investment-scenarios.md`, `docs/projects/engineering-assurance.md`.
+- **Sposób realizacji:** Odróżnij brak sesji (przejście do wspólnego ekranu logowania) od odmowy dostępu zalogowanemu użytkownikowi. Na wszystkich stronach produktu, w komponentach i w komunikatach dotyczących akcji lub dostępu wyszukaj wskazówki kierujące do logowania przez Receptury. Uwzględnij scenariusze, porównania, plany produkcji, popyt, zarządzanie personelem, bilanse operacyjne, obserwacje, jakość i panel właściciela. Zalogowanego użytkownika informuj jedynie o odmowie dostępu; zachowaj przydatne opcje ponowienia próby. Istniejące przyciski wylogowania w scenariuszach i porównaniach połącz ze wspólnym mechanizmem wylogowania. Zaktualizuj obowiązującą dokumentację; historycznych zapisów potwierdzających wcześniejsze zachowanie nie trzeba zmieniać.
+- **Testy:** Katalog nadal wyświetla zarówno widok pusty, jak i wczytane pozycje, a po błędzie transmisji może wznowić działanie. Przy braku uprawnień nie wyświetla prywatnych treści ani osadzonego formularza logowania. Za pomocą istniejących zestawów testów uprawnień do scenariuszy i kolekcji sprawdź ograniczenia wynikające z roli oraz z tego, do kogo należy zapis.
+
+<a id="verification-contract"></a>
+
+## Zasady weryfikacji
+
+- Na tej gałęzi uruchom linter, sprawdzanie typów oraz zestawy testów jednostkowych i integracyjnych. Zbuduj wersję produkcyjną i uruchom izolowany podstawowy test uwierzytelniania na danych syntetycznych. W przeglądarce sprawdź przebieg: kalkulator → bezpośredni link do chronionej strony → logowanie → inna funkcja → wylogowanie. Sprawdź także działanie przy wąskim obszarze wyświetlania i obsługę za pomocą klawiatury.
+- Sprawdź wyniki dla dostępu publicznego bez logowania, dostępu po zalogowaniu z odpowiednimi uprawnieniami, dostępu po zalogowaniu z niewłaściwą rolą oraz próby dostępu do zapisu innego właściciela. Przekierowanie ze strony nie dowodzi, że API egzekwuje uprawnienia; dotychczasowe testy dostępu nadal muszą przechodzić pomyślnie.
+- Odnotuj każdą pominiętą kontrolę. Wydanie do pracy na rzeczywistych danych nadal podlega zasadom z `docs/engineering-assurance.md`.
+
+<a id="definition-of-done"></a>
+
+## Warunki ukończenia
+
+- Wymagania R1–R6 i przykłady akceptacyjne AE1–AE4 zostały zrealizowane, a odpowiednie wyniki weryfikacji to potwierdzają.
+- Obecne trasy funkcji są chronione, wspólny ekran logowania pozwala wrócić pod adres z bezpośredniego linku, a każda funkcja nadal sprawdza rolę użytkownika i prawa właściciela.
+- Obowiązujące instrukcje nie kierują już użytkowników do Receptur w celu zalogowania się.

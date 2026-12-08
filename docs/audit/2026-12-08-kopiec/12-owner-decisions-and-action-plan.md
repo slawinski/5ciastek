@@ -14,7 +14,7 @@ Wszystkie pozycje są **otwarte**. Raport nie dokonuje wyborów za właściciela
 | DEC-AUD-006 | Jaka jest definicja samodzielności Kopca i reguła alokacji kosztów wspólnych? | Domyka ROADMAP-GAP-002/003 przed okresem oceny, nie po zobaczeniu zysku |
 | DEC-AUD-007 | Kto zastąpi właściciela/sprzedawcę i jaki zakres pracy można bezpiecznie wstrzymać? | Ustala koszt odporności, granice menu i realne godziny |
 | DEC-AUD-008 | Czy finansowanie publiczne ma konkretny instrument/nabór, czy jest opcją? | Jeśli opcja: nie zakładać wpływu w bazie. Jeśli nabór: przekazać pełną wersję dokumentacji i historię zobowiązań |
-| DEC-AUD-009 | Jaką konkretną decyzję ma poprawić pierwszy fragment automatycznej obserwacji? | Przed Kurhanem określić wartość, niezależne odniesienie i koszt błędu; nie kupować czujników z samej roadmapy |
+| DEC-AUD-009 | Jaką konkretną decyzję ma poprawić pierwszy fragment automatycznej obserwacji? | Przed Kurhanem określić wartość, niezależne odniesienie i koszt błędu. Zakup czujników uzasadnić tymi ustaleniami |
 | DEC-AUD-010 | Kto jest pierwszym niezależnym nabywcą technologii i co kupi? | Przed Kofunem sprawdzić problem, cenę i koszt obsługi. Wyboru branży Kaldery jeszcze nie wymuszać |
 
 ## Backlog i ekonomika działań
@@ -36,7 +36,9 @@ Pełne mapowanie ustalenie → działanie → akceptacja/alternatywa/koszt zanie
 
 W tym audycie zidentyfikowano **8 P1 i 5 P2**, bez potwierdzonego obecnego P0. Przed sprzedażą warunki konieczne z macierzy zgodności mają pierwszeństwo niezależnie od tej listy. Koszt zaniechania jest kierunkowy: brak danych nie uzasadnia wymyślania kwot szkody.
 
-## Plan 7/30/90 dni — rekomendowane okna, nie obietnica startu
+<a id="plan-73090-dni--rekomendowane-okna-nie-obietnica-startu"></a>
+
+## Plan 7/30/90 dni — proponowane terminy prac
 
 ### Dni 1–7 od przyjęcia audytu
 
@@ -52,7 +54,7 @@ W tym audycie zidentyfikowano **8 P1 i 5 P2**, bez potwierdzonego obecnego P0. P
 
 1. Zebrać porównywalne pomiary całej pracy i oferty konfiguracji.
 2. Wykonać dozwolony pilotaż rynkowy w uzgodnionym zakresie; jeśli warunki formalne lub sezonowe nie pozwalają, zachować HOLD i udokumentować przyczynę.
-3. Wypełnić rzeczywisty model: bazowy, pesymistyczny, optymistyczny i łączny stres. Zastąpić ilustracje, nie tylko dopisać lokalną nazwę.
+3. Zastąpić wartości przykładowe lokalnymi danymi. Obliczyć wariant bazowy, pesymistyczny, optymistyczny oraz wariant z kilkoma niekorzystnymi zmianami naraz.
 4. Przeprowadzić przegląd źródło → parametr → wynik → decyzja; wrócić po dane, których niepewność może odwrócić wynik.
 
 **Rezultat:** pakiet oceny konkretnej inwestycji albo uzasadniona decyzja PIVOT/HOLD. Sam upływ miesiąca nie uzasadnia najmu.
@@ -64,8 +66,8 @@ W tym audycie zidentyfikowano **8 P1 i 5 P2**, bez potwierdzonego obecnego P0. P
 3. Dopiero po źródłach wybrać następny przyrost aplikacji. Rozmowy z nabywcami technologii mogą być ograniczonym rozpoznaniem, nie dowodem Kofuna.
 4. Zaktualizować datowaną ocenę etapów i ryzyk; zachować starą wersję wyniku.
 
-**Rezultat:** uzasadniona decyzja i kolejny ograniczony etap, nie deklaracja, że piekarnia musi być już otwarta.
+**Rezultat:** uzasadniona decyzja i kolejny etap o ograniczonym zakresie. Termin otwarcia zależy od wyników.
 
 ## Czego nie warto robić teraz
 
-Nie rozbudowywać pełnego DES, kamer, platformy wielobranżowej ani wszystkich modułów tylko po to, aby domknąć backlog. Nie pisać drugiego słownika i drugiej roadmapy. Nie generować fikcyjnych danych do arkusza, by uzyskać kompletne wykresy. Nie wymagać pełnego planu Kofuna/Kaldery do testu lokalnego popytu. Każdy dodatkowy dokument lub funkcja ma wskazywać decyzję, koszt utrzymania i tańszą alternatywę.
+Pełny DES, kamery, platformę wielobranżową i pozostałe moduły rozwijać w odpowiedzi na udokumentowaną potrzebę. Korzystać z istniejącego słownika i mapy rozwoju. W arkuszu ujawniać luki w danych. Lokalny popyt można zbadać przed przygotowaniem pełnego planu Kofuna lub Kaldery. Dla każdego dodatkowego dokumentu lub funkcji wskazać decyzję, której ma służyć, koszt utrzymania i tańszą alternatywę.

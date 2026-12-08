@@ -9,7 +9,7 @@
 | Granice inwestycji | Właściciel: maksymalna dopłata ___ PLN, minimalna rezerwa ___ PLN, limit pracy ___ h/tydzień i wymagany dochód ___ PLN netto/miesiąc. |
 | Odpowiedzialność | Decydent: ___. Osoba sprawdzająca źródła i obliczenia: ___. Data przeglądu: ___. |
 
-**Dowody do przeglądu.** Przy każdej liczbie wpisać jednostkę, okres, źródło z datą i oznaczenie „pomiar”, „oferta” lub „założenie”. Wskazywać wersję zapisanego scenariusza i arkusza; umowy i dane osobowe pozostawić w uprawnionym miejscu. Wartości **120 000 PLN nakładu i 60 miesięcy zwrotu** pochodzą z [ilustracji](../kopiecos-stan-i-kryteria.md#próba-porównawcza-ile-zmienia-wyższy-najem); nie są wyceną ani wynikiem tego wariantu.
+**Dowody do przeglądu.** Przy każdej liczbie wpisać jednostkę, okres, źródło z datą i oznaczenie „pomiar”, „oferta” lub „założenie”. Wskazywać wersję zapisanego scenariusza i arkusza; umowy i dane osobowe pozostawić w miejscu dostępnym dla uprawnionych osób. Wartości **120 000 PLN nakładu i 60 miesięcy zwrotu** dotyczą wyłącznie [przykładu obliczeniowego](../kopiecos-stan-i-kryteria.md#próba-porównawcza-ile-zmienia-wyższy-najem).
 
 | Pytanie decyzyjne | Wynik / źródło i data | Kto dostarczy brakujący dowód i co od niego zależy |
 |---|---|---|

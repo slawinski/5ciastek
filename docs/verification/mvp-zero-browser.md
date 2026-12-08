@@ -1,207 +1,231 @@
-# MVP-0 interactive browser verification — 2026-11-25
+<a id="mvp-0-interactive-browser-verification--2026-11-25"></a>
+# MVP-0: interaktywna weryfikacja w przeglądarce — 2026-11-25
 
-## Run identity and result
+<a id="run-identity-and-result"></a>
+## Środowisko testowe i wynik
 
-- **Initial result: FAIL. Targeted F1–F5 correction recheck: PASS** on the uncommitted fixes after `2333056`; see [correction evidence](#correction-recheck--2026-11-25). The original route/critical-flow matrix below records the initial run, not a fresh full-flow certification. Connected publication/catalog/scaling/recovery flows passed initially, but calculator console errors, the Admin dashboard and shared navigation accessibility checks failed.
-- Branch: `feat/mvp-zero-recipes`, tested HEAD `2333056` (`fix(review): apply review findings`).
-- Skill: `ce-test-browser mode:pipeline`; unattended verification only. No application fixes, commits or pushes were performed.
-- Driver: **agent-browser 0.39.1**, isolated named headless Chromium session derived with `session id --scope worktree --prefix mvp-zero-2333056`. The available browser MCP integrations were separately configured integrations, rather than a qualifying harness-native surface; the skill fallback was used throughout. No second driver was used. Browser session closed after verification.
-- **Server: http://localhost:3002** — owned Next development server, Node **24.22.3** through `npm exec --yes --package=node@24.22.3`. This run does not substitute for or repeat the separately reported production build.
-- Port selected by the skill's `resolve-port.sh --free` in the same shell block as startup. Startup used `node node_modules/next/dist/bin/next dev --webpack -p "$PORT"`, explicitly overriding the package script's hardcoded port 3000.
-- Fresh owned synthetic DB: `/var/folders/zl/fkgnlthd363175f4ffymzcjh0000gn/T/opencode/5ciastek-demo-browser-vVOX5l/browser.db`. Server log: same directory, `server.log`. The server was left available for the parent workflow to reproduce findings.
-- Migration ran against the explicitly confirmed fresh URI. `scripts/seed-demo.ts` then ran with `NODE_ENV=test`, matching `SYNTHETIC_DATABASE_URI`, a generated ephemeral Payload secret and a synthetic-only password. Only `admin@example.invalid`, `editor@example.invalid`, `baker@example.invalid` and synthetic ingredients/recipes were seeded. No existing database or real-data environment was reused.
-- Runtime-generated `next-env.d.ts` development-path changes were restored to their original tracked content. Existing untracked `docs/ideation/` was preserved.
+- **Wynik początkowy: negatywny. Weryfikacja poprawek F1–F5: pozytywna** dla niezatwierdzonych zmian wprowadzonych po `2333056`; zob. [wyniki weryfikacji poprawek](#correction-recheck--2026-11-25). Poniższe zestawienie tras i kluczowych scenariuszy dotyczy pierwszego przebiegu, a nie ponownej weryfikacji wszystkich scenariuszy od początku do końca. Scenariusze obejmujące publikację, katalog, skalowanie i powrót do pracy po błędzie od razu zakończyły się powodzeniem. Odnotowano jednak błędy kalkulatorów w konsoli, błąd pulpitu administratora oraz problemy z dostępnością wspólnej nawigacji.
+- Gałąź: `feat/mvp-zero-recipes`; testowany HEAD: `2333056` (`fix(review): apply review findings`).
+- Procedura: `ce-test-browser mode:pipeline`; wyłącznie weryfikacja bez nadzoru. Nie poprawiano aplikacji, nie tworzono commitów ani nie wysyłano zmian do repozytorium zdalnego.
+- Sterownik: **agent-browser 0.39.1**; izolowana, nazwana sesja Chromium bez interfejsu graficznego, której identyfikator wyznaczono poleceniem `session id --scope worktree --prefix mvp-zero-2333056`. Dostępne integracje przeglądarkowe MCP skonfigurowano osobno; żadna nie spełniała wymogu natywnej integracji ze środowiskiem testowym. Przez cały test korzystano więc z mechanizmu zastępczego przewidzianego w procedurze. Nie używano drugiego sterownika. Po weryfikacji zamknięto sesję przeglądarki.
+- **Serwer: http://localhost:3002** — własny serwer deweloperski Next, Node **24.22.3** uruchomiony przez `npm exec --yes --package=node@24.22.3`. Ten przebieg nie zastępuje ani nie powtarza opisanego osobno budowania wersji produkcyjnej.
+- Port wybrał skrypt procedury `resolve-port.sh --free` w tym samym bloku poleceń powłoki, w którym uruchomiono serwer. Polecenie `node node_modules/next/dist/bin/next dev --webpack -p "$PORT"` jawnie zastąpiło port 3000 wpisany na stałe w skrypcie pakietu.
+- Nowa, wydzielona baza danych syntetycznych: `/var/folders/zl/fkgnlthd363175f4ffymzcjh0000gn/T/opencode/5ciastek-demo-browser-vVOX5l/browser.db`. Dziennik serwera: `server.log` w tym samym katalogu. Serwer pozostawiono do dyspozycji procesu nadrzędnego, aby można było odtworzyć zaobserwowane problemy.
+- Migrację wykonano po wyraźnym potwierdzeniu, że URI wskazuje nową bazę. Następnie uruchomiono `scripts/seed-demo.ts` z `NODE_ENV=test`, zgodną wartością `SYNTHETIC_DATABASE_URI`, wygenerowanym tymczasowym sekretem Payload i hasłem przeznaczonym wyłącznie do danych syntetycznych. Dodano tylko konta `admin@example.invalid`, `editor@example.invalid`, `baker@example.invalid` oraz syntetyczne składniki i receptury. Nie wykorzystano istniejącej bazy ani środowiska z rzeczywistymi danymi.
+- W śledzonym pliku `next-env.d.ts` przywrócono pierwotną treść po zmianach ścieżek deweloperskich wygenerowanych w czasie działania. Zachowano istniejący nieśledzony katalog `docs/ideation/`.
 
-## Scope and route outcomes
+<a id="scope-and-route-outcomes"></a>
+## Zakres i wyniki dla poszczególnych tras
 
-Scope derives from `main...HEAD`: App Router migration, shared layout/header, calculators/wizard/profile, recipe collections/publication and catalog/scaling affect all seven requested routes. Owners consulted: `docs/index.md`, `docs/projects/recipes.md` TASK-REC-001–005/007, `docs/architecture/mvp-zero.md`, `docs/design-system.md` and the implementation's publication/scaling contracts.
+Zakres wynika z porównania `main...HEAD`: migracja do App Router, wspólny układ i nagłówek, kalkulatory, kreator, profil, kolekcje receptur, publikacja, katalog i skalowanie dotyczą łącznie wszystkich siedmiu wskazanych tras. Podstawę weryfikacji stanowiły `docs/index.md`, zadania TASK-REC-001–005/007 w `docs/projects/recipes.md`, `docs/architecture/mvp-zero.md`, `docs/design-system.md` oraz kontrakty publikacji i skalowania obowiązujące w implementacji.
 
-All seven routes were actually navigated and inspected, with desktop 1280, phone 390 and tablet 768 evidence. Route statuses below include route-local findings. Shared-shell failures F4/F5 apply to **all six frontend routes**, including routes whose local content checks passed; their Pass entries do not claim the shared shell passed accessibility.
+Odwiedzono i sprawdzono wszystkie siedem tras. Zebrano materiały dla szerokości 1280 (komputer), 390 (telefon) i 768 (tablet). Poniższe wyniki uwzględniają problemy lokalne dla tras. Błędy F4/F5 we wspólnej nawigacji dotyczą **wszystkich sześciu tras interfejsu użytkownika**, również tych, na których treść lokalna przeszła testy. Wynik pozytywny dla takiej trasy nie oznacza potwierdzenia dostępności wspólnej części interfejsu.
 
-| Route | Status | Actual interaction/outcome |
+| Trasa | Wynik | Przebieg i obserwacje |
 | --- | --- | --- |
-| `/` | Fail | Changed dough temperature and hydration; results recalculated; opened results help. Render-time Router update error and React static-flag error (F1/F2). Injected request failure, retry and a subsequent changed-input calculation all recovered successfully. |
-| `/hydration` | Fail | Changed flour to 1000 g and hydration to 75%; displayed 725 g added water, 200 g starter and 1100 g total flour. Render-time Router update error (F1). |
-| `/bake-a-long` | Pass | Advanced ready-time → dough → levain → generated timeline using actual buttons; changed dough temperature to 24°C; timeline and summary agreed. Phone/tablet initial steps rendered. Shared F4/F5 remain. |
-| `/bake-history` | Pass | Six existing demonstration bake cards rendered at all three widths. No claim of new persisted history or linkage from the wizard. Shared F4/F5 remain. |
-| `/profile` | Pass | Existing demonstration profile, statistics, preferences and achievements rendered at all widths. Clicked Edit Profile: no change (existing limitation L1 below). Shared F4/F5 remain. |
-| `/recipes` | Fail | Connected baker login/search/version/scaling/error-retry passed. Keyboard selection and keyboard retry passed. Shared drawer focus/Escape and reduced-motion failures were reproduced here (F4/F5). |
-| `/admin` | Fail | Anonymous login screen and baker permission denial passed. Actual administrator create/publish v1, update/publish v2 and frozen v1 inspection passed via collection pages. Authenticated dashboard lacked collection cards with missing import-map component error (F3). |
+| `/` | Negatywny | Zmieniono temperaturę i hydrację ciasta; wyniki zostały przeliczone. Otwarto pomoc do wyników. Podczas renderowania wystąpiły błąd aktualizacji Router i błąd flagi statycznej React (F1/F2). Po wymuszonym błędzie żądania udało się ponowić próbę, a następnie wykonać obliczenia dla zmienionych danych. |
+| `/hydration` | Negatywny | Zmieniono ilość mąki na 1000 g, a hydrację na 75%; wyświetlono 725 g wody do dodania, 200 g zakwasu i 1100 g mąki łącznie. Podczas renderowania wystąpił błąd aktualizacji Router (F1). |
+| `/bake-a-long` | Pozytywny | Za pomocą przycisków kreatora przechodzono przez kolejne etapy: godzina gotowości wypieku → ciasto → zaczyn → wygenerowany harmonogram. Zmieniono temperaturę ciasta na 24°C; harmonogram był zgodny z podsumowaniem. Początkowe etapy wyświetliły się na telefonie i tablecie. Nadal występują wspólne błędy F4/F5. |
+| `/bake-history` | Pozytywny | Przy wszystkich trzech szerokościach wyświetliło się sześć istniejących kart przykładowych wypieków. Nie potwierdzono zapisu nowych wpisów historii ani powiązania z kreatorem. Nadal występują wspólne błędy F4/F5. |
+| `/profile` | Pozytywny | Przy każdej szerokości wyświetliły się istniejący profil demonstracyjny, statystyki, preferencje i osiągnięcia. Kliknięcie przycisku edycji profilu niczego nie zmieniło (istniejące ograniczenie L1 opisane niżej). Nadal występują wspólne błędy F4/F5. |
+| `/recipes` | Negatywny | Powiodły się logowanie piekarza, wyszukiwanie, wybór wersji, skalowanie i ponowienie po błędzie w jednym scenariuszu. Wybór i ponowienie za pomocą klawiatury również zadziałały. Na tej trasie odtworzono wspólne błędy wysuwanego menu: obsługi fokusu i klawisza Escape oraz ignorowania preferencji ograniczenia ruchu (F4/F5). |
+| `/admin` | Negatywny | Użytkownik niezalogowany zobaczył formularz logowania, a piekarzowi prawidłowo odmówiono dostępu. Na stronach kolekcji administrator utworzył i opublikował v1, zmienił recepturę i opublikował v2 oraz sprawdził niezmienną wersję v1. Po zalogowaniu na pulpicie brakowało kart kolekcji; zgłoszono błąd brakującego komponentu w mapie importów (F3). |
 
-## Connected critical-flow evidence
+<a id="connected-critical-flow-evidence"></a>
+## Wyniki kluczowych scenariuszy sprawdzonych od początku do końca
 
-| Check | Status | Observed evidence |
+| Próba | Wynik | Obserwacje |
 | --- | --- | --- |
-| Native Admin create and publish | Pass | Logged in through native form. Created recipe ID 5, `QA chleb interaktywny`, code `QA-2333056`, yield 5, flour 2000 g, water 1500 g and one process instruction. Checked explicit publication checkbox and saved; success toast and publication number 1. |
-| Native Admin second publication | Pass | Changed water to 1600 g and description, checked publication checkbox and saved; success toast, publication number 2 and history entries `5:2`/`5:1`. |
-| Frozen historical snapshot | Pass | Opened actual Admin history `5:1` (publication ID 4); read-only JSON visibly retained water 1500 g, total `3500.000` g, portion `700.000` g and first description. Baker v1 retained those values after v2 was published. |
-| Baker login and invalid credentials | Pass | One deliberate wrong synthetic password showed Polish error; corrected password loaded four recipe entries, with latest v2 shown once and no unpublished draft. |
-| History selection | Pass | Baker selected QA v2 then v1 through native version select. V2: base 3600 g and 720 g portion; v1: base 3500 g and 700 g portion. V1 at 30 pieces displayed 21 kg, flour 12 kg and water 9 kg. |
-| Scale 10/15/20/30 | Pass | Seeded village bread displayed 8/12/16/24 kg, respectively. At 10: flour 4 kg, water 3.12 kg, salt 0.08 kg, addition 0.8 kg. At 15: 6/4.68/0.12/1.2 kg. Portion stayed 800 g. |
-| g / kg / baker percent | Pass | Actual buttons changed units. At 20 pieces: flour 8 kg, water 6.24 kg, salt 0.16 kg, addition 1.6 kg; percentages 100/78/2/20 and hydration 78%. |
-| Starter contribution | Pass | At 20 pieces: flour to weigh 8 kg plus starter 4 kg, total dough 12 kg; analytical total flour 10 kg split wheat 80%/rye 20%, hydration 20%. Starter counted once in weighing list. |
-| Unknown starter composition | Pass | Explicit incomplete-composition status; percentages show `Brak danych`, analytical flour/hydration not asserted; known weighing masses remain 8 kg flour and 4 kg starter at 20 pieces. |
-| Search / empty result | Pass | Nonmatching search showed `Brak pasujących opublikowanych receptur.`; searching `wiejski` left the matching recipe. Existing selected detail remains visible while list is filtered. |
-| Catalog error and retry | Pass | Driver aborted `**/api/publications*` before navigation; error state distinguished failure from empty results. Removed interception and activated `SPRÓBUJ PONOWNIE` with Enter; real catalog reloaded. |
-| Actual calculator Query recovery | Pass | Loaded `/`, intercepted `http://localhost:3002/`, changed temperature to 27°C, observed error boundary with unconfirmed-result message. Removed interception, clicked retry, observed default 23°C results. Then changed temperature to 28°C and got fresh 2h44 bulk / 2h01 proof / 4h45 total results. Recovery remount resets inputs; this check does not assert preservation of 27°C. |
-| Keyboard catalog controls | Pass | Focused search, Tab then Enter selected village bread; focused retry and Enter recovered catalog. Active element was the selected recipe button. Shared drawer keyboard failure is separately recorded. |
-| Anonymous read/write denial | Pass | In the selected browser after logout: publication GET 403; recipe create/publish POST 403. Anonymous Admin displayed login. |
-| Baker write/draft/Admin denial | Pass | Actual baker session: draft recipe GET 403, recipe create/publish POST 403; opening `/admin` redirected to `/admin/unauthorized` with explicit denial. |
-| Immutable publication update | Pass | Even administrator PATCH to publication ID 4 returned 403. No successful snapshot mutation. |
-| Authorized export read | Pass | Baker's browser GET export URL returned 200 and five baker-audience publications (three seeded plus QA v1/v2), no draft. This checks the response, not a completed downloaded-file workflow. |
-| Responsive content | Pass | All frontend routes rendered at 390/768/1280; measured document width matched viewport at checked 390/768 states. Admin recipe detail captured at 390/768 and desktop create/history flows. No document-level horizontal overflow observed; recipe table uses its own container. |
-| Reduced motion | Fail | Media emulation confirmed `matchMedia('(prefers-reduced-motion: reduce)').matches === true`; sidebar still computed `transition-duration: 0.3s` and moved when opened (F5). |
-| 200% scale/reflow emulation | Pass | Catalog captured with CSS root zoom 2 at 1280 and separately with a 640×450 CSS viewport at DPR 2 (1280×900 physical equivalent). Text/controls remained present; 640 document width remained 640. This is emulation, not native browser-menu zoom certification. |
-| Native browser-menu zoom | Skip | Selected driver's documented settings expose viewport/DPR, not native browser-menu zoom. CSS enlargement and equivalent reflow were exercised above; a native menu-zoom result is not claimed. |
-| External email delivery/reset | Skip | No external email adapter or inbox interaction; unattended pipeline does not perform external email verification. |
-| Real profile editing / saved bake history | Skip | These preserved screens contain demonstration data; profile button has no handler (also present on `main`), and this run establishes no persisted profile/history capability. Actual Edit click observation is L1. |
+| Utworzenie i publikacja w panelu administracyjnym | Pozytywny | Zalogowano się przez natywny formularz. Utworzono recepturę o ID 5, `QA chleb interaktywny`, z kodem `QA-2333056`, wydajnością 5 sztuk, 2000 g mąki, 1500 g wody i jedną instrukcją technologiczną. Zaznaczono osobne pole publikacji i zapisano recepturę; wyświetliły się powiadomienie o powodzeniu oraz numer publikacji 1. |
+| Druga publikacja w panelu administracyjnym | Pozytywny | Zwiększono ilość wody do 1600 g, zmieniono opis, zaznaczono pole publikacji i zapisano zmiany. Wyświetliły się powiadomienie o powodzeniu, numer publikacji 2 i wpisy historii `5:2`/`5:1`. |
+| Niezmienna migawka historyczna | Pozytywny | Otwarto wpis `5:1` w historii panelu administracyjnego (ID publikacji 4). W danych JSON tylko do odczytu nadal widniały: woda 1500 g, masa całkowita `3500.000` g, masa porcji `700.000` g i pierwszy opis. Po publikacji v2 piekarz nadal widział te wartości w v1. |
+| Logowanie piekarza i błędne dane logowania | Pozytywny | Po celowym jednokrotnym wpisaniu błędnego hasła do konta syntetycznego wyświetlił się komunikat po polsku. Po podaniu właściwego hasła wczytały się cztery pozycje katalogu; najnowsza v2 pojawiła się raz, a nieopublikowanego szkicu nie było na liście. |
+| Wybór wersji z historii | Pozytywny | Piekarz za pomocą natywnej listy wyboru wersji wybrał najpierw v2 receptury QA, a następnie v1. Dla v2 masa bazowa wynosiła 3600 g, a masa porcji 720 g; dla v1 odpowiednio 3500 g i 700 g. Po przeliczeniu v1 na 30 sztuk wyświetliły się masa 21 kg, mąka 12 kg i woda 9 kg. |
+| Skalowanie do 10/15/20/30 sztuk | Pozytywny | Dla przykładowego chleba wiejskiego wyświetliły się odpowiednio 8/12/16/24 kg. Na 10 sztuk: mąka 4 kg, woda 3.12 kg, sól 0.08 kg, dodatek 0.8 kg. Na 15 sztuk: odpowiednio 6/4.68/0.12/1.2 kg. Masa porcji pozostała równa 800 g. |
+| g / kg / procent piekarski | Pozytywny | Przyciski przełączały jednostki. Na 20 sztuk: mąka 8 kg, woda 6.24 kg, sól 0.16 kg, dodatek 1.6 kg; udziały w procentach piekarskich 100/78/2/20, hydracja 78%. |
+| Udział zakwasu | Pozytywny | Na 20 sztuk: do odważenia 8 kg mąki i 4 kg zakwasu, łącznie 12 kg ciasta. Po uwzględnieniu składu zakwasu: 10 kg mąki ogółem (80% pszennej i 20% żytniej), hydracja 20%. Na liście do odważenia zakwas uwzględniono tylko raz. |
+| Nieznany skład zakwasu | Pozytywny | Wyraźnie oznaczono niepełny skład; zamiast procentów widnieje `Brak danych`. Nie podano wyliczonej całkowitej ilości mąki ani hydracji. Znane masy do odważenia na 20 sztuk to nadal 8 kg mąki i 4 kg zakwasu. |
+| Wyszukiwanie i brak wyników | Pozytywny | Gdy nie było dopasowań, pojawił się komunikat `Brak pasujących opublikowanych receptur.`; po wyszukaniu `wiejski` na liście pozostała pasująca receptura. Podczas filtrowania listy nadal widać szczegóły wcześniej wybranej pozycji. |
+| Błąd katalogu i ponowienie | Pozytywny | Przed otwarciem strony sterownik skonfigurowano tak, by przerywał żądania `**/api/publications*`; stan błędu różnił się od stanu bez wyników. Po wyłączeniu przechwytywania żądań wybrano `SPRÓBUJ PONOWNIE` klawiszem Enter; katalog ponownie wczytał dane. |
+| Powrót kalkulatora do pracy po błędzie zapytania Query | Pozytywny | Wczytano `/`, przechwycono żądanie do `http://localhost:3002/` i zmieniono temperaturę na 27°C. Mechanizm obsługi błędów wyświetlił komunikat o niepotwierdzonym wyniku. Po wyłączeniu przechwytywania i kliknięciu przycisku ponowienia wyświetliły się wyniki dla domyślnych 23°C. Następnie zmieniono temperaturę na 28°C i uzyskano nowe czasy: fermentacja w masie 2 godz. 44 min, rozrost końcowy 2 godz. 01 min, łącznie 4 godz. 45 min. Ponowne zamontowanie komponentu po błędzie przywraca wartości domyślne; próba nie potwierdza zachowania 27°C. |
+| Obsługa katalogu klawiaturą | Pozytywny | Ustawiono fokus w polu wyszukiwania, a następnie klawiszami Tab i Enter wybrano chleb wiejski. Ustawienie fokusu na przycisku ponowienia i naciśnięcie Enter przywróciło katalog. Aktywnym elementem był przycisk wybranej receptury. Problem z obsługą wspólnego menu za pomocą klawiatury opisano osobno. |
+| Odmowa odczytu i zapisu bez logowania | Pozytywny | Po wylogowaniu w testowanej przeglądarce żądanie GET publikacji zwróciło 403; żądanie POST utworzenia i publikacji receptury również zwróciło 403. Panel administracyjny wyświetlił formularz logowania. |
+| Odmowa zapisu, odczytu szkicu i dostępu do panelu dla piekarza | Pozytywny | W sesji zalogowanego piekarza serwer zwrócił 403 na żądanie GET dotyczące szkicu receptury oraz 403 na żądanie POST dotyczące utworzenia i publikacji receptury. Wejście na `/admin` przekierowało do `/admin/unauthorized` z jednoznacznym komunikatem odmowy. |
+| Próba zmiany niezmiennej publikacji | Pozytywny | Nawet żądanie PATCH administratora dotyczące publikacji o ID 4 zwróciło 403. Nie udało się zmienić migawki. |
+| Odczyt eksportu przez uprawnionego użytkownika | Pozytywny | Żądanie GET pod adresem eksportu w przeglądarce piekarza zwróciło 200 i pięć publikacji przeznaczonych dla piekarzy (trzy przykładowe oraz QA v1/v2), bez szkicu. Sprawdzono odpowiedź, ale nie cały proces pobierania pliku. |
+| Responsywność treści | Pozytywny | Wszystkie trasy interfejsu użytkownika wyświetliły się przy szerokościach 390/768/1280; w sprawdzonych stanach przy 390/768 zmierzona szerokość dokumentu odpowiadała szerokości obszaru widoku. W panelu administracyjnym wykonano zrzuty szczegółów receptury przy 390/768 oraz tworzenia receptury i historii na komputerze. Nie zaobserwowano poziomego przewijania całego dokumentu; tabela receptury ma własny kontener. |
+| Ograniczenie ruchu | Negatywny | Emulacja preferencji użytkownika potwierdziła `matchMedia('(prefers-reduced-motion: reduce)').matches === true`; obliczony styl panelu bocznego nadal zawierał `transition-duration: 0.3s`, a panel przesuwał się przy otwieraniu (F5). |
+| Emulacja powiększenia do 200% i zmiany układu treści | Pozytywny | Wykonano zrzut katalogu przy szerokości 1280 z powiększeniem CSS równym 2 na elemencie głównym oraz osobny zrzut przy obszarze widoku 640×450 pikseli CSS i DPR 2 (odpowiednik 1280×900 pikseli fizycznych). Tekst i elementy sterujące pozostały widoczne; przy szerokości 640 dokument nadal miał szerokość 640. To emulacja, nie potwierdzenie działania powiększenia z menu przeglądarki. |
+| Powiększenie z menu przeglądarki | Pominięto | Udokumentowane ustawienia sterownika pozwalają zmieniać obszar widoku i DPR, ale nie powiększenie z menu przeglądarki. Powyżej sprawdzono powiększenie CSS i równoważną zmianę układu; nie potwierdzono wyniku dla natywnej funkcji menu. |
+| Dostarczanie poczty zewnętrznej i reset hasła | Pominięto | Nie używano zewnętrznego adaptera poczty ani skrzynki odbiorczej; procedura bez nadzoru nie weryfikuje zewnętrznej korespondencji. |
+| Edycja profilu i zapis historii wypieków | Pominięto | Zachowane ekrany zawierają dane demonstracyjne; przycisk profilu nie ma procedury obsługi (tak samo na `main`). Ten przebieg nie potwierdza trwałego zapisu profilu ani historii. Wynik kliknięcia przycisku edycji opisano w L1. |
 
-## Failures and exact reproductions
+<a id="failures-and-exact-reproductions"></a>
+## Błędy i dokładne kroki odtworzenia
 
-### F1 — calculators update Router while rendering
+<a id="f1--calculators-update-router-while-rendering"></a>
+### F1 — kalkulatory aktualizują Router podczas renderowania
 
-1. Open `/`, allow calculation, change temperature (e.g. 26) and hydration to 80%.
-2. Inspect browser console: `Cannot update a component (Router) while rendering a different component (FermentationResults)`.
-3. Open `/hydration`, change flour to 1000 and hydration to 75%.
-4. Console gives the same warning for `HydrationResults`.
+1. Otwórz `/`, poczekaj na obliczenie wyniku, zmień temperaturę (np. na 26) i ustaw hydrację na 80%.
+2. Sprawdź konsolę przeglądarki: `Cannot update a component (Router) while rendering a different component (FermentationResults)`.
+3. Otwórz `/hydration`, ustaw ilość mąki na 1000 i hydrację na 75%.
+4. W konsoli pojawia się takie samo ostrzeżenie dla `HydrationResults`.
 
-Visible results still calculate. These are unexpected application console errors, not the deliberately injected network failure. Evidence: `home-1280.png`, `hydration-1280.png`, `console.json`.
+Kalkulatory mimo to obliczają i wyświetlają wyniki. Te nieoczekiwane błędy aplikacji w konsoli nie wynikają z celowo wymuszonej awarii sieci. Materiały: `home-1280.png`, `hydration-1280.png`, `console.json`.
 
-### F2 — React static-flag error when opening fermentation help
+<a id="f2--react-static-flag-error-when-opening-fermentation-help"></a>
+### F2 — błąd flagi statycznej React przy otwieraniu pomocy kalkulatora fermentacji
 
-After the successful temperature/hydration calculation, click `Learn more about results`. The help content opens, but console reports `Internal React error: Expected static flag was missing. Please notify the React team.` The opened help includes an unnamed close button in the accessibility snapshot. Evidence: `home-1280.png`, `console.json`. Root-cause attribution was not attempted in this verification-only run.
+Po pomyślnym przeliczeniu wyniku dla zmienionej temperatury i hydracji kliknij przycisk pomocy `Learn more about results`. Pomoc się otwiera, ale konsola zgłasza `Internal React error: Expected static flag was missing. Please notify the React team.` W migawce drzewa dostępności przycisk zamykania otwartej pomocy nie ma nazwy. Materiały: `home-1280.png`, `console.json`. Na tym etapie jedynie weryfikowano działanie; nie ustalano przyczyny błędu.
 
-### F3 — authenticated Payload dashboard has no collection cards
+<a id="f3--authenticated-payload-dashboard-has-no-collection-cards"></a>
+### F3 — brak kart kolekcji na pulpicie Payload po zalogowaniu
 
-1. Log in at `/admin` with the synthetic administrator.
-2. Observe the dashboard's header/account controls but empty main content, including after returning to the dashboard later in the run.
-3. Console reports `getFromImportMap: PayloadComponent not found in importMap`, key `@payloadcms/next/rsc#CollectionCards`.
-4. Direct collection pages still work and were used for actual creation/publication.
+1. Zaloguj się na `/admin` za pomocą syntetycznego konta administratora.
+2. Na pulpicie widać nagłówek i elementy obsługi konta, ale główny obszar pozostaje pusty, również po późniejszym powrocie na pulpit w tej samej sesji.
+3. Konsola zgłasza `getFromImportMap: PayloadComponent not found in importMap` dla klucza `@payloadcms/next/rsc#CollectionCards`.
+4. Bezpośrednie strony kolekcji nadal działają; to na nich utworzono i opublikowano recepturę.
 
-Evidence: `admin-dashboard-1280.png`, `admin-dashboard-768.png`, `console.json`. No import-map generation or repair was performed.
+Materiały: `admin-dashboard-1280.png`, `admin-dashboard-768.png`, `console.json`. Nie generowano ani nie naprawiano mapy importów.
 
-### F4 — mobile drawer keyboard focus and Escape handling
+<a id="f4--mobile-drawer-keyboard-focus-and-escape-handling"></a>
+### F4 — fokus klawiatury i obsługa Escape w wysuwanym menu mobilnym
 
-1. At 390×844, freshly navigate to `/recipes` with drawer closed.
-2. Focus Open menu; press Tab twice.
-3. Focus lands on the offscreen Close menu button: rectangle x=-71..-27, while drawer x=-280..0. Closed navigation remains in the accessibility tree and tab sequence.
-4. Open drawer and press Escape. After its transition settles, drawer remains open (`Header_sidebar-open__OjSqU`, x=0..280).
+1. Przy obszarze widoku 390×844 otwórz od nowa `/recipes` z zamkniętym menu.
+2. Ustaw fokus na przycisku otwierania menu i dwukrotnie naciśnij Tab.
+3. Fokus trafia na przycisk zamykania menu poza ekranem. Prostokąt przycisku zajmuje zakres x=-71..-27, a panel menu x=-280..0. Zamknięta nawigacja pozostaje w drzewie dostępności i w kolejności przechodzenia klawiszem Tab.
+4. Otwórz menu i naciśnij Escape. Po zakończeniu przejścia panel nadal jest otwarty (`Header_sidebar-open__OjSqU`, x=0..280).
 
-This is shared Header behavior on all frontend routes. Evidence: `mobile-closed-menu-tab.png`, `mobile-escape-settled.png`, `mobile-menu-open.png`. Clicking Close still works; it does not resolve hidden tab stops or Escape behavior.
+Tak zachowuje się wspólny nagłówek na wszystkich trasach interfejsu użytkownika. Materiały: `mobile-closed-menu-tab.png`, `mobile-escape-settled.png`, `mobile-menu-open.png`. Kliknięcie przycisku zamykania działa, ale nie rozwiązuje problemu ukrytych elementów dostępnych przez Tab ani braku reakcji na Escape.
 
-### F5 — drawer animation ignores reduced-motion preference
+<a id="f5--drawer-animation-ignores-reduced-motion-preference"></a>
+### F5 — animacja menu ignoruje preferencję ograniczenia ruchu
 
-With reduced-motion media emulated and confirmed true, open/close the phone navigation. Its computed transition remains `0.3s`; the transform moves between offscreen and visible positions. Evidence: `mobile-escape-settled.png` (settled state) and the measured values above. Static screenshots alone do not prove motion; this finding is based on computed style and observed changing geometry.
+Włącz emulację preferencji ograniczenia ruchu, potwierdź, że jest aktywna, a następnie otwórz i zamknij nawigację w widoku telefonu. Obliczony czas przejścia nadal wynosi `0.3s`; transformacja przesuwa panel między położeniem poza ekranem a położeniem widocznym. Materiały: `mobile-escape-settled.png` (stan po zakończeniu przejścia) i powyższe pomiary. Sam statyczny zrzut nie dowodzi ruchu; ustalenie opiera się na obliczonym stylu i zaobserwowanych zmianach położenia.
 
-### L1 — existing profile Edit control is inert
+<a id="l1--existing-profile-edit-control-is-inert"></a>
+### L1 — istniejący przycisk edycji profilu nie reaguje
 
-At `/profile`, click `EDIT PROFILE`: URL and rendered profile remain unchanged; no edit form appears. `src/features/profile/components/ProfileDashboard.tsx` renders this button without a handler, and `git show main:src/features/profile/components/ProfileDashboard.tsx` confirmed the same existing limitation. Evidence: `profile-edit-click.png`. Preserved demonstration rendering passed; functional editing is explicitly not passed or presented as a new regression.
+Na stronie `/profile` kliknij `EDIT PROFILE`: adres URL i wyświetlany profil się nie zmieniają; nie pojawia się formularz edycji. W `src/features/profile/components/ProfileDashboard.tsx` przycisk nie ma procedury obsługi. Polecenie `git show main:src/features/profile/components/ProfileDashboard.tsx` potwierdziło, że to ograniczenie występowało już wcześniej. Materiał: `profile-edit-click.png`. Wyświetlanie zachowanego profilu demonstracyjnego przeszło test. Nie zaliczono testu edycji ani nie uznano tego ograniczenia za nową regresję.
 
-## Console and runtime errors
+<a id="console-and-runtime-errors"></a>
+## Błędy w konsoli i podczas działania aplikacji
 
-Four unexpected console-error signatures were observed, with repeated occurrences retained in [`console.json`](mvp-zero-browser/console.json):
+Zaobserwowano cztery rodzaje nieoczekiwanych błędów w konsoli. Wszystkie wystąpienia, również powtórzenia, zachowano w [`console.json`](mvp-zero-browser/console.json):
 
-1. Router update during `FermentationResults` render.
-2. Router update during `HydrationResults` render.
-3. React `Expected static flag was missing`.
-4. Payload missing `@payloadcms/next/rsc#CollectionCards` import-map component.
+1. Aktualizacja Router podczas renderowania `FermentationResults`.
+2. Aktualizacja Router podczas renderowania `HydrationResults`.
+3. Komunikat React: `Expected static flag was missing`.
+4. Brak komponentu `@payloadcms/next/rsc#CollectionCards` w mapie importów Payload.
 
-The deliberate calculator request abort also logged a handled `TypeError: Failed to fetch` in `FermentationResults`; successful recovery is documented above. It is expected fault-injection evidence, not an additional unexplained defect. Catalog abort and denied requests were intentional. The driver's uncaught page-error list was empty: [`page-errors.json`](mvp-zero-browser/page-errors.json). React DevTools/HMR informational messages are not failures.
+Celowe przerwanie żądania kalkulatora zarejestrowano również jako obsłużony wyjątek `TypeError: Failed to fetch` w `FermentationResults`; powrót do pracy opisano powyżej. To oczekiwany skutek wymuszenia awarii, a nie dodatkowy niewyjaśniony błąd. Przerwanie żądania katalogu oraz próby wykonania niedozwolonych żądań także były zamierzone. Lista nieprzechwyconych błędów strony w sterowniku była pusta: [`page-errors.json`](mvp-zero-browser/page-errors.json). Komunikaty informacyjne React DevTools i HMR nie oznaczają błędu.
 
-## Screenshot artifact index
+<a id="screenshot-artifact-index"></a>
+## Wykaz zrzutów ekranu
 
-All paths below are relative to `docs/verification/mvp-zero-browser/`:
+Poniższe ścieżki podano względem `docs/verification/mvp-zero-browser/`:
 
-- Route/content matrix: `home-1280.png`, `home-768.png`, `home-390.png`; `hydration-1280.png`, `hydration-768.png`, `hydration-390.png`; `bake-a-long-1280.png`, `bake-a-long-768.png`, `bake-a-long-390.png`; `bake-history-1280.png`, `bake-history-768.png`, `bake-history-390.png`; `profile-1280.png`, `profile-768.png`, `profile-390.png`.
-- Admin: `admin-anonymous.png`, `admin-baker-denied.png`, `admin-dashboard-1280.png`, `admin-dashboard-768.png`, `admin-created-v1.png`, `admin-published-v2.png`, `admin-frozen-v1.png`, `admin-frozen-v1-settled.png`, `admin-recipe-768.png`, `admin-recipe-390.png`. The settled frozen-v1 capture visibly contains the JSON snapshot.
-- Catalog: `catalog-invalid-login.png`, `catalog-v2-1280.png`, `catalog-frozen-v1.png`, `catalog-percent.png`, `catalog-starter.png`, `catalog-unknown.png`, `catalog-empty-search.png`, `catalog-network-error.png`, `catalog-recovered.png`, `catalog-390.png`, `catalog-390-percent.png`, `catalog-768.png`, `catalog-zoom200-css.png`, `catalog-zoom200-reflow.png`.
-- Query recovery: `query-error.png`, `query-recovered.png`, `query-new-input.png`.
-- Shared navigation/profile: `mobile-menu-open.png`, `mobile-keyboard.png`, `mobile-closed-menu-tab.png`, `mobile-escape.png`, `mobile-escape-settled.png`, `profile-edit-click.png`. The settled Escape capture is authoritative for the open state; the earlier capture can precede the transition.
+- Trasy i ich zawartość: `home-1280.png`, `home-768.png`, `home-390.png`; `hydration-1280.png`, `hydration-768.png`, `hydration-390.png`; `bake-a-long-1280.png`, `bake-a-long-768.png`, `bake-a-long-390.png`; `bake-history-1280.png`, `bake-history-768.png`, `bake-history-390.png`; `profile-1280.png`, `profile-768.png`, `profile-390.png`.
+- Panel administracyjny: `admin-anonymous.png`, `admin-baker-denied.png`, `admin-dashboard-1280.png`, `admin-dashboard-768.png`, `admin-created-v1.png`, `admin-published-v2.png`, `admin-frozen-v1.png`, `admin-frozen-v1-settled.png`, `admin-recipe-768.png`, `admin-recipe-390.png`. Na zrzucie niezmiennej v1 po ustabilizowaniu widoku widać migawkę JSON.
+- Katalog: `catalog-invalid-login.png`, `catalog-v2-1280.png`, `catalog-frozen-v1.png`, `catalog-percent.png`, `catalog-starter.png`, `catalog-unknown.png`, `catalog-empty-search.png`, `catalog-network-error.png`, `catalog-recovered.png`, `catalog-390.png`, `catalog-390-percent.png`, `catalog-768.png`, `catalog-zoom200-css.png`, `catalog-zoom200-reflow.png`.
+- Powrót do pracy po błędzie zapytania: `query-error.png`, `query-recovered.png`, `query-new-input.png`.
+- Wspólna nawigacja i profil: `mobile-menu-open.png`, `mobile-keyboard.png`, `mobile-closed-menu-tab.png`, `mobile-escape.png`, `mobile-escape-settled.png`, `profile-edit-click.png`. Otwarcie panelu po naciśnięciu Escape należy oceniać na podstawie zrzutu po ustabilizowaniu widoku; wcześniejszy zrzut mógł powstać przed przejściem.
 
-Both viewport captures and `screenshot --full` were used. The frontend uses an internally scrolling main area, so full-document capture does not expand every internally scrolled panel; some catalog screenshots intentionally show the scrolled detail/control region. Admin full-document captures include longer forms/snapshot content. Screenshots are current-run artifacts, not reused author evidence.
+Wykonywano zarówno zrzuty obszaru widoku, jak i zrzuty za pomocą `screenshot --full`. W interfejsie użytkownika główny obszar przewija się wewnętrznie, więc zrzut całego dokumentu nie rozwija wszystkich przewijanych paneli. Niektóre zrzuty katalogu celowo pokazują obszar szczegółów i elementów sterujących po przewinięciu. Zrzuty całego dokumentu w panelu administracyjnym obejmują dłuższe formularze i treść migawek. Zrzuty pochodzą z tego przebiegu; nie wykorzystano wcześniejszych materiałów autora.
 
-## Handoff
+<a id="handoff"></a>
+## Przekazanie wyników
 
-The parent workflow owns fixes and any recheck. This report changes no task delivery states or tracking gates and asserts no real-data release approval. No external human verification was performed. Verification output consists of this report and its screenshot/console artifact directory; application source is unchanged.
+Za poprawki i ewentualną ponowną weryfikację odpowiada proces nadrzędny. Raport nie zmienia stanu realizacji zadań ani statusu warunków przejścia do kolejnych etapów i nie zatwierdza wydania do pracy z rzeczywistymi danymi. Nie przeprowadzono zewnętrznej weryfikacji z udziałem człowieka. Wyniki obejmują ten raport oraz katalog ze zrzutami ekranu i dziennikami konsoli; kod aplikacji pozostał bez zmian.
 
-## Correction recheck — 2026-11-25
+<a id="correction-recheck--2026-11-25"></a>
+## Ponowna weryfikacja po poprawkach — 2026-11-25
 
-`ce-debug mode:return-to-caller`, with explicit user override: **no commit, push or PR**. Starting HEAD remained `2333056`, branch `feat/mvp-zero-recipes`. Initial untracked report/artifacts and `docs/ideation/` were present before this fix; ideation was untouched. The original run above remains historical evidence; this section supersedes only F1–F5 and the affected recovery check.
+`ce-debug mode:return-to-caller`, z wyraźnym zastrzeżeniem użytkownika: **bez commitu, wysyłania zmian i otwierania PR**. Na początku HEAD nadal wskazywał `2333056` na gałęzi `feat/mvp-zero-recipes`. Pierwotny nieśledzony raport, materiały z testów i `docs/ideation/` istniały przed poprawką; materiałów koncepcyjnych nie zmieniano. Opis pierwszego przebiegu powyżej pozostaje zapisem historycznym. Ta sekcja zastępuje wcześniejsze wyniki wyłącznie dla F1–F5 i powiązanej próby powrotu do pracy po błędzie.
 
-### Reproduction and causal chains
+<a id="reproduction-and-causal-chains"></a>
+### Odtworzenie błędów i ustalenie przyczyn
 
-All five findings were reproduced before their fixes with **agent-browser 0.39.1 only**, isolated session `mvp-zero-debug`, against the same owned development server at `http://localhost:3002` (PID 75556) and synthetic `browser.db` identified above. No real-data environment was used. The synthetic administrator's password was rotated through Local API solely in that owned temporary DB to enable native browser login; a temporary driver auth profile was used and removed at cleanup.
+Przed wprowadzeniem poprawek odtworzono wszystkie pięć błędów, używając **wyłącznie agent-browser 0.39.1** w izolowanej sesji `mvp-zero-debug`. Korzystano z tego samego wydzielonego serwera deweloperskiego pod `http://localhost:3002` (PID 75556) i opisanej powyżej syntetycznej bazy `browser.db`. Nie używano środowiska z rzeczywistymi danymi. Aby umożliwić logowanie przez formularz w przeglądarce, zmieniono hasło syntetycznego administratora przez Local API wyłącznie w tej wydzielonej bazie tymczasowej. Użyto tymczasowego profilu uwierzytelniania sterownika i usunięto go po testach.
 
-| Finding | Confirmed cause and correction | Recheck |
+| Błąd | Potwierdzona przyczyna i poprawka | Wynik po poprawce |
 | --- | --- | --- |
-| F1 | Both results components started uncached `useSuspenseQuery` query functions during render; those functions call Next Server Actions, whose client dispatch updates Router. Results now use `useQuery`, explicit `isPending` loading panels and `throwOnError: true`. Query keys, server validation, calculations, debounce and hydrated defaults are unchanged. | `/`: 26°C/80% yielded 2h57 bulk, 2h10 proof, 5h07 total. `/hydration`: 1000 g/75% yielded 725 g water, 200 g starter, 1100 g total flour. No render-time Router warnings. |
-| F2 | `Modal` returned before `useRef` and `useEffect` when closed, then added those hooks on opening. Hooks now run unconditionally; the outside-click listener exists only while open. The close button now has the accessible name `Zamknij pomoc`. | Help opened/closed repeatedly; no static-flag error. |
-| F3 | Empty `admin/importMap.ts` shadowed Payload's generated `importMap.js`. The installed `payload generate:importmap` command generated the CollectionCards entry but alone could not fix consumers resolving the TS stub. Removed the stub, retained the generated JS map and explicitly imported `.js` from page/layout. | Native synthetic administrator dashboard displays Users, Surowce, Receptury and Historia publikacji cards at 1280 and 768. No missing import-map component error. |
-| F4 | A transform alone kept closed navigation focusable/exposed, and no Escape listener existed. Closed mobile navigation now has `visibility: hidden`, overridden for open and desktop states. Opening focuses Close; Escape/Close return focus to Open menu; trigger exposes expanded/controls state. | At 390: Open menu → Tab twice reaches `recipe-search`, not the drawer; closed drawer absent from snapshot. Open focuses Close. Escape hides drawer, sets expanded false and returns focus. Close still works. At 768 drawer is hidden when closed; at 1280 sidebar remains visible at x=0. |
-| F5 | Sidebar's unconditional 0.3s transition had no reduced-motion rule. Normal movement is now the design-policy 0.1s; reduced motion disables the transition. Tokens, borders, shadows and layout are retained. | Real media emulation: reduced=false → 0.1s; reduced=true → 0s. Open x=0, with all navigation links present; Escape closes without animated movement. |
+| F1 | Oba komponenty wyników podczas renderowania uruchamiały funkcje zapytań `useSuspenseQuery`, gdy wynik nie był w pamięci podręcznej. Funkcje te wywołują akcje serwerowe Next, których wywołanie po stronie klienta aktualizuje Router. Komponenty wyników korzystają teraz z `useQuery`, jawnie wyświetlają panel ładowania w stanie `isPending` i stosują `throwOnError: true`. Klucze zapytań, walidacja na serwerze, obliczenia, opóźnienie reakcji na zmiany danych oraz wartości domyślne po hydratacji pozostały bez zmian. | `/`: przy 26°C/80% fermentacja w masie trwała 2 godz. 57 min, rozrost końcowy 2 godz. 10 min, łącznie 5 godz. 07 min. `/hydration`: dla 1000 g/75% wyliczono 725 g wody, 200 g zakwasu i 1100 g mąki ogółem. Nie było ostrzeżeń o aktualizacji Router podczas renderowania. |
+| F2 | Gdy okno było zamknięte, `Modal` kończył działanie przed `useRef` i `useEffect`, a po otwarciu dodawał te hooki. Teraz hooki wywoływane są bezwarunkowo; nasłuchiwanie kliknięć poza oknem działa tylko wtedy, gdy jest ono otwarte. Przycisk zamykania ma teraz nazwę dostępną dla technologii asystujących: `Zamknij pomoc`. | Wielokrotnie otwarto i zamknięto pomoc; błąd flagi statycznej nie wystąpił. |
+| F3 | Pusty plik `admin/importMap.ts` przesłaniał wygenerowany przez Payload plik `importMap.js`. Dostępne w instalacji polecenie `payload generate:importmap` wygenerowało wpis CollectionCards, ale nie wystarczyło to w miejscach, w których import nadal wskazywał pusty plik TS. Usunięto ten plik, zachowano wygenerowaną mapę JS i w plikach strony oraz układu jawnie wskazano rozszerzenie `.js` przy imporcie. | Po zalogowaniu na syntetyczne konto administratora natywny pulpit wyświetla karty użytkowników (Users), surowców, receptur i historii publikacji przy szerokościach 1280 i 768. Błąd brakującego komponentu w mapie importów nie wystąpił. |
+| F4 | Sama transformacja nie usuwała zamkniętej nawigacji z drzewa dostępności ani z kolejności fokusu; nie było też obsługi Escape. Zamknięta nawigacja mobilna ma teraz `visibility: hidden`; reguła ta jest nadpisywana po otwarciu i w widoku komputerowym. Po otwarciu fokus trafia na przycisk zamykania, a po użyciu Escape lub przycisku zamykania wraca na przycisk otwierania. Przycisk otwierania udostępnia informację o stanie rozwinięcia i wskazuje sterowany element. | Przy szerokości 390: po ustawieniu fokusu na przycisku otwierania dwa naciśnięcia Tab prowadzą do `recipe-search`, a nie do menu; zamkniętego panelu nie ma w migawce. Po otwarciu fokus trafia na przycisk zamykania. Escape ukrywa panel, ustawia stan rozwinięcia na fałsz i przywraca fokus. Przycisk zamykania nadal działa. Przy 768 zamknięty panel jest ukryty, a przy 1280 panel boczny pozostaje widoczny na pozycji x=0. |
+| F5 | Panel boczny zawsze stosował przejście trwające 0.3 s; brakowało reguły dla ograniczenia ruchu. Zwykłe przejście trwa teraz 0.1 s zgodnie z zasadami projektowymi, a preferencja ograniczenia ruchu wyłącza je całkowicie. Zachowano tokeny projektowe, obramowania, cienie i układ. | Emulacja preferencji w przeglądarce: ograniczenie wyłączone → 0.1 s; włączone → 0 s. Po otwarciu x=0, wszystkie odsyłacze nawigacyjne są dostępne; Escape zamyka menu bez animacji. |
 
-Competing explanations (calculation arithmetic, a React version defect, collection permissions, viewport overflow) were ruled out by the observed correct calculations, isolated hook reproduction, working direct Admin collection pages, and measured 390/768 document widths. No matching open PR or historical issue for the static-flag/CollectionCards signatures was found in the targeted GitHub search; no issue was created.
+Wykluczono inne możliwe przyczyny: błąd rachunkowy, usterkę danej wersji React, uprawnienia do kolekcji i przekroczenie szerokości obszaru widoku. Podstawą były poprawne wyniki obliczeń, odtworzenie problemu hooków w izolacji, działające bezpośrednie strony kolekcji w panelu administracyjnym i pomiary szerokości dokumentu przy 390/768. Wyszukiwanie w GitHubie pod kątem komunikatów o fladze statycznej i CollectionCards nie wykazało pasującego otwartego PR ani wcześniejszego zgłoszenia; nie utworzono nowego zgłoszenia.
 
-### Regression and recovery evidence
+<a id="regression-and-recovery-evidence"></a>
+### Wyniki testów regresji i powrotu do pracy po błędzie
 
-- `src/tests/query-recovery.test.tsx`: actual calculator components with only the Server Action transport boundary instrumented to emulate Router dispatch. Both new cases failed with the exact render-time Router warning before the fix, then passed. The existing failed-key/default-input/remount recovery cases now exercise `useQuery` with error-boundary propagation, matching the results components.
-- `src/tests/navigation-modal.test.tsx`: closed→open→closed help reproduced the exact static-flag error before the fix; navigation focus/Escape case also failed before the fix. Both pass after correction. CSS visibility/accessibility and motion are checked in the actual browser, not claimed from jsdom.
-- Real network abort on calculator POST `/`, temperature 27°C: displayed `Wynik nie został potwierdzony.`. Removing interception and clicking retry restored default 23°C; changing to 28°C produced fresh 2h44 bulk / 2h01 proof / 4h45 total. No input-preservation claim. Initial fault-injection waits stalled while the headless tab was hidden (Query pauses retries); selecting the same driver's stable tab `t1` made it visible, after which the actual abort/retry check completed. Exploratory fetch overrides were discarded by navigation before that final network check.
-- [`debug-before-console.json`](mvp-zero-browser/debug-before-console.json) retains the reproduced four unexpected error signatures. [`debug-after-console.json`](mvp-zero-browser/debug-after-console.json) includes exploratory and final intentional transport-failure errors, but no original F1–F3 signatures. [`debug-clean-console.json`](mvp-zero-browser/debug-clean-console.json) is a fresh non-injected recheck of both calculators/help/Admin with no error entries. [`debug-after-page-errors.json`](mvp-zero-browser/debug-after-page-errors.json) records no uncaught page errors.
-- Computed browser measurements: [`debug-navigation-open.json`](mvp-zero-browser/debug-navigation-open.json), [`debug-navigation-escape.json`](mvp-zero-browser/debug-navigation-escape.json).
-- New screenshots, relative to the artifact directory: `fixed-home-1280.png`, `fixed-help-1280.png`, `fixed-hydration-1280.png`, `fixed-admin-1280.png`, `fixed-admin-768.png`, `fixed-mobile-closed-tab.png`, `fixed-mobile-open.png`, `fixed-mobile-escape.png`, `fixed-desktop-navigation.png`, `fixed-query-error.png`, `fixed-query-recovered.png`. Screenshots were inspected against the original artifacts; no palette/typography/border/shadow redesign. At 390/768 no document-level overflow was introduced.
+- `src/tests/query-recovery.test.tsx`: testowano właściwe komponenty kalkulatorów; jedynie na granicy transportu akcji serwerowych dodano mechanizm emulujący przekazanie akcji do Router. Przed poprawką oba nowe przypadki kończyły się niepowodzeniem z dokładnie tym samym ostrzeżeniem o aktualizacji Router podczas renderowania; po poprawce oba przeszły. Istniejące przypadki powrotu do pracy po błędzie dla danego klucza, z danymi domyślnymi i po ponownym zamontowaniu komponentu sprawdzają teraz `useQuery` z przekazaniem błędu do granicy błędów, tak jak w komponentach wyników.
+- `src/tests/navigation-modal.test.tsx`: sekwencja stanów pomocy zamknięta → otwarta → zamknięta przed poprawką odtwarzała dokładnie ten sam błąd flagi statycznej; nie przechodził też test fokusu nawigacji i obsługi Escape. Po poprawce oba testy przechodzą. Widoczność wynikającą z CSS, dostępność i animację sprawdzono w rzeczywistej przeglądarce; nie wyciągano tych wniosków z jsdom.
+- Przerwano rzeczywiste żądanie POST kalkulatora na `/` przy temperaturze 27°C. Wyświetlił się komunikat `Wynik nie został potwierdzony.`. Po wyłączeniu przechwytywania żądań i kliknięciu przycisku ponowienia przywrócono domyślne 23°C; zmiana na 28°C dała nowe wyniki: fermentacja w masie 2 godz. 44 min, rozrost końcowy 2 godz. 01 min, łącznie 4 godz. 45 min. Nie potwierdzono zachowania wprowadzonych danych. Początkowo próby z wymuszoną awarią utknęły na etapie oczekiwania, ponieważ karta przeglądarki bez interfejsu graficznego była ukryta (Query wstrzymuje ponowienia). Wybranie stałej karty `t1` tego samego sterownika przywróciło jej widoczność i pozwoliło ukończyć próbę przerwania i ponowienia rzeczywistego żądania. Przejście na stronę przed końcową próbą sieciową usunęło eksperymentalne podmiany funkcji fetch.
+- [`debug-before-console.json`](mvp-zero-browser/debug-before-console.json) zawiera cztery odtworzone rodzaje nieoczekiwanych błędów. [`debug-after-console.json`](mvp-zero-browser/debug-after-console.json) zawiera błędy celowo wywołanych awarii transportu z prób rozpoznawczych oraz próby końcowej, ale nie zawiera pierwotnych komunikatów F1–F3. [`debug-clean-console.json`](mvp-zero-browser/debug-clean-console.json) pochodzi z oddzielnego sprawdzenia obu kalkulatorów, pomocy i panelu administracyjnego bez wymuszania awarii; nie ma w nim wpisów o błędach. [`debug-after-page-errors.json`](mvp-zero-browser/debug-after-page-errors.json) nie odnotowuje nieprzechwyconych błędów strony.
+- Wartości wyznaczone przez przeglądarkę: [`debug-navigation-open.json`](mvp-zero-browser/debug-navigation-open.json), [`debug-navigation-escape.json`](mvp-zero-browser/debug-navigation-escape.json).
+- Nowe zrzuty ekranu (ścieżki względem katalogu materiałów z testów): `fixed-home-1280.png`, `fixed-help-1280.png`, `fixed-hydration-1280.png`, `fixed-admin-1280.png`, `fixed-admin-768.png`, `fixed-mobile-closed-tab.png`, `fixed-mobile-open.png`, `fixed-mobile-escape.png`, `fixed-desktop-navigation.png`, `fixed-query-error.png`, `fixed-query-recovered.png`. Porównano je z pierwotnymi materiałami: nie zmieniono palety kolorów, typografii, obramowań ani cieni. Przy szerokościach 390/768 dokument nadal mieścił się w obszarze widoku.
 
-### Checks and remaining scope
+<a id="checks-and-remaining-scope"></a>
+### Przeprowadzone kontrole i pozostały zakres
 
-Node 24.22.3, matching `.node-version`. Serial checks: `npm run lint`, `npm test` (8 files / 31 tests), `npm run test:integration` (4 tests), `npm run build` (full webpack production build), then `npm run typecheck`: passed. `npm run security`: limited tracked-path secret scan passed; `npm audit` found 0 vulnerabilities. No dependencies or authorization rules changed.
+Użyto Node 24.22.3 zgodnie z `.node-version`. Kolejno wykonano `npm run lint`, `npm test` (8 plików / 31 testów), `npm run test:integration` (4 testy), `npm run build` (pełna kompilacja produkcyjna za pomocą webpacka), a następnie `npm run typecheck`. Wszystkie kontrole zakończyły się powodzeniem. W ramach `npm run security` pomyślnie zakończono wyszukiwanie sekretów ograniczone do śledzonych ścieżek; `npm audit` wykrył 0 podatności. Nie zmieniono zależności ani reguł autoryzacji.
 
-This is a targeted correction recheck, not a rerun of every connected publication/scaling/history interaction, production-start browser suite, native menu zoom or external email. L1 demonstration profile editing remains unchanged and out of scope. TASK-REC-002/003/004/005/007 remain **verification in progress**; parent review/shipping/CI and actual-data P0 gates are not approved by this recheck. The synthetic QA server/DB remain available to the parent; the isolated browser session and temporary auth profile were closed/removed after verification.
+Ponownie sprawdzono konkretne poprawki. Nie powtarzano wszystkich powiązanych czynności publikacji, skalowania i przeglądania historii, zestawu testów przeglądarkowych po uruchomieniu wersji produkcyjnej, powiększenia z menu przeglądarki ani prób z zewnętrzną pocztą. Ograniczenie L1 dotyczące edycji profilu demonstracyjnego pozostało bez zmian i poza zakresem. Zadania TASK-REC-002/003/004/005/007 nadal mają status **weryfikacja w toku**; ta weryfikacja nie zatwierdza nadrzędnego przeglądu, wydania, CI ani spełnienia warunków P0 dla rzeczywistych danych. Serwer QA i baza z danymi syntetycznymi pozostają do dyspozycji procesu nadrzędnego. Po weryfikacji zamknięto izolowaną sesję przeglądarki i usunięto tymczasowy profil uwierzytelniania.
 
-## Final browser closure — 2026-11-25
+<a id="final-browser-closure--2026-11-25"></a>
+## Zakończenie weryfikacji w przeglądarce — 2026-11-25
 
-**Final result: PASS for the bounded synthetic browser verification, with the explicit skips below.** This final seven-route sweep and the correction evidence supersede the original F1–F5 failure statuses. The historical failure record above is retained. No new actionable findings were observed.
+**Wynik końcowy: pozytywny dla testów w przeglądarce w określonym zakresie, na danych syntetycznych, z pominięciami wymienionymi poniżej.** Końcowe sprawdzenie siedmiu tras wraz z wynikami weryfikacji poprawek zastępuje pierwotne negatywne wyniki F1–F5. Powyżej zachowano historyczny zapis błędów. Nie zaobserwowano nowych problemów wymagających działania.
 
-### Exact tested source and runtime
+<a id="exact-tested-source-and-runtime"></a>
+### Testowana wersja kodu i środowisko uruchomieniowe
 
-- Branch `feat/mvp-zero-recipes`; HEAD `23330561b28a3aa4b9b0904c981deba4fa6603dd` **plus the uncommitted F1–F5 corrections**, not the original commit alone.
-- Corrections: calculator `useQuery`/pending/error handling; unconditional Modal hooks and named close button; generated Payload JS import map with explicit consumers and removal of the shadowing TS stub; Header visibility/focus/Escape/ARIA handling and reduced-motion CSS; accompanying query-recovery/navigation/modal regression tests.
-- SHA-256 of `git diff --binary -- src`: `09f222d9e5b91655939c3c1afdabdb0c067c5ba54fe68f02801a2945257ad386`.
-- Untracked generated `src/app/(payload)/admin/importMap.js` SHA-256: `7630c56d60fdc374e380cccd866768274f4a865e667d03cd2d12b83a2c2908f4`.
-- Untracked `src/tests/navigation-modal.test.tsx` SHA-256: `d7f6fa6a9a5c29e3eb38f9b4a273e5c668c22f2615e9275988a26a8197620c9a`.
-- These fingerprints were identical before and after the browser sweep. Existing `docs/projects/recipes.md` and ideation changes were left untouched.
-- Reused **http://localhost:3002**, the same owned synthetic development server (PID 75556) and synthetic DB documented above. No replacement server, other DB or real-data configuration was used. The synthetic administrator credential was rotated in that DB through Local API to enable fresh native Admin login after the correction run's credential rotation; no recipe/publication writes were needed in this closure.
-- Driver remained **agent-browser 0.39.1 only**, fresh isolated headless session derived with `session id --scope worktree --prefix mvp-zero-final-2333056`. Selected its own tab `t1`. Session closed after artifact capture.
+- Gałąź `feat/mvp-zero-recipes`; HEAD `23330561b28a3aa4b9b0904c981deba4fa6603dd` **wraz z niezatwierdzonymi poprawkami F1–F5**, a nie sam pierwotny commit.
+- Poprawki objęły: `useQuery` oraz obsługę oczekiwania i błędów w kalkulatorach; bezwarunkowe wywołania hooków w komponencie Modal i nazwę przycisku zamykania; wygenerowaną mapę importów Payload w JS, jawne odwołania do niej i usunięcie przesłaniającego ją pliku TS; widoczność nawigacji, fokus, obsługę Escape i ARIA w nagłówku oraz reguły CSS ograniczające ruch. Dodano powiązane testy regresji dla powrotu do pracy po błędzie zapytania, nawigacji i okna modalnego.
+- SHA-256 wyniku `git diff --binary -- src`: `09f222d9e5b91655939c3c1afdabdb0c067c5ba54fe68f02801a2945257ad386`.
+- SHA-256 wygenerowanego, nieśledzonego pliku `src/app/(payload)/admin/importMap.js`: `7630c56d60fdc374e380cccd866768274f4a865e667d03cd2d12b83a2c2908f4`.
+- SHA-256 nieśledzonego pliku `src/tests/navigation-modal.test.tsx`: `d7f6fa6a9a5c29e3eb38f9b4a273e5c668c22f2615e9275988a26a8197620c9a`.
+- Sumy kontrolne były identyczne przed testami w przeglądarce i po nich. Nie naruszono istniejących zmian w `docs/projects/recipes.md` ani w materiałach koncepcyjnych.
+- Ponownie użyto **http://localhost:3002**, czyli tego samego wydzielonego serwera deweloperskiego (PID 75556) i opisanej powyżej bazy z danymi syntetycznymi. Nie używano zastępczego serwera, innej bazy ani konfiguracji dla rzeczywistych danych. Po zmianie hasła w trakcie weryfikacji poprawek ponownie zmieniono dane logowania syntetycznego administratora przez Local API w tej bazie, aby zalogować się od nowa przez natywny formularz panelu. Końcowa weryfikacja nie wymagała zapisu receptur ani publikacji.
+- Nadal używano **wyłącznie sterownika agent-browser 0.39.1**, w nowej izolowanej sesji bez interfejsu graficznego, której identyfikator wyznaczono za pomocą `session id --scope worktree --prefix mvp-zero-final-2333056`. Wybrano kartę `t1` należącą do tej sesji. Po zebraniu materiałów sesję zamknięto.
 
-### Final route outcome table — seven routes exercised
+<a id="final-route-outcome-table--seven-routes-exercised"></a>
+### Wyniki końcowe dla siedmiu sprawdzonych tras
 
-| Route | Final status | Fresh closure evidence |
+| Trasa | Wynik końcowy | Obserwacje z końcowej weryfikacji |
 | --- | --- | --- |
-| `/` | Pass | Root served; changed to 26°C/80%, observed 5h07 total; opened/closed results help twice using named close control. No F1/F2 console errors. |
-| `/hydration` | Pass | Navigated via frontend link; changed to 1000 g/75%, observed 725 g added water. No render-time Router error. |
-| `/bake-a-long` | Pass | Navigated via frontend link; advanced ready time → dough → levain → generated baking timeline. |
-| `/bake-history` | Pass | Navigated via frontend link; all six existing demonstration cards rendered through Overnight Cold Proof. |
-| `/profile` | Pass | Fresh navigation rendered profile, statistics, preferences and achievements. Pass is for preserved demonstration rendering; functional editing remains explicitly skipped. |
-| `/recipes` | Pass | Fresh baker form login loaded real synthetic publications; selected village bread and exercised **10 → 30 → 10**, observing **8 → 24 → 8 kg**; baker-percent view showed 78% hydration, 100/78/2/20 ingredient percentages. Mobile keyboard/Escape/motion checks below passed. |
-| `/admin` | Pass | Fresh native administrator form login; dashboard displayed **Users, Surowce, Receptury, Historia publikacji** cards. Clicked actual Show all Receptury card link and reached populated collection list, including QA recipe at publication number 2. No import-map error. |
+| `/` | Pozytywny | Strona główna się wczytała; po zmianie parametrów na 26°C/80% łączny czas wyniósł 5 godz. 07 min. Dwukrotnie otwarto pomoc do wyników i zamknięto ją przyciskiem z nadaną nazwą. W konsoli nie było błędów F1/F2. |
+| `/hydration` | Pozytywny | Przejście przez odsyłacz w interfejsie, a następnie zmiana parametrów na 1000 g/75% dały wynik 725 g wody do dodania. Nie wystąpił błąd aktualizacji Router podczas renderowania. |
+| `/bake-a-long` | Pozytywny | Po przejściu przez odsyłacz w interfejsie wykonano kolejne kroki: godzina gotowości wypieku → ciasto → zaczyn → wygenerowany harmonogram wypieku. |
+| `/bake-history` | Pozytywny | Po przejściu przez odsyłacz w interfejsie wyświetliło się wszystkich sześć istniejących kart demonstracyjnych, aż po kartę nocnego rozrostu w chłodzie (Overnight Cold Proof). |
+| `/profile` | Pozytywny | Po ponownym wejściu na stronę wyświetliły się profil, statystyki, preferencje i osiągnięcia. Wynik pozytywny dotyczy zachowanego widoku demonstracyjnego; próbę edycji nadal pominięto. |
+| `/recipes` | Pozytywny | Po ponownym zalogowaniu piekarza przez formularz wczytano publikacje z bazy syntetycznej. Wybrano chleb wiejski i zmieniano liczbę sztuk: **10 → 30 → 10**; masa zmieniała się odpowiednio: **8 → 24 → 8 kg**. W widoku procentów piekarskich hydracja wynosiła 78%, a udziały składników 100/78/2/20. Opisane niżej próby obsługi klawiaturą, klawisza Escape i ograniczenia ruchu na urządzeniu mobilnym zakończyły się powodzeniem. |
+| `/admin` | Pozytywny | Po ponownym zalogowaniu administratora przez natywny formularz pulpit wyświetlił **karty użytkowników (Users), surowców, receptur i historii publikacji**. Kliknięto na karcie receptur odsyłacz do wszystkich pozycji i otwarto wypełnioną listę kolekcji, w tym recepturę QA o numerze publikacji 2. Błąd mapy importów nie wystąpił. |
 
-### Shared correction checks and console
+<a id="shared-correction-checks-and-console"></a>
+### Weryfikacja poprawek we wspólnej nawigacji i kontrola konsoli
 
-- At **390×844**, closed drawer computed `visibility: hidden`; Open menu → Tab twice reached `recipe-search`, not offscreen navigation. Settled accessibility snapshot omitted closed drawer links/Close button.
-- Opening drawer focused **Close menu**. Under confirmed reduced-motion emulation, transition computed **0s**. Escape hid drawer, returned focus to **Open menu**, and set `aria-expanded=false`. Normal-motion transition measured **0.1s** before emulation.
-- At **768×1024**, closed drawer stayed hidden and document width was 768. At phone width it was 390. Desktop navigation and routine flow checks used **1280×900**. Prior full route-by-width artifacts remain applicable; this closure did not repeat every earlier combination or write interaction.
-- **Unexpected console errors: 0. Uncaught page errors: 0.** Fresh routine sweep logs: [`final-clean-console.json`](mvp-zero-browser/final-clean-console.json), [`final-page-errors.json`](mvp-zero-browser/final-page-errors.json). HMR and React DevTools informational messages only. No intentional network fault was injected into these clean logs.
-- No further transport-fault run was needed: the correction section already records successful actual abort/retry and subsequent new-key calculation against the same corrected source. The unchanged source fingerprints and fresh changed-input calculator checks support retaining that targeted recovery evidence; it is not claimed as newly repeated in this closure.
+- Przy **390×844** obliczony styl zamkniętego panelu zawierał `visibility: hidden`. Po ustawieniu fokusu na przycisku otwierania menu dwa naciśnięcia Tab prowadziły do `recipe-search`, a nie do nawigacji poza ekranem. W migawce drzewa dostępności po ustabilizowaniu widoku nie było odsyłaczy zamkniętego panelu ani przycisku zamykania.
+- Po otwarciu panelu fokus trafiał na **przycisk zamykania menu**. Przy potwierdzonej emulacji ograniczenia ruchu obliczony czas przejścia wynosił **0 s**. Escape ukrywał panel, przywracał fokus na **przycisk otwierania menu** i ustawiał `aria-expanded=false`. Przed włączeniem emulacji zmierzony czas zwykłego przejścia wynosił **0.1 s**.
+- Przy **768×1024** zamknięty panel pozostawał ukryty, a dokument miał szerokość 768. W widoku telefonu szerokość wynosiła 390. Nawigację na komputerze i standardowe scenariusze sprawdzono przy **1280×900**. Wcześniejsze materiały dla poszczególnych tras i szerokości nadal są miarodajne; w końcowej weryfikacji nie powtarzano wszystkich wcześniejszych kombinacji ani wszystkich czynności zapisu.
+- **Nieoczekiwane błędy w konsoli: 0. Nieprzechwycone błędy strony: 0.** Dzienniki z końcowego przebiegu standardowych scenariuszy: [`final-clean-console.json`](mvp-zero-browser/final-clean-console.json), [`final-page-errors.json`](mvp-zero-browser/final-page-errors.json). Odnotowano wyłącznie komunikaty informacyjne HMR i React DevTools. W przebiegu, z którego pochodzą te dzienniki, nie wymuszano błędów sieciowych.
+- Kolejna próba z awarią transportu nie była potrzebna: sekcja poświęcona poprawkom dokumentuje już przerwanie rzeczywistego żądania, pomyślne ponowienie i późniejsze obliczenie dla nowego klucza na tej samej poprawionej wersji kodu. Niezmienione sumy kontrolne kodu oraz ponowne próby kalkulatorów ze zmienionymi danymi uzasadniają zachowanie wyników tamtej weryfikacji. Nie powtarzano jej w przebiegu końcowym.
 
-### Remaining explicit skips
+<a id="remaining-explicit-skips"></a>
+### Próby pominięte w końcowej weryfikacji
 
-| Check | Status | Reason |
+| Próba | Status | Przyczyna |
 | --- | --- | --- |
-| Native browser-menu zoom | Skip | Driver has viewport/DPR emulation but no documented native menu-zoom control; earlier CSS 200%/equivalent-reflow evidence is retained, not promoted to native-zoom proof. |
-| External email delivery/reset | Skip | No configured external email adapter/inbox; unattended pipeline performs no external human verification. |
-| Functional profile editing / persisted demonstration history | Skip | Existing demonstration screens have no implemented profile edit handler or persisted-history workflow; L1 remains unchanged and is not a new regression. |
+| Powiększenie z menu przeglądarki | Pominięto | Sterownik emuluje obszar widoku i DPR, ale nie ma udokumentowanego mechanizmu sterowania powiększeniem z menu przeglądarki. Zachowano wcześniejsze wyniki dla powiększenia CSS do 200% i równoważnej zmiany układu; nie stanowią one potwierdzenia działania natywnego powiększenia. |
+| Dostarczanie poczty zewnętrznej i reset hasła | Pominięto | Nie skonfigurowano zewnętrznego adaptera poczty ani skrzynki odbiorczej; procedura bez nadzoru nie obejmuje zewnętrznej weryfikacji z udziałem człowieka. |
+| Edycja profilu i trwały zapis historii demonstracyjnej | Pominięto | Na istniejących ekranach demonstracyjnych nie zaimplementowano obsługi edycji profilu ani procesu trwałego zapisu historii. Ograniczenie L1 pozostało bez zmian i nie jest nową regresją. |
 
-### Final closure artifacts and boundary
+<a id="final-closure-artifacts-and-boundary"></a>
+### Materiały końcowe i granice weryfikacji
 
-New screenshots in `docs/verification/mvp-zero-browser/`: `final-home-help-1280.png`, `final-hydration-1280.png`, `final-bake-a-long-1280.png`, `final-bake-history-1280.png`, `final-profile-1280.png`, `final-recipes-10.png`, `final-recipes-30.png`, `final-recipes-768.png`, `final-mobile-closed-tab.png`, `final-mobile-escape-reduced.png`, `final-admin-1280.png`, `final-admin-recipes.png`. Admin dashboard and mobile Escape captures were visually inspected. Full-document frontend captures retain the internal-scroll limitation documented above.
+Nowe zrzuty ekranu w `docs/verification/mvp-zero-browser/`: `final-home-help-1280.png`, `final-hydration-1280.png`, `final-bake-a-long-1280.png`, `final-bake-history-1280.png`, `final-profile-1280.png`, `final-recipes-10.png`, `final-recipes-30.png`, `final-recipes-768.png`, `final-mobile-closed-tab.png`, `final-mobile-escape-reduced.png`, `final-admin-1280.png`, `final-admin-recipes.png`. Obejrzano zrzuty pulpitu administratora oraz widoku mobilnego po naciśnięciu Escape. Do zrzutów całego dokumentu w interfejsie użytkownika nadal odnosi się opisane wyżej ograniczenie związane z przewijaniem wewnętrznych paneli.
 
-`git diff --check` passed. Closure changed only this report and new verification artifacts; application corrections, task states and user ideation were not edited. No commit or push was made. This final browser PASS does not approve actual-data/P0 gates, hosted CI, deployment, or external verification. Server remains available to the parent; browser session is closed.
+Polecenie `git diff --check` zakończyło się pomyślnie. W ramach końcowej weryfikacji zaktualizowano tylko ten raport i dodano nowe materiały z testów; nie modyfikowano poprawek w aplikacji, statusów zadań ani materiałów koncepcyjnych użytkownika. Nie utworzono commitu ani nie wysłano zmian do repozytorium zdalnego. Pozytywny wynik końcowych testów w przeglądarce nie zatwierdza spełnienia warunków P0 dla rzeczywistych danych, CI w środowisku zdalnym, wdrożenia ani zewnętrznej weryfikacji. Serwer pozostaje do dyspozycji procesu nadrzędnego; sesję przeglądarki zamknięto.

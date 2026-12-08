@@ -1,5 +1,5 @@
 ---
-title: Connected Synthetic Scheduler Demo - Plan
+title: Plan demonstracji harmonogramowania na danych syntetycznych z bazy
 type: feat
 date: 2026-12-07
 deepened: 2026-12-07
@@ -8,159 +8,199 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-# Connected Synthetic Scheduler Demo - Plan
+<a id="connected-synthetic-scheduler-demo---plan"></a>
 
-## Goal Capsule
+# Plan demonstracji harmonogramowania na danych syntetycznych z bazy
 
-- **Objective:** A planner can tell whether a synthetic bread-and-sweet-roll production day can be scheduled with the supplied people and equipment, and see what the result does not establish. A reviewer can verify which saved inputs drove that result.
-- **Means:** A local CLI uses the existing solver after an authenticated, exact read of both sources on a runner-owned disposable SQLite database (KTD1–KTD4).
-- **Authority:** [TASK-OPT-001](../projects/optimization.md#task-opt-001) owns delivery state. [OPT](../specs/optimization.md) and [PRC](../specs/process-execution.md) own scheduling behavior; [PLN](../specs/production-plans.md), [WRK](../specs/workforce.md), and [REC](../specs/recipes.md#rec-req-001) own the source contracts. Baseline: `feat/connected-scheduler-demo` at `4c06e04`.
-- **Stop:** Deliver connected synthetic execution evidence only. The caller authorizes implementation separately. Neither this plan nor successful synthetic execution authorizes actual use or release.
+<a id="goal-capsule"></a>
 
----
+## Cel w skrócie
 
-## Product Contract
-
-### Summary
-
-Run the existing constraint solver against pinned synthetic PLN and WRK revisions read from SQLite under one authenticated actor. Show that changing each revision changes a scheduling input, that old pins still reproduce the old input, and that denial produces no proposal.
-
-### Problem Frame
-
-The [offline run](../verification/constraint-scheduler.md) proves search behavior on bundled projections, not that an actor can retrieve and schedule the intended saved versions. A draft can be newer than the approved or published revision, a publication can be cancelled, and authenticating does not grant every source read. Even a correct schedule would mislead if it used the wrong revisions.
-
-### Requirements
-
-**Source and access**
-
-- R1. Read exact synthetic PLN and WRK snapshots under the same authenticated actor, using parent key, revision ID and version. Identify the selected revision separately from source approval/publication state and retain the pinned recipe publication per item. [OPT-REQ-001](../specs/optimization.md#opt-req-001), [PLN-REQ-001/004/005](../specs/production-plans.md#pln-req-001), [WRK-REQ-001/003/005](../specs/workforce.md#wrk-req-001), [REC-REQ-001](../specs/recipes.md#rec-req-001).
-- R2. Fail closed on missing authentication, denied sources, mismatched pins or unowned targets. Do not solve, print source bodies or substitute a current, latest or offline input when a required read fails. [Server access policy](../engineering-assurance.md#ass-access).
-- R3. Accept only bundled demo selections on a fresh SQLite target owned by this invocation. Fixture setup may write its own synthetic inputs and accounts; the solve may not change source or business state or persist a proposal.
-
-**Solver and evidence**
-
-- R4. Preserve [offline G1/G2](2026-12-07-1322-feat-synthetic-constraint-scheduler-plan.md#key-technical-decisions) for this same bounded synthetic model, including objective, search limits, witness validation and separate search/coverage qualifications. Use stored PLN quantities and deadline instants and stored WRK planning data; supply PRC resources and applicable rest/extra evidence separately. [OPT-REQ-002–005](../specs/optimization.md#opt-req-002), [PRC-REQ-001–003](../specs/process-execution.md#prc-req-001).
-- R5. Produce sanitized, versioned connected receipts with exact source and assumption provenance, and executed evidence for changed PLN and WRK inputs, pinned replay, access denial and unchanged business rows. A connected receipt is neither approval nor observed work or occupancy.
-
-### Acceptance Examples
-
-- AE1. Covers R1, R4, R5. When both sources have v1 and v2, the operator can run v1/v1 and then select the revisions independently. A later draft does not change the pinned v1/v1 result input.
-- AE2. Covers R2, R3. A logged-in baker who can read the demo PLN cannot read WRK. The connected call returns a sanitized denial, with no solver receipt or business-row change. A missing session likewise cannot solve.
-
-### Scope Boundaries
-
-- No actual accounts/data or configurable DB/import path. No new web UI, API endpoint, scheduler role, migration, proposal store, or write-back. No ACTUAL release, real-day feasibility, payroll, attendance, EVT or DEC-002 decision. DEM, B2B, FER and WRK recommendations are not inputs.
-- No Gantt/edit/accept, utilization/plan–actual or scenario comparison ([TASK-OPT-002–004](../projects/optimization.md#task-opt-002)). Repeat and changed-pin examples are verification, not a comparison product. The offline plan and executable remain separate.
+- **Cel:** Planista może sprawdzić, czy przy podanej obsadzie i wyposażeniu da się ułożyć harmonogram przykładowego dnia produkcji chleba i słodkich bułek. Widzi też, czego wynik nie rozstrzyga. Osoba weryfikująca może sprawdzić, na podstawie których zapisanych danych uzyskano wynik.
+- **Sposób realizacji:** Lokalne narzędzie wiersza poleceń (CLI) odczytuje dokładnie wskazane wersje obu źródeł z uprawnieniami uwierzytelnionego użytkownika, a następnie uruchamia istniejący solver. Korzysta z jednorazowej bazy SQLite należącej do procesu uruchamiającego (KTD1–KTD4).
+- **Dokumenty rozstrzygające:** Stan realizacji określa [TASK-OPT-001](../projects/optimization.md#task-opt-001). Zasady harmonogramowania określają [OPT](../specs/optimization.md) i [PRC](../specs/process-execution.md), a kontrakty źródeł — [PLN](../specs/production-plans.md), [WRK](../specs/workforce.md) i [REC](../specs/recipes.md#rec-req-001). Punkt odniesienia: `feat/connected-scheduler-demo` w wersji `4c06e04`.
+- **Granica prac:** Dostarczyć wyłącznie dowody z uruchomienia na danych syntetycznych odczytanych z bazy. Zlecający osobno udziela zgody na implementację. Ani ten plan, ani pomyślna demonstracja na danych syntetycznych nie stanowią zgody na rzeczywiste użycie lub wydanie.
 
 ---
 
-## Planning Contract
+<a id="product-contract"></a>
 
-### Baseline Evidence
+## Kontrakt produktowy
 
-- `package.json` and `docs/index.md` identify the target stack at this SHA: Payload and SQLite adapter `3.94.2`, Next `16.4.6`, Node `24.22.3` from `.node-version`, and existing `tsx` script and isolated DB test conventions. No new runtime or dependency is needed.
-- `src/features/production-plans/service.ts` returns filtered history, approvals and current receipt through `readPlan`; OPT must pick the exact authorized row. `src/features/production-plans/access.ts` limits bakers to their own plans and excludes the whole plan if any historical referenced publication is inaccessible. Administrators do not have the baker ownership restriction. This increment must not narrow the existing history ACL to a selected-row-only check.
-- `src/features/workforce/service.ts` returns `head`, `official`, explicit `selected` and current receipt separately through `readWorkforce`; a cancellation leaves `official` null. WRK's service and collection guard in `src/features/workforce/access.ts` are administrator-only. Both read services already use actor-bound requests, enforced collection access, and their own read transactions. The CLI must not supply append authority or replace these calls with raw reads.
-- `src/features/optimization/model.ts` already checks parent/ID/version and expects strict reduced shapes. `report.ts` already calls compile and solve, separates coverage from proof, and builds input/result IDs. Its existing qualification explicitly says offline, so connected output needs an explicit, separate context. `fixtures.ts` combines model assumptions and mock source bodies; the latter are not connected input.
+<a id="summary"></a>
 
-### Assumptions
+### Podsumowanie
 
-- A developer-operated CLI and a reviewable receipt satisfy this demonstration. No planner-facing selection UI or requirement to open an already-running instance was supplied.
-- A small set of bundled pin pairs is sufficient. There is no concurrent source writer in the owned setup, so independently read immutable versions constitute the input pair; the run does not claim a cross-service atomic view of mutable current pointers.
+Uruchomić istniejący solver ograniczeń na przypiętych rewizjach syntetycznych danych PLN i WRK, odczytanych z SQLite z uprawnieniami jednego uwierzytelnionego użytkownika. Pokazać, że zmiana każdej z rewizji zmienia dane wejściowe harmonogramowania, ponowny wybór poprzednich rewizji odtwarza poprzednie dane wejściowe, a po odmowie dostępu nie powstaje propozycja.
 
-### Key Technical Decisions
+<a id="problem-frame"></a>
 
-- KTD1. **Make the target, never accept one.** Add a separate `tsx` entry point taking only a finite case ID, including one bundled evidence case that runs baseline, each changed pin, replay and denial against the same owned target. Create a fresh private, symlink-free temp directory and canonical local SQLite path and generate a per-run secret. Invoke `scripts/migrate.mjs` once on the new, not-yet-existing DB file with matching confirmation; the wrapper runs migrations in production mode. Use the existing test-mode no-schema-push config for the later Payload process. Establish the owned target before loading config and check the effective adapter target before seeding or reading. Paths, URLs, credentials, role flags, raw IDs, stdin data and imported DBs are not inputs. Do not inherit caller target, backup, confirmation or authentication settings. Close handles and clean only the target this invocation created. Capture setup chatter separately from structured receipts, and emit only sanitized failure summaries. No bake-off: a web surface would add routes and browser-session work without proving additional requested behavior. Governs R2, R3.
-- KTD2. **Authenticate and use the domain read owners.** Setup seeds fictional users and calls supported REC/PLN/WRK write paths. Use Payload login and the resulting in-memory session with `payload.auth` to resolve the real actor on the same target. Use that single actor for `readPlan`, `readWorkforce` and any exact publication read. Never use a seeded DTO, a privileged user lookup or a substitute administrator for the solve. The [Payload Local API guidance](https://payloadcms.com/docs/local-api/access-control) confirms that user operations require explicit access enforcement and the authenticated actor; `src/features/quality-journal/access.ts` and `src/tests/quality-journal.integration.test.ts` already demonstrate the header/session handoff on the pinned stack. Prove a WRK denial with a baker who owns and can read the same PLN and recipes; exercise PLN denial separately before WRK can mask it. Governs R1–R3.
-- KTD3. **Project only after both source reads succeed.** Pin the authorized PLN history row, WRK `selected` row, and exact REC IDs/version keys carried by the frozen PLN items. Check those publications under the same actor with enforced access rather than treating fixture IDs as persisted IDs. Record matching PLN receipt/current relation and WRK current receipt/official relation separately from selected inputs. Mark selected drafts as variants; label cancelled or superseded selections as historical, never current. For WRK historical provenance use the corresponding receipt if asserted, not a guess from `head` or the absence of a match on a single page. Map explicit minimal snapshot fields onto the existing compiler shape: PLN item ID, publication pin, quantity and deadline; WRK zone, synthetic worker ID, skill ID/state, availability, frozen shift/break instants and break payment. Map PRC product assumptions to the two exact item/publication pins and labor policy to the exact WRK pin and synthetic worker IDs. Keep attached PRC assumptions fixed across the revision comparison; do not reconstruct an operation graph from REC prose or carry fixture source bodies into the solve. Reject incompatible contacts rather than inferring a match or a new batch partition. Governs R1, R2, R4.
-- KTD4. **Reuse compilation, search, witness checking and report logic.** Hard due times remain mandatory. Objective v1 minimizes total positive soft tardiness at declared completion milestones, then assigned person-minutes overlapping explicitly eligible extra intervals. Keep the 2,160 elapsed-minute, whole-minute horizon, up to two products and two workers, one oven and one cold resource, pinned partitions and at most 12 expanded operations including setup. Keep the existing 100,000-node or 2,000-ms search stop, whichever comes first. The connected receipt adds explicit synthetic SQLite provenance and selected lifecycle labels without changing the offline invocation or receipt. Retain the compiled-input and result identity semantics; do not fold mutable current-status labels or runtime telemetry into solver input identity. Only display data from successful authorized reads. A transport/access/pin failure is not `infeasible`, `unresolved` or missing evidence within a valid model. Governs R2, R4, R5.
+### Opis problemu
 
-### High-Level Technical Design
+[Uruchomienie offline](../verification/constraint-scheduler.md) pokazuje, jak przebiega wyszukiwanie na dołączonych projekcjach danych. Nie dowodzi jednak, że użytkownik może pobrać właściwe zapisane wersje i na ich podstawie ułożyć harmonogram. Wersja robocza może być nowsza od zatwierdzonej lub opublikowanej, publikacja może zostać anulowana, a samo uwierzytelnienie nie daje prawa odczytu każdego źródła. Nawet poprawny harmonogram wprowadzałby w błąd, gdyby powstał na podstawie niewłaściwych rewizji.
+
+<a id="requirements"></a>
+
+### Wymagania
+
+**Źródła i dostęp**
+
+- R1. Odczytać dokładnie wskazane migawki syntetycznych danych PLN i WRK z uprawnieniami tego samego uwierzytelnionego użytkownika, na podstawie klucza rekordu nadrzędnego, identyfikatora rewizji i wersji. Wskazać wybraną rewizję niezależnie od stanu zatwierdzenia lub publikacji źródła i zachować przypiętą publikację receptury dla każdej pozycji. [OPT-REQ-001](../specs/optimization.md#opt-req-001), [PLN-REQ-001/004/005](../specs/production-plans.md#pln-req-001), [WRK-REQ-001/003/005](../specs/workforce.md#wrk-req-001), [REC-REQ-001](../specs/recipes.md#rec-req-001).
+- R2. Przerwać działanie w razie braku uwierzytelnienia, odmowy dostępu do źródła, niezgodności przypiętych wersji lub wskazania bazy nienależącej do danego uruchomienia. Jeśli wymagany odczyt się nie powiedzie, nie uruchamiać solvera, nie wypisywać treści źródeł ani nie podstawiać danych bieżących, najnowszych czy dołączonych do trybu offline. [Zasady dostępu na serwerze](../engineering-assurance.md#ass-access).
+- R3. Dopuszczać wyłącznie warianty dołączone do demonstracji, na nowej bazie SQLite należącej do danego uruchomienia. Podczas przygotowania środowiska testowego wolno zapisać jego własne syntetyczne dane wejściowe i konta; podczas wyznaczania harmonogramu nie wolno zmieniać stanu źródeł ani danych biznesowych, ani utrwalać propozycji.
+
+**Solver i dowody**
+
+- R4. Dla tego samego ograniczonego modelu syntetycznego zachować [G1/G2 z trybu offline](2026-12-07-1322-feat-synthetic-constraint-scheduler-plan.md#key-technical-decisions), w tym funkcję celu, limity wyszukiwania, weryfikację harmonogramu będącego świadkiem rozwiązania oraz osobne zastrzeżenia dotyczące wyszukiwania i pokrycia modelu. Użyć zapisanych w PLN ilości i dokładnych terminów oraz zapisanych w WRK danych planistycznych; zasoby PRC i odpowiednie dane potwierdzające okresy odpoczynku lub pracy dodatkowej dostarczyć osobno. [OPT-REQ-002–005](../specs/optimization.md#opt-req-002), [PRC-REQ-001–003](../specs/process-execution.md#prc-req-001).
+- R5. Generować wersjonowane potwierdzenia uruchomień z bazą, bez danych wrażliwych, z dokładnym wskazaniem pochodzenia źródeł i założeń. Udokumentować na podstawie wykonanych prób zmianę danych wejściowych PLN i WRK, odtworzenie przebiegu dla przypiętych wersji, odmowę dostępu i brak zmian w rekordach biznesowych. Takie potwierdzenie nie oznacza zatwierdzenia ani nie świadczy o faktycznie wykonanej pracy czy zajętości zasobów.
+
+<a id="acceptance-examples"></a>
+
+### Przykłady akceptacyjne
+
+- AE1. Obejmuje R1, R4, R5. Gdy oba źródła mają wersje v1 i v2, operator może uruchomić wariant v1/v1, a potem niezależnie wybrać rewizję każdego źródła. Późniejsza wersja robocza nie zmienia danych wejściowych, na podstawie których powstaje wynik dla przypiętej pary v1/v1.
+- AE2. Obejmuje R2, R3. Zalogowany piekarz, który ma dostęp do demonstracyjnego PLN, nie może odczytać WRK. Wywołanie korzystające z bazy zwraca odmowę bez ujawniania chronionych informacji; nie powstaje potwierdzenie z solvera i nie zmienia się żaden rekord biznesowy. Bez sesji również nie można uruchomić solvera.
+
+<a id="scope-boundaries"></a>
+
+### Granice zakresu
+
+- Bez rzeczywistych kont i danych oraz bez konfigurowalnej ścieżki bazy lub importu. Bez nowego interfejsu WWW, punktu końcowego API, roli do harmonogramowania, migracji, magazynu propozycji ani zapisu wyników do źródeł. Poza zakresem są: wydanie ACTUAL, ocena wykonalności rzeczywistego dnia produkcji, płace, ewidencja obecności, EVT i decyzja DEC-002. Rekomendacje DEM, B2B, FER i WRK nie są danymi wejściowymi.
+- Bez wykresu Gantta, edycji i akceptacji, analizy wykorzystania zasobów, zestawienia planu z wykonaniem ani porównywania scenariuszy ([TASK-OPT-002–004](../projects/optimization.md#task-opt-002)). Przykłady ponownego uruchomienia i zmiany przypiętej wersji służą weryfikacji, a nie udostępnieniu funkcji porównywania. Plan i program dla trybu offline pozostają odrębne.
+
+---
+
+<a id="planning-contract"></a>
+
+## Kontrakt planistyczny
+
+<a id="baseline-evidence"></a>
+
+### Ustalenia dotyczące wersji bazowej
+
+- `package.json` i `docs/index.md` wskazują stos docelowy dla tej rewizji SHA: Payload i adapter SQLite w wersji `3.94.2`, Next `16.4.6`, Node `24.22.3` zgodnie z `.node-version`, a także stosowane już konwencje uruchamiania skryptów `tsx` i testowania z izolowaną bazą. Nie potrzeba nowego środowiska uruchomieniowego ani nowej zależności.
+- `src/features/production-plans/service.ts` za pośrednictwem `readPlan` zwraca przefiltrowaną historię, zatwierdzenia i bieżące potwierdzenie; OPT musi wybrać dokładnie wskazany rekord spośród tych, do których użytkownik ma dostęp. `src/features/production-plans/access.ts` daje piekarzom dostęp wyłącznie do ich własnych planów i wyklucza cały plan, jeśli niedostępna jest choć jedna publikacja, do której odwołuje się historia. Administratorzy nie podlegają ograniczeniu do własnych planów. W ramach tych prac nie wolno zawężać istniejącej kontroli dostępu do historii do sprawdzenia samego wybranego rekordu.
+- `src/features/workforce/service.ts` za pośrednictwem `readWorkforce` zwraca osobno `head`, `official`, jawnie wybrane `selected` oraz bieżące potwierdzenie; po anulowaniu `official` ma wartość null. Zarówno usługa WRK, jak i kontrola dostępu do kolekcji w `src/features/workforce/access.ts` dopuszczają wyłącznie administratorów. Obie usługi odczytu już korzystają z żądań powiązanych z użytkownikiem, wymuszają kontrolę dostępu do kolekcji i mają własne transakcje odczytu. CLI nie może nadawać uprawnień do dopisywania danych ani zastępować tych wywołań bezpośrednimi odczytami z bazy.
+- `src/features/optimization/model.ts` już sprawdza zgodność rekordu nadrzędnego, identyfikatora i wersji oraz wymaga ściśle określonych, ograniczonych struktur danych. `report.ts` już uruchamia kompilację i solver, odróżnia pokrycie modelu od tego, co zostało dowiedzione, i tworzy identyfikatory danych wejściowych i wyniku. Obecny opis zakresu wyniku wprost wskazuje tryb offline, dlatego wynik uruchomienia z bazą wymaga osobnego, jawnego oznaczenia kontekstu. `fixtures.ts` łączy założenia modelu z atrapami danych źródłowych; te ostatnie nie stanowią wejścia dla uruchomienia z bazą.
+
+<a id="assumptions"></a>
+
+### Założenia
+
+- Do demonstracji wystarczą CLI obsługiwane przez programistę i potwierdzenie, które można zweryfikować. Nie postawiono wymagania, aby planista miał interfejs do wyboru wersji ani aby można było otworzyć już działającą instancję.
+- Wystarczy niewielki zestaw dołączonych par przypiętych wersji. W środowisku należącym do danego uruchomienia żaden inny proces nie zapisuje równolegle danych źródłowych. Parę wejściową tworzą zatem niezależnie odczytane, niezmienne wersje; uruchomienie nie gwarantuje atomowego odczytu zmiennych wskaźników wersji bieżących z obu usług.
+
+<a id="key-technical-decisions"></a>
+
+### Kluczowe decyzje techniczne
+
+- KTD1. **Tworzyć własną bazę, nigdy nie przyjmować wskazanej z zewnątrz.** Dodać osobny punkt wejścia `tsx`, który przyjmuje wyłącznie identyfikator przypadku ze skończonego zbioru. Dołączyć przypadek dowodowy, który na tej samej własnej bazie wykonuje próbę bazową, próby ze zmianą każdej przypiętej wersji, próbę odtworzenia i próbę odmowy dostępu. Utworzyć nowy prywatny katalog tymczasowy bez dowiązań symbolicznych, wyznaczyć kanoniczną lokalną ścieżkę SQLite i wygenerować sekret dla danego uruchomienia. Dla nowego, jeszcze nieistniejącego pliku bazy wywołać raz `scripts/migrate.mjs` z odpowiadającym mu potwierdzeniem; skrypt ten uruchamia migracje w trybie produkcyjnym. Dla późniejszego procesu Payload użyć istniejącej konfiguracji testowej bez automatycznego zapisywania schematu. Przed wczytaniem konfiguracji ustalić bazę należącą do uruchomienia, a przed wprowadzeniem danych i odczytem sprawdzić, na którą bazę faktycznie wskazuje adapter. Nie przyjmować ścieżek, adresów URL, danych uwierzytelniających, flag ról, surowych identyfikatorów, danych ze standardowego wejścia ani importowanych baz. Nie dziedziczyć od wywołującego ustawień bazy docelowej, kopii zapasowej, potwierdzenia ani uwierzytelniania. Zamknąć uchwyty i posprzątać wyłącznie środowisko utworzone przez to wywołanie. Komunikaty przygotowawcze zbierać oddzielnie od ustrukturyzowanych potwierdzeń; w razie błędu wypisywać jedynie podsumowania bez danych wrażliwych. Nie ma potrzeby porównywania prototypów: wariant WWW wymagałby dodatkowych tras i obsługi sesji przeglądarki, a nie potwierdziłby żadnego dodatkowego wymaganego zachowania. Dotyczy R2, R3.
+- KTD2. **Uwierzytelnić użytkownika i korzystać z usług domenowych odpowiedzialnych za odczyt.** Podczas przygotowania środowiska utworzyć fikcyjnych użytkowników i skorzystać z obsługiwanych ścieżek zapisu REC/PLN/WRK. Zalogować użytkownika przez Payload, a następnie za pomocą `payload.auth` i uzyskanej sesji przechowywanej w pamięci ustalić jego faktyczną tożsamość w tej samej bazie. Z uprawnieniami tego jednego użytkownika wywoływać `readPlan`, `readWorkforce` i każdy odczyt wskazanej wersji publikacji. Do wyznaczania harmonogramu nigdy nie używać obiektu DTO z danych testowych, uprzywilejowanego odczytu rekordu użytkownika ani zastępczego konta administratora. [Wytyczne dotyczące lokalnego API Payload](https://payloadcms.com/docs/local-api/access-control) potwierdzają, że operacje w imieniu użytkownika wymagają jawnego wymuszenia kontroli dostępu i przekazania uwierzytelnionego użytkownika; `src/features/quality-journal/access.ts` i `src/tests/quality-journal.integration.test.ts` pokazują już, jak przekazać sesję za pomocą nagłówków w przypiętych wersjach tego stosu. Wykazać odmowę WRK dla piekarza, który jest właścicielem tego samego PLN i ma dostęp zarówno do planu, jak i do receptur. Osobno sprawdzić odmowę PLN, zanim odmowa WRK mogłaby ją przesłonić. Dotyczy R1–R3.
+- KTD3. **Tworzyć projekcję dopiero po pomyślnym odczycie obu źródeł.** Przypiąć dostępny dla użytkownika rekord historii PLN, rekord `selected` z WRK oraz dokładne identyfikatory i klucze wersji REC zapisane w zamrożonych pozycjach PLN. Sprawdzić te publikacje z uprawnieniami tego samego użytkownika i z wymuszoną kontrolą dostępu, zamiast traktować identyfikatory z danych testowych jak identyfikatory zapisane w bazie. Niezależnie od wybranych danych wejściowych odnotować dla PLN odpowiadające im potwierdzenie i relację z wersją bieżącą, a dla WRK — bieżące potwierdzenie i relację z wersją oficjalną. Wybrane wersje robocze oznaczać jako warianty, a wersje anulowane lub zastąpione — jako historyczne, nigdy jako bieżące. Jeżeli podaje się pochodzenie historycznej wersji WRK, ustalić je na podstawie odpowiadającego jej potwierdzenia; nie zgadywać na podstawie `head` ani braku dopasowania na pojedynczej stronie wyników. Jawnie odwzorować minimalny zestaw pól migawki na istniejącą strukturę wejściową kompilatora: z PLN pobrać identyfikator pozycji, przypiętą publikację, ilość i termin; z WRK — strefę czasową, syntetyczny identyfikator pracownika, identyfikator i stan umiejętności, dostępność, utrwalone granice czasowe zmian i przerw oraz informację, czy przerwa jest płatna. Założenia produktowe PRC powiązać z dwiema dokładnie wskazanymi parami pozycji i publikacji, a zasady pracy — z dokładnie wskazaną wersją WRK i syntetycznymi identyfikatorami pracowników. Przy porównywaniu rewizji nie zmieniać dołączonych założeń PRC; nie odtwarzać grafu operacji z opisu słownego REC ani nie przekazywać solverowi atrap danych źródłowych. Odrzucać niezgodne powiązania zamiast domniemywać dopasowanie lub nowy podział partii. Dotyczy R1, R2, R4.
+- KTD4. **Ponownie wykorzystać kompilację, wyszukiwanie, sprawdzanie świadka i mechanizm raportowania.** Terminy twarde pozostają bezwzględnie obowiązujące. Funkcja celu v1 minimalizuje najpierw sumę dodatnich opóźnień względem terminów miękkich w zadeklarowanych punktach zakończenia, a następnie liczbę przydzielonych osobominut przypadających na przedziały jawnie dopuszczone do pracy dodatkowej. Zachować horyzont 2 160 minut czasu rzeczywistego z dokładnością do pełnej minuty, najwyżej dwa produkty i dwóch pracowników, jeden piec i jeden zasób chłodniczy, przypięte podziały partii oraz najwyżej 12 operacji po rozwinięciu, łącznie z przezbrojeniem. Zachować obecne limity wyszukiwania: 100 000 węzłów lub 2 000 ms, zależnie od tego, który limit zostanie osiągnięty wcześniej. Potwierdzenie uruchomienia z bazą jawnie wskazuje pochodzenie syntetycznych danych z SQLite i status wybranych wersji w ich cyklu życia; nie zmienia to sposobu wywołania ani potwierdzenia dla trybu offline. Zachować zasady ustalania tożsamości skompilowanych danych wejściowych i wyniku. Nie włączać zmiennych oznaczeń bieżącego statusu ani telemetrii wykonania do identyfikatora danych wejściowych solvera. Wyświetlać wyłącznie dane z udanych odczytów, do których użytkownik miał prawo. Błąd komunikacji, odmowa dostępu lub niezgodność przypiętej wersji nie oznaczają wyniku `infeasible`, `unresolved` ani braku dowodów w poprawnym modelu. Dotyczy R2, R4, R5.
+
+<a id="high-level-technical-design"></a>
+
+### Ogólny projekt techniczny
 
 ```mermaid
 flowchart TB
-  CLI[Bundled case] --> Guard{Own fresh SQLite target?}
-  Guard -->|No| Stop[Sanitized failure, no solve]
-  Guard -->|Yes| Seed[Setup only: migrate, save synthetic revisions, sign in]
-  Seed --> Auth{Resolve session actor}
-  Auth -->|Denied| Stop
-  Auth -->|Actor| Reads[PLN history plus REC reads, then WRK selected read]
-  Reads --> Pins{Both sources authorized and all pins match?}
-  Pins -->|No| Stop
-  Pins -->|Yes| Project[Minimal snapshot contacts plus named PRC and labor evidence]
-  Project --> Solver[Existing compiler, exact search and witness checker]
-  Solver --> Receipt[Qualified connected receipt]
+  CLI[Dołączony przypadek] --> Guard{Czy nowa baza SQLite należy do tego uruchomienia?}
+  Guard -->|Nie| Stop[Błąd bez ujawniania danych, solver nieuruchomiony]
+  Guard -->|Tak| Seed[Tylko przygotowanie: migracja, zapis syntetycznych rewizji, logowanie]
+  Seed --> Auth{Ustalenie tożsamości użytkownika sesji}
+  Auth -->|Odmowa| Stop
+  Auth -->|Użytkownik| Reads[Odczyt historii PLN i publikacji REC, następnie wybranej wersji WRK]
+  Reads --> Pins{Czy użytkownik ma dostęp do obu źródeł i czy wszystkie przypięte wersje się zgadzają?}
+  Pins -->|Nie| Stop
+  Pins -->|Tak| Project[Niezbędne pola migawek oraz wskazane dane potwierdzające założenia PRC i zasady pracy]
+  Project --> Solver[Istniejący kompilator, wyszukiwanie dokładne i weryfikacja świadka]
+  Solver --> Receipt[Potwierdzenie uruchomienia z bazą z określeniem zakresu wyniku]
 ```
 
-| State | Selected source interpretation |
+| Stan | Interpretacja wybranej wersji źródła |
 |---|---|
-| PLN v1 approved, v2 saved | v1 is current approved; explicit v2 is a draft variant. |
-| PLN v2 approved by setup | Pinned v1 is historical approved, not current. |
-| WRK v1 published, v2 saved | v1 is official; explicit v2 is a draft variant. |
-| WRK v1 cancelled by setup | `official` is null; pinned v1 is historical/cancelled, not current. |
-| Read denied or exact identity unavailable | No snapshot projection and no report from the solver. |
+| PLN: v1 zatwierdzona, v2 zapisana | v1 jest bieżącą wersją zatwierdzoną; jawnie wybrana v2 jest wariantem roboczym. |
+| PLN: v2 zatwierdzona podczas przygotowania | Przypięta v1 to zatwierdzona wersja historyczna, nie bieżąca. |
+| WRK: v1 opublikowana, v2 zapisana | v1 jest wersją oficjalną; jawnie wybrana v2 jest wariantem roboczym. |
+| WRK: v1 anulowana podczas przygotowania | `official` ma wartość null; przypięta v1 jest wersją historyczną, anulowaną, a nie bieżącą. |
+| Odmowa odczytu lub brak wersji o dokładnie wskazanej tożsamości | Nie powstaje ani projekcja migawki, ani raport z solvera. |
 
-### Risks and Dependencies
+<a id="risks-and-dependencies"></a>
 
-- **Wrong target or lifecycle leakage:** The demo implementer owns KTD1 preflight and cleanup proof; the reviewer checks that neither the script nor a shipped helper can attach to a caller's database. Recheck on changes to config/runner startup.
-- **Actor confusion or protected source disclosure:** The implementer owns the U2 real-session and access-denial matrix. The reviewer checks there is no second actor, bypass path or raw exception/source dump. Do not log account IDs, names, credentials, tokens, private source text or cancellation reasons.
-- **False connected proof:** The evidence owner records independently read persisted rows and solved-field assertions, not just receipt IDs or fixture expectations. Report a timeout or gap as observed, not as success. Next.js build and browser evidence do not substitute for this CLI proof.
-- [TASK-PLN-001](../projects/production-planning.md#task-pln-001) and [TASK-WRK-001](../projects/workforce.md#task-wrk-001) supply the read owners present at baseline. [OPT-SOLVE](../decisions.md#request-classification) permits a scoped objective and budget, not general policy. [TASK-ASS-006](../projects/engineering-assurance.md#task-ass-006) and [release approval](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania) remain separate. DEC-002 is not triggered because this path reads no actual event stream.
+### Ryzyka i zależności
 
----
-
-## Implementation Units
-
-### U1. Provision the private synthetic CLI target
-
-- **Goal:** A repeatable entry point can create the source histories and sessions without reaching any existing database. **Requirements:** R2, R3. **Dependencies:** None.
-- **Files (proposed):** `scripts/connected-scheduler-demo.ts`, `src/tests/fixtures/connected-scheduler.ts`, `src/tests/connected-scheduler.integration.test.ts`, `package.json`.
-- **Approach:** Implement KTD1. Seed two real recipe publications, two sibling revisions under each source parent, approval/publication receipts and an administrator plus owning baker on the same target. Preserve generated IDs for the bundled selection map, not source bodies for the adapter. Keep setup capabilities outside the solve path. Use the existing migration wrapper; add no schema changes.
-- **Patterns:** `scripts/quality-journal-smoke.ts`, `src/tests/quality-journal.integration.test.ts`, `src/tests/production-plans.integration.test.ts`, and `src/tests/workforce.integration.test.ts` for temporary targets, seeding and exact SQLite assertions.
-- **Test scenarios:**
-  - Known case migrates a fresh target and independently reads both saved versions and receipt rows after setup. Paths and credentials never appear in output.
-  - Unknown case, extra argument, file or URL fails before Payload opens. A pre-existing sentinel DB supplied through ambient config is untouched; a mismatched effective target aborts. A matching-looking path alone cannot establish ownership.
-  - Setup or execution failure closes handles and cleans up only the runner's temp target; a neighbor sentinel survives.
-- **Verification:** Run the entry point itself, not just the helper; check ownership/target behavior and cleanup on both outcomes.
-
-### U2. Read exact snapshots under the authenticated actor
-
-- **Goal:** Produce the minimal connected compiler input or stop without leaking data. **Requirements:** R1, R2, R3, R4. **Dependencies:** U1.
-- **Files (proposed):** `src/features/optimization/connected.ts`, `src/features/optimization/connected.test.ts`, `src/tests/connected-scheduler.integration.test.ts`.
-- **Approach:** Implement KTD2–KTD3. Keep the adapter behind the CLI's in-process ownership boundary rather than exposing an entry point accepting a database handle or actor from outside the demo. Use real SQLite and auth for boundary tests; use a focused spy only to assert no solve invocation on failure.
-- **Test scenarios:**
-  - An authenticated demo administrator retrieves v1/v1 while v2 heads exist. Explicit v2/v2 is labeled draft when appropriate; assert exact selected snapshot fields against saved records, not head or official defaults.
-  - Isolated setup supersedes the PLN approval or cancels the WRK publication. Exact historical v1 still reads and carries the correct status; cancellation never creates a current WRK view.
-  - A wrong parent, missing revision, wrong version or incompatible publication pin cannot fall back to another source. A source-read error after the first successful read yields no partial output.
-  - Missing and invalid sessions, and a real baker session with a positive PLN control, deny before solving. On the PLN leg, check non-ownership separately from loss of recipe access. For the latter, follow the mixed-history setup in `src/tests/production-plans.integration.test.ts`: seed a public v1, a successor referencing a private publication and a public control plan while the owner is an administrator. Change only that fictional owner's role during setup and authenticate as the baker afterward. Pin the public v1 and assert the history denial with the control still readable. Assert both the PLN service denial and a sanitized connected failure, so WRK denial cannot stand in for PLN authorization proof.
-  - Snapshot fields such as labels, account IDs, embedded recipes and WRK totals do not enter the compiler contact. Unknown skill or availability remains distinct from known absence; stored break instants are not recalculated from display totals.
-- **Verification:** Check real failure and positive controls on the same fixture target. Distinguish auth/selection failures from solver or model diagnostics.
-
-### U3. Run the existing solver and capture distinguishing evidence
-
-- **Goal:** Demonstrate connected execution and leave a receipt a reviewer can check. **Requirements:** R3–R5. **Dependencies:** U2.
-- **Files (proposed):** `src/features/optimization/report.ts`, `src/features/optimization/report.test.ts`, `src/tests/connected-scheduler.integration.test.ts`, `docs/verification/connected-scheduler.md`.
-- **Approach:** Apply KTD4. Use a connected fixture based on the offline `basic` process, with the same 24 bread pieces in two 12-piece loads, 12 rolls, transition and overnight reservation. Keep its missing bread-bake wait window visible. Design the changed inputs as below; choose exact seed command details during implementation without changing the comparison or bounds. Keep seed writes out of the measured read/solve interval.
-- **Test scenarios:**
-  - Covers AE1. Run baseline v1/v1 with rolls soft due at 07:00 and compare PLN v2/WRK v1 with due at 06:55, in `Europe/Warsaw`. Assert the selected stored due instant reaches the solver and the 07:00 completion incurs five additional tardiness minutes with the same process, staffing and objective version.
-  - Covers AE1. Run PLN v1/WRK v2 with the same process and deadline. Move `baker-a` onto a declared break during the 06:20–06:40 roll shaping and give `baker-b` confirmed skill and availability for that interval. Assert roll shaping moves from `baker-a` to `baker-b`. Supply a separately pinned labor policy for v2 with no inferred extra or rest for the new worker.
-  - Rerun v1/v1 after the other selections on the same target. Assert identical input identity and the same projected sources; do not require identical timing or result ID if a budget stop changes outcome. A changed pin alone is not evidence that the changed scheduling field was consumed.
-  - On the baseline run, check load conservation, 15-minute setup, continuous 20:00–06:00 cold reservation with no passive labor, and separately staffed folding. Assert a result qualified to the known subset. Missing construction evidence must be separately marked not evaluated, never a successful empty schedule.
-  - Covers AE2. Compare independent, ordered row snapshots for REC publications, PLN revisions/relations/approvals and WRK versions/receipts before and after solves and denials. Verify no proposal write surface; do not claim login or setup made no writes. Preserve the existing offline CLI, result mapping and bounds regressions.
-- **Verification:** Record exact selected pins, changed field/witness or score, proof/coverage/stop status, no-report denials, and business-row comparison from actual integration and entry-point runs. If a timeout prevents the distinguishing witness or score, report the proof incomplete rather than accepting a pin-only comparison.
+- **Niewłaściwa baza lub pozostawienie zasobów po zakończeniu:** Osoba implementująca demonstrację odpowiada za kontrole wstępne z KTD1 i wykazanie, że po uruchomieniu środowisko zostaje uprzątnięte. Osoba weryfikująca sprawdza, czy ani skrypt, ani dołączone narzędzie pomocnicze nie mogą połączyć się z bazą wywołującego. Ponowić kontrolę po zmianach konfiguracji lub sposobu uruchamiania procesu.
+- **Pomylenie tożsamości użytkownika lub ujawnienie chronionych danych źródłowych:** Osoba odpowiedzialna za implementację przygotowuje zestaw prób U2 z rzeczywistymi sesjami i odmowami dostępu. Osoba weryfikująca sprawdza, czy nie ma drugiej tożsamości, ścieżki omijającej kontrolę ani zrzutu nieprzetworzonego wyjątku lub danych źródłowych. Nie zapisywać w logach identyfikatorów kont, nazw, danych uwierzytelniających, tokenów, prywatnej treści źródeł ani powodów anulowania.
+- **Pozorny dowód użycia danych z bazy:** Osoba dokumentująca wyniki odnotowuje niezależnie odczytane rekordy z bazy i asercje dotyczące pól użytych przez solver, a nie tylko identyfikatory potwierdzeń lub oczekiwania wynikające z danych testowych. Przekroczenie limitu czasu lub lukę opisać zgodnie z obserwacją, nie jako sukces. Kompilacja Next.js ani dowody z przeglądarki nie zastępują tej próby CLI.
+- [TASK-PLN-001](../projects/production-planning.md#task-pln-001) i [TASK-WRK-001](../projects/workforce.md#task-wrk-001) dostarczają usługi odpowiedzialne za odczyt, dostępne już w wersji bazowej. [OPT-SOLVE](../decisions.md#request-classification) dopuszcza funkcję celu i budżet wyszukiwania dla określonego zakresu, nie ustanawia zasad ogólnych. [TASK-ASS-006](../projects/engineering-assurance.md#task-ass-006) i [dopuszczenie do wydania](../engineering-assurance.md#kryteria-dopuszczenia-zmiany-do-wydania) pozostają odrębnymi sprawami. DEC-002 nie ma tu zastosowania, ponieważ ta ścieżka nie odczytuje strumienia rzeczywistych zdarzeń.
 
 ---
 
-## Verification Contract
+<a id="implementation-units"></a>
 
-- On the pinned runtime and lockfile, run the focused connected SQLite integration and real CLI, the existing offline CLI and optimization tests via `npm run test`, the integration suite via `npm run test:integration`, `npm run typecheck`, and `npm run lint`. Check the PLN/WRK source suites as part of the integration run.
-- In the connected evidence document, record SHA, date, runtime, commands, observed outcomes, skipped checks and their impact. Use separate headings for the existing offline proof, new connected proof, and untested release concerns. Do not change the canonical task tracker into a second evidence log.
-- No built HTTP/browser proof is required for a CLI with no new web route. No actual-data, restore certification, policy decision, branch protection or release claim follows from these checks.
+## Etapy implementacji
+
+<a id="u1-provision-the-private-synthetic-cli-target"></a>
+
+### U1. Przygotowanie prywatnej bazy z danymi syntetycznymi dla CLI
+
+- **Cel:** Punkt wejścia pozwala w powtarzalny sposób utworzyć historie źródeł i sesje bez łączenia się z żadną istniejącą bazą. **Wymagania:** R2, R3. **Zależności:** Brak.
+- **Proponowane pliki:** `scripts/connected-scheduler-demo.ts`, `src/tests/fixtures/connected-scheduler.ts`, `src/tests/connected-scheduler.integration.test.ts`, `package.json`.
+- **Sposób realizacji:** Wdrożyć KTD1. W tej samej bazie faktycznie zapisać dwie publikacje receptur, po dwie rewizje tego samego rekordu nadrzędnego w każdym źródle, potwierdzenia zatwierdzenia i publikacji oraz konta administratora i piekarza będącego właścicielem planu. Zachować wygenerowane identyfikatory na potrzeby mapy dołączonych wariantów wyboru; nie przechowywać treści źródeł na potrzeby adaptera. Funkcje przygotowujące środowisko nie mogą być dostępne na ścieżce wyznaczania harmonogramu. Skorzystać z istniejącego skryptu uruchamiającego migracje; nie zmieniać schematu.
+- **Wzorce:** `scripts/quality-journal-smoke.ts`, `src/tests/quality-journal.integration.test.ts`, `src/tests/production-plans.integration.test.ts` i `src/tests/workforce.integration.test.ts` pokazują, jak tworzyć tymczasowe bazy, wprowadzać dane początkowe i sprawdzać dokładne wartości w SQLite.
+- **Scenariusze testowe:**
+  - Dla znanego przypadku narzędzie wykonuje migracje na nowej bazie, a po przygotowaniu środowiska niezależnie odczytuje obie zapisane wersje i rekordy potwierdzeń. W danych wyjściowych nigdy nie pojawiają się ścieżki ani dane uwierzytelniające.
+  - Nieznany przypadek, dodatkowy argument, plik lub adres URL powoduje błąd przed uruchomieniem Payload. Istniejąca baza kontrolna wskazana w konfiguracji otoczenia pozostaje nietknięta; niezgodność faktycznej bazy docelowej przerywa działanie. Samo podobieństwo ścieżki do oczekiwanej nie dowodzi własności.
+  - Po błędzie przygotowania lub wykonania proces zamyka uchwyty i usuwa wyłącznie własne tymczasowe środowisko; sąsiedni obiekt kontrolny pozostaje nietknięty.
+- **Weryfikacja:** Uruchomić sam punkt wejścia, nie tylko funkcję pomocniczą. Zarówno po sukcesie, jak i po błędzie sprawdzić wybór bazy, przestrzeganie zasady własności i sprzątanie.
+
+<a id="u2-read-exact-snapshots-under-the-authenticated-actor"></a>
+
+### U2. Odczyt wskazanych migawek z uprawnieniami uwierzytelnionego użytkownika
+
+- **Cel:** Przygotować minimalne dane wejściowe kompilatora na podstawie odczytów z bazy albo przerwać działanie bez ujawniania danych. **Wymagania:** R1, R2, R3, R4. **Zależności:** U1.
+- **Proponowane pliki:** `src/features/optimization/connected.ts`, `src/features/optimization/connected.test.ts`, `src/tests/connected-scheduler.integration.test.ts`.
+- **Sposób realizacji:** Wdrożyć KTD2–KTD3. Adapter ma działać wyłącznie wewnątrz procesu CLI, w którym obowiązuje zasada własności bazy. Nie udostępniać punktu wejścia przyjmującego uchwyt bazy lub tożsamość użytkownika spoza demonstracji. Testy tej granicy wykonywać z rzeczywistą bazą SQLite i uwierzytelnianiem; mechanizmu śledzenia wywołań użyć tylko do sprawdzenia, że po błędzie solver nie został wywołany.
+- **Scenariusze testowe:**
+  - Uwierzytelniony administrator demonstracji pobiera parę v1/v1, mimo że najnowszą rewizją w obu źródłach jest v2. Przy jawnym wyborze v2/v2 wersje mają oznaczenie robocze, jeśli taki jest ich stan. Porównać dokładne pola wybranych migawek z zapisanymi rekordami, nie z domyślnymi wersjami najnowszymi lub oficjalnymi.
+  - W izolowanym środowisku przygotowawczym zastąpić zatwierdzenie PLN nowszym lub anulować publikację WRK. Nadal można odczytać dokładnie wskazaną historyczną v1 z właściwym statusem; anulowanie nigdy nie tworzy bieżącego widoku WRK.
+  - Błędny rekord nadrzędny, brak rewizji, błędna wersja lub niezgodna przypięta publikacja nie mogą skutkować podstawieniem innego źródła. Jeśli po udanym odczycie pierwszego źródła wystąpi błąd odczytu, nie wolno zwracać częściowych danych.
+  - Zarówno brak sesji lub sesja nieważna, jak i rzeczywista sesja piekarza, dla którego kontrolny odczyt PLN się powiódł, prowadzą do odmowy przed wywołaniem solvera. Dla PLN osobno sprawdzić brak własności planu i utratę dostępu do receptury. W tym drugim przypadku zastosować scenariusz z niejednorodną historią z `src/tests/production-plans.integration.test.ts`: gdy właściciel jest jeszcze administratorem, zapisać publiczną v1, następną rewizję odwołującą się do prywatnej publikacji oraz publiczny plan kontrolny. Podczas przygotowania zmienić wyłącznie rolę tego fikcyjnego właściciela, a następnie zalogować go jako piekarza. Przypiąć publiczną v1 i sprawdzić odmowę dostępu do historii przy zachowanym dostępie do planu kontrolnego. Potwierdzić zarówno odmowę w usłudze PLN, jak i błąd wywołania z bazą bez ujawniania chronionych informacji, aby odmowa WRK nie zastąpiła dowodu kontroli dostępu do PLN.
+  - Pola migawek takie jak etykiety, identyfikatory kont, osadzone receptury i sumy z WRK nie trafiają do danych przekazywanych kompilatorowi. Nieznany stan umiejętności lub dostępności pozostaje odróżnialny od potwierdzonego braku. Nie wylicza się ponownie zapisanych granic czasowych przerw z sum prezentowanych użytkownikowi.
+- **Weryfikacja:** Sprawdzić rzeczywiste przypadki odmowy i próby kontrolne z dostępem na tej samej bazie testowej. Odróżnić błędy uwierzytelniania, autoryzacji lub wyboru wersji od diagnostyki solvera lub modelu.
+
+<a id="u3-run-the-existing-solver-and-capture-distinguishing-evidence"></a>
+
+### U3. Uruchomienie istniejącego solvera i udokumentowanie skutków zmian danych
+
+- **Cel:** Zademonstrować wykonanie na danych odczytanych z bazy i uzyskać potwierdzenie, które można zweryfikować. **Wymagania:** R3–R5. **Zależności:** U2.
+- **Proponowane pliki:** `src/features/optimization/report.ts`, `src/features/optimization/report.test.ts`, `src/tests/connected-scheduler.integration.test.ts`, `docs/verification/connected-scheduler.md`.
+- **Sposób realizacji:** Zastosować KTD4. Przygotować dane testowe w bazie na podstawie procesu `basic` z trybu offline: te same 24 sztuki chleba w dwóch wsadach po 12 sztuk, 12 bułek, przejście między produktami i rezerwacja na noc. Nadal wyraźnie wskazywać brak okna oczekiwania na wypiek chleba. Zmiany danych wejściowych zaprojektować zgodnie z poniższymi scenariuszami; szczegóły poleceń wprowadzających dane dobrać podczas implementacji, nie zmieniając porównania ani ograniczeń. Zapisy przygotowawcze wykonać poza mierzonym przedziałem odczytu i wyznaczania harmonogramu.
+- **Scenariusze testowe:**
+  - Obejmuje AE1. Uruchomić bazowy wariant v1/v1 z miękkim terminem dla bułek o 07:00 i porównać go z PLN v2/WRK v1 z terminem o 06:55, w strefie `Europe/Warsaw`. Sprawdzić, że do solvera trafia dokładny termin zapisany w wybranej wersji i że przy tym samym procesie, obsadzie i wersji funkcji celu ukończenie o 07:00 daje pięć dodatkowych minut opóźnienia.
+  - Obejmuje AE1. Uruchomić PLN v1/WRK v2 bez zmiany procesu i terminu. Zaplanować dla `baker-a` jawną przerwę w czasie formowania bułek od 06:20 do 06:40, a dla `baker-b` potwierdzić wymaganą umiejętność i dostępność w tym przedziale. Sprawdzić, że formowanie bułek przechodzi z `baker-a` na `baker-b`. Dla v2 dostarczyć osobno przypięte zasady pracy; dla nowego pracownika nie domniemywać okresów pracy dodatkowej ani odpoczynku.
+  - Po próbach z innymi wersjami ponownie uruchomić v1/v1 na tej samej bazie. Sprawdzić identyczność identyfikatora wejścia oraz projekcji danych źródłowych; nie wymagać identycznych czasów wykonania ani identycznego identyfikatora wyniku, jeśli zatrzymanie po wyczerpaniu budżetu zmieni rezultat. Sama zmiana przypiętej wersji nie dowodzi, że użyto zmienionego pola przy układaniu harmonogramu.
+  - W próbie bazowej sprawdzić zachowanie liczby sztuk we wsadach, 15-minutowe przezbrojenie, ciągłą rezerwację zasobu chłodniczego od 20:00 do 06:00 bez przypisywania pracy w czasie biernego oczekiwania oraz osobną obsadę składania ciasta. Sprawdzić, że zakres wyniku jest wyraźnie ograniczony do znanego podzbioru modelu. Brak danych potrzebnych do skonstruowania harmonogramu oznaczyć osobno jako brak oceny; nigdy nie przedstawiać go jako pomyślnie ułożonego pustego harmonogramu.
+  - Obejmuje AE2. Przed wyznaczeniem harmonogramów i próbami odmowy oraz po nich niezależnie pobrać i porównać uporządkowane migawki rekordów: publikacji REC, rewizji, relacji i zatwierdzeń PLN oraz wersji i potwierdzeń WRK. Sprawdzić, że nie istnieje mechanizm zapisu propozycji. Nie twierdzić, że logowanie lub przygotowanie środowiska nie spowodowało żadnych zapisów. Zachować istniejące CLI offline oraz testy regresji odwzorowania wyników i ograniczeń.
+- **Weryfikacja:** Na podstawie rzeczywistych uruchomień testów integracyjnych i punktu wejścia udokumentować dokładne wskazania wybranych wersji, zmienione pole i odpowiadającą mu zmianę świadka lub punktacji, stan dowodu, zakres pokrycia, przyczynę zatrzymania, odmowy bez raportu oraz porównanie rekordów biznesowych. Jeśli limit czasu uniemożliwi uzyskanie świadka lub punktacji pokazujących różnicę, oznaczyć dowód jako niepełny zamiast uznawać porównanie samych identyfikatorów wersji.
 
 ---
 
-## Definition of Done
+<a id="verification-contract"></a>
 
-- The runnable CLI and real-session evidence establish R1–R5: exact old and changed persisted pins, distinguishable consumption of each changed source, fail-closed access, and no business writes during solve or denial.
-- The offline behavior and G1/G2 remain intact. Evidence states exactly what was demonstrated and does not claim full technology coverage from a known-subset result.
-- Remove dead-end code and unsafe setup artifacts. No new data ingress, dependency, access rule, migration or application surface remains.
+## Kontrakt weryfikacji
+
+- W przypiętej wersji środowiska, z zależnościami zgodnymi z plikiem blokady, uruchomić dedykowany test integracyjny z odczytem z SQLite i rzeczywiste CLI, dotychczasowe CLI offline oraz testy optymalizacji za pomocą `npm run test`, zestaw testów integracyjnych za pomocą `npm run test:integration`, a także `npm run typecheck` i `npm run lint`. W ramach testów integracyjnych sprawdzić zestawy testów źródeł PLN i WRK.
+- W dokumencie z dowodami uruchomienia z bazą zapisać SHA, datę, środowisko uruchomieniowe, polecenia, zaobserwowane wyniki, pominięte kontrole oraz skutki ich pominięcia. Pod osobnymi nagłówkami opisać dotychczasowy dowód z trybu offline, nowy dowód z uruchomienia z bazą i niesprawdzone kwestie dotyczące wydania. Nie zamieniać głównego rejestru zadań w drugi dziennik dowodów.
+- CLI bez nowej trasy WWW nie wymaga dowodu z żądań HTTP ani z przeglądarki dla zbudowanej aplikacji. Te kontrole nie dają podstaw do wniosków dotyczących rzeczywistych danych, certyfikacji odtwarzania, decyzji w sprawie zasad, ochrony gałęzi ani gotowości do wydania.
+
+---
+
+<a id="definition-of-done"></a>
+
+## Kryteria ukończenia
+
+- Działające CLI i dowody z rzeczywistych sesji potwierdzają R1–R5: odczyt dokładnie wskazanych, zapisanych w bazie wersji sprzed zmiany i po niej, widoczny wpływ zmiany każdego ze źródeł na obliczenia, przerwanie działania w razie braku dostępu oraz brak zapisów biznesowych podczas wyznaczania harmonogramu lub odmowy.
+- Zachowanie w trybie offline oraz G1/G2 pozostają bez zmian. Dowody precyzyjnie określają, co wykazano; wynik dla znanego podzbioru nie jest podstawą do stwierdzenia, że uwzględniono całą technologię produkcji.
+- Usunąć zbędny kod z porzuconych rozwiązań i niebezpieczne pozostałości po przygotowaniu środowiska. Nie pozostawić nowych kanałów wprowadzania danych, zależności, reguł dostępu, migracji ani interfejsów aplikacji.

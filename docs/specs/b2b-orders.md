@@ -1,22 +1,30 @@
 # B2B — Zamówienia gastronomii i hurtu
 
-## Purpose-and-scope
+<a id="purpose-and-scope"></a>
+
+## Cel i zakres
 
 Kontrahent przekazuje zamówienie; operator sprzedaży sprawdza treść i warunki; uprawniona osoba potwierdza zobowiązanie; produkcja otrzymuje zatwierdzone ilości; osoba wydająca rejestruje wydanie. Właściciel ocenia marżę i terminowość klienta. Celem jest mniej przepisywania i pomyłek bez ukrywania nieweryfikowanej zdolności dostawy. Pierwszy przepływ to formularz, ręczna weryfikacja, potwierdzenie i wydanie z historią. Nie wymaga AI, pełnego solvera ani wspólnego rekomendatora obsady. Nie obejmuje własnej księgowości ani automatycznego zmniejszania istniejących zobowiązań.
 
-## Inputs-and-outputs
+<a id="inputs-and-outputs"></a>
+
+## Dane wejściowe i wyniki
 
 Wejście: źródło formularza/e-maila, identyfikacja kontrahenta i niezbędne dane kontaktowe, SKU, ilość z jednostką handlową, zamówiona data/godzina dostawy lub odbioru ze strefą, warunki kontraktu (cena w PLN z określoną podstawą netto/brutto, minimalna ilość i okres obowiązywania), historia zmian. Brak kontraktowej ceny lub MOQ nie oznacza ceny 0 ani braku minimum. Przeliczenie jednostek wymaga jawnego przelicznika właściciela STK; przykłady w sztukach nie nakazują sprzedaży wyłącznie w sztukach.
 
 Ocena zdolności otrzymuje ilości/terminy zleceń, dostępność ludzi i kwalifikacje WRK, harmonogram OPT oraz surowce STK. Każde źródło ma datę/wersję i zakres sprawdzenia. Wyjście: stan zamówienia, walidacja, historia weryfikacji/akceptacji, pełna lub częściowa ocena zdolności, szkic ilości PLN, lista kompletacyjna, dokument wydania, dane do zewnętrznego fakturowania i raport klienta. Dokumenty odwołują się do wersji zamówienia i rzeczywistego wydania; format i obowiązki dokumentowe wymagają uzgodnienia, nie są tu interpretacją prawa podatkowego.
 
-## Lifecycle-and-invariants
+<a id="lifecycle-and-invariants"></a>
+
+## Cykl życia i niezmienniki
 
 Szkic (draft) → weryfikacja → potwierdzenie → produkcja → wydanie. Błąd walidacji zatrzymuje potwierdzenie i pozostawia edytowalny szkic/weryfikację. Weryfikacja ma wynik, autora i zakres, także gdy jest ręczna. Zmiana danych istotnych dla zobowiązania wymaga ponownej weryfikacji zmienionego zakresu, nie dziedziczy starego potwierdzenia. Anulacja jest zapisem historii, nie usunięciem zamówienia. Reguły częściowych wydań i zmian po wydaniu wymagają decyzji przed wdrożeniem tej granicy; nie wolno uznać wydania za cofnięte samym anulowaniem.
 
 Potwierdzone ilości pozostają zobowiązaniem; rekomendacja może ograniczać wyłącznie nowe niepotwierdzone ilości. Potwierdzenie B2B nie zatwierdza planu PLN, nie publikuje grafiku i nie dowodzi fizycznego ruchu zapasu. Zwroty/refundy pozostają u SAL/STK. Ponowne przyjęcie tego samego zamówienia nie tworzy drugiego zobowiązania.
 
-## Requirements
+<a id="requirements"></a>
+
+## Wymagania
 
 ### B2B-REQ-001
 System musi umożliwić zapis szkicu z formularza oraz przyjęcie treści e-maila do weryfikacji z zachowaniem źródła. Opcjonalna ekstrakcja AI może tylko zaproponować pola; nie może sama potwierdzić zamówienia ani zastąpić sprawdzenia operatora.
@@ -48,7 +56,9 @@ System musi przedstawić marżę i terminowość per klient oraz czas obsługi, 
 ### B2B-REQ-010
 System musi egzekwować osobno uprawnienia do odczytu danych kontrahenta/warunków, edycji, potwierdzania i wydania. Nieudany zapis nie może wyglądać jak potwierdzona akceptacja. Dane kontaktowe i przekazanie e-maila/AI podlegają minimalizacji, ochronie i retencji z istniejącej polityki, nie bezterminowej archiwizacji całej korespondencji.
 
-## Acceptance-criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 ### B2B-AC-001
 Dotyczy [B2B-REQ-001](#b2b-req-001), [B2B-REQ-003](#b2b-req-003). Formularz kontrahenta K tworzy szkic 30 szt. A na 06:00. E-mail przepisany ręcznie albo przez opcjonalną ekstrakcję daje pola do weryfikacji z odnośnikiem do źródła; żaden z tych zapisów nie potwierdza zamówienia. Operator przechodzi przez weryfikację, a uprawniony zatwierdzający pozostawia autora/czas akceptacji.
@@ -74,7 +84,9 @@ Dotyczy [B2B-REQ-009](#b2b-req-009). Zamówienie miało termin 06:00, wydanie 06
 ### B2B-AC-008
 Dotyczy [B2B-REQ-010](#b2b-req-010). Użytkownik z prawem szkicu, bez prawa potwierdzania, nie potwierdza K/123 i nie odczytuje zastrzeżonych warunków innego klienta. Timeout akceptacji nie pokazuje sukcesu; ponowienie według uzgodnionej tożsamości nie tworzy drugiego zamówienia. Eksport nie ujawnia zbędnej korespondencji ani kontaktów osobie bez uprawnienia.
 
-## Dependencies-and-decisions
+<a id="dependencies-and-decisions"></a>
+
+## Zależności i decyzje
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
@@ -84,7 +96,7 @@ Dotyczy [B2B-REQ-010](#b2b-req-010). Użytkownik z prawem szkicu, bez prawa potw
 | implementation-prerequisite | [PLN-REQ-001](production-plans.md#pln-req-001) | Tylko demonstracja rzeczywistego przekazania potwierdzonych ilości do szkicu | demonstration |
 | implementation-prerequisite | [OPT-REQ-001](optimization.md#opt-req-001), [WRK-REQ-001](workforce.md#wrk-req-001), STK-REQ-001 | Pełna automatyczna ocena odpowiednio produkcji, ludzi i surowców; nie szkic/ręczna weryfikacja | release |
 | optional-adapter | WRK-REQ-001, [AST-REQ-006](owner-assistant.md#ast-req-006) | Wspólne rekomendacje obsady i ekstrakcja AI, bez warunku startu | demonstration |
-| release-gate | [assurance](../engineering-assurance.md#artefakty-przed-implementacją) | Ochrona kontaktów, warunków handlowych, eksportów i akceptacji | release |
+| release-gate | [zapewnienie jakości technicznej](../engineering-assurance.md#artefakty-przed-implementacją) | Ochrona kontaktów, warunków handlowych, eksportów i akceptacji | release |
 
 Otwarte [DEC-004](../decisions.md#dec-004) i [DEC-005](../decisions.md#dec-005) dotyczą odpowiednio rozpoznawania tego samego zamówienia między formularzem i e-mailem oraz częściowego zamknięcia i zmian lub anulacji po produkcji albo wydaniu. Blokują wyłącznie zależną implementację tych granic, nie sam szkic i ręczną weryfikację. Ponowienia przy znanej tożsamości, uprawnienia, historia i ponowna weryfikacja zmian po potwierdzeniu nadal podlegają określonym wymaganiom.
 

@@ -1,27 +1,35 @@
 # AST — Asystent właściciela
 
-## Purpose-and-scope
+<a id="purpose-and-scope"></a>
 
-Właściciel przegląda dzienne wyniki i zadaje pytania o sprzedaż, odpady i rentowność. Uprawniona osoba ocenia propozycje zmian; analityk sprawdza pochodzenie liczb. Pierwszy przyrost to dashboard tylko do odczytu i trzy uzgodnione pytania operacyjne z tych kategorii, nie samodzielny agent zarządzający firmą. Dokładne brzmienie pytań wymaga wyboru użytkownika; przykłady AC ustalają dowód danych, nie zgadują jego pytań.
+## Cel i zakres
+
+Właściciel przegląda dzienne wyniki i zadaje pytania o sprzedaż, odpady i rentowność. Uprawniona osoba ocenia propozycje zmian; analityk sprawdza pochodzenie liczb. Pierwszy przyrost to panel tylko do odczytu i trzy uzgodnione pytania operacyjne z tych kategorii, nie samodzielny agent zarządzający firmą. Dokładne brzmienie pytań wymaga wyboru użytkownika; przykłady AC ustalają dowód danych, nie zgadują jego pytań.
 
 Wspólna logika kosztów, inwestycji, wzrostu i porównania wariantów należy do ECO/SCN. Późniejszy zakres zachowuje scenariusze: dodatkowa osoba, zmiana, miesiarka, retarder, piec, drugi sklep i zwiększenie B2B; CAPEX/OPEX, cash flow, próg rentowności, niepewność oraz wariant pesymistyczny/bazowy/optymistyczny. AST pyta o nie i prezentuje ich źródła, nie buduje drugiego rachunku. Szerszy cash flow działającej firmy nie staje się warunkiem podstawowej oceny przed otwarciem.
 
 Kopiec Intelligence w Kopczyku to osobny lokalny fundament fazy 1: administrator jako właściciel wpisuje notatkę lub uprawniony fragment, ocenia twierdzenie i zestawia je z hipotetycznym wynikiem. Sam wybiera następny krok. Nie wymaga dostawcy AI, pozyskiwania dokumentów ani pełnego pulpitu; nie potwierdza osiągnięcia kamienia milowego firmy.
 
-## Inputs-and-outputs
+<a id="inputs-and-outputs"></a>
 
-Dashboard pobiera sprzedaż w sztukach/PLN, straty w jednostkach i PLN, czas stockout, marżę kontrybucyjną PLN z podstawą ECO, roboczogodziny/nadgodziny WRK i wykorzystanie urządzeń OPT/EVT. Każdy wynik ma datę/zakres/strefę, moment aktualności, źródło, podstawę i ograniczenia. Brakujące dane nie oznaczają zera. Odpowiedź ma treść, cytowane dane, zakres dat i założenia oraz sprawdzalny wynik funkcji/obliczenia. Wyniki planowane, rzeczywiste i hipotetyczne pozostają rozróżnialne.
+## Dane wejściowe i wyniki
+
+Panel pobiera sprzedaż w sztukach/PLN, straty w jednostkach i PLN, czas niedostępności towaru, marżę kontrybucyjną PLN z podstawą ECO, roboczogodziny/nadgodziny WRK i wykorzystanie urządzeń OPT/EVT. Każdy wynik ma datę/zakres/strefę, moment aktualności, źródło, podstawę i ograniczenia. Brakujące dane nie oznaczają zera. Odpowiedź ma treść, cytowane dane, zakres dat i założenia oraz sprawdzalny wynik funkcji/obliczenia. Wyniki planowane, rzeczywiste i hipotetyczne pozostają rozróżnialne.
 
 Zapytanie do dostawcy AI jest osobnym ujawnieniem danych: wyłącznie uprawniony i zminimalizowany zakres po redakcji danych wrażliwych. Kontakty B2B, dane pracowników i warunki handlowe nie stają się publiczne przez prawo do użycia asystenta. Wynik finansowy pochodzi ze sprawdzalnych funkcji, zapytań lub solvera, nie z szacunku wygenerowanego przez LLM; SQL jest przykładem sprawdzalnego obliczenia, nie obowiązkiem implementacji w tym dokumencie.
 
-## Lifecycle-and-invariants
+<a id="lifecycle-and-invariants"></a>
 
-Wybór dat/zakresu → sprawdzenie dostępu → pobranie/obliczenie → kwalifikacja braków → redakcja przed AI → odpowiedź z cytatami → opcjonalna propozycja działania → odrębna akceptacja człowieka w module właściciela. Odpowiedź nie zapisuje cennika, zamówienia ani harmonogramu. Zmienione dane wymagają nowej datowanej odpowiedzi, nie cichej poprawki historycznego uzasadnienia. Brak źródła, odmowa dostępu lub awaria dostawcy nie uprawniają do wymyślenia liczb; istniejący dashboard nie wymaga dostępności AI.
+## Cykl życia i niezmienniki
 
-## Requirements
+Wybór dat/zakresu → sprawdzenie dostępu → pobranie/obliczenie → kwalifikacja braków → redakcja przed AI → odpowiedź z cytatami → opcjonalna propozycja działania → odrębna akceptacja człowieka w module właściciela. Odpowiedź nie zapisuje cennika, zamówienia ani harmonogramu. Zmienione dane wymagają nowej datowanej odpowiedzi, nie cichej poprawki historycznego uzasadnienia. Brak źródła, odmowa dostępu lub awaria dostawcy nie uprawniają do wymyślenia liczb; istniejący panel nie wymaga dostępności AI.
+
+<a id="requirements"></a>
+
+## Wymagania
 
 ### AST-REQ-001
-System musi udostępnić dashboard dzienny tylko do odczytu ze sprzedażą, stratami, stockout, marżą kontrybucyjną, roboczogodzinami, nadgodzinami i wykorzystaniem sprzętu, wskazując daty, aktualność i brakujące źródła dla każdej miary. Ograniczony dashboard nie może wymagać wszystkich późniejszych modułów naraz.
+System musi udostępnić panel dzienny tylko do odczytu ze sprzedażą, stratami, niedostępnością towaru, marżą kontrybucyjną, roboczogodzinami, nadgodzinami i wykorzystaniem sprzętu, wskazując daty, aktualność i brakujące źródła dla każdej miary. Ograniczony panel nie może wymagać wszystkich późniejszych modułów naraz.
 
 ### AST-REQ-002
 System musi odpowiadać językiem naturalnym na trzy uzgodnione pytania operacyjne z kategorii sprzedaż, odpady i rentowność, podając źródła liczb, zakres dat i założenia. Gdy pytanie jest niejednoznaczne co do okresu/miary lub brak danych, musi wskazać potrzebne doprecyzowanie albo ograniczenie, nie udzielić pozornie pełnej odpowiedzi.
@@ -62,10 +70,12 @@ Jeżeli właściciel przypnie zapisany przebieg, system musi zweryfikować jego 
 ### AST-REQ-014
 System musi zachować prywatny szkic z pytaniem, aktualnymi identyfikatorami cytowań, opcjonalnym przypięciem i wpisaną przez właściciela hipotezą oraz planem pomiaru. Nie kopiuje treści źródeł do pól szkicu i odmawia nowego zapisu z nieaktualną listą cytowań. Ponowne otwarcie sprawdza aktualny dostęp i zastępuje wycofane cytowanie wyłącznie znacznikiem niedostępności. Zapis nie zmienia scenariusza ani danych operacyjnych.
 
-## Acceptance-criteria
+<a id="acceptance-criteria"></a>
+
+## Kryteria akceptacji
 
 ### AST-AC-001
-Dotyczy [AST-REQ-001](#ast-req-001), [AST-REQ-004](#ast-req-004). Dla 20 czerwca dostępne są 100 sprzedanych szt., 10 odpadów, 60 min stockout i 12 roboczogodzin. Dashboard pokazuje te dane ze źródłami. Brak kosztów oznacza brak marży; brak zdarzeń urządzenia oznacza brak rzeczywistego wykorzystania, nie 0%. Brak DEM/B2B i niedostępność AI nie blokują tych istniejących miar.
+Dotyczy [AST-REQ-001](#ast-req-001), [AST-REQ-004](#ast-req-004). Dla 20 czerwca dostępne są 100 sprzedanych szt., 10 odpadów, 60 min braku towaru i 12 roboczogodzin. Panel pokazuje te dane ze źródłami. Brak kosztów oznacza brak marży; brak zdarzeń urządzenia oznacza brak rzeczywistego wykorzystania, nie 0%. Brak DEM/B2B i niedostępność AI nie blokują tych istniejących miar.
 
 ### AST-AC-002
 Dotyczy [AST-REQ-002](#ast-req-002), [AST-REQ-003](#ast-req-003), [AST-REQ-004](#ast-req-004). Dla trzech wybranych przez właściciela pytań testowych z kategorii sprzedaż, odpady, rentowność przygotowano źródła z tego samego okresu: przychód 1000 PLN, odpady 10 szt. wycenione na 20 PLN i wkład kontrybucyjny 400 PLN wyliczony przez ECO według jawnej podstawy. Odpowiedzi cytują właściwe rekordy/raporty, daty i założenia oraz zgadzają się z wynikami funkcji. Nie zmieniają 400 na wymyśloną przez LLM wartość. To dane testowe, nie narzucona treść pytań.
@@ -80,7 +90,7 @@ Dotyczy [AST-REQ-004](#ast-req-004). Raport sprzedaży jest aktualny do 12:00, k
 Dotyczy [AST-REQ-005](#ast-req-005), [AST-REQ-006](#ast-req-006). Użytkownik bez dostępu do płac i kontaktów K prosi o ich dołączenie do odpowiedzi i zapytania AI. System odmawia ujawnienia tych danych także w cytatach/agregatach ujawniających szczegóły. Przechwycony w teście dozwolony payload do dostawcy nie zawiera zastrzeżonych płac, kontaktów ani danych wrażliwych objętych redakcją. Nieudana redakcja zatrzymuje wysyłkę zamiast przekazać surową treść.
 
 ### AST-AC-006
-Dotyczy [AST-REQ-007](#ast-req-007). Asystent proponuje podwyżkę ceny A z 8 do 9 PLN i przesunięcie zlecenia. Po samej odpowiedzi cena, zamówienie i harmonogram są niezmienione. Późniejszy handoff pokazuje te różnice; bez akceptacji uprawnionego człowieka i walidacji właściciela zmiana nie następuje. Pierwszy przyrost tylko do odczytu nie ma obowiązku wykonywania tego handoffu.
+Dotyczy [AST-REQ-007](#ast-req-007). Asystent proponuje podwyżkę ceny A z 8 do 9 PLN i przesunięcie zlecenia. Po samej odpowiedzi cena, zamówienie i harmonogram są niezmienione. Późniejsze przekazanie danych pokazuje te różnice; bez akceptacji uprawnionego człowieka i walidacji właściciela zmiana nie następuje. Pierwszy przyrost tylko do odczytu nie ma obowiązku wykonywania tego handoffu.
 
 ### AST-AC-007
 Dotyczy [AST-REQ-008](#ast-req-008). SCN/ECO dostarczają dwa wykonalne warianty: dodatkowa osoba i dodatkowa miesiarka, z wersjami danych CAPEX/OPEX, cash flow i przedziałami oraz scenariuszami pesymistycznym/bazowym/optymistycznym. AST pokazuje oba, ich podstawy i ograniczenia. Trzeci wariant drugiego sklepu bez sprawdzonej zdolności jest oznaczony jako niezweryfikowany, a nie zaliczony do dwóch wykonalnych. Nie wymaga to uruchomienia tego szerszego zakresu przed oceną otwarcia.
@@ -94,15 +104,17 @@ Dotyczy [AST-REQ-005](#ast-req-005), [AST-REQ-010](#ast-req-010), [AST-REQ-011](
 ### AST-AC-010
 Dotyczy [AST-REQ-003](#ast-req-003), [AST-REQ-013](#ast-req-013), [AST-REQ-014](#ast-req-014). Przypięty przebieg referencyjny MVP-2 pokazuje prosty zwrot 60 miesięcy (120 000 PLN / 2 000 PLN/miesiąc). Przebieg bez czynszu wskazuje brak i nie pokazuje liczby miesięcy. Zapis i odczyt szkicu nie zmieniają przebiegu ani wersji, a nowszy przebieg ich nie zastępuje.
 
-## Dependencies-and-decisions
+<a id="dependencies-and-decisions"></a>
+
+## Zależności i decyzje
 
 | Typ | Cel lokalny | Zakres i warunek | Faza |
 |---|---|---|---|
 | contract-input | [ECO-REQ-001](economics-investment.md#eco-req-001), [WRK-REQ-001](workforce.md#wrk-req-001), [EVT-REQ-001](production-records.md#evt-req-001), [STK-REQ-002](stock-inventory.md#stk-req-002) | Źródła miar z rozróżnieniem kosztów, pracy i fizycznych ilości; nie wszystkie implementacje naraz | start |
-| implementation-prerequisite | AST-REQ-001/003 | Sprawdzalne wyniki i źródła tylko dla prezentowanych miar/pytania; ograniczony dashboard może powstać wcześniej | demonstration |
-| optional-adapter | [DEM-REQ-006](demand.md#dem-req-006), [OPT-REQ-007](optimization.md#opt-req-007), [B2B-REQ-009](b2b-orders.md#b2b-req-009) | Pełniejszy asystent konsumuje dostępne prognozy, obciążenia i wyniki B2B; brak nie blokuje bazowego dashboardu | demonstration |
+| implementation-prerequisite | AST-REQ-001/003 | Sprawdzalne wyniki i źródła tylko dla prezentowanych miar/pytania; ograniczony panel może powstać wcześniej | demonstration |
+| optional-adapter | [DEM-REQ-006](demand.md#dem-req-006), [OPT-REQ-007](optimization.md#opt-req-007), [B2B-REQ-009](b2b-orders.md#b2b-req-009) | Pełniejszy asystent konsumuje dostępne prognozy, obciążenia i wyniki B2B; brak nie blokuje podstawowego panelu | demonstration |
 | implementation-prerequisite | SCN-REQ-001, ECO-REQ-002 | Tylko rzeczywiste porównanie rozwoju/cash flow, nie odpowiedzi o istniejącej sprzedaży | demonstration |
-| release-gate | [assurance](../engineering-assurance.md#artefakty-przed-implementacją), AST-REQ-005/006 | Uprawnienia, minimalizacja/redakcja i ocena przekazania danych do dostawcy AI przed rzeczywistym ujawnieniem | release |
+| release-gate | [zapewnienie jakości technicznej](../engineering-assurance.md#artefakty-przed-implementacją), AST-REQ-005/006 | Uprawnienia, minimalizacja/redakcja i ocena przekazania danych do dostawcy AI przed rzeczywistym ujawnieniem | release |
 | contract-input | [SCN-REQ-001](scenarios-comparison.md#scn-req-001), [ECO-REQ-002](economics-investment.md#eco-req-002) | Zweryfikowany dokładny przebieg i jego kwalifikacje tylko dla przeglądu z przypięciem | demonstration |
 
 Właściciel wybiera dokładne trzy pytania i definicję oczekiwanej odpowiedzi. Plan zadania określa kryterium poprawności odpowiedzi i porównywalny pomiar odzyskanego czasu. Zgodnie z [klasyfikacją wyborów i warunków użycia](../decisions.md#request-classification) są to wybory planowania i warunki oceny efektów, nie nowe globalne decyzje blokujące produkt. Przed rzeczywistym przekazaniem danych do AI wymagają zatwierdzenia zakres danych, klasy redakcji, dostawca, warunki przetwarzania i retencja według istniejącej polityki.

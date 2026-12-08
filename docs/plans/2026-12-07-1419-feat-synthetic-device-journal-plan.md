@@ -1,5 +1,5 @@
 ---
-title: Synthetic Device Journal - Plan
+title: Dziennik urządzenia syntetycznego — plan
 type: feat
 date: 2026-12-07
 artifact_contract: ce-unified-plan/v1
@@ -7,218 +7,264 @@ product_contract_source: ce-plan-bootstrap
 execution: code
 ---
 
-# Synthetic Device Journal - Plan
+<a id="synthetic-device-journal---plan"></a>
 
-## Goal Capsule
+# Dziennik urządzenia syntetycznego — plan
 
-- **Objective:** An operator can demonstrate what happened to one device, what evidence is missing, and what a person did in response.
-- **Means:** A guarded fixture workspace with an append-only demonstration journal (KTD1, KTD4).
-- **Authority:** [TASK-QLT-001](../projects/quality-monitoring.md#task-qlt-001) owns the delivery slice. The [QLT spec](../specs/quality-monitoring.md) and [engineering assurance](../engineering-assurance.md#kontrole-zależne-od-funkcji) own behavior and release conditions. This plan covers only the requested synthetic increment.
-- **Execution profile:** Baseline `40095dc`, `feat/quality-device-journal`. Implement and verify U1–U4 on owned disposable data only. The caller owns any later shipping decision.
-- **Stop conditions:** Do not widen R8 to make a demonstration work. Stop before touching a shared or real-data target, integrating a live source, or making a food-safety claim. Leave the unrelated OPT plan alone.
+<a id="goal-capsule"></a>
 
----
+## Cel w skrócie
 
-## Product Contract
-
-### Summary
-
-Build a Polish-language journal for one fictional device. Demonstrate sourced readings, distinct alarm and fault states, and authorized maintenance and corrective-action recording with batch traceability where known.
-
-### Problem Frame
-
-A final reading alone cannot tell an operator whether monitoring stopped, a reading was untrustworthy, or anybody acted. The task has a testable journal contract but no qualified device, plant procedure, or real failure-trial evidence. Demonstrating the workflow must not imply any of those prerequisites have been met.
-
-### Actors
-
-- A1. A synthetic operator records maintenance, acknowledges alarms and records corrective actions for the fictional device.
-- A2. A synthetic read-only reviewer inspects the same evidence without write or approval powers.
-- A3. The built-in fixture supplies the demonstration device, readings, reported faults and traceability references. It does not represent live monitoring.
-
-### Requirements
-
-**Readings and alarms**
-
-- R1. Show device and source, zoned occurrence time, °C, reading quality and versioned procedure/scope provenance. Missing mapping is visible, never an approved control. QLT-REQ-001 / QLT-AC-001.
-- R2. Distinguish out-of-fixture-range, sensor failure, connection loss and invalid measurement/calibration. Each alarm identifies device, time, reason and handling status. Missing or invalid input cannot inherit the last good reading’s status. QLT-REQ-002 / QLT-AC-002.
-- R3. Count a repeated identical source measurement once. Retain the original and provenance of any correction, and distinguish a manual reading from a sensor reading. QLT-REQ-008 / QLT-AC-006 and QLT lifecycle invariants.
-
-**Human actions and traceability**
-
-- R4. Authorized operators record inspection, cleaning, repair and breakdown with a responsible person and time. Retain history and expose missing evidence or confirmation. QLT-REQ-003 / QLT-AC-003.
-- R5. Record corrective action against an alarm or fault with responsible person, time, result and evidence or an explicit evidence gap. Acknowledgment records receipt only. Recording an action does not by itself clear the underlying fault or approve a product. QLT-REQ-004 / QLT-AC-003.
-- R6. Link temperature, a supplied synthetic bake observation and related action to explicit batch/product references where present. Show `Brak identyfikowalności` for absent or unresolved links rather than guessing. QLT-REQ-005 / QLT-AC-004 (batch portion only).
-- R7. Enforce operator write permissions and derive the recorder from trusted authority. Denial or an unconfirmed save is not success. No actor in this increment can approve a food-safety decision. QLT-REQ-008 / in-scope QLT-AC-006 plus R8.
-
-**Demonstration boundary**
-
-- R8. Use one clearly labeled synthetic device and only synthetic evidence. No real device thresholds, ingest, device control, recipients, food-safety decisions, CV/AI/CAPP or HACCP certification. The demonstration does not satisfy an actual-device or real-data gate.
-
-### Key Flows
-
-- F1. A1 or A2 opens the journal and steps through A3’s fixture to distinguish current reading quality from historical readings and see whether an alarm is acknowledged or has a linked action. Covers R1–R3, R5, R6, R8.
-- F2. A1 selects the alarm or fault, acknowledges receipt, then records an action separately. On a confirmed write the journal shows the new record; on an unconfirmed outcome it retains the pending input and offers explicit retry. Covers R4, R5, R7.
-
-### Acceptance Examples
-
-- AE1. Covers R1–R3. The QLT examples are fixture inputs only: fictional `R1`/`S1` has a `4°C` reading at `08:00` and synthetic `P v2`. A `9°C` reading is outside the example `2–6°C` range. Network, sensor and calibration failures each have their own explanation. Under any of those failures `4°C` is historical only. An identical delivery contributes one reading.
-- AE2. Covers R4, R5, R7. Acknowledging `A1` at `08:05` does not add an action. Cleaning at `09:00`, repair at `10:00` and a later corrective-action result are individually visible. An absent repair proof remains absent; a failed action save does not report success.
-- AE3. Covers R6. `P1/SKU A` links only explicitly matched records, including the fixture bake observation. An unlinked reading remains unlinked even when `P1` is the latest known batch.
-
-### Scope Boundaries
-
-- R8 governs all screens, commands and evidence. The workspace is not an ingestion API, notification service or safety console. No free-text notes, uploads, exports or profile editor: the supplied cases exercise the workflow without admitting real data or creating a public interchange contract.
-- Do not connect real REC, EVT, FER, AST, PLN or OPT data. The REC/EVT inputs are identity and provenance contracts, not prerequisites to build their schemas. [DEC-002](../decisions.md#dec-002) stays open and does not govern this isolated demonstration journal.
-
-#### Deferred to Follow-Up Work
-
-- A hardware trial needs the risk-selected device, actual source, approved facility procedure/version, ranges and reaction time, recipient, calibration validity, manual fallback/closure rules and approval authority. Real use additionally needs [TASK-ASS-008](../projects/engineering-assurance.md#task-ass-008), applicable legal and traceability review, and [QLT-REQ-007](../specs/quality-monitoring.md#qlt-req-007) outage, bad reading, calibration and manual-trial evidence. Its detection-time, loss and documentation-completeness reporting is not delivered here.
-- [TASK-QLT-002](../projects/quality-monitoring.md#task-qlt-002) owns the actual procedure-linked report/review and explicit human decision (QLT-REQ-006/007; QLT-AC-004 review and AC-005). Vision is a separate, optional [TASK-QLT-003](../projects/quality-monitoring.md#task-qlt-003) with its own gates.
+- **Cel:** Operator może pokazać, co stało się z jednym urządzeniem, jakich dowodów brakuje i jak zareagował człowiek.
+- **Środki:** Obszar roboczy z kontrolą dostępu, oparty na danych przykładowych, z dziennikiem demonstracyjnym, do którego można wyłącznie dopisywać wpisy (KTD1, KTD4).
+- **Dokumenty wiążące:** Za realizację tego wycinka odpowiada [TASK-QLT-001](../projects/quality-monitoring.md#task-qlt-001). Zachowanie i warunki wydania określają [specyfikacja QLT](../specs/quality-monitoring.md) oraz [zasady zapewnienia jakości i bezpieczeństwa](../engineering-assurance.md#kontrole-zależne-od-funkcji). Plan obejmuje wyłącznie zamówiony etap prac na danych syntetycznych.
+- **Zasady realizacji:** Punkt wyjścia: `40095dc`, `feat/quality-device-journal`. Zrealizuj i zweryfikuj U1–U4 wyłącznie na własnych danych jednorazowego użytku. Ewentualna późniejsza decyzja o wydaniu należy do zlecającego.
+- **Warunki przerwania prac:** Nie rozszerzaj zakresu R8 po to, by zadziałała demonstracja. Przerwij pracę przed użyciem środowiska współdzielonego lub zawierającego rzeczywiste dane, podłączeniem czynnego źródła albo sformułowaniem wniosku o bezpieczeństwie żywności. Nie zmieniaj niezwiązanego z tym zadaniem planu OPT.
 
 ---
 
-## Planning Contract
+<a id="product-contract"></a>
 
-### Assumptions
+## Kontrakt produktowy
 
-- Unconfirmed demo defaults: one direct workspace at `/quality-journal`, fixed fixture steps instead of an advancing live clock, and disposable persistence so reload and response-loss behavior can be demonstrated. Named demo roles are test grants, not plant roles.
-- Treat a bake observation as a fixed, human-sourced fixture record. No new bake-entry form is needed to show the R6 linkage.
+<a id="summary"></a>
 
-### Key Technical Decisions
+### Podsumowanie
 
-- KTD1. **Place the workspace behind a disposable-target and session guard.** Follow `src/features/owner-dashboard/access.ts`: confirm a canonical, owned local temporary database target, check the initialized adapter against it, then authenticate and match server-configured synthetic account IDs. Use a distinct QLT sandbox prefix and operator/viewer grants tied to the existing `baker`/`administrator` roles, respectively. Neither the general role nor the environment flag alone grants access. Apply the guard on page read and every command. This reuses the current App Router and Payload patterns present in `package.json` and source at the baseline, rather than the older stack transition note in `AGENTS.md`.
-- KTD2. **Project immutable fixture facts, not time or hardware signals.** Keep one versioned server-side pack with fixed zoned times, a scenario-local step order and `sim:qlt` identities. Separate occurrence time from record/arrival time. Use different entries for sensor reading, correction, manual reading, fault start/recovery and bake observation. Key deliveries by fixture revision, device, source and stable measurement ID. Exact repeats collapse; a changed payload under the same key is a conflict, not a second reading. An explicit authorized fixture correction references the original, carries its own reason, actor, time and provenance, and preserves both records. Corrected values do not erase faults or historical alarm records. Batch/product pairs come from the versioned fixture registry, using synthetic batch identity and a pinned synthetic product/version, not a lookup of the latest production batch or publication. See [EVT-REQ-001](../specs/production-records.md#evt-req-001) and [REC-REQ-001](../specs/recipes.md#rec-req-001) for the contract inputs.
-- KTD3. **Project device health and alarm handling separately.** For the fixture, run its numeric example only on a valid, mapped sensor reading with no active connection, sensor or calibration/measurement fault. Keep simultaneous fault reasons visible rather than using a last-event-wins flag. Missing input or mapping remains unknown; source recovery alone does not produce a trustworthy current reading. Require a fresh valid sensor reading after the relevant recovery. A manual reading is shown at its own time and source without clearing the sensor gap. Acknowledgment and linked action records do not change source health. An explicit fixture recovery only ends the source fault; no automated action closure or quality status exists.
-- KTD4. **Append validated operator facts and issue receipts after commit.** Follow the private collection/transaction patterns in `src/collections/fermentation-observations.ts` and `src/features/fermentation-observations/access.ts`. Use one dedicated hidden QLT collection scoped to the fixture revision/device, with no public/admin collection read or mutation. Allow only an internal request grant bound to the authenticated actor and active transaction; use explicit actor access on user-facing Local API operations. Store versioned append-only facts and receipts together. Use unique journal-sequence and actor/request-key constraints to serialize accepted facts and deduplicate retries. Inside the transaction recheck the account and scope, validate the command and its fixture or journal references, and reuse the receipt for the same key and canonical command before checking expected head. A changed command with that key is a conflict. For a new key with a stale head, return stale without writing. An acknowledgment is unique per alarm occurrence; another request cannot add a second acknowledgment. After an ambiguous outcome, retry the same key and payload; do not generate a new key or report success optimistically. Do not copy FER’s photo or batch ownership model.
-- KTD5. **Use a closed command vocabulary.** Only acknowledge a shown fixture alarm, append a maintenance item, or append a corrective action linked to a shown alarm/fault. Send only the allowed fixture step, action kind, target/result/evidence references, expected head and request key. Validate that targets and evidence are appropriate for the action and available by the selected fixture step, including historical alarms that remain available after recovery. Use the operator grant's fixed demo alias as both recorder and responsible person in this increment. Evidence is an allowlisted fixture ID or explicitly missing. The server stamps record time; occurrence time comes from the selected fixture step. There is no generic update, approve, remote alert, source upload or delete operation.
+Zbuduj polskojęzyczny dziennik jednego fikcyjnego urządzenia. Pokaż odczyty ze wskazaniem źródła, odrębne stany alarmów i usterek oraz sposób, w jaki uprawniona osoba rejestruje czynności obsługowe i działania korygujące. Tam, gdzie powiązanie z partią jest znane, zapewnij identyfikowalność.
 
-The public, browser-local MAP pattern would keep the demo smaller but could show only simulated authorization and would not prove confirmed writes after a lost response. The guarded store reuses established repository boundaries and is confined to disposable data. A live EVT adapter cannot satisfy R8. Neither alternative needs a design bake-off.
+<a id="problem-frame"></a>
 
-### High-Level Technical Design
+### Opis problemu
 
-**Read path and ownership:** journal page → verified sandbox/session → allowlisted fixture plus guarded journal read → pure projection → Polish workspace. The fixture owns observations; the journal owns human facts. The service joins them by stable identifiers and does not mutate either input while projecting.
+Na podstawie samego ostatniego odczytu operator nie ustali, czy monitorowanie ustało, czy odczyt był niewiarygodny ani czy ktoś podjął działanie. Zadanie określa sprawdzalne zasady działania dziennika, ale nie ma zakwalifikowanego urządzenia, procedury zakładowej ani dowodów z rzeczywistych prób awaryjnych. Demonstracja przebiegu pracy nie może sugerować, że spełniono którykolwiek z tych warunków wstępnych.
 
-**Command path:** operator selects a visible item → server derives authority and validates the envelope → private transaction verifies current authority, references and expected head → append and commit or resolve exact retry → receipt and authoritative refresh, or typed denial/invalid/stale/conflict/unconfirmed response. No transition on an unconfirmed response.
+<a id="actors"></a>
 
-| Decision at read or write | Result |
+### Uczestnicy
+
+- A1. Operator demonstracyjny rejestruje czynności obsługowe fikcyjnego urządzenia, potwierdza odbiór alarmów i zapisuje działania korygujące.
+- A2. Osoba przeglądająca dane na koncie demonstracyjnym ma dostęp tylko do odczytu: sprawdza te same dowody, ale nie może niczego zapisać ani zatwierdzić.
+- A3. Wbudowany zestaw danych przykładowych dostarcza urządzenie demonstracyjne, odczyty, zgłoszone usterki oraz odwołania służące identyfikowalności. Nie odzwierciedla monitorowania na żywo.
+
+<a id="requirements"></a>
+
+### Wymagania
+
+**Odczyty i alarmy**
+
+- R1. Pokaż urządzenie i źródło, czas zdarzenia ze strefą czasową, temperaturę w °C, jakość odczytu oraz informację, z której wersji procedury i jakiego zakresu wynika jego ocena. Brak przypisania musi być widoczny; nigdy nie oznacza zatwierdzonego środka kontroli. QLT-REQ-001 / QLT-AC-001.
+- R2. Rozróżnij przekroczenie przykładowego zakresu, awarię czujnika, utratę połączenia i nieważny pomiar lub kalibrację. Przy każdym alarmie podaj urządzenie, czas, przyczynę i stan obsługi. Gdy danych brakuje lub są nieprawidłowe, nie wolno przenosić na nie statusu ostatniego prawidłowego odczytu. QLT-REQ-002 / QLT-AC-002.
+- R3. Identyczny pomiar z tego samego źródła licz tylko raz, nawet jeśli dotarł ponownie. Zachowuj oryginał i informacje o pochodzeniu każdej korekty; odróżniaj odczyt ręczny od odczytu czujnika. QLT-REQ-008 / QLT-AC-006 oraz niezmienniki cyklu życia QLT.
+
+**Działania człowieka i identyfikowalność**
+
+- R4. Uprawnieni operatorzy rejestrują przeglądy, czyszczenie, naprawy i awarie, wskazując osobę odpowiedzialną i czas. Zachowuj historię i uwidaczniaj brak dowodu lub potwierdzenia. QLT-REQ-003 / QLT-AC-003.
+- R5. Dla alarmu lub usterki zapisz działanie korygujące wraz z osobą odpowiedzialną, czasem, wynikiem i dowodem albo wyraźną informacją o braku dowodu. Potwierdzenie alarmu oznacza wyłącznie jego odbiór. Sam zapis działania nie usuwa usterki ani nie oznacza zatwierdzenia produktu. QLT-REQ-004 / QLT-AC-003.
+- R6. Powiąż temperaturę, dostarczoną syntetyczną obserwację wypieku i związane z nimi działanie z partią i produktem, jeśli wskazano je wprost. Gdy powiązania brakuje lub nie można go ustalić, pokaż `Brak identyfikowalności`, zamiast zgadywać. QLT-REQ-005 / QLT-AC-004 (tylko część dotycząca partii).
+- R7. Egzekwuj uprawnienia operatora do zapisu i ustalaj tożsamość osoby dokonującej wpisu na podstawie zaufanego źródła uprawnień. Odmowa lub zapis bez potwierdzenia nie oznaczają powodzenia. Na tym etapie żaden uczestnik nie może zatwierdzić decyzji dotyczącej bezpieczeństwa żywności. QLT-REQ-008 / objęta zakresem część QLT-AC-006 oraz R8.
+
+**Granice demonstracji**
+
+- R8. Użyj jednego urządzenia wyraźnie oznaczonego jako syntetyczne i wyłącznie syntetycznych dowodów. Poza zakresem są progi rzeczywistych urządzeń, pobieranie danych ze źródeł, sterowanie urządzeniami, odbiorcy powiadomień, decyzje dotyczące bezpieczeństwa żywności, CV/AI/CAPP oraz certyfikacja HACCP. Demonstracja nie spełnia warunków wymagających rzeczywistego urządzenia lub rzeczywistych danych.
+
+<a id="key-flows"></a>
+
+### Główne przebiegi pracy
+
+- F1. A1 lub A2 otwiera dziennik i przechodzi przez kolejne kroki scenariusza A3, aby odróżnić jakość bieżącego odczytu od odczytów historycznych i sprawdzić, czy potwierdzono odbiór alarmu lub powiązano z nim działanie. Obejmuje R1–R3, R5, R6, R8.
+- F2. A1 wybiera alarm lub usterkę, potwierdza odbiór, a następnie osobno rejestruje działanie. Po potwierdzonym zapisie dziennik pokazuje nowy wpis; jeśli wynik nie został potwierdzony, zachowuje wprowadzone dane i daje użytkownikowi możliwość ponowienia zapisu. Obejmuje R4, R5, R7.
+
+<a id="acceptance-examples"></a>
+
+### Przykłady akceptacyjne
+
+- AE1. Obejmuje R1–R3. Przykłady QLT służą wyłącznie jako dane wejściowe scenariusza: fikcyjna para `R1`/`S1` ma odczyt `4°C` o `08:00` i syntetyczną procedurę `P v2`. Odczyt `9°C` wykracza poza przykładowy zakres `2–6°C`. Awarie sieci, czujnika i kalibracji mają osobne wyjaśnienia. Przy każdej z tych awarii `4°C` jest wyłącznie wartością historyczną. Ponowne dostarczenie identycznych danych daje łącznie jeden odczyt.
+- AE2. Obejmuje R4, R5, R7. Potwierdzenie odbioru `A1` o `08:05` nie dodaje działania. Czyszczenie o `09:00`, naprawa o `10:00` i późniejszy wynik działania korygującego są widoczne osobno. Jeśli nie ma dowodu naprawy, nadal go brakuje; nieudany zapis działania nie skutkuje komunikatem o powodzeniu.
+- AE3. Obejmuje R6. Z `P1/SKU A` powiązane są wyłącznie wpisy z jawnym dopasowaniem, w tym przykładowa obserwacja wypieku. Odczyt bez powiązania pozostaje niepowiązany, nawet gdy `P1` jest ostatnią znaną partią.
+
+<a id="scope-boundaries"></a>
+
+### Granice zakresu
+
+- R8 dotyczy wszystkich ekranów, poleceń i dowodów. Obszar roboczy nie jest interfejsem API do pobierania danych, usługą powiadomień ani konsolą bezpieczeństwa. Nie udostępniaj notatek o dowolnej treści, przesyłania plików, eksportu ani edytora profili: dostarczone przypadki pozwalają przejść cały proces bez przyjmowania rzeczywistych danych i bez tworzenia publicznego kontraktu wymiany danych.
+- Nie podłączaj rzeczywistych danych REC, EVT, FER, AST, PLN ani OPT. REC i EVT określają kontrakty dotyczące identyfikacji i pochodzenia danych; budowa ich schematów nie jest warunkiem wstępnym. [DEC-002](../decisions.md#dec-002) pozostaje otwarta i nie ma zastosowania do tego odizolowanego dziennika demonstracyjnego.
+
+<a id="deferred-to-follow-up-work"></a>
+
+#### Prace odłożone na później
+
+- Próba sprzętowa wymaga urządzenia wybranego na podstawie oceny ryzyka, rzeczywistego źródła, zatwierdzonej procedury zakładowej ze wskazaniem wersji, zakresów i czasu reakcji, wskazania odbiorcy, ważnej kalibracji, zasad ręcznego postępowania zastępczego i zamknięcia sprawy oraz wskazania osoby uprawnionej do zatwierdzenia. Rzeczywiste użycie wymaga ponadto [TASK-ASS-008](../projects/engineering-assurance.md#task-ass-008), odpowiedniego przeglądu prawnego i przeglądu identyfikowalności oraz dowodów wymaganych przez [QLT-REQ-007](../specs/quality-monitoring.md#qlt-req-007) dla przerwy w działaniu, błędnego odczytu, kalibracji i próby ręcznej. Ten plan nie obejmuje raportowania czasu wykrycia, strat ani kompletności dokumentacji z tej próby.
+- [TASK-QLT-002](../projects/quality-monitoring.md#task-qlt-002) obejmuje właściwy raport i przegląd powiązane z procedurą oraz jawną decyzję człowieka (QLT-REQ-006/007; przegląd z QLT-AC-004 oraz AC-005). Analiza obrazu to odrębne, opcjonalne zadanie [TASK-QLT-003](../projects/quality-monitoring.md#task-qlt-003) z własnymi warunkami dopuszczenia.
+
+---
+
+<a id="planning-contract"></a>
+
+## Ustalenia planistyczne
+
+<a id="assumptions"></a>
+
+### Założenia
+
+- Niepotwierdzone założenia domyślne demonstracji: jeden obszar roboczy dostępny bezpośrednio pod `/quality-journal`, ustalone kroki scenariusza zamiast zegara czasu rzeczywistego oraz zapis trwały w jednorazowym środowisku, aby można było pokazać zachowanie po przeładowaniu strony i po utracie odpowiedzi. Nazwane role demonstracyjne odpowiadają uprawnieniom testowym, a nie rolom w zakładzie.
+- Traktuj obserwację wypieku jako ustalony z góry wpis w danych przykładowych, którego źródłem jest człowiek. Pokazanie powiązania z R6 nie wymaga nowego formularza do rejestracji wypieku.
+
+<a id="key-technical-decisions"></a>
+
+### Kluczowe decyzje techniczne
+
+- KTD1. **Uzależnij dostęp do obszaru roboczego od weryfikacji jednorazowej bazy i sesji.** Wzoruj się na `src/features/owner-dashboard/access.ts`: potwierdź kanoniczny adres własnej lokalnej bazy tymczasowej, sprawdź, czy zainicjalizowany adapter wskazuje tę bazę, a następnie uwierzytelnij użytkownika i sprawdź zgodność jego identyfikatora z identyfikatorami kont syntetycznych skonfigurowanymi na serwerze. Użyj osobnego prefiksu środowiska izolowanego QLT. Uprawnienia operatora i osoby przeglądającej powiąż odpowiednio z istniejącymi rolami `baker` i `administrator`. Ani sama rola ogólna, ani sama flaga środowiskowa nie daje dostępu. Sprawdzaj te warunki przy odczycie strony i przy każdym poleceniu. W ten sposób wykorzystasz wzorce App Router i Payload obecne w `package.json` i kodzie w wersji bazowej, zamiast kierować się starszą notatką o zmianie stosu technologicznego w `AGENTS.md`.
+- KTD2. **Wyznaczaj widok z niezmiennych faktów scenariusza, a nie z upływu czasu czy sygnałów sprzętowych.** Utrzymuj na serwerze jeden wersjonowany zestaw danych z ustalonymi czasami i strefami czasowymi, kolejnością kroków właściwą dla scenariusza oraz identyfikatorami `sim:qlt`. Oddziel czas zdarzenia od czasu zapisu lub nadejścia danych. Stosuj osobne wpisy dla odczytu czujnika, korekty, odczytu ręcznego, początku i końca usterki oraz obserwacji wypieku. Klucz dostarczonego pomiaru zbuduj z wersji zestawu danych, urządzenia, źródła i stałego identyfikatora pomiaru. Identyczne powtórzenia licz raz; zmieniona treść pod tym samym kluczem to konflikt, a nie drugi odczyt. Jawna, autoryzowana korekta w danych przykładowych wskazuje oryginał i ma własne uzasadnienie, autora, czas i informację o pochodzeniu; oba wpisy pozostają w historii. Skorygowane wartości nie usuwają usterek ani historycznych wpisów o alarmach. Pary partia/produkt pobieraj z wersjonowanego rejestru scenariusza na podstawie syntetycznego identyfikatora partii oraz z góry wskazanego syntetycznego produktu i jego wersji. Nie wyszukuj najnowszej partii produkcyjnej ani najnowszej publikacji. Dane wejściowe kontraktu określają [EVT-REQ-001](../specs/production-records.md#evt-req-001) i [REC-REQ-001](../specs/recipes.md#rec-req-001).
+- KTD3. **Wyznaczaj stan urządzenia niezależnie od stanu obsługi alarmów.** W scenariuszu stosuj przykładową regułę liczbową wyłącznie do ważnego odczytu czujnika z ustalonym przypisaniem, gdy nie ma aktywnej usterki połączenia, czujnika, kalibracji ani pomiaru. Pokazuj wszystkie równoczesne przyczyny usterek zamiast zastępować je jedną flagą ustawianą przez ostatnie zdarzenie. Jeśli brakuje danych lub przypisania, stan pozostaje nieznany; samo przywrócenie działania źródła nie daje wiarygodnego bieżącego odczytu. Po ustąpieniu danej usterki wymagaj nowego, ważnego odczytu czujnika. Odczyt ręczny pokaż z jego własnym czasem i źródłem, nie usuwając luki w odczytach czujnika. Potwierdzenie odbioru i wpisy o powiązanych działaniach nie zmieniają stanu źródła. Jawne zdarzenie przywrócenia sprawności w scenariuszu oznacza jedynie koniec usterki źródła; nie ma automatycznego zamykania działań ani statusu jakości.
+- KTD4. **Dopisuj zweryfikowane fakty zgłoszone przez operatora i wydawaj potwierdzenia po zatwierdzeniu transakcji.** Zastosuj wzorce prywatnych kolekcji i transakcji z `src/collections/fermentation-observations.ts` oraz `src/features/fermentation-observations/access.ts`. Użyj jednej osobnej, ukrytej kolekcji QLT ograniczonej do wersji scenariusza i urządzenia. Nie zezwalaj na odczyt ani modyfikację kolekcji przez interfejs publiczny czy administracyjny. Dopuszczaj wyłącznie wewnętrzne uprawnienie dla żądania, powiązane z uwierzytelnionym użytkownikiem i aktywną transakcją; w wywołaniach Local API obsługujących użytkownika jawnie stosuj jego uprawnienia. Przechowuj razem wersjonowane, wyłącznie dopisywane fakty i potwierdzenia zapisu. Wymuś unikalność numeru kolejnego wpisu oraz pary użytkownik/klucz żądania, by nadać przyjętym faktom jednoznaczną kolejność i nie dublować ich przy ponowieniach. W transakcji ponownie sprawdź konto i zakres uprawnień, zweryfikuj polecenie i jego odwołania do scenariusza lub dziennika. Jeśli klucz i kanoniczna postać polecenia są takie same, użyj istniejącego potwierdzenia, zanim sprawdzisz oczekiwany numer ostatniego wpisu. Zmienione polecenie z tym samym kluczem oznacza konflikt. Dla nowego klucza z nieaktualnym numerem ostatniego wpisu zwróć informację o nieaktualnym stanie bez zapisu. Dla danego wystąpienia alarmu można potwierdzić odbiór tylko raz; kolejne żądanie nie może dodać drugiego potwierdzenia. Po niejednoznacznym wyniku ponów żądanie z tym samym kluczem i treścią; nie generuj nowego klucza ani nie informuj o powodzeniu na wyrost. Nie kopiuj z FER modelu własności zdjęć ani partii.
+- KTD5. **Stosuj zamknięty zestaw poleceń.** Dopuszczaj tylko potwierdzenie odbioru wyświetlonego alarmu ze scenariusza, dopisanie wpisu obsługowego lub dopisanie działania korygującego powiązanego z wyświetlonym alarmem lub usterką. Przesyłaj tylko dozwolony krok scenariusza, rodzaj działania, odwołania do celu, wyniku i dowodu, oczekiwany numer ostatniego wpisu i klucz żądania. Sprawdzaj, czy wskazane cele i dowody są odpowiednie dla działania i dostępne najpóźniej w wybranym kroku. Dotyczy to również alarmów historycznych, które pozostają dostępne po ustąpieniu usterki. Na tym etapie stały alias demonstracyjny przypisany do uprawnienia operatora wskazuje zarówno autora wpisu, jak i osobę odpowiedzialną. Dowód to identyfikator z listy dozwolonych danych przykładowych lub wyraźne wskazanie jego braku. Czas zapisu nadaje serwer; czas zdarzenia pochodzi z wybranego kroku scenariusza. Nie ma ogólnej operacji aktualizacji, zatwierdzania, wysyłania zdalnego alarmu, przesyłania danych źródłowych ani usuwania.
+
+Publiczny wariant MAP działający lokalnie w przeglądarce uprościłby demonstrację, ale pozwoliłby jedynie zasymulować kontrolę uprawnień i nie dowiódłby zapisu po utracie odpowiedzi. Chroniony magazyn danych wykorzystuje granice dostępu już przyjęte w repozytorium i obejmuje wyłącznie dane jednorazowego użytku. Adapter EVT korzystający z danych na żywo nie może spełnić R8. Żaden z tych wariantów nie wymaga porównywania prototypów.
+
+<a id="high-level-technical-design"></a>
+
+### Zarys rozwiązania technicznego
+
+**Ścieżka odczytu i odpowiedzialność za dane:** strona dziennika → weryfikacja środowiska izolowanego i sesji → dane przykładowe z listy dozwolonych oraz chroniony odczyt dziennika → czysta funkcja wyznaczająca widok → polskojęzyczny obszar roboczy. Obserwacje pochodzą z zestawu danych przykładowych, a fakty zarejestrowane przez ludzi — z dziennika. Usługa łączy je na podstawie stałych identyfikatorów i podczas wyznaczania widoku nie zmienia żadnego z tych źródeł.
+
+**Ścieżka polecenia:** operator wybiera widoczny element → serwer ustala uprawnienia i sprawdza strukturę żądania → prywatna transakcja sprawdza aktualne uprawnienia, odwołania i oczekiwany numer ostatniego wpisu → dopisanie wpisu i zatwierdzenie transakcji lub rozpoznanie identycznego ponowienia → potwierdzenie zapisu i odświeżenie na podstawie stanu serwera albo odpowiedź określonego typu: odmowa, nieprawidłowe żądanie, nieaktualny stan, konflikt lub brak potwierdzenia. Brak potwierdzenia nie powoduje przejścia do nowego stanu.
+
+| Warunek przy odczycie lub zapisie | Wynik |
 |---|---|
-| Sandbox absent or mismatched | Feature unavailable; no QLT data access |
-| Verified sandbox but no allowed session/grant | No journal data or mutation |
-| Viewer grant | Read only |
-| Operator grant, valid supported command | Private append path |
-| Operator grant, invalid or unsupported command | No append or receipt |
+| Brak środowiska izolowanego lub niezgodność środowiska | Funkcja niedostępna; brak dostępu do danych QLT |
+| Środowisko zweryfikowane, ale brak dozwolonej sesji lub uprawnienia | Brak dostępu do danych dziennika i możliwości ich zmiany |
+| Uprawnienie do przeglądania | Tylko odczyt |
+| Uprawnienie operatora, prawidłowe i obsługiwane polecenie | Dopisanie przez prywatną ścieżkę zapisu |
+| Uprawnienie operatora, polecenie nieprawidłowe lub nieobsługiwane | Brak wpisu i potwierdzenia zapisu |
 
-**Source lifecycle:** missing/unmapped → qualified fixture reading → active fault (last good remains historical) → recovered but no fresh data → qualified fresh reading. Independently, an alarm goes from unacknowledged to acknowledged. Linked actions appear in history and do not advance either source state or a decision state. A fixture step is a display cursor, not the journal’s persistent sequence; moving backward neither deletes writes nor exposes future fixture events as selectable targets.
+**Cykl życia źródła:** brak danych lub przypisania → odczyt przykładowy spełniający kryteria → aktywna usterka (ostatni prawidłowy odczyt pozostaje w historii) → przywrócona sprawność, ale brak nowych danych → nowy odczyt spełniający kryteria. Niezależnie od tego stan odbioru alarmu zmienia się z niepotwierdzonego na potwierdzony. Powiązane działania pojawiają się w historii i nie zmieniają ani stanu źródła, ani stanu decyzji. Krok scenariusza określa pozycję w widoku, a nie trwałą kolejność wpisów w dzienniku; cofnięcie się nie usuwa zapisów ani nie pozwala wybierać przyszłych zdarzeń scenariusza jako celów działań.
 
-**Cursor and receipt visibility:** show source facts and human entries only through the selected step. Keep the durable head separate from this filtered view. A command links to the stable alarm identity, not to the selected row position. Do not send unconsumed source facts or evidence options for later steps in the read response.
+**Pozycja w scenariuszu i widoczność potwierdzeń:** pokazuj fakty źródłowe i wpisy użytkowników tylko do wybranego kroku włącznie. Numer ostatniego trwale zapisanego wpisu przechowuj niezależnie od przefiltrowanego widoku. Polecenie wskazuje stały identyfikator alarmu, a nie pozycję wybranego wiersza. W odpowiedzi na odczyt nie wysyłaj jeszcze niewykorzystanych faktów źródłowych ani opcji wyboru dowodów z późniejszych kroków.
 
-### Risks and Dependencies
+<a id="risks-and-dependencies"></a>
 
-- A convenient demo switch could expose real data or accept a real-looking procedure. KTD1 and KTD5 are the production-denial and admission boundaries. Do not add normal navigation or enable a shared deployment.
-- A historical value, acknowledgment or completeness indicator can be mistaken for an all-clear. Give live-like claims no UI equivalent. Use explicit Polish text for stale, invalid, unknown, missing evidence and action status, not color alone.
-- The only shared application storage change is additive collection registration and migration. No existing records are backfilled or rewritten. Verify the migration on a disposable pre-QLT baseline and characterize existing access outside the demo. Exact generated migration/type filenames and any adapter-specific conflict mapping are execution details, not prerequisites.
+### Ryzyka i zależności
 
----
-
-## Implementation Units
-
-### U1. Build the fixture and projection
-
-**Goal:** Give the workspace one deterministic, source-qualified demonstration timeline.
-
-**Requirements:** R1–R3, R5, R6, R8. **Dependencies:** none.
-
-**Files:** `src/features/quality-journal/schema.ts`, `src/features/quality-journal/fixtures.ts`, `src/features/quality-journal/projection.ts`, `src/features/quality-journal/projection.test.ts`.
-
-**Approach:** Implement KTD2–KTD3. Define trusted timestamps, keyed fact types, alarm/occurrence identities and reference validation before building the UI. Use `src/features/flow-map/fixtures.ts` and `src/features/owner-dashboard/projection.ts` for fixture/projection boundaries, not runtime imports.
-
-**Test scenarios:**
-
-- Covers AE1. Select the initial fixture step and verify time with zone, source, °C, synthetic procedure/version and quality. Select the no-mapping case and verify that no range evaluation appears.
-- Advance across the range, connection, sensor and calibration cases. Assert distinct reasons and no current in-range display on missing or invalid input. When two faults overlap, end one and assert the other remains visible.
-- Show a fixed outage and a separately sourced manual reading inside it. Recovery without a new qualified sensor reading leaves current status unverified and the gap visible. A later fresh reading does not backfill the gap.
-- Replay the same `S1` measurement twice, then a different payload under its ID, then an explicitly linked correction. Assert one original, a classified conflict, an attributable correction and no erased history.
-- Covers AE3. Resolve the seeded batch/product and bake observation; missing, mismatched and unknown pairs remain unlinked without a latest-batch fallback.
-
-**Verification:** Identical fixture steps and human facts give identical source states, alarm identities and traceability on repeat projection.
-
-### U2. Guard and persist authorized journal entries
-
-**Goal:** Confirm operator actions only when the protected synthetic journal has accepted them.
-
-**Requirements:** R4–R8. **Dependencies:** U1.
-
-**Files:** `src/features/quality-journal/access.ts`, `src/features/quality-journal/service.ts`, `src/features/quality-journal/journal.actions.ts`, `src/features/quality-journal/journal.actions.test.ts`, `src/collections/quality-journal.ts`, `src/payload.config.ts`, `src/migrations/index.ts`, generated migration and snapshot in `src/migrations/`, `src/tests/quality-journal.integration.test.ts`.
-
-**Approach:** Implement KTD1 and KTD4–KTD5. Keep fixture data on the server and return only the selected projection and allowed command options. Seed synthetic grants only in the disposable harness. Use `src/features/fermentation-observations/observation.actions.ts` for typed failures and `src/tests/fermentation-observations.integration.test.ts` for real isolated storage assertions. Regenerate Payload artifacts only where the repository requires them.
-
-**Test scenarios:**
-
-- Persist each of the four maintenance kinds and read back actor, times and selected or missing evidence; persist a corrective action only against a valid target and preserve its result/evidence history.
-- Deny anonymous, unmapped, revoked and viewer writes before any QLT append. Reject actor overrides, real or unknown IDs, approval operations and targets from later steps. Deny direct collection access even for a signed-in allowed demo account. Missing target confirmation or mismatched initialized target denies both page data and commands.
-- Acknowledge one alarm, then submit another acknowledgment under a fresh request key. History has one acknowledgment and no corrective action. A distinct valid action subsequently appends without changing the source health.
-- Simulate a failure before commit and assert no write and no success. Simulate loss of a successful response and retry the original envelope; get the committed receipt with no duplicate. Retry with altered input under that key and get conflict.
-- Run two new commands from the same head against the disposable database. At most one commits against that head; the loser gets stale or unconfirmed, with no partial rows, and reconciliation comes from a fresh read or exact retry.
-
-**Verification:** Reload returns only committed, authorized history. Reusing the request identity cannot duplicate an action or make a failed write look confirmed.
-
-### U3. Expose one Polish demo workspace
-
-**Goal:** Let a synthetic operator inspect alarm history and record evidence without mistaking the demo for monitoring.
-
-**Requirements:** R1–R8. **Dependencies:** U1, U2.
-
-**Files:** `src/app/(app)/quality-journal/page.tsx`, `src/features/quality-journal/components/QualityJournal.tsx`, `src/features/quality-journal/components/QualityJournal.module.css`, `src/features/quality-journal/components/QualityJournal.test.tsx`.
-
-**Approach:** Follow the dynamic page pattern in `src/app/(app)/owner-dashboard/page.tsx`, the form states in `src/features/fermentation-observations/components/BatchWorkspace.tsx` and `docs/design-system.md`. Open with `Dziennik urządzenia — demo` and a persistent synthetic label. Put read quality/history ahead of operator forms. Show fixed step controls, accessible alarm/action lists, and qualified batch and evidence fields. Hide write affordances for viewers. Keep draft and original request on a timeout, disable duplicate submissions while pending and re-read after confirmed save or stale response.
-
-**Test scenarios:**
-
-- Covers AE2. Acknowledge at `08:05`. Move to `09:00` and `10:00` to add cleaning and repair without proof, then record a corrective action against the same alarm from a later step. Verify the four records remain distinct, their fixture occurrence times survive reload, and missing proof is shown in text. Step backward and confirm future records disappear from the view without being deleted.
-- Select connection loss after a good reading and verify the prior reading is labeled historical. Move to a step with an unknown batch and verify the explicit missing-traceability state.
-- On an unconfirmed result show `Nie potwierdzono zapisu`, keep form and request identity, and render no successful entry until official readback. On denied/read-only paths show no operator controls or hidden data.
-- Use keyboard only to select a step, inspect the alarm, submit or retry a form, and reach its status message with sensible focus. Mobile and tablet views preserve evidence labels without relying on color.
-
-**Verification:** Operator and viewer can complete their allowed paths using the same evidence projection. UI contains no approval, ingest or device-control affordance.
-
-### U4. Prove the built demo and document its limits
-
-**Goal:** Produce reproducible, source-qualified evidence without advancing hardware or release gates.
-
-**Requirements:** R1–R8. **Dependencies:** U1–U3.
-
-**Files:** `scripts/quality-journal-smoke.ts`, `src/tests/fixtures/quality-journal-smoke.ts`, `package.json`, `docs/verification/quality-journal.md`, `docs/index.md`.
-
-**Approach:** Use the owned loopback and disposable-target pattern in `scripts/owner-dashboard-smoke.ts` and the readback pattern in `scripts/fermentation-observations-smoke.ts`. Run with separate, disposable synthetic actors. Dispose of harness-owned targets only. Link the evidence from the docs index without marking the canonical task fully done or changing QLT/ASS release gates.
-
-**Test scenarios:**
-
-- Built server denies the workspace without its sandbox binding; bound server denies anonymous/ungranted access, renders viewer-only read, and allows an operator cookie-authenticated command. Direct QLT collection CRUD is denied and another app path still behaves as before.
-- Run an operator flow through a fault, acknowledgment and corrective action. Verify the fixture history remains intact and committed journal entries can be read after process restart against the same disposable target. Reusing the original command yields the original receipt.
-- Apply the additive migration to a disposable pre-QLT baseline. Verify existing application records remain unchanged and no live source integrations or seeded real profiles are needed.
-- Browser review exercises known/unknown batch, missing proof, failure/timeout feedback and persistent demo labeling with keyboard, phone, desktop and production-tablet viewport. Record actual checks and skips separately.
-
-**Verification:** Evidence distinguishes built-server behavior, browser results and unrun checks. It cites the covered QLT AC portions and explicitly excludes hardware trials, QLT-002 approval and actual-data release.
+- Wygodny przełącznik demonstracji mógłby ujawnić rzeczywiste dane albo pozwolić na przyjęcie procedury wyglądającej na rzeczywistą. KTD1 blokuje dostęp do środowiska produkcyjnego, a KTD5 ogranicza dopuszczalne dane i operacje. Nie dodawaj odnośnika w zwykłej nawigacji ani nie włączaj demonstracji we współdzielonym wdrożeniu.
+- Wartość historyczna, potwierdzenie odbioru lub wskaźnik kompletności mogą zostać błędnie odczytane jako sygnał, że wszystko jest w porządku. Żaden element interfejsu nie może sugerować monitorowania na żywo. Nieaktualne, nieprawidłowe lub nieznane dane, brak dowodu i stan działania opisuj wprost po polsku, zamiast polegać wyłącznie na kolorze.
+- Jedyna zmiana we wspólnej warstwie przechowywania danych aplikacji to rejestracja nowej kolekcji i migracja, która jedynie dodaje elementy. Nie uzupełniaj wstecz ani nie przepisuj istniejących rekordów. Sprawdź migrację na jednorazowej bazie w stanie sprzed QLT i ustal, jak działa dotychczasowy dostęp poza demonstracją. Dokładne nazwy generowanych plików migracji i typów oraz ewentualne odwzorowanie konfliktów właściwe dla adaptera to szczegóły realizacji, a nie warunki wstępne.
 
 ---
 
-## Verification Contract
+<a id="implementation-units"></a>
 
-These are execution checks, not results from planning. Use the repository Node pin and disposable targets as required by `docs/index.md`.
+## Etapy implementacji
 
-| Check | Evidence expected |
+<a id="u1-build-the-fixture-and-projection"></a>
+
+### U1. Przygotowanie danych przykładowych i projekcji
+
+**Cel:** Udostępnić w obszarze roboczym jedną deterministyczną oś czasu demonstracji ze wskazaniem źródeł.
+
+**Wymagania:** R1–R3, R5, R6, R8. **Zależności:** brak.
+
+**Pliki:** `src/features/quality-journal/schema.ts`, `src/features/quality-journal/fixtures.ts`, `src/features/quality-journal/projection.ts`, `src/features/quality-journal/projection.test.ts`.
+
+**Sposób realizacji:** Wdróż KTD2–KTD3. Przed budową interfejsu zdefiniuj zaufane znaczniki czasu, typy faktów z kluczami, identyfikatory alarmów i ich wystąpień oraz zasady sprawdzania odwołań. Pliki `src/features/flow-map/fixtures.ts` i `src/features/owner-dashboard/projection.ts` potraktuj jako wzorce rozdzielenia danych przykładowych i projekcji; nie importuj ich w kodzie wykonywanym przez aplikację.
+
+**Scenariusze testowe:**
+
+- Obejmuje AE1. Wybierz początkowy krok scenariusza i sprawdź czas ze strefą czasową, źródło, °C, syntetyczną procedurę z wersją oraz jakość odczytu. Wybierz przypadek bez przypisania i sprawdź, czy ocena zgodności z zakresem się nie pojawia.
+- Przejdź przez przypadki dotyczące zakresu, połączenia, czujnika i kalibracji. Sprawdź, czy przyczyny są odrębne i czy przy braku danych lub danych nieprawidłowych widok nie pokazuje bieżącego odczytu jako mieszczącego się w zakresie. Gdy dwie usterki nakładają się w czasie, zakończ jedną i sprawdź, czy druga pozostaje widoczna.
+- Pokaż z góry ustaloną przerwę w działaniu i przypadający na nią odczyt ręczny z osobnego źródła. Po przywróceniu sprawności bez nowego odczytu czujnika spełniającego kryteria bieżący stan pozostaje niezweryfikowany, a luka widoczna. Późniejszy świeży odczyt nie uzupełnia luki wstecz.
+- Odtwórz dwukrotnie ten sam pomiar `S1`, następnie prześlij inne dane pod jego identyfikatorem, a potem jawnie powiązaną korektę. Sprawdź, czy pozostaje jeden oryginał, rozbieżność jest oznaczona jako konflikt, można ustalić autora korekty i żaden element historii nie został usunięty.
+- Obejmuje AE3. Ustal powiązania przygotowanej pary partia/produkt i obserwacji wypieku; pary brakujące, niedopasowane i nieznane pozostają bez powiązania, bez zastępczego przypisywania ostatniej partii.
+
+**Weryfikacja:** Dla identycznych kroków scenariusza i faktów zarejestrowanych przez ludzi ponowne wyznaczenie projekcji daje te same stany źródeł, identyfikatory alarmów i powiązania zapewniające identyfikowalność.
+
+<a id="u2-guard-and-persist-authorized-journal-entries"></a>
+
+### U2. Kontrola dostępu i trwały zapis wpisów uprawnionych osób
+
+**Cel:** Potwierdzać działania operatora dopiero po ich przyjęciu przez chroniony dziennik syntetyczny.
+
+**Wymagania:** R4–R8. **Zależności:** U1.
+
+**Pliki:** `src/features/quality-journal/access.ts`, `src/features/quality-journal/service.ts`, `src/features/quality-journal/journal.actions.ts`, `src/features/quality-journal/journal.actions.test.ts`, `src/collections/quality-journal.ts`, `src/payload.config.ts`, `src/migrations/index.ts`, wygenerowana migracja i migawka w `src/migrations/`, `src/tests/quality-journal.integration.test.ts`.
+
+**Sposób realizacji:** Wdróż KTD1 oraz KTD4–KTD5. Przechowuj dane przykładowe na serwerze i zwracaj jedynie wybraną projekcję i dozwolone opcje poleceń. Przygotuj syntetyczne uprawnienia wyłącznie w jednorazowym środowisku testowym. Wzoruj typy błędów na `src/features/fermentation-observations/observation.actions.ts`, a sprawdzenia na rzeczywistej, izolowanej bazie — na `src/tests/fermentation-observations.integration.test.ts`. Ponownie wygeneruj artefakty Payload tylko tam, gdzie wymaga tego repozytorium.
+
+**Scenariusze testowe:**
+
+- Zapisz każdy z czterech rodzajów wpisów obsługowych i odczytaj autora, czasy oraz wybrany dowód lub informację o jego braku. Zapisuj działanie korygujące wyłącznie dla prawidłowego celu i zachowuj historię jego wyników i dowodów.
+- Przed dopisaniem czegokolwiek do QLT odmów zapisu użytkownikom anonimowym, bez przypisania, z cofniętym uprawnieniem oraz z uprawnieniem tylko do odczytu. Odrzucaj próby nadpisania tożsamości autora, identyfikatory rzeczywiste lub nieznane, operacje zatwierdzania i cele z późniejszych kroków. Odmów bezpośredniego dostępu do kolekcji nawet po zalogowaniu na dozwolone konto demonstracyjne. Brak potwierdzenia bazy docelowej lub niezgodność bazy po inicjalizacji blokuje zarówno odczyt danych strony, jak i polecenia.
+- Potwierdź odbiór jednego alarmu, a następnie prześlij kolejne potwierdzenie z nowym kluczem żądania. Historia zawiera jedno potwierdzenie odbioru i żadnego działania korygującego. Następnie można dopisać odrębne, prawidłowe działanie bez zmiany stanu źródła.
+- Zasymuluj awarię przed zatwierdzeniem transakcji i sprawdź, czy nie ma zapisu ani komunikatu o powodzeniu. Zasymuluj utratę odpowiedzi po udanym zapisie i ponów pierwotne żądanie w całości; otrzymasz utrwalone potwierdzenie bez zdublowania wpisu. Ponowienie pod tym kluczem ze zmienionymi danymi powinno dać konflikt.
+- Wykonaj w jednorazowej bazie dwa nowe polecenia wskazujące ten sam numer ostatniego wpisu. Dla tego numeru można zatwierdzić najwyżej jedno z nich; polecenie, które przegrało, otrzymuje odpowiedź o nieaktualnym stanie lub braku potwierdzenia. Nie pozostają częściowe wpisy, a wynik ustala się przez ponowny odczyt lub identyczne ponowienie żądania.
+
+**Weryfikacja:** Po przeładowaniu strony historia zawiera wyłącznie zatwierdzone wpisy dokonane z odpowiednimi uprawnieniami. Ponowne użycie identyfikatora żądania nie może zdublować działania ani sprawić, że nieudany zapis będzie wyglądał na potwierdzony.
+
+<a id="u3-expose-one-polish-demo-workspace"></a>
+
+### U3. Udostępnienie jednego polskojęzycznego obszaru demonstracyjnego
+
+**Cel:** Umożliwić operatorowi demonstracyjnemu przeglądanie historii alarmów i rejestrowanie dowodów bez ryzyka pomylenia demonstracji z monitorowaniem.
+
+**Wymagania:** R1–R8. **Zależności:** U1, U2.
+
+**Pliki:** `src/app/(app)/quality-journal/page.tsx`, `src/features/quality-journal/components/QualityJournal.tsx`, `src/features/quality-journal/components/QualityJournal.module.css`, `src/features/quality-journal/components/QualityJournal.test.tsx`.
+
+**Sposób realizacji:** Oprzyj się na wzorcu strony dynamicznej z `src/app/(app)/owner-dashboard/page.tsx`, stanach formularza z `src/features/fermentation-observations/components/BatchWorkspace.tsx` i zasadach z `docs/design-system.md`. Na początku umieść `Dziennik urządzenia — demo` i stale widoczne oznaczenie danych syntetycznych. Jakość odczytów i historię pokaż przed formularzami operatora. Udostępnij wybór ustalonych kroków, dostępne listy alarmów i działań oraz pola partii i dowodów z informacją o ważności powiązań. Osobom z dostępem tylko do odczytu nie pokazuj elementów służących do zapisu. Po przekroczeniu czasu oczekiwania zachowaj wersję roboczą i pierwotne żądanie, blokuj powtórne wysłanie w trakcie oczekiwania, a po potwierdzonym zapisie lub odpowiedzi o nieaktualnym stanie ponownie odczytaj dane.
+
+**Scenariusze testowe:**
+
+- Obejmuje AE2. Potwierdź odbiór o `08:05`. Przejdź do `09:00` i `10:00`, aby dodać czyszczenie i naprawę bez dowodu, a następnie w późniejszym kroku zapisz działanie korygujące dla tego samego alarmu. Sprawdź, czy cztery wpisy pozostają odrębne, ich czasy zdarzeń ze scenariusza są zachowane po przeładowaniu strony, a brak dowodu jest opisany tekstem. Cofnij się o krok i sprawdź, czy późniejsze wpisy znikają z widoku, lecz nie są usuwane.
+- Wybierz utratę połączenia po prawidłowym odczycie i sprawdź, czy poprzedni odczyt oznaczono jako historyczny. Przejdź do kroku z nieznaną partią i sprawdź, czy brak identyfikowalności wskazano wprost.
+- Jeśli wynik nie jest potwierdzony, pokaż `Nie potwierdzono zapisu`, zachowaj formularz i identyfikator żądania i nie wyświetlaj wpisu jako zapisanego, dopóki nie potwierdzi tego odczyt z serwera. W razie odmowy dostępu lub przy dostępie tylko do odczytu nie pokazuj elementów sterujących operatora ani ukrytych danych.
+- Używając wyłącznie klawiatury, wybierz krok, sprawdź alarm, wyślij formularz lub ponów wysyłkę i przejdź do komunikatu o stanie, zachowując logiczną kolejność fokusu. Na telefonie i tablecie etykiety dowodów pozostają czytelne bez polegania na kolorze.
+
+**Weryfikacja:** Operator i osoba z dostępem tylko do odczytu mogą wykonać wszystkie dozwolone im kroki, korzystając z tej samej projekcji dowodów. Interfejs nie udostępnia zatwierdzania, pobierania danych ze źródeł ani sterowania urządzeniem.
+
+<a id="u4-prove-the-built-demo-and-document-its-limits"></a>
+
+### U4. Sprawdzenie zbudowanej demonstracji i udokumentowanie jej granic
+
+**Cel:** Uzyskać odtwarzalne dowody ze wskazaniem źródeł, bez uznawania za spełnione kolejnych warunków dotyczących sprzętu lub wydania.
+
+**Wymagania:** R1–R8. **Zależności:** U1–U3.
+
+**Pliki:** `scripts/quality-journal-smoke.ts`, `src/tests/fixtures/quality-journal-smoke.ts`, `package.json`, `docs/verification/quality-journal.md`, `docs/index.md`.
+
+**Sposób realizacji:** Zastosuj wzorzec własnego środowiska na interfejsie pętli zwrotnej i jednorazowej bazy z `scripts/owner-dashboard-smoke.ts` oraz wzorzec odczytu po zapisie z `scripts/fermentation-observations-smoke.ts`. Uruchom testy na osobnych, jednorazowych kontach syntetycznych. Usuń wyłącznie zasoby należące do środowiska testowego. Dodaj odnośnik do dowodów w indeksie dokumentacji, nie oznaczając zadania źródłowego jako w pełni ukończonego i nie zmieniając warunków wydania QLT/ASS.
+
+**Scenariusze testowe:**
+
+- Serwer uruchomiony ze zbudowanej wersji odmawia dostępu do obszaru roboczego bez powiązania z właściwym środowiskiem izolowanym. Po powiązaniu odmawia dostępu użytkownikom anonimowym lub bez uprawnień, osobie przeglądającej pokazuje widok tylko do odczytu i przyjmuje polecenie operatora uwierzytelnionego za pomocą pliku cookie. Bezpośrednie operacje CRUD na kolekcji QLT są niedozwolone, a inna ścieżka aplikacji nadal działa tak jak wcześniej.
+- Przejdź jako operator przez usterkę, potwierdzenie odbioru i działanie korygujące. Sprawdź, czy historia scenariusza pozostaje nienaruszona i czy po ponownym uruchomieniu procesu z tą samą jednorazową bazą można odczytać zatwierdzone wpisy dziennika. Ponowienie pierwotnego polecenia zwraca pierwotne potwierdzenie zapisu.
+- Zastosuj migrację dodającą nowe elementy do jednorazowej bazy w stanie sprzed QLT. Sprawdź, czy istniejące rekordy aplikacji pozostały niezmienione i czy nie są potrzebne integracje ze źródłami na żywo ani wstępnie wprowadzone rzeczywiste profile.
+- W przeglądarce sprawdź przypadki znanej i nieznanej partii, brak dowodu, komunikaty po błędzie i przekroczeniu czasu oczekiwania oraz stałą widoczność oznaczenia demonstracji. Uwzględnij obsługę klawiaturą i rozmiary widoku telefonu, komputera oraz tabletu używanego na produkcji. Oddzielnie odnotuj sprawdzenia przeprowadzone i pominięte.
+
+**Weryfikacja:** Dokumentacja dowodowa rozróżnia zachowanie zbudowanego serwera, wyniki sprawdzeń w przeglądarce i kontrole, których nie wykonano. Wskazuje objęte weryfikacją części kryteriów akceptacji QLT i wyraźnie wyłącza próby sprzętowe, zatwierdzenie z QLT-002 oraz wydanie do użytku z rzeczywistymi danymi.
+
+---
+
+<a id="verification-contract"></a>
+
+## Zasady weryfikacji
+
+Poniższe kontrole należy przeprowadzić podczas realizacji; nie są to wyniki uzyskane podczas planowania. Użyj wersji Node wskazanej w repozytorium i jednorazowych środowisk docelowych zgodnie z `docs/index.md`.
+
+| Kontrola | Oczekiwane dowody |
 |---|---|
-| `npm run test` | New projection, action and UI tests and existing regression suite |
-| `npm run test:integration` | Isolated storage, concurrent write, authorization, duplicate and unconfirmed-write proof |
-| `npm run lint`, `npm run typecheck`, `npm run security` | Repo checks; report security findings or skips rather than claiming success |
-| `npm run build`, then planned `npm run test:quality-journal:production` | Built-cookie flow, guard and collection denials, migration and restart readback on disposable targets |
-| Browser checks in U3/U4 | Polish evidence states, keyboard/focus, zoom and narrow/desktop/tablet layouts |
+| `npm run test` | Nowe testy projekcji, działań i interfejsu oraz dotychczasowy zestaw testów regresji |
+| `npm run test:integration` | Dowody izolacji danych, obsługi zapisu współbieżnego, egzekwowania uprawnień oraz obsługi duplikatów i niepotwierdzonych zapisów |
+| `npm run lint`, `npm run typecheck`, `npm run security` | Wyniki kontroli repozytorium; zgłoś wykryte problemy bezpieczeństwa lub pominięte kontrole zamiast deklarować powodzenie |
+| `npm run build`, następnie planowane `npm run test:quality-journal:production` | Przebieg z uwierzytelnianiem przez plik cookie na zbudowanym serwerze, odmowy dostępu przy kontroli warunków i przy próbie dostępu do kolekcji, migracja oraz odczyt po ponownym uruchomieniu w środowiskach jednorazowych |
+| Sprawdzenia w przeglądarce w U3/U4 | Opisy stanów dowodów po polsku, obsługa klawiatury i fokusu, powiększenie oraz układy dla wąskiego ekranu, komputera i tabletu |
 
 ---
 
-## Definition of Done
+<a id="definition-of-done"></a>
 
-- U1–U4 meet their verification outcomes with recorded receipts. If required proof is missing, record the gap rather than marking that outcome complete. Follow [Common Evidence](../projects/README.md#common-evidence) for baseline, date, exact requirement results, permissions, failed writes and skipped checks.
-- Journal history identifies actor, provenance and evidence gaps. One source observation counts once, and neither an acknowledgment nor an unconfirmed save substitutes for a corrective action.
-- The workspace fails closed outside its disposable boundary. No live thresholds, data or control path enters the increment. No task, test or demo claim confers release approval.
-- Remove temporary experiments and harness-owned artifacts. Keep unrelated plans and canonical scope unchanged.
+## Kryteria ukończenia
+
+- Wyniki weryfikacji U1–U4 są zgodne z oczekiwaniami i udokumentowane potwierdzeniami. Jeśli brakuje wymaganego dowodu, odnotuj brak zamiast uznawać dany wynik za osiągnięty. Stosuj [wspólne zasady dokumentowania dowodów](../projects/README.md#common-evidence) przy zapisywaniu wersji bazowej, daty, dokładnych wyników dla poszczególnych wymagań, uprawnień, nieudanych zapisów i pominiętych kontroli.
+- Historia dziennika wskazuje autora, pochodzenie danych i braki w dowodach. Każda obserwacja źródłowa jest liczona tylko raz. Ani potwierdzenie odbioru alarmu, ani niepotwierdzony zapis nie zastępują działania korygującego.
+- Poza jednorazowym środowiskiem obszar roboczy odmawia dostępu. Na tym etapie nie wolno włączać rzeczywistych progów, danych na żywo ani ścieżki sterowania. Żadne zadanie, test ani deklaracja dotycząca demonstracji nie stanowią zgody na wydanie.
+- Usuń tymczasowe eksperymenty i artefakty należące do środowiska testowego. Pozostaw bez zmian niezwiązane plany i obowiązujący zakres zadania.

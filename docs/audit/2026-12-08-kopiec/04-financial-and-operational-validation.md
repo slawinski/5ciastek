@@ -2,7 +2,7 @@
 
 ## Status liczb
 
-Wszystkie liczby z przykładów niżej są **ZAŁOŻENIAMI syntetycznymi**. Nie otrzymano rzeczywistego arkusza, cennika, faktur, pomiarów ani harmonogramu finansowania KoPieC. „Sprawdzono” oznacza niezależne przeliczenie ilustracji; nie ponowne uruchomienie aplikacji ani audyt księgowy. Podstawa netto/brutto musi być wspólna i jawna; przykłady nie ustanawiają stawki VAT ani podatku.
+Wszystkie liczby z przykładów niżej są **ZAŁOŻENIAMI syntetycznymi**. Nie otrzymano rzeczywistego arkusza, cennika, faktur, pomiarów ani harmonogramu finansowania KoPieC. „Sprawdzono” oznacza wyłącznie niezależne przeliczenie przykładów. Podstawa netto lub brutto musi być wspólna i jawna. Właściwe stawki VAT i innych podatków trzeba ustalić osobno.
 
 ## Uzgodnienia rachunkowe
 
@@ -31,7 +31,7 @@ Przy wpływach 40000 PLN/miesiąc i sumie wydatków/celu 38000 PLN/miesiąc bufo
 
 ## Cztery scenariusze — osobna ilustracja ASM-006
 
-Poniższy model jest nowym ćwiczeniem audytowym, nie połączeniem rzeczywistych danych projektu. Jeden umowny produkt, wszystkie jednostki jakościowo zdatne sprzedane, koszty zmienne przypisane do sprzedanych sztuk; wspólna podstawa cen. Budżet F obejmuje wszystkie pozostałe koszty i cel właściciela **raz**. Nie ma kredytu, rozliczenia VAT, rozruchu ani zmian zapasu. Nie są to przepływy po podatku do finansowania. Zakresy służą ilustracji, nie mają przypisanych prawdopodobieństw.
+Model powstał na potrzeby audytu i zawiera wyłącznie dane przykładowe. Zakłada jeden umowny produkt, sprzedaż wszystkich sztuk zdatnych jakościowo, koszty zmienne przypisane do sprzedanych sztuk i wspólną podstawę cen. Budżet F obejmuje wszystkie pozostałe koszty i cel właściciela **raz**. Model pomija kredyt, rozliczenie VAT, rozruch i zmiany zapasu. Ocena finansowania wymaga osobnych przepływów po podatku. Zakresy są ilustracyjne i nie mają przypisanych prawdopodobieństw.
 
 | Scenariusz | Sprzedaż szt./mies. | Cena PLN/szt. | Koszt zmienny PLN/szt. | F PLN/mies. | Nakład PLN | `q×(p−v)−F`, PLN/mies. |
 |---|---:|---:|---:|---:|---:|---:|
@@ -69,13 +69,15 @@ NPV = suma(CF[t] / (1+r)^t), z CF[0] zawierającym nakład początkowy
 
 CFADS i r trzeba uzgodnić z finansującym, okres stopy z okresem przepływu. Przy braku długu DSCR = N/A, nie nieskończona zdolność kredytowa. Dla projektu obecnie DSCR/NPV/IRR i maksymalna luka = **NE**. IRR może nie być jednoznaczna przy wielokrotnych zmianach znaku przepływów; prosty zwrot nie jest jej zamiennikiem.
 
-Nie podwajać kosztu pracy właściciela i jego celu w tej samej podstawie. Wynik ekonomiczny i cash flow mają osobne mostki: praca bez wypłaty ma koszt ekonomiczny, lecz nie fikcyjny wydatek. Amortyzacja nie jest odpływem pieniędzy.
+Nie podwajać kosztu pracy właściciela i jego celu w tej samej podstawie. Nieodpłatną pracę właściciela ująć w wyniku ekonomicznym. W przepływach pieniężnych wykazać faktyczne wpływy i wydatki, bez wartości tej pracy i amortyzacji.
 
-## Routing i pomiar procesu — projekt, nie obserwacja
+<a id="routing-i-pomiar-procesu--projekt-nie-obserwacja"></a>
 
-Zakwas/przygotowanie → mieszanie → fermentacja ze składaniami → dzielenie i formowanie → rozrost/chłodzenie według receptury → wypiek → studzenie → pakowanie/ekspedycja. Dostawy, mycie, przezbrojenia i odpad to oddzielne czynności. Rzeczywisty routing może różnić się według SKU; nie narzucamy automatycznie chłodzenia każdemu produktowi.
+## Kolejność czynności i plan pomiaru procesu
 
-Karta pomiaru: partia i wersja receptury, sprzęt, masa wsadu, osoby/kwalifikacje, początek/koniec, czas aktywny/pasywny, zajęta przestrzeń/urządzenie, energia, temperatura i kontekst, uzysk jakościowy, odpad, mycie, transport oraz dopuszczalne okno. Próbę objąć całą zmianą, nie tylko wypiekiem. Sprawdzić sumę i **nakładanie przedziałów** ludzi, pieca, chłodzenia, stołu i miejsca studzenia.
+Zakwas/przygotowanie → mieszanie → fermentacja ze składaniami → dzielenie i formowanie → rozrost/chłodzenie według receptury → wypiek → studzenie → pakowanie/ekspedycja. Dostawy, mycie, przezbrojenia i odpad to oddzielne czynności. Rzeczywisty przebieg może różnić się zależnie od SKU. Chłodzenie uwzględnić tam, gdzie przewiduje je receptura.
+
+Karta pomiaru: partia i wersja receptury, sprzęt, masa wsadu, osoby/kwalifikacje, początek/koniec, czas aktywny/pasywny, zajęta przestrzeń/urządzenie, energia, temperatura i kontekst, uzysk jakościowy, odpad, mycie, transport oraz dopuszczalne okno. Objąć pomiarem całą zmianę. Sprawdzić sumę i **nakładanie przedziałów** ludzi, pieca, chłodzenia, stołu i miejsca studzenia.
 
 TOC: kandydatem na ograniczenie jest zasób blokujący termin lub dodatkowy wkład w badanym miksie. Nie wybrać pieca z góry. Lean: ograniczyć zbędne przenoszenie i przezbrojenia dopiero po obserwacji, bez skracania zwalidowanych czynności higienicznych. Prawo Little’a `WIP = przepustowość × średni czas przejścia` służy kontroli jednostek i stabilnego przepływu; bez stabilności i spójnych granic nie jest prognozą rozruchu.
 

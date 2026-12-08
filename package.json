@@ -15,6 +15,7 @@
     "test:app-auth:production": "node scripts/app-route-auth-smoke.mjs",
     "test:scenarios:production": "tsx scripts/investment-scenarios-smoke.ts",
     "test:plans:production": "tsx scripts/production-plans-smoke.ts",
+    "test:production-records:production": "tsx scripts/production-records-smoke.ts",
     "test:sales:production": "tsx scripts/operational-balances-smoke.ts",
     "test:demand:production": "tsx scripts/demand-history-smoke.ts",
     "test:workforce:production": "tsx scripts/workforce-smoke.ts",

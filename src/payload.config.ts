@@ -12,6 +12,7 @@ import { DemandRecommendations } from './collections/demand-recommendations';
 import { FermentationObservations, FermentationPhotos } from './collections/fermentation-observations';
 import { QualityJournal } from './collections/quality-journal';
 import { KopiecIntelligence } from './collections/kopiec-intelligence';
+import { ProductionRecordEvents, ProductionRecordGroups } from './collections/production-records';
 
 if (!process.env.PAYLOAD_SECRET || process.env.PAYLOAD_SECRET.length < 32) {
   throw new Error('PAYLOAD_SECRET must contain at least 32 characters.');
@@ -30,8 +31,11 @@ export default buildConfig({
       const owner = adapter.rawTables.kopiec_intelligence.columns.owner.reference;
       if (!owner) throw new Error('Missing Kopiec Intelligence owner foreign key.');
       owner.onDelete = 'restrict';
+      const eventGroup = adapter.rawTables.production_record_events.columns.group.reference;
+      if (!eventGroup) throw new Error('Missing production record event group foreign key.');
+      eventGroup.onDelete = 'restrict';
       return schema;
     }],
   }),
-  collections: [Users, Ingredients, Recipes, Publications, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations, FermentationObservations, FermentationPhotos, QualityJournal, KopiecIntelligence],
+  collections: [Users, Ingredients, Recipes, Publications, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations, FermentationObservations, FermentationPhotos, QualityJournal, KopiecIntelligence, ProductionRecordGroups, ProductionRecordEvents],
 });

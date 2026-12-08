@@ -195,6 +195,8 @@ test('isolated SQLite publication, authorization, history, export and restore', 
     const { down: downFermentation } = await import('@/migrations/20261207_111857_fermentation_observations');
     const { down: downQualityJournal } = await import('@/migrations/20261207_133919_quality_journal');
     const { down: downIntelligence } = await import('@/migrations/20261207_150143_kopiec_intelligence');
+    const { down: downProductionRecords } = await import('@/migrations/20261208_131929_production_records');
+    await downProductionRecords({ db, payload, req });
     await downIntelligence({ db, payload, req });
     await downQualityJournal({ db, payload, req });
     await downFermentation({ db, payload, req });

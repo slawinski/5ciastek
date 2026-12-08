@@ -43,3 +43,5 @@ jobs:
         run: npm run test:owner-dashboard:production
       - name: Synthetic device journal HTTP, migration and restart smoke
         run: npm run test:quality-journal:production
+      - name: Verify the synthetic production recorder
+        run: npm run test:production-records:production

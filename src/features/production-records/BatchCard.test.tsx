@@ -1,0 +1,180 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import BatchCard from './BatchCard';
+import { prepareRecorderCommand } from './commands';
+import { projectRecorder } from './projection';
+import type { RecordRead, RecordWrite } from './record.actions';
+import type { CommittedGroup, RecorderCommand } from './schema';
+import type { Snapshot } from '../recipes/schema';
+
+const { load, save } = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn() }));
+vi.mock('./record.actions', () => ({ loadProductionRecordsAction: load, saveProductionRecordAction: save }));
+const site = { id: 'sim-a', label: 'Zakład syntetyczny A' };
+const at = (hhmm: string) => `2026-12-08T${hhmm}:00+01:00`;
+const snapshot: Snapshot = { name: 'Chleb syntetyczny', yield: 5, description: 'Próba', process: [{ instruction: 'Test' }],
+  ingredients: [{ ingredientId: 1, name: 'Mąka', kind: 'flour', flourType: 'pszenna', mass: '300' }],
+  totalGrams: '300.000', portionGrams: '60.000', unit: 'g' };
+const plan: RecorderCommand = { kind: 'create_batch', batchId: 'batch-a', requestKey: 'key-create',
+  expectedRevision: 0, occurredAt: at('07:55'), payload: { publicationId: '1', plannedPieces: 20 } };
+
+function fixture() {
+  const groups: CommittedGroup[] = [];
+  const scope = { siteId: site.id };
+  function read(canWrite = true, asOf = at('12:15')): RecordRead {
+    const projection = projectRecorder(scope, groups, asOf);
+    return { ok: true, view: { schemaVersion: 1, site, canWrite, asOf, synthetic: true,
+      batches: projection.batches.map(({ history, ...card }) => ({ ...card, history: history.map(
+        ({ sequence: _sequence, actorId: _actorId, ...event }) => event) })) } };
+  }
+  function commit(command: RecorderCommand): RecordWrite {
+    const current = projectRecorder(scope, groups, at('12:15'));
+    const firstSequence = current.lastSequence + 1;
+    const eventIds = Array.from({ length: command.kind === 'transition_phase' ? 2 : 1 }, (_, index) => `event-${firstSequence + index}`);
+    const result = prepareRecorderCommand(command, { ...scope, firstSequence, eventIds, actorId: 'operator',
+      commandId: `group-${firstSequence}`, recordedAt: at('12:15'), publication: { id: '1', versionKey: 'recipe:1', snapshot },
+      batch: current.batches.find(batch => batch.batchId === command.batchId) ?? null });
+    if (result.status !== 'prepared') throw new Error(result.reason);
+    groups.push(result.group);
+    const { schemaVersion, commandId, siteId, batchId, lastSequence, batchRevision } = result.group;
+    return { ok: true, receipt: { schemaVersion, commandId, siteId, batchId, firstSequence, lastSequence, batchRevision,
+      eventIds, requestKey: command.requestKey, recordedAt: result.group.events[0].recordedAt } };
+  }
+  return { read, commit, groups };
+}
+
+const change = (name: string, value: string) => fireEvent.change(screen.getByLabelText(name), { target: { value } });
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const history = () => within(screen.getByRole('region', { name: 'Potwierdzona historia' }));
+const active = () => within(screen.getByRole('region', { name: 'Trwające aktywności' }));
+const confirm = async (label: string, time: string) => {
+  change('Czas zdarzenia (opcjonalnie)', at(time));
+  click(label);
+  await screen.findByText('Zapis potwierdzony w historii.');
+};
+const start = (): Extract<RecorderCommand, { kind: 'start_activity' }> => ({ ...plan, kind: 'start_activity', expectedRevision: 1,
+  requestKey: 'key-autoliza', occurredAt: at('08:00'), payload: { activityRunId: 'autoliza', kind: 'phase', name: 'Autoliza', classification: 'passive' } });
+
+afterEach(() => { cleanup(); vi.resetAllMocks(); vi.useRealTimers(); });
+
+it('creates an unstarted batch from an exact publication and links to the confirmed card', async () => {
+  const ledger = fixture();
+  save.mockImplementation((_site, command: RecorderCommand) => ledger.commit(command));
+  load.mockImplementation(() => ledger.read());
+  render(<BatchCard siteId={site.id} initial={ledger.read()} />);
+  expect(screen.getByText('Brak partii w dostępnym zakresie.')).toBeTruthy();
+  change('ID opublikowanej wersji', '1');
+  change('Planowana liczba sztuk', '20');
+  click('Utwórz partię');
+  await screen.findByText('Zapis potwierdzony w historii.');
+  expect(ledger.groups[0]).toMatchObject({ kind: 'create_batch', batchRevision: 1, events: [{ type: 'batch_created' }] });
+  expect(screen.getByRole('link', { name: /Chleb syntetyczny · Partia/ }).getAttribute('href'))
+    .toBe(`/production-records/${site.id}/${ledger.groups[0].batchId}`);
+  expect(screen.getByText(/Wersja recipe:1 · 20 szt. · Nierozpoczęta/)).toBeTruthy();
+});
+
+it('keeps the previous complete history through a dropped transition response and retries the exact intent', async () => {
+  const ledger = fixture();
+  ledger.commit(plan);
+  ledger.commit(start());
+  let receipt: RecordWrite;
+  save.mockImplementationOnce((_site, command: RecorderCommand) => { receipt = ledger.commit(command); return Promise.reject(new Error('dropped')); })
+    .mockImplementationOnce(() => receipt);
+  load.mockResolvedValueOnce({ ok: false, code: 'unavailable', message: 'Źródło niedostępne' })
+    .mockImplementation(() => ledger.read());
+  render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read()} />);
+  change('Polecenie', 'transition_phase');
+  change('Trwająca aktywność', 'autoliza');
+  change('Nazwa następnego etapu', 'Fermentacja w masie');
+  change('Rodzaj czasu', 'passive');
+  change('Czas zdarzenia (opcjonalnie)', at('08:45'));
+  click('Przejdź do następnego etapu');
+  await screen.findByText('Polecenie oczekuje na potwierdzenie:');
+  await screen.findByText(/Nie potwierdzono zapisu/);
+  expect(history().queryByText('Zakończono: Autoliza')).toBeNull();
+  expect(active().getByText('Autoliza')).toBeTruthy();
+
+  click('Ponów to samo polecenie');
+  await screen.findByText(/Pokazano ostatni potwierdzony odczyt/);
+  expect(save.mock.calls[0]).toEqual(save.mock.calls[1]);
+  expect(history().queryByText('Rozpoczęto: Fermentacja w masie')).toBeNull();
+  expect(screen.queryByText('Zapis potwierdzony w historii.')).toBeNull();
+
+  click('Odśwież potwierdzoną historię');
+  await screen.findByText('Zapis potwierdzony w historii.');
+  expect(history().getByText('Zakończono: Autoliza')).toBeTruthy();
+  expect(history().getByText('Rozpoczęto: Fermentacja w masie')).toBeTruthy();
+  expect(active().queryByText('Autoliza')).toBeNull();
+  expect(ledger.groups).toHaveLength(3);
+});
+
+it('records nested folding, declared shaping counts and a Wypiek without inferring quantities or occupancy', async () => {
+  const ledger = fixture();
+  ledger.commit(plan);
+  ledger.commit({ ...start(), payload: { activityRunId: 'bulk', kind: 'phase', name: 'Fermentacja w masie', classification: 'passive' } });
+  save.mockImplementation((_site, command: RecorderCommand) => ledger.commit(command));
+  load.mockImplementation(() => ledger.read());
+  const mounted = render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read()} />);
+  change('Typ aktywności', 'task');
+  change('Nazwa aktywności', 'Składanie');
+  await confirm('Rozpocznij aktywność', '09:30');
+  const folding = ledger.groups[2].events[0];
+  if (folding.type !== 'activity_started') throw new Error('Expected folding start');
+  change('Polecenie', 'stop_activity');
+  change('Trwająca aktywność', folding.activityRunId);
+  await confirm('Zakończ aktywność', '09:35');
+  expect(active().getByText('Fermentacja w masie')).toBeTruthy();
+  expect(screen.getByText('5 osobominut')).toBeTruthy();
+
+  change('Trwająca aktywność', 'bulk');
+  await confirm('Zakończ aktywność', '11:30');
+  change('Polecenie', 'start_activity');
+  change('Nazwa aktywności', 'Formowanie');
+  await confirm('Rozpocznij aktywność', '11:40');
+  const shaping = ledger.groups[5].events[0];
+  if (shaping.type !== 'activity_started') throw new Error('Expected shaping start');
+  change('Polecenie', 'change_worker_count');
+  change('Trwająca aktywność', shaping.activityRunId);
+  change('Zadeklarowana liczba osób', '2');
+  await confirm('Zmień liczbę osób', '11:50');
+  change('Polecenie', 'stop_activity');
+  change('Trwająca aktywność', shaping.activityRunId);
+  await confirm('Zakończ aktywność', '12:10');
+  change('Polecenie', 'start_activity');
+  change('Nazwa aktywności', 'Wypiek');
+  change('Rodzaj czasu', 'passive');
+  await confirm('Rozpocznij aktywność', '12:11');
+  mounted.unmount();
+
+  render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read(false)} />);
+  expect(screen.getByText(/Tylko odczyt/)).toBeTruthy();
+  expect(screen.getByText(/Wersja recipe:1/)).toBeTruthy();
+  expect(screen.getByText('20 szt.')).toBeTruthy();
+  expect(screen.getByText('55 osobominut')).toBeTruthy();
+  expect(history().getByText('Zmieniono liczbę osób: Formowanie → 2')).toBeTruthy();
+  expect(active().getByText('Wypiek')).toBeTruthy();
+  for (const label of ['Rzeczywisty uzysk', 'Zajęcie urządzeń', 'Transfery']) {
+    expect(screen.getByText(label).nextElementSibling?.textContent).toBe('Brak danych');
+  }
+  expect(screen.queryByRole('form', { name: 'Zapis aktywności' })).toBeNull();
+  expect(screen.queryByText('Polecenie oczekuje na potwierdzenie:')).toBeNull();
+  expect(save).toHaveBeenCalledTimes(7);
+});
+
+it('advances the display-only timer and clears confirmed data when read scope is denied', async () => {
+  vi.useFakeTimers();
+  const ledger = fixture();
+  ledger.commit(plan);
+  ledger.commit(start());
+  load.mockResolvedValue({ ok: false, code: 'denied', message: 'Brak dostępu do rejestru produkcji.' });
+  render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read(false, at('08:05'))} />);
+  expect(active().getByText('5 min 0 s')).toBeTruthy();
+  await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+  expect(active().getByText('5 min 3 s')).toBeTruthy();
+  expect(load).not.toHaveBeenCalled();
+  await act(async () => { click('Odśwież potwierdzoną historię'); });
+  expect(screen.getByText('Brak dostępu do rejestru produkcji.')).toBeTruthy();
+  expect(screen.queryByText('Chleb syntetyczny')).toBeNull();
+  expect(screen.queryByText('Potwierdzona historia')).toBeNull();
+  expect(save).not.toHaveBeenCalled();
+});

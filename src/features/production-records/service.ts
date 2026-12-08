@@ -1,0 +1,144 @@
+import 'server-only';
+import { createHash, randomUUID } from 'node:crypto';
+import { APIError, type PayloadRequest, type Where } from 'payload';
+import { z } from 'zod';
+import { snapshotSchema } from '../recipes/schema';
+import { permitsBatch, recorderDenied, recorderUnavailable, withRecorderRequest } from './access';
+import { canonicalRecorderIntent, prepareRecorderCommand } from './commands';
+import { projectRecorder, type BatchCard, type RecorderScope } from './projection';
+import { committedGroupSchema, RECORDER_VERSION, recorderCommandSchema, recorderEventCount, recorderIdSchema, storedEventSchema,
+  type CommittedGroup, type StoredEvent } from './schema';
+
+const query = (req: PayloadRequest) => ({ req, overrideAccess: false, depth: 0 } as const);
+const whereScope = ({ siteId, batchId }: RecorderScope): Where => ({ siteId: { equals: siteId },
+  ...(batchId === undefined ? {} : { batchId: { equals: batchId } }) });
+const fingerprintPattern = new RegExp(`^${RECORDER_VERSION}:[a-f0-9]{64}$`);
+
+function receiptFor(requestKey: string, group: CommittedGroup) {
+  const { schemaVersion, commandId, siteId, batchId, firstSequence, lastSequence, batchRevision, events } = group;
+  return { schemaVersion, requestKey, commandId, siteId, batchId, firstSequence, lastSequence, batchRevision,
+    recordedAt: events[0].recordedAt, eventIds: events.map(event => event.eventId) };
+}
+export type ProductionRecordReceipt = ReturnType<typeof receiptFor>;
+
+async function loadHistory(req: PayloadRequest, scope: RecorderScope, asOf: string) {
+  const opts = { ...query(req), where: whereScope(scope), pagination: false };
+  // Sequential calls keep one request and one dedicated connection throughout the read.
+  const { docs: groups } = await req.payload.find({ collection: 'production-record-groups', ...opts, sort: 'firstSequence' });
+  const { docs: events } = await req.payload.find({ collection: 'production-record-events', ...opts, sort: 'sequence' });
+  const byGroup = new Map<number, StoredEvent[]>();
+  for (const row of events) {
+    const body = storedEventSchema.parse(row.body);
+    if (typeof row.group !== 'number' || body.sequence !== row.sequence || body.eventId !== row.eventId
+      || body.siteId !== row.siteId || body.batchId !== row.batchId) throw recorderUnavailable();
+    const list = byGroup.get(row.group) ?? [];
+    list.push(body);
+    byGroup.set(row.group, list);
+  }
+  const receipts = new Map<number, ProductionRecordReceipt>();
+  const complete = groups.map(row => {
+    const { id, schemaVersion, commandId, kind, siteId, batchId, firstSequence, lastSequence, batchRevision } = row;
+    const group = committedGroupSchema.parse({ schemaVersion, commandId, kind, siteId, batchId, firstSequence,
+      lastSequence, batchRevision, events: byGroup.get(id) });
+    byGroup.delete(id);
+    if (group.events[0].actorId !== row.actorId || !fingerprintPattern.test(row.fingerprint)) throw recorderUnavailable();
+    const expected = receiptFor(row.requestKey, group);
+    // Validate the persisted receipt independently of JSON object key order.
+    const receipt = z.record(z.string(), z.json()).parse(row.receipt);
+    if (Object.keys(receipt).length !== Object.keys(expected).length || Object.entries(expected)
+      .some(([key, value]) => JSON.stringify(receipt[key]) !== JSON.stringify(value))) throw recorderUnavailable();
+    receipts.set(id, expected);
+    return group;
+  });
+  if (byGroup.size) throw recorderUnavailable();
+  return { projection: projectRecorder(scope, complete, asOf), receipts };
+}
+
+async function sitePosition(req: PayloadRequest, siteId: string) {
+  const { docs } = await req.payload.find({ collection: 'production-record-groups', ...query(req),
+    where: whereScope({ siteId }), limit: 1, pagination: false, sort: '-lastSequence', select: { lastSequence: true } });
+  return docs.length ? z.int().positive().parse(docs[0].lastSequence) : 0;
+}
+
+function cardView({ history, ...card }: BatchCard) {
+  return { ...card, history: history.map(({ sequence: _sequence, actorId: _actorId, ...event }) => event) };
+}
+
+/** Server read model. Pass only `view` across the client boundary; readPoint is not an input. */
+export async function readProductionRecords(headers: Headers, siteId: string, batchId?: string) {
+  return withRecorderRequest(headers, siteId, false, async ({ req, site, grant, actor }) => {
+    if (batchId !== undefined && (!recorderIdSchema.safeParse(batchId).success || !permitsBatch(grant, batchId))) throw recorderDenied();
+    const asOf = new Date().toISOString();
+    const lastCompletePosition = await sitePosition(req, siteId);
+    const scopes = batchId === undefined && grant.batchIds
+      ? [...new Set(grant.batchIds)].map(id => ({ siteId, batchId: id })) : [{ siteId, batchId }];
+    const cards: BatchCard[] = [];
+    for (const scope of scopes) {
+      const { projection } = await loadHistory(req, scope, asOf);
+      if (projection.lastSequence > lastCompletePosition ||
+        (scope.batchId === undefined && projection.lastSequence !== lastCompletePosition)) throw recorderUnavailable();
+      cards.push(...projection.batches);
+    }
+    if (batchId !== undefined && !cards.length) throw recorderDenied();
+    return {
+      view: { schemaVersion: RECORDER_VERSION, asOf, synthetic: true as const,
+        site: { id: site.id, label: site.label }, canWrite: grant.role === 'operator', batches: cards.map(cardView) },
+      readPoint: { schemaVersion: RECORDER_VERSION, siteId, batchId: batchId ?? null,
+        accountId: actor.id, role: grant.role, batchIds: grant.batchIds ?? null, lastCompletePosition },
+    };
+  });
+}
+
+export async function saveProductionRecord(headers: Headers, siteId: string, input: unknown): Promise<ProductionRecordReceipt> {
+  return withRecorderRequest(headers, siteId, true, async ({ req, site, grant, actor }) => {
+    const parsed = recorderCommandSchema.safeParse(input);
+    if (!parsed.success) throw new APIError('Niepoprawne polecenie.', 400);
+    const command = parsed.data;
+    const { batchId, requestKey, kind } = command;
+    if (!permitsBatch(grant, batchId)) throw recorderDenied();
+    const asOf = new Date().toISOString();
+    const actorId = String(actor.id);
+    const where = { ...whereScope({ siteId }), actorId: { equals: actorId }, requestKey: { equals: requestKey } };
+    const { docs: [prior] } = await req.payload.find({ collection: 'production-record-groups', ...query(req),
+      where, limit: 1, pagination: false, select: { batchId: true, fingerprint: true } });
+    if (prior && !permitsBatch(grant, prior.batchId)) throw recorderDenied();
+
+    const { projection, receipts } = await loadHistory(req, { siteId, batchId }, asOf);
+    const batch = projection.batches[0] ?? null;
+    if (kind !== 'create_batch' && !batch) throw recorderDenied();
+    const fingerprint = `${RECORDER_VERSION}:${createHash('sha256').update(canonicalRecorderIntent(command)).digest('hex')}`;
+    if (prior) {
+      if (!fingerprintPattern.test(prior.fingerprint)) throw recorderUnavailable();
+      if (prior.batchId !== batchId || prior.fingerprint !== fingerprint) throw new APIError('Klucz polecenia został już użyty.', 409);
+      const receipt = receipts.get(prior.id);
+      if (!receipt) throw recorderUnavailable();
+      return receipt;
+    }
+
+    let publication;
+    if (kind === 'create_batch') {
+      const id = Number(command.payload.publicationId);
+      if (String(id) !== command.payload.publicationId || !site.publicationIds.includes(id)) throw recorderDenied();
+      const doc = await req.payload.findByID({ collection: 'publications', id, ...query(req), disableErrors: true });
+      if (!doc) throw recorderDenied();
+      publication = { id: String(doc.id), versionKey: doc.versionKey, snapshot: snapshotSchema.parse(doc.snapshot) };
+    }
+
+    const head = await sitePosition(req, siteId);
+    if (projection.lastSequence > head) throw recorderUnavailable();
+    const candidate = prepareRecorderCommand(command, { siteId, actorId, commandId: randomUUID(), batch,
+      firstSequence: head + 1, recordedAt: asOf, publication,
+      eventIds: Array.from({ length: recorderEventCount(kind) }, () => randomUUID()) });
+    if (candidate.status !== 'prepared') throw new APIError(candidate.reason, candidate.status === 'conflict' ? 409 : 400);
+    const { events, ...group } = candidate.group;
+    const receipt = receiptFor(requestKey, candidate.group);
+    const row = await req.payload.create({ collection: 'production-record-groups', ...query(req),
+      data: { ...group, actorId, requestKey, fingerprint, receipt } });
+    for (const event of events) {
+      await req.payload.create({ collection: 'production-record-events', ...query(req), data: {
+        siteId, batchId, group: row.id, sequence: event.sequence, eventId: event.eventId, body: event,
+      } });
+    }
+    return receipt;
+  });
+}

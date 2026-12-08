@@ -88,6 +88,8 @@ export interface Config {
     'fermentation-photos': FermentationPhoto;
     'quality-journal': QualityJournal;
     'kopiec-intelligence': KopiecIntelligence;
+    'production-record-groups': ProductionRecordGroup;
+    'production-record-events': ProductionRecordEvent;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -116,6 +118,8 @@ export interface Config {
     'fermentation-photos': FermentationPhotosSelect<false> | FermentationPhotosSelect<true>;
     'quality-journal': QualityJournalSelect<false> | QualityJournalSelect<true>;
     'kopiec-intelligence': KopiecIntelligenceSelect<false> | KopiecIntelligenceSelect<true>;
+    'production-record-groups': ProductionRecordGroupsSelect<false> | ProductionRecordGroupsSelect<true>;
+    'production-record-events': ProductionRecordEventsSelect<false> | ProductionRecordEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -664,6 +668,58 @@ export interface KopiecIntelligence {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "production-record-groups".
+ */
+export interface ProductionRecordGroup {
+  id: number;
+  siteId: string;
+  batchId: string;
+  actorId: string;
+  requestKey: string;
+  fingerprint: string;
+  commandId: string;
+  firstSequence: number;
+  lastSequence: number;
+  batchRevision: number;
+  schemaVersion: number;
+  kind: string;
+  receipt:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "production-record-events".
+ */
+export interface ProductionRecordEvent {
+  id: number;
+  siteId: string;
+  batchId: string;
+  sequence: number;
+  eventId: string;
+  group: number | ProductionRecordGroup;
+  body:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1118,6 +1174,40 @@ export interface KopiecIntelligenceSelect<T extends boolean = true> {
   key?: T;
   kind?: T;
   evidenceId?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "production-record-groups_select".
+ */
+export interface ProductionRecordGroupsSelect<T extends boolean = true> {
+  siteId?: T;
+  batchId?: T;
+  actorId?: T;
+  requestKey?: T;
+  fingerprint?: T;
+  commandId?: T;
+  firstSequence?: T;
+  lastSequence?: T;
+  batchRevision?: T;
+  schemaVersion?: T;
+  kind?: T;
+  receipt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "production-record-events_select".
+ */
+export interface ProductionRecordEventsSelect<T extends boolean = true> {
+  siteId?: T;
+  batchId?: T;
+  sequence?: T;
+  eventId?: T;
+  group?: T;
   body?: T;
   updatedAt?: T;
   createdAt?: T;

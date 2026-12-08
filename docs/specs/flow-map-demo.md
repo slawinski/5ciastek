@@ -70,7 +70,7 @@ Nieudany odczyt musi natychmiast ujawnić błąd źródła; przekroczenie jawneg
 
 ### MAP-REQ-013
 
-Po powrocie źródła system musi odtworzyć spójny snapshot bez ponownej animacji już przetworzonych transferów. Rzeczywiste aktywności, ilości/straty, zajętość i korekty muszą pochodzić z obsługujących je faktów EVT, nie z samego start/stop. Transport live może zacząć od snapshotu/odświeżania; SSE/WebSocket nie są obowiązkowe bez uzasadnienia potrzebą opóźnień.
+Po powrocie źródła system musi wznowić od ostatniego pełnego polecenia dla uprawnionego zakładu i zakresu widoku albo pobrać spójny snapshot z nowym punktem zgodnie z [EVT-REQ-009](production-records.md#evt-req-009) i DEC-002. Nie pokazuje części polecenia ani nie animuje ponownie już przetworzonych transferów. Rzeczywiste aktywności, ilości/straty, zajętość i korekty muszą pochodzić z obsługujących je faktów EVT, nie z samego start/stop. Transport live może zacząć od snapshotu/odświeżania; SSE/WebSocket nie są obowiązkowe bez uzasadnienia potrzebą opóźnień.
 
 ### MAP-REQ-014
 
@@ -90,7 +90,7 @@ Przy odczycie chronionego źródła serwer musi egzekwować uprawnienia według 
 
 ### MAP-REQ-018
 
-W dalszym zakresie REPLAY użytkownik musi móc odtworzyć wcześniej zarejestrowaną zmianę w tym samym widoku bez zmieniania danych źródłowych, z oznaczeniem odtwarzanego okresu zamiast LIVE. Ten zakres nie jest warunkiem ukończenia wcześniejszych wycinków.
+W dalszym zakresie REPLAY użytkownik musi móc odtworzyć wcześniej zarejestrowaną zmianę w tym samym widoku bez zmieniania danych źródłowych, z oznaczeniem odtwarzanego okresu zamiast LIVE. Odtworzenie respektuje kolejność i granice pełnych poleceń zakładu oraz bieżące uprawnienia według EVT-REQ-009; partycja nie nadaje dostępu do całego zakładu. Ten zakres nie jest warunkiem ukończenia wcześniejszych wycinków.
 
 ## Acceptance criteria
 
@@ -136,7 +136,7 @@ Sprawdza [MAP-REQ-011](#map-req-011), [MAP-REQ-012](#map-req-012). Przy ostatnim
 
 ### MAP-AC-011
 
-Sprawdza [MAP-REQ-012](#map-req-012), [MAP-REQ-013](#map-req-013). Dla przykładowego jawnego progu adaptera 60 s błąd odczytu jest widoczny od razu, a po 61 s bez potwierdzenia snapshot jest historyczny/stale z czasem i bez bieżącego ruchu. Po wznowieniu spójny snapshot zawiera transfer T jeden raz i nie animuje go ponownie. Pauza demo nie wywołuje awarii LIVE. Wartość 60 s nie ustanawia globalnego progu.
+Sprawdza [MAP-REQ-012](#map-req-012), [MAP-REQ-013](#map-req-013). Dla przykładowego jawnego progu adaptera 60 s błąd odczytu jest widoczny od razu, a po 61 s bez potwierdzenia snapshot jest historyczny/stale z czasem i bez bieżącego ruchu. Przerwanie w połowie przejścia nie pokazuje jego części; po wznowieniu od pełnego punktu lub pobraniu nowego snapshotu transfer T występuje raz, bez ponownej animacji. Zmienione uprawnienia wykluczają wznowienie ze starego punktu. Pauza demo nie wywołuje awarii LIVE. Wartość 60 s nie ustanawia globalnego progu.
 
 ### MAP-AC-012
 
@@ -171,4 +171,4 @@ Sprawdza [MAP-REQ-018](#map-req-018). W późniejszym REPLAY użytkownik odtwarz
 | release-gate | MAP-REQ-011, MAP-REQ-012, MAP-REQ-017 | Źródło/aktualność/zakres, ochrona pracowników i polityka kontroli dla rzeczywistych danych | release |
 | release-gate | MAP-REQ-010 | Wspólny design system i dostępność UI | release |
 
-DEC-002 pozostaje otwarta na trwałej granicy kolejności/współbieżności/replay; fixture nie ustanawia partycji globalnej ani per-partia. DEC-001 dotyczy zależnych trwałych mas. Wybór biblioteki grafu jest propozycją techniczną, nie wymaganiem instalacji. Topologia, geometria i stan pozostają rozdzielone; zachowany źródłowy cel wydajności oznacza brak przebudowy całego grafu co klatkę animacji (oddzielna warstwa animacji), nie wybór silnika/biblioteki. Dowód płynnego demo i testy z identyfikatorem kodu nie dowodzą poprawności rzeczywistych ilości, zajętości ani modelu biznesu. Wymagane kontrole błędów, odmowy, izolacji i trwałości zgodnie z assurance są pracą wydania, nie zainstalowanym mechanizmem deklarowanym przez dokument.
+Przyjęta DEC-002 obowiązuje dla trwałych źródeł; fixture nie jest trwałym strumieniem zakładu i nie dowodzi LIVE ani trwałego REPLAY. DEC-001 dotyczy zależnych trwałych mas. Wybór biblioteki grafu jest propozycją techniczną, nie wymaganiem instalacji. Topologia, geometria i stan pozostają rozdzielone; zachowany źródłowy cel wydajności oznacza brak przebudowy całego grafu co klatkę animacji (oddzielna warstwa animacji), nie wybór silnika/biblioteki. Dowód płynnego demo i testy z identyfikatorem kodu nie dowodzą poprawności rzeczywistych ilości, zajętości ani modelu biznesu. Wymagane kontrole błędów, odmowy, izolacji i trwałości zgodnie z assurance są pracą wydania, nie zainstalowanym mechanizmem deklarowanym przez dokument.

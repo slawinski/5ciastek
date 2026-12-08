@@ -1,6 +1,6 @@
 # Decyzje kontraktowe
 
-Właściciel repozytorium musi wyznaczyć decydenta domenowego dla każdej nadal otwartej decyzji. DEC-001 została zatwierdzona przez użytkownika; pozostałe pytania pozostają otwarte. Specyfikacje określają wymagane zachowanie, a sekcje zadań w projektach są jedynym miejscem śledzenia wykonania. Status w tym rejestrze dotyczy **decyzji**, nie zadań.
+Właściciel repozytorium musi wyznaczyć decydenta domenowego dla każdej nadal otwartej decyzji. DEC-001 i DEC-002 zatwierdził użytkownik. Specyfikacje określają wymagane zachowanie, a sekcje zadań w projektach są jedynym miejscem śledzenia wykonania. Status w tym rejestrze dotyczy **decyzji**, nie zadań.
 
 Przykład liczbowy ani przygotowany zestaw danych testowych nie rozstrzygają polityki biznesowej. Otwarta decyzja blokuje tylko wskazaną, zależną od niej część implementacji. Nie blokuje dokumentacji, niepowiązanych funkcji ani demonstracji obliczeń na dokładnych liczbach.
 
@@ -24,7 +24,7 @@ Czytelne formatowanie g/kg i organizacja kalkulatora są wyborami inżynierskimi
 
 ## DEC-002
 
-**OPEN — tożsamość i podział strumieni, zakres `sequence` oraz spójne odtwarzanie.** Należy ustalić, co wyznacza strumień i zakres jego `sequence`, jak porządkować zdarzenia oraz obsługiwać zależności między strumieniami przy wspólnych zasobach, transferach i korektach. Odbiorca musi móc rozpoznać spójny punkt odtworzenia. Nie wybrano strumienia globalnego ani strumieni wydzielanych według partii. Decydenta dla wspólnego kontraktu EVT i jego odbiorców wyznacza właściciel repozytorium.
+**ACCEPTED — 2026-12-08, user-approved.** Użytkownik zatwierdził jeden uporządkowany strumień na zakład, atomowe zatwierdzanie poleceń dotyczących wielu partii lub wspólnych zasobów oraz wznowienie od końca ostatniego pełnego polecenia. Zapisy w zakładzie dzielą punkt porządkowania.
 
 **Właściciel i dotknięte wymagania:** [EVT-REQ-001](specs/production-records.md#evt-req-001)–EVT-REQ-002, EVT-REQ-004/008–009/011/013; EVT-AC-001–003/006/008/010–015/019; MAP-REQ-003/012–013/018 / MAP-AC-003/011–012/016. STK-REQ-004 oraz zależne integracje OPT/FER/QLT/OPS/AST są objęte decyzją tylko wtedy, gdy korzystają z tej kolejności zdarzeń trwałych. Nie dotyczy ona automatycznie wszystkich widoków ani modelu `WorkSession` wyłącznie z powodu jego nazwy.
 
@@ -34,9 +34,24 @@ Czytelne formatowanie g/kg i organizacja kalkulatora są wyborami inżynierskimi
 
 Wybory inżynierskie obejmują transport, przekazywanie obrazu stanu, okresowe odświeżanie, opcjonalne SSE, kolejki i organizację kodu projekcji. Interwał odświeżania i próg nieaktualności muszą być jawne. Te wybory nie mogą samodzielnie ustanawiać podziału strumieni ani nowej polityki rozstrzygania konfliktów.
 
-**Warunek rozstrzygnięcia:** przyjęta semantyka strumieni, współbieżności między strumieniami i odtwarzania, z rozpisanymi przypadkami dwóch urządzeń, ruchów ilościowych, wspólnych zasobów, korekt i wznowienia połączenia. Dotknięte wymagania i kryteria akceptacji trzeba zaktualizować przed zależną implementacją.
-
 **Identyfikatory historyczne:** #18 REQ-04/12/14, AC-02/08/AC-CONTRACT-01/02 i nienumerowana koperta; #30 REQ-01, AC-01/02/AC-CONTRACT-01; #34/#37/#42 REQ-01–03/AC-01–03. Prezentacja bieżących ilości i zajętości nadal wymaga działających producentów tych faktów; samo rozstrzygnięcie decyzji nie wystarcza.
+
+### Przyjęta semantyka strumienia zakładu
+
+- **Granica:** jeden trwały strumień na zakład produkcyjny. Partie i zasoby zachowują własne identyfikatory oraz wersje; nie są osobnymi strumieniami. Zależności i atomowe operacje między zakładami pozostają poza zakresem. Dane testowe mają odrębne środowisko.
+- **Porządek:** serwer nadaje `sequence` w ramach zakładu przy zatwierdzeniu polecenia. Zdarzenia jednego polecenia mają kolejne pozycje i stają się widoczne razem. `occurredAt` opisuje czas zajścia, a `recordedAt` czas zapisu; późno zgłoszony fakt nie zmienia kolejności zapisu. Sprawdzenie uprawnień, oczekiwanych wersji i niezmienników oraz zapis zdarzeń i potwierdzenia tworzą jedną atomową operację. Nowszy wpis niezależnej partii nie unieważnia polecenia, którego własne zależności pozostają aktualne.
+- **Ponowienie:** klucz polecenia ma zakres zakładu i autora. Po sprawdzeniu bieżących uprawnień ten sam klucz i te same dane zwracają pierwotne potwierdzenie, nawet jeśli wersja obiektu zdążyła się zmienić. Ten sam klucz i inna treść dają konflikt. Ponowienie ani odrzucenie nie dodaje zdarzeń.
+- **Odtwarzanie:** punkt odczytu wiąże zakład, zakres widoku i ostatnią pozycję w pełni zatwierdzonego polecenia. Odbiorca może wznowić od tego punktu albo pobrać spójny widok z nowym punktem. Nie stosuje części polecenia i nie wykonuje ponownie zapisów. Uprawnienia obowiązują również przy odtwarzaniu; granica strumienia nie daje uprawnienia do całego zakładu. Po zmianie zakresu dostępu odbiorca pobiera nowy widok, zamiast używać starego punktu.
+
+| Przypadek | Oczekiwany wynik |
+|---|---|
+| Dwa urządzenia kończą tę samą aktywność na tej samej wersji; pierwsze gubi odpowiedź | Jedno polecenie zatwierdzone; drugie, niezależne polecenie dostaje konflikt. Identyczne ponowienie zatwierdzonego polecenia zwraca to samo potwierdzenie. Zakończenie jednej aktywności i rozpoczęcie następnej w jednym poleceniu są widoczne razem. |
+| Jedno polecenie przenosi 12 sztuk między powiązanymi częściami | Źródło i cel zmieniają się razem albo żadne się nie zmienia. Odtworzenie nie odejmuje 12 sztuk drugi raz. |
+| Dwie partie próbują jednocześnie zająć po 12 miejsc w piecu o pojemności 20 | W tym samym oknie mieści się tylko jedno zgłoszenie; drugie zwraca konflikt bez zapisu zajęcia. Niezależne operacje nadal mogą być przyjęte. |
+| Korekta wcześniejszej ilości unieważniłaby późniejszy transfer | Korekta jest odrzucona z identyfikatorem zależnego faktu. Historia i projekcje pozostają na poprzedniej wersji. Akceptowana korekta jest dopisywana z powodem i zachowuje oryginał. |
+| Połączenie wraca po rozłączeniu w trakcie transmisji przejścia | Odbiorca wznawia od ostatniego pełnego polecenia i stosuje całe przejście raz. Brak nowych zdarzeń przy sprawnym źródle nie oznacza awarii. |
+
+**Koszt wyboru:** zapisy w jednym zakładzie dzielą punkt porządkowania. Strumienie per partia pozwoliłyby porządkować zapisy niezależnie, lecz transfery, piec i korekty potrzebowałyby dodatkowej koordynacji i wspólnego punktu odtwarzania. Jeden strumień dla wszystkich zakładów wprowadzałby wspólne porządkowanie także tam, gdzie operacje są niezależne.
 
 ## DEC-003
 

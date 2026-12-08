@@ -22,6 +22,8 @@ const guardedPages = [
   'owner-dashboard/page.tsx',
   'production-plans/page.tsx',
   'production-plans/[planKey]/page.tsx',
+  'production-records/page.tsx',
+  'production-records/[siteId]/[batchId]/page.tsx',
   'profile/page.tsx',
   'quality-journal/page.tsx',
   'recipes/page.tsx',

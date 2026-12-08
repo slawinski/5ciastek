@@ -15,7 +15,7 @@ Właściciel [EVT](../specs/production-records.md), wspólne [PRC](../specs/proc
 | optional-adapter | [MAP-REQ-003](../specs/flow-map-demo.md#map-req-003), [PLN-REQ-001](../specs/production-plans.md#pln-req-001) | Mapa i wskazana wersja planu, nie wspólne bramki | demonstration |
 | release-gate | [TASK-ASS-004](engineering-assurance.md#task-ass-004), [TASK-ASS-005](engineering-assurance.md#task-ass-005), [TASK-REC-007](recipes.md#task-rec-007) | P1, tożsamości tylko z celem/prawem, UI | release |
 
-**State:** blocked. **Decision gates:** DEC-002 przed rozpoczęciem trwałej koperty, kolejności i współbieżności; DEC-001 dla trwałej masy partii. **Readiness:** można demonstrować zestaw testowy i kartę, nie trwały zapis rzeczywistych danych. **Proof:** czasy 08:00/08:05 są rozróżnione, przejście o 08:45 jest atomowe, autoliza trwa 45 min przy 0 stałej pracy, składanie przez 5 min nie kończy fermentacji w masie, 10×1+20×2=50 osobominut. Stop bez startu i ujemny czas są odrzucone; ponowienia i dwa urządzenia nie dublują faktów. Partie A/B są niezależne, przebieg nocny trwa 120 min; znormalizowana projekcja danych ręcznych i symulowanych jest równoważna, ponowne otwarcie nie wywołuje skutków ubocznych. Brak źródła nie daje pustego sukcesu, brak ilości lub zajęcia nie oznacza 0; sprawdzić odmowy oraz telefon i tablet. Dowody: brak.
+**State:** in-progress. **Decision gates:** DEC-002 przyjęta; DEC-001 stosuje się przy zależnej trwałej masie. **Readiness:** trwały wycinek aktywności, deklarowanej obsady i karty przypiętej do publikacji zweryfikowano na izolowanych danych syntetycznych. Zapis danych rzeczywistych nadal wymaga bramek wydania. **Proof:** [dowody zakresu syntetycznego](../verification/production-recording.md) obejmują atomowe przejście, ponowienie po utracie odpowiedzi i restarcie, osobne odtworzenie, konkurencję zapisów, odmowy według roli i zakładu oraz obsługę karty w Chromium. Nieznane ilości i zajęcie pozostają brakami danych.
 
 ### TASK-OBS-002
 
@@ -29,7 +29,7 @@ Właściciel [EVT](../specs/production-records.md), wspólne [PRC](../specs/proc
 | contract-input | [STK-REQ-001](../specs/stock-inventory.md#stk-req-001), [PRC-REQ-002](../specs/process-execution.md#prc-req-002) | Walidacja każdej już istniejącej zależności odpowiedniego typu | start |
 | release-gate | [TASK-ASS-004](engineering-assurance.md#task-ass-004), [TASK-ASS-003](engineering-assurance.md#task-ass-003) | Awarie, restart, audyt i pełne zależności danego typu korekty | release |
 
-**State:** blocked. **Decision gates:** DEC-002 trwałe wersjonowanie, współbieżność i odtwarzanie; DEC-001 dodatkowo dla poprawianych mas. **Readiness:** reguła atomowości kompletna, brak decyzji i implementacji. **Proof:** 11:40–12:10×2 po zmianie końca na 12:00 daje 20 min/40 osobominut z wartościami przed i po. Odmowa, brak powodu, koniec przed początkiem, zależny odcinek lub nieaktualna wersja pozostawiają dane bez zmian. Jeśli ilości lub zasoby istnieją: niższa ilość powoduje konflikt z późniejszym transferem, zwolnienie o 10:40 konflikt z B o 10:30; żaden odbiorca nie jest częściowo zmieniony. Restart odtwarza tę samą projekcję. Dowody: brak.
+**State:** not-started. **Decision gates:** przyjęta DEC-002 dla trwałej historii, DEC-001 dodatkowo dla poprawianych mas. **Readiness:** demonstracja wymaga działającego zapisu OBS-001. **Proof:** 11:40–12:10×2 po zmianie końca na 12:00 daje 20 min/40 osobominut z wartościami przed i po. Odmowa, brak powodu, koniec przed początkiem, zależny odcinek lub nieaktualna wersja pozostawiają dane bez zmian. Jeśli ilości lub zasoby istnieją: niższa ilość powoduje konflikt z późniejszym transferem, zwolnienie o 10:40 konflikt z B o 10:30; żaden odbiorca nie jest częściowo zmieniony. Restart odtwarza tę samą projekcję. Dowody: brak.
 
 ### TASK-OBS-003
 
@@ -44,7 +44,7 @@ Właściciel [EVT](../specs/production-records.md), wspólne [PRC](../specs/proc
 | optional-adapter | [MAP-REQ-008](../specs/flow-map-demo.md#map-req-008) | Konsument rzeczywistych transferów | demonstration |
 | release-gate | [TASK-ASS-004](engineering-assurance.md#task-ass-004) | P1 oraz dowody odmowy, zapisu, ponowienia, bilansu i odtworzenia | release |
 
-**State:** blocked. **Decision gates:** DEC-001 masa i konwersje, DEC-002 uporządkowanie ruchów. **Readiness:** dokładne warunki przyjęcia znane, trwałe granice nierozstrzygnięte. **Proof:** 20−0,5−19,5=0, następne wydanie 1, ilość zerowa, ujemna lub ruch z nieznanego stanu są odrzucone; zdarzenie działa raz. Podział 12+8 jest izolowany, łączenie zachowuje oba ID, kg nie oznacza sztuk bez konwersji; start nie jest ruchem, awaria nie jest sukcesem, zmniejszenie masy unieważniające późniejszy fakt jest atomowo odrzucone. Dowody: brak.
+**State:** not-started. **Decision gates:** przyjęte DEC-001 dla masy i DEC-002 dla kolejności ruchów. **Readiness:** demonstracja zależy od działającego zapisu i karty OBS-001. **Proof:** 20−0,5−19,5=0, następne wydanie 1, ilość zerowa, ujemna lub ruch z nieznanego stanu są odrzucone; zdarzenie działa raz. Podział 12+8 jest izolowany, łączenie zachowuje oba ID, kg nie oznacza sztuk bez konwersji; start nie jest ruchem, awaria nie jest sukcesem, zmniejszenie masy unieważniające późniejszy fakt jest atomowo odrzucone. Dowody: brak.
 
 ### TASK-OBS-004
 
@@ -59,7 +59,7 @@ Właściciel [EVT](../specs/production-records.md), wspólne [PRC](../specs/proc
 | optional-adapter | [MAP-REQ-015](../specs/flow-map-demo.md#map-req-015), [OPT-REQ-007](../specs/optimization.md#opt-req-007) | Odbiorca danych rzeczywistych i oddzielne planowane obciążenie | demonstration |
 | release-gate | [TASK-ASS-004](engineering-assurance.md#task-ass-004) | P1 oraz dowody współbieżnego dostępu do zasobu i odtworzenia | release |
 
-**State:** blocked. **Decision gate:** DEC-002 kolejność i odtwarzanie dla wspólnego zasobu. **Readiness:** kontrakt znany, trwała współbieżność nieustalona. **Proof:** przydziały 12+12 przy pojemności 20 nie są oba zatwierdzone; zwolnienie wskazanego zajęcia jest idempotentne, nieznana pojemność pozostaje niezweryfikowana, awaria, start i plan nie tworzą zajęcia. Korekta zwolnienia A na 10:40 unieważnia B o 10:30, co daje konflikt z ID i zachowanie starej projekcji, nie wymazanie obserwacji odchylenia. Dowody: brak.
+**State:** not-started. **Decision gate:** przyjęta DEC-002 dla kolejności i odtwarzania faktów wspólnego zasobu. **Readiness:** demonstracja zależy od działającego zapisu i karty OBS-001. **Proof:** przydziały 12+12 przy pojemności 20 nie są oba zatwierdzone; zwolnienie wskazanego zajęcia jest idempotentne, nieznana pojemność pozostaje niezweryfikowana, awaria, start i plan nie tworzą zajęcia. Korekta zwolnienia A na 10:40 unieważnia B o 10:30, co daje konflikt z ID i zachowanie starej projekcji, nie wymazanie obserwacji odchylenia. Dowody: brak.
 
 ### TASK-OBS-005
 

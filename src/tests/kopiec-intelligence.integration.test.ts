@@ -81,7 +81,7 @@ test('private evidence and decision persistence with clean and upgrade migration
     const before = await baseline();
     await t.test('adds only Intelligence storage to the prior schema with existing scenario history', async () => {
       assert.equal((await client.execute("SELECT name FROM sqlite_master WHERE name = 'kopiec_intelligence'")).rows.length, 0);
-      await payload.db.migrate({ migrations });
+      await payload.db.migrate({ migrations: migrations.slice(0, migrations.indexOf(migration) + 1) });
       assert.deepEqual(await baseline(), before);
       assert.deepEqual((await client.execute('PRAGMA foreign_key_check')).rows, []);
       assert.equal((await client.execute('PRAGMA foreign_key_list(kopiec_intelligence)')).rows[0]?.on_delete, 'RESTRICT');

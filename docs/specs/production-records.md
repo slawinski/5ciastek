@@ -30,6 +30,8 @@ Polecenie może zostać przyjęte albo odrzucone; niepotwierdzony zapis nie jest
 
 Każde zatwierdzone zdarzenie musi mieć wersjonowaną kopertę: schemaVersion, eventId, typ, batchId i activityRunId gdy dotyczą typu, occurredAt, recordedAt, sequence, source, actorId dla rzeczywistego zapisu oraz payload. Zgodnie z [DEC-002](../decisions.md#dec-002) trwały zapis identyfikuje zakład i pełne polecenie; serwer nadaje sequence w jednym strumieniu zakładu. Zdarzenia polecenia mają kolejne pozycje i stają się widoczne razem. Partie i zasoby zachowują własne ID i wersje, nie osobne strumienie; nie ma wspólnej sekwencji ani atomowych poleceń między zakładami. occurredAt oznacza czas zajścia, recordedAt czas zapisu; późny wpis nie przestawia kolejności zatwierdzenia. Produkcja nie wymaga scenarioId. Typy kontraktu to batch_created, activity_started, activity_completed, worker_count_changed, quantity_moved, loss_recorded, resource_reserved, resource_released, event_corrected. „Start/stop/correct” są poleceniami, nie drugim formatem zdarzeń.
 
+Koperta obejmuje również pomiar i zdarzenia zamknięcia partii opisane w [EVT-REQ-012](#evt-req-012).
+
 ### EVT-REQ-002
 
 Uprawniona korekta musi wskazywać eventId, oczekiwaną wersję, autora, powód i wartość przed/po. System musi zweryfikować cały skorygowany przebieg i wszystkie istniejące zależności (odcinki obsady, przejścia, transfery, straty, zajęcia/zwolnienia), następnie atomowo przyjąć korektę i przeliczyć projekcje albo odrzucić ją z identyfikatorem/opisem konfliktu bez częściowych skutków. Starsza oczekiwana wersja nie może nadpisać nowszej. Oryginał i korekta pozostają w historii; system nie przesuwa po cichu innych faktów, nie kasuje historii ani nie zmienia zatwierdzonego grafiku. Jawne powiązane poprawki wymagają korekty, nie automatycznej naprawy.
@@ -75,6 +77,8 @@ Uprawniony operator musi móc potwierdzić transfer lub stratę konkretnej parti
 ### EVT-REQ-012
 
 W rozszerzeniu obserwacji operator musi móc zapisać rzeczywiste sztuki przed i po wypieku oraz resztkę ciasta, odpad przy dzieleniu, błąd formowania i odpad po wypieku z ilością, jednostką, miejscem i przyczyną. Raport musi zestawiać planowaną masę/liczbę sztuk z rzeczywistym uzyskiem i stratami, zachowując bazę receptury. Bilans/konwersje podlegają STK-REQ-001; brak pomiaru lub konwersji pozostawia porównanie niezweryfikowane w tej jednostce zamiast domyślnego zera. Resztka nie jest automatycznie odpadem ani gotowym produktem zdatnym do sprzedaży; użyteczność zapasu należy do STK-REQ-002.
+
+Rozliczenie partii (`batch_finished`) zachowuje rzeczywiste liczby sztuk przed i po wypieku oraz sztuki do wykorzystania. Odrzucenie otwartej partii (`batch_discarded`) wymaga przyczyny i pozwala zapisać zmierzoną ilość pozostałego odpadu; nieznana ilość pozostaje brakiem danych, a użyteczny uzysk wynosi zero. Oba zdarzenia kończą trwające aktywności w tej samej chwili, bez uruchomienia kolejnego etapu. Pomiar powiązany z partią (`measurement_recorded`) nie wykonuje transferu ani ruchu magazynowego.
 
 ### EVT-REQ-013
 

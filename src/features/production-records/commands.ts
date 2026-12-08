@@ -1,6 +1,6 @@
 import { scaleRecipe } from '../recipes/scaling';
 import type { Snapshot } from '../recipes/schema';
-import { ActivityConflict, RecorderSourceError, applyActivityGroup, type BatchCard } from './projection';
+import { ActivityConflict, RecorderSourceError, applyBatchGroup, type BatchCard } from './projection';
 import { RECORDER_VERSION, committedGroupSchema, recorderCommandSchema, recorderEventCount,
   type CommittedGroup, type RecorderCommand, type StoredEvent } from './schema';
 
@@ -38,6 +38,21 @@ export function canonicalRecorderIntent(command: RecorderCommand): string {
       break;
     }
     case 'change_worker_count': payload = { activityRunId: command.payload.activityRunId, workerCount: command.payload.workerCount }; break;
+    case 'record_measurement': {
+      const { kind, value, reason, location, activityRunId } = command.payload;
+      payload = { kind, value, reason, location, activityRunId };
+      break;
+    }
+    case 'finish_batch': {
+      const { beforeBake, afterBake, usable } = command.payload;
+      payload = { beforeBake, afterBake, usable };
+      break;
+    }
+    case 'discard_batch': {
+      const { reason, quantity } = command.payload;
+      payload = { reason, quantity: quantity && { unit: quantity.unit, value: quantity.value } };
+      break;
+    }
   }
   return JSON.stringify({ schemaVersion: RECORDER_VERSION, kind, batchId, occurredAt, expectedRevision, payload });
 }
@@ -81,11 +96,14 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
     case 'transition_phase': events = [completed(command.payload.activityRunId), started(1, { ...command.payload.next, kind: 'phase' })]; break;
     case 'change_worker_count': events = [{ ...envelope(0), type: 'worker_count_changed',
       activityRunId: command.payload.activityRunId, payload: { workerCount: command.payload.workerCount } }]; break;
+    case 'record_measurement': events = [{ ...envelope(0), type: 'measurement_recorded', payload: command.payload }]; break;
+    case 'finish_batch': events = [{ ...envelope(0), type: 'batch_finished', payload: command.payload }]; break;
+    case 'discard_batch': events = [{ ...envelope(0), type: 'batch_discarded', payload: command.payload }]; break;
   }
   const parsedGroup = committedGroupSchema.safeParse({ schemaVersion: RECORDER_VERSION, kind, siteId, batchId, commandId,
     batchRevision: expectedRevision + 1, firstSequence, lastSequence: firstSequence + size - 1, events });
   if (!parsedGroup.success) throw new RecorderSourceError('Niepoprawne metadane zapisu.', { cause: parsedGroup.error });
-  try { applyActivityGroup(new Map(batch?.activities.map(run => [run.activityRunId, run])), parsedGroup.data); }
+  try { applyBatchGroup(new Map(batch?.activities.map(run => [run.activityRunId, run])), batch?.history ?? [], parsedGroup.data); }
   catch (error) {
     if (!(error instanceof ActivityConflict)) throw error;
     return { status: 'conflict', reason: error.message };

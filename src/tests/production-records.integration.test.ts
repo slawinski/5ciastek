@@ -357,6 +357,72 @@ test('owned SQLite migrates and stores complete scoped production commands', asy
         assert.deepEqual(card.observation, { actualYield: null, equipment: null, transfers: null, conditions: null });
       });
 
+      await t.test('discards an active batch atomically, retaining exact measured loss and retry receipts', async () => {
+        const batchId = 'outcome-discard';
+        await save(create(batchId, 'open-discard'));
+        const phase = start(batchId, 'discard-phase');
+        const phaseReceipt = await save(phase);
+        await save({ ...key(batchId, 2, '08:05'), kind: 'record_measurement', payload: { kind: 'input_mass', value: '20000' } });
+        const loss = { ...key(batchId, 3, '08:10'), kind: 'record_measurement',
+          payload: { kind: 'dough_loss', value: '180', activityRunId: 'discard-phase', reason: 'Dzielenie', location: 'Stół' } };
+        await save(loss);
+        const command = { ...key(batchId, 4, '08:20'), kind: 'discard_batch',
+          payload: { reason: 'Próba syntetyczna', quantity: { unit: 'g', value: '18000' } } };
+        const before = await ledger();
+        const active = (await read(batchId)).view.batches[0];
+        assert.equal(active.status, 'active');
+        assert.deepEqual(active.outcome, { usablePieces: null, measuredLossGrams: '180.000', lossPercent: null, lossIncomplete: true });
+        await assert.rejects(save({ ...command, expectedRevision: 3 }), status(409));
+        await assert.rejects(save({ ...command, occurredAt: instant('08:09') }), status(409));
+        const hooks = payload.collections[eventSlug].config.hooks!.afterChange ??= [];
+        let staged = false;
+        hooks.push(async ({ req, doc }) => {
+          assert.ok(req.transactionID);
+          assert.equal(doc.batchId, batchId);
+          assert.deepEqual(await ledger(), before);
+          staged = true;
+          throw new Error('fault after terminal event insert');
+        });
+        try { await assert.rejects(save(command), status(503)); } finally { hooks.pop(); }
+        assert.ok(staged);
+        assert.deepEqual(await ledger(), before);
+        assert.equal((await read(batchId)).view.batches[0].status, 'active');
+
+        const receipt = await save(command);
+        assert.equal(receipt.eventIds.length, 1);
+        assert.equal(receipt.batchRevision, 5);
+        const card = (await read(batchId)).view.batches[0];
+        assert.equal(card.status, 'discarded');
+        assert.deepEqual(card.outcome, { usablePieces: null, measuredLossGrams: '18180.000', lossPercent: '90.9', lossIncomplete: false });
+        assert.deepEqual(card.activities.map(run => [run.status, run.endedAt]), [['completed', instant('08:20')]]);
+        const [measured, discarded] = card.history.slice(-2);
+        assert.equal(measured.type, 'measurement_recorded');
+        assert.deepEqual(measured.payload, loss.payload);
+        assert.equal(discarded.type, 'batch_discarded');
+        assert.deepEqual(discarded.payload, command.payload);
+        assert.equal(discarded.source, 'manual');
+        const committed = await ledger();
+        assert.deepEqual(await save(phase), phaseReceipt);
+        assert.deepEqual(await save({ ...command, payload: { quantity: { value: '18000', unit: 'g' }, reason: command.payload.reason } }), receipt);
+        await assert.rejects(save({ ...command, payload: { ...command.payload, reason: 'Inny powód' } }), status(409));
+        await assert.rejects(save({ ...start(batchId, 'new-phase'), expectedRevision: 5 }), status(409));
+        assert.deepEqual(await ledger(), committed);
+      });
+
+      await t.test('persists zero usable pieces without inventing gram loss from missing pieces', async () => {
+        const batchId = 'outcome-finish';
+        await save(create(batchId, 'open-finish'));
+        await save({ ...key(batchId, 1, '08:05'), kind: 'record_measurement', payload: { kind: 'input_mass', value: '18180' } });
+        await save({ ...key(batchId, 2, '08:10'), kind: 'record_measurement', payload: { kind: 'dough_loss', value: '180' } });
+        const command = { ...key(batchId, 3, '09:00'), kind: 'finish_batch', payload: { beforeBake: 20, afterBake: 19, usable: 0 } };
+        const receipt = await save(command);
+        const card = (await read(batchId)).view.batches[0];
+        assert.equal(card.status, 'finished');
+        assert.deepEqual(card.outcome, { usablePieces: 0, measuredLossGrams: '180.000', lossPercent: null, lossIncomplete: true });
+        assert.deepEqual(card.history.at(-1)?.payload, command.payload);
+        assert.deepEqual(await save(command), receipt);
+      });
+
       await t.test('additive migration preserves an owned baseline copy with publications and protected rows', async () => {
         const snapshot = async (name: string) => JSON.parse(await readFile(`src/migrations/${name}.json`, 'utf8')).tables;
         const baseline = await snapshot('20261207_150143_kopiec_intelligence');

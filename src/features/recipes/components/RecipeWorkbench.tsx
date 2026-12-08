@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useMemo, useState, type ReactNode, type Ref } from 'react';
 import Button from '@/components/Button';
 import { scaleRecipe } from '../scaling';
@@ -51,6 +52,8 @@ export default function RecipeWorkbench({ publication, versions, desktop, headin
         <strong>{target} szt. · {number(result.totalGrams, 'kg')} kg ciasta</strong>
         <span>Porcja ciasta: {number(result.portionGrams)} g</span>
       </div>
+      <Link href={`/production-records?${new URLSearchParams({ publicationId: String(publication.id), plannedPieces: String(target) })}`}
+        prefetch={false}>Przygotuj partię w rejestrze produkcji</Link>
       <section className={styles.weighing} aria-labelledby="recipe-weighing">
         <h4 id="recipe-weighing">Składniki do odważenia</h4>
         <fieldset className={styles.fieldset}>

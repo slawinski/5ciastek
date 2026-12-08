@@ -73,6 +73,89 @@ it('creates an unstarted batch from an exact publication and links to the confir
   expect(screen.getByText(/Wersja recipe:1 · 20 szt. · Nierozpoczęta/)).toBeTruthy();
 });
 
+it('prefills the exact publication and count only in a writable list', () => {
+  const ledger = fixture();
+  const prefill = { publicationId: '37', plannedPieces: 15 };
+  const mounted = render(<BatchCard siteId={site.id} initial={ledger.read()} prefill={prefill} />);
+  expect((screen.getByLabelText('ID opublikowanej wersji') as HTMLInputElement).value).toBe('37');
+  expect((screen.getByLabelText('Planowana liczba sztuk') as HTMLInputElement).value).toBe('15');
+  mounted.unmount();
+  render(<BatchCard siteId={site.id} initial={ledger.read(false)} prefill={prefill} />);
+  expect(screen.queryByRole('form', { name: 'Nowa partia' })).toBeNull();
+  expect(save).not.toHaveBeenCalled();
+});
+
+it('records a contextual dough loss and shows it as incomplete without a measured input', async () => {
+  const ledger = fixture();
+  ledger.commit(plan);
+  ledger.commit(start());
+  save.mockImplementation((_site, command: RecorderCommand) => ledger.commit(command));
+  load.mockImplementation(() => ledger.read());
+  render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read()} />);
+  click('Pomiar');
+  change('Rodzaj pomiaru', 'dough_loss');
+  change('Wartość (g)', '180,125');
+  change('Powód (opcjonalnie)', 'Resztki na stole');
+  change('Miejsce (opcjonalnie)', 'Stół A');
+  change('Powiązana aktywność (opcjonalnie)', 'autoliza');
+  await confirm('Zapisz pomiar', '08:05');
+  expect(save.mock.calls[0][1]).toMatchObject({ kind: 'record_measurement', payload: {
+    kind: 'dough_loss', value: '180.125', reason: 'Resztki na stole', location: 'Stół A', activityRunId: 'autoliza',
+  } });
+  expect(history().getByText(/Resztki na stole/).textContent).toContain('Autoliza');
+  expect(screen.getByText('Zmierzona strata ciasta').nextElementSibling?.textContent).toBe('180,125 g');
+  expect(screen.getByText(/Wynik straty jest niepełny/)).toBeTruthy();
+});
+
+it('waits for confirmed finish history, then preserves an explicit zero and removes write controls', async () => {
+  const ledger = fixture();
+  ledger.commit(plan);
+  ledger.commit(start());
+  const previous = ledger.read();
+  save.mockImplementation((_site, command: RecorderCommand) => ledger.commit(command));
+  load.mockResolvedValueOnce(previous).mockImplementation(() => ledger.read());
+  render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={previous} />);
+  click('Rozliczenie');
+  change('Sztuki przed wypiekiem', '20');
+  change('Sztuki po wypieku', '19');
+  change('Dobre sztuki', '0');
+  change('Czas zdarzenia (opcjonalnie)', at('09:00'));
+  click('Rozlicz partię');
+  await screen.findByText(/Nie potwierdzono zapisu/);
+  expect(active().getByText('Autoliza')).toBeTruthy();
+  expect(screen.getByText('Rzeczywisty uzysk').nextElementSibling?.textContent).toBe('Brak danych');
+  expect((screen.getByRole('button', { name: 'Rozlicz partię' }) as HTMLButtonElement).disabled
+    || screen.getByRole('button', { name: 'Rozlicz partię' }).closest('fieldset')?.disabled).toBe(true);
+
+  click('Odśwież potwierdzoną historię');
+  await screen.findByText('Zapis potwierdzony w historii.');
+  expect(screen.getByText('Rzeczywisty uzysk').nextElementSibling?.textContent).toBe('0 szt.');
+  expect(history().getByText('Rozliczono partię')).toBeTruthy();
+  expect(active().queryByText('Autoliza')).toBeNull();
+  expect(screen.queryByRole('form')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Odrzucenie' })).toBeNull();
+});
+
+it('handles discard denial without exposing stale history or prefilled write controls', async () => {
+  const ledger = fixture();
+  ledger.commit(plan);
+  ledger.commit(start());
+  save.mockResolvedValue({ ok: false, code: 'denied', message: 'Brak dostępu do rejestru produkcji.' });
+  render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read()} />);
+  click('Odrzucenie');
+  change('Powód odrzucenia', 'Partia zanieczyszczona');
+  change('Jednostka odpadu', 'pcs');
+  change('Ilość odpadu (opcjonalnie)', '7');
+  click('Odrzuć partię');
+  await screen.findByText('Brak dostępu do rejestru produkcji.');
+  expect(save.mock.calls[0][1]).toMatchObject({ kind: 'discard_batch', payload: {
+    reason: 'Partia zanieczyszczona', quantity: { unit: 'pcs', value: '7' },
+  } });
+  expect(screen.queryByRole('form')).toBeNull();
+  expect(screen.queryByRole('region', { name: 'Potwierdzona historia' })).toBeNull();
+  expect(load).not.toHaveBeenCalled();
+});
+
 it('keeps the previous complete history through a dropped transition response and retries the exact intent', async () => {
   const ledger = fixture();
   ledger.commit(plan);

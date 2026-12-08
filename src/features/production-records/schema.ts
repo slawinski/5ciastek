@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { grams } from '../recipes/precision';
 
 export const RECORDER_VERSION = 1;
 
@@ -25,7 +26,27 @@ const transitionPhase = z.strictObject({ ...commandFields, kind: z.literal('tran
   payload: z.strictObject({ ...target, next: z.strictObject(newRun) }) });
 const changeWorkerCount = z.strictObject({ ...commandFields, kind: z.literal('change_worker_count'),
   payload: z.strictObject({ ...target, workerCount }) });
-export const recorderCommandSchema = z.discriminatedUnion('kind', [createBatch, startActivity, stopActivity, transitionPhase, changeWorkerCount]);
+
+const detail = label.refine(value => value.trim().length > 0);
+const mass = storedLabel.refine(value => {
+  try { grams(value); return true; } catch { return false; }
+});
+const measurement = z.strictObject({
+  kind: z.enum(['input_mass', 'dough_loss', 'retained_dough', 'temperature']), value: storedLabel,
+  reason: detail.optional(), location: detail.optional(), activityRunId: recorderIdSchema.optional(),
+}).refine(({ kind, value }) => kind === 'temperature' ? /^-?\d+(?:\.\d+)?$/.test(value) : mass.safeParse(value).success);
+const pieces = z.int().nonnegative();
+const finish = z.strictObject({ beforeBake: pieces, afterBake: pieces, usable: pieces })
+  .refine(({ beforeBake, afterBake, usable }) => usable <= afterBake && afterBake <= beforeBake);
+const discard = z.strictObject({ reason: detail, quantity: z.discriminatedUnion('unit', [
+  z.strictObject({ unit: z.literal('g'), value: mass }),
+  z.strictObject({ unit: z.literal('pcs'), value: label.regex(/^\d+$/).refine(value => value.trim() === value && /[1-9]/.test(value)) }),
+]).optional() });
+const recordMeasurement = z.strictObject({ ...commandFields, kind: z.literal('record_measurement'), payload: measurement });
+const finishBatch = z.strictObject({ ...commandFields, kind: z.literal('finish_batch'), payload: finish });
+const discardBatch = z.strictObject({ ...commandFields, kind: z.literal('discard_batch'), payload: discard });
+export const recorderCommandSchema = z.discriminatedUnion('kind', [createBatch, startActivity, stopActivity, transitionPhase,
+  changeWorkerCount, recordMeasurement, finishBatch, discardBatch]);
 export type RecorderCommand = z.infer<typeof recorderCommandSchema>;
 
 const frozenPlan = z.strictObject({
@@ -45,20 +66,26 @@ const activityStarted = z.strictObject({ ...eventFields, ...target, type: z.lite
 const activityCompleted = z.strictObject({ ...eventFields, ...target, type: z.literal('activity_completed'), payload: z.strictObject({}) });
 const workerCountChanged = z.strictObject({ ...eventFields, ...target, type: z.literal('worker_count_changed'),
   payload: z.strictObject({ workerCount }) });
-export const storedEventSchema = z.discriminatedUnion('type', [batchCreated, activityStarted, activityCompleted, workerCountChanged]);
+const measurementRecorded = z.strictObject({ ...eventFields, type: z.literal('measurement_recorded'), payload: measurement });
+const batchFinished = z.strictObject({ ...eventFields, type: z.literal('batch_finished'), payload: finish });
+const batchDiscarded = z.strictObject({ ...eventFields, type: z.literal('batch_discarded'), payload: discard });
+export const storedEventSchema = z.discriminatedUnion('type', [batchCreated, activityStarted, activityCompleted, workerCountChanged,
+  measurementRecorded, batchFinished, batchDiscarded]);
 export type StoredEvent = z.infer<typeof storedEventSchema>;
 export type FrozenPlan = z.infer<typeof frozenPlan>;
 
 const groupEventTypes = {
   create_batch: ['batch_created'], start_activity: ['activity_started'], stop_activity: ['activity_completed'],
   transition_phase: ['activity_completed', 'activity_started'], change_worker_count: ['worker_count_changed'],
+  record_measurement: ['measurement_recorded'], finish_batch: ['batch_finished'], discard_batch: ['batch_discarded'],
 } as const satisfies Record<RecorderCommand['kind'], readonly StoredEvent['type'][]>;
 
 export const recorderEventCount = (kind: RecorderCommand['kind']) => groupEventTypes[kind].length;
 
 export const committedGroupSchema = z.strictObject({
   schemaVersion: version, commandId: recorderIdSchema, siteId: recorderIdSchema, batchId: recorderIdSchema,
-  kind: z.enum(['create_batch', 'start_activity', 'stop_activity', 'transition_phase', 'change_worker_count']),
+  kind: z.enum(['create_batch', 'start_activity', 'stop_activity', 'transition_phase', 'change_worker_count',
+    'record_measurement', 'finish_batch', 'discard_batch']),
   batchRevision: position, firstSequence: position, lastSequence: position,
   events: z.array(storedEventSchema).min(1).max(2),
 }).refine(group => {

@@ -60,7 +60,7 @@ Source #2 is delivered incrementally, not a global company schema gate. Recipe/i
 | contract-input | [EVT-REQ-002](../specs/production-records.md#evt-req-002), [EVT-REQ-008](../specs/production-records.md#evt-req-008) | Atomic correction/idempotency/concurrency | start |
 | release-gate | [Nonnegotiable](../engineering-assurance.md#nieprzekraczalne-warunki) | Recovery/failure/manual-procedure evidence before actual recorder release | release |
 
-**State:** blocked. **Decision gate:** DEC-002 semantyka trwałego strumienia; DEC-001 tylko dla poprawianych mas. **Readiness:** awarie określone, kontrakty trwałego zapisu nierozstrzygnięte. **Proof:** ten sam start działa raz, dwa urządzenia nie tworzą sprzecznego stanu, późny wpis zachowuje dwa czasy; korekta 30 min×2→20 min/40 osobominut daje tę samą historię na karcie i mapie. Konflikt z późniejszym transferem, odcinkiem lub zasobem jest atomowo odrzucony; utrata sieci i restart nie tworzą fikcyjnych potwierdzeń ani nie pozwalają pomijać już istniejących zależności. Dowody: brak.
+**State:** not-started. **Decision gate:** przyjęta DEC-002 dla trwałego strumienia, DEC-001 tylko dla poprawianych mas. **Readiness:** pierwszy syntetyczny zapis OBS-001 może dostarczyć części dowodów awarii; pełny dowód nadal wymaga odpowiednich ścieżek zapisu i korekt. **Proof:** ten sam start działa raz, dwa urządzenia nie tworzą sprzecznego stanu, późny wpis zachowuje dwa czasy; korekta 30 min×2→20 min/40 osobominut daje tę samą historię na karcie i mapie. Konflikt z późniejszym transferem, odcinkiem lub zasobem jest atomowo odrzucony; utrata sieci i restart nie tworzą fikcyjnych potwierdzeń ani nie pozwalają pomijać już istniejących zależności. Dowody: brak.
 
 ### TASK-ASS-005
 

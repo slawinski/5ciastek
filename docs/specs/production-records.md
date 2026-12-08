@@ -28,7 +28,7 @@ Polecenie może zostać przyjęte albo odrzucone; niepotwierdzony zapis nie jest
 
 ### EVT-REQ-001
 
-Każde zatwierdzone zdarzenie musi mieć wersjonowaną kopertę: schemaVersion, eventId, typ, batchId i activityRunId gdy dotyczą typu, occurredAt, recordedAt, jednoznaczną kolejność/sequence w obrębie strumienia, source, actorId dla rzeczywistego zapisu oraz payload. occurredAt oznacza czas zajścia, recordedAt czas zapisu; późny wpis nie zmienia czasu zajścia. Produkcja nie wymaga scenarioId. Typy kontraktu to batch_created, activity_started, activity_completed, worker_count_changed, quantity_moved, loss_recorded, resource_reserved, resource_released, event_corrected. „Start/stop/correct” są poleceniami, nie drugim formatem zdarzeń. DEC-002 nadal określa otwartą granicę tożsamości, kolejności i odtwarzania strumienia; koperta nie wybiera partycji globalnej ani per partia.
+Każde zatwierdzone zdarzenie musi mieć wersjonowaną kopertę: schemaVersion, eventId, typ, batchId i activityRunId gdy dotyczą typu, occurredAt, recordedAt, sequence, source, actorId dla rzeczywistego zapisu oraz payload. Zgodnie z [DEC-002](../decisions.md#dec-002) trwały zapis identyfikuje zakład i pełne polecenie; serwer nadaje sequence w jednym strumieniu zakładu. Zdarzenia polecenia mają kolejne pozycje i stają się widoczne razem. Partie i zasoby zachowują własne ID i wersje, nie osobne strumienie; nie ma wspólnej sekwencji ani atomowych poleceń między zakładami. occurredAt oznacza czas zajścia, recordedAt czas zapisu; późny wpis nie przestawia kolejności zatwierdzenia. Produkcja nie wymaga scenarioId. Typy kontraktu to batch_created, activity_started, activity_completed, worker_count_changed, quantity_moved, loss_recorded, resource_reserved, resource_released, event_corrected. „Start/stop/correct” są poleceniami, nie drugim formatem zdarzeń.
 
 ### EVT-REQ-002
 
@@ -56,11 +56,13 @@ System musi przyjmować rzeczywiste zapisy tylko od uprawnionego źródła/autor
 
 ### EVT-REQ-008
 
-Przy ponowieniu polecenia system nie może powielać aktywności ani skutków faktu o tym samym eventId. Równoczesne polecenia z urządzeń muszą być rozstrzygane względem aktualnego stanu, bez bezwarunkowego nadpisania i bez częściowego przejścia. Zapis dla partii B nie zmienia A; współdzielony zasób nadal wymaga wspólnej kontroli. Błąd walidacji, uprawnień, źródła, zapisu lub konflikt musi być widoczny i nie może otrzymać potwierdzenia sukcesu. Szczegóły trwałego porządku pozostają bramką DEC-002.
+W trwałym strumieniu zakładu autoryzacja, kontrola oczekiwanych wersji i niezmienników oraz zapis całego polecenia i jego potwierdzenia są atomowe (DEC-002). Klucz ponowienia ma zakres zakładu i autora. Po sprawdzeniu bieżących uprawnień ten sam klucz i ta sama treść zwracają pierwotne potwierdzenie także po zmianie wersji; inna treść daje konflikt. Ponowienie ani odrzucenie nie dodaje zdarzeń. Równoczesne polecenia nie nadpisują stanu bezwarunkowo; nowszy zapis dla niezależnej partii B nie unieważnia polecenia dla A, którego zależności pozostają aktualne. Współdzielony zasób nadal wymaga wspólnej kontroli. Błąd walidacji, uprawnień, źródła, zapisu lub konflikt jest widoczny bez potwierdzenia sukcesu.
 
 ### EVT-REQ-009
 
 Odbiorca karty i mapy musi otrzymywać wersjonowaną projekcję zatwierdzonej historii z identyfikatorami, źródłem, czasami i kolejnością. Odczyt/odświeżenie musi odtworzyć stan bez ponownego wykonania transferów. Równoważne manual i simulation po normalizacji identyfikatorów oraz metadanych źródła/czasu zapisu muszą dać te same stany, ilości i osobominuty. Odczyt nie zmienia danych. Wiek ostatniego zdarzenia nie jest dowodem utraty aktualności źródła; błąd źródła musi być odróżniony od braku nowych zdarzeń. Transport nie jest tu narzucony.
+
+Dla trwałego źródła punkt odczytu wiąże zakład, uprawniony zakres widoku i ostatnią pozycję pełnego polecenia (DEC-002). Odbiorca wznawia od tego punktu albo pobiera spójny widok z nowym punktem. Nie stosuje części polecenia ani nie ponawia zapisów; po zmianie zakresu dostępu musi pobrać nowy widok, o ile nadal ma do niego dostęp.
 
 ### EVT-REQ-010
 
@@ -102,7 +104,7 @@ Sprawdza EVT-REQ-004, EVT-REQ-005. Autoliza A 08:00–08:45 daje 45 min procesu 
 
 ### EVT-AC-003
 
-Sprawdza EVT-REQ-004, EVT-REQ-008. Stop nieistniejącej aktywności albo koniec 07:59 przy starcie 08:00 jest odrzucony bez zmiany projekcji. Powtórzony start oraz jednoczesny stop z dwóch urządzeń nie tworzą dwóch aktywności ani dwóch skutków zakończenia; przegrany konflikt nie nadpisuje aktualnego stanu.
+Sprawdza EVT-REQ-004, EVT-REQ-008. Stop nieistniejącej aktywności albo koniec 07:59 przy starcie 08:00 jest odrzucony bez zmiany projekcji. Dwa różne polecenia stop na tej samej wersji dają jedno zatwierdzenie i jeden konflikt. Po utracie odpowiedzi, także po restarcie i zmianie wersji, identyczne ponowienie przez uprawnionego autora zwraca pierwotne potwierdzenie; inna treść z tym samym kluczem daje konflikt. Ponowiony start nie tworzy drugiej aktywności. Nowy zapis niezależnej partii w tym samym zakładzie nie blokuje poprawnego polecenia.
 
 ### EVT-AC-004
 
@@ -122,7 +124,7 @@ Sprawdza EVT-REQ-004, EVT-REQ-008, EVT-REQ-014. Jednocześnie A fermentuje, B je
 
 ### EVT-AC-008
 
-Sprawdza EVT-REQ-001, EVT-REQ-009. Dwa równoważne zbiory manual/simulation po wskazanej normalizacji dają tę samą projekcję stanów, ilości i osobominut. Ponowne otwarcie/odświeżenie nie wykonuje transferu drugi raz. Projekcja zachowuje wersję, identyfikatory, źródło, czasy i kolejność; izolowany przykład nie rozstrzyga DEC-002. Błąd źródła jest pokazany jako błąd, natomiast trwający czterogodzinny proces bez nowych zdarzeń sam w sobie nie dowodzi awarii źródła.
+Sprawdza EVT-REQ-001, EVT-REQ-009. Dwa równoważne zbiory manual/simulation po wskazanej normalizacji dają tę samą projekcję stanów, ilości i osobominut. Projekcja zachowuje wersję, identyfikatory, źródło, czasy i kolejność. Dla trwałego źródła przerwanie odbioru w połowie przejścia pozostawia poprzedni pełny punkt; wznowienie lub nowy widok pokazuje całe przejście raz, bez ponownego zapisu transferu. Punkt innego zakładu lub poprzedniego zakresu dostępu nie wznawia odczytu. Błąd źródła nie jest tym samym co brak nowych zdarzeń przez cztery godziny. Izolowany fixture nie dowodzi trwałej semantyki DEC-002.
 
 ### EVT-AC-009
 
@@ -190,6 +192,6 @@ EVT-REQ-004, EVT-REQ-005, EVT-AC-002 i EVT-AC-004: 45 min autolizy nie oznacza 4
 | optional-adapter | EVT-REQ-009 | Odbiorcy mapy/demo używają wspólnej projekcji; ich renderer nie blokuje ręcznego zapisu | demonstration |
 | release-gate | EVT-REQ-007, EVT-REQ-008, EVT-REQ-002 | Uprawnienia, idempotencja, współbieżność i korekty na danych trwałych; kontrole P1 według engineering assurance | release |
 
-DEC-002 pozostaje otwarta na granicy trwałej koperty, sekwencji, współbieżności i odtworzenia EVT-REQ-001/002/004/008/009/011/013. Izolowany wersjonowany fixture pozwala pokazać kontrakt, ale nie zamyka decyzji ani nie dowodzi gotowości live. DEC-001 dotyczy utrwalanych mas, ich zgodności i zależnych korekt EVT-REQ-003/011/012/002, nie prostego przykładu 20−19,5−0,5. Decydentów domenowych musi jeszcze wskazać właściciel repozytorium.
+Przyjęta DEC-002 obowiązuje na granicy trwałej koperty, sekwencji, współbieżności i odtworzenia EVT-REQ-001/002/004/008/009/011/013. Izolowany fixture nie dowodzi trwałości ani gotowości LIVE. DEC-001 dotyczy utrwalanych mas, ich zgodności i zależnych korekt EVT-REQ-003/011/012/002, nie prostego przykładu 20−19,5−0,5.
 
 Przed wydaniem na rzeczywistych danych obowiązuje [engineering assurance](../engineering-assurance.md): autoryzacja serwerowa, minimalizacja danych pracowników i weryfikacja celu powiązania imiennego, walidacja, historia, backup, migracje, retencja i odtworzenie, testy błędu źródła/zapisu, awarii i odmowy dostępu. Wyniki przyszłych testów muszą wskazywać artefakt/SHA i sprawdzane AC; syntetycznych danych nie zapisuje się jako produkcyjnych. Nie ustanawia się nowych okresów retencji, bezterminowego audytu ani deklaracji prawnej zgodności. [Design system](../design-system.md) jest właścicielem komponentów, klawiatury, widocznego focusu i czytelności na telefonie/tablecie bez samego koloru/animacji. Szybki zapis nie wymaga Gantta. Opis kontroli, dokumentacja i stan historycznego Issue nie są dowodem implementacji ani zgody na wydanie.

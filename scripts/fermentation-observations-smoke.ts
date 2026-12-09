@@ -23,6 +23,7 @@ const secret = randomBytes(32).toString('hex');
 const environment = (target: string): NodeJS.ProcessEnv => ({
   PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
   NODE_ENV: 'production', DATABASE_URI: target, CONFIRM_DATABASE_URI: target,
+  ENABLE_UNFINISHED_FEATURES: 'true',
   PAYLOAD_SECRET: secret, NEXT_TELEMETRY_DISABLED: '1',
 });
 let server: ChildProcess | undefined;

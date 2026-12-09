@@ -33,6 +33,7 @@ async function seed() {
   await writeFile(path, '', { mode: 0o600, flag: 'wx' });
   const target = pathToFileURL(path).href;
   const env = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
+    ENABLE_UNFINISHED_FEATURES: 'true',
     NODE_ENV: 'production' as const, DATABASE_URI: target, CONFIRM_DATABASE_URI: target,
     PAYLOAD_SECRET: randomBytes(32).toString('hex'), NEXT_TELEMETRY_DISABLED: '1' };
   const result = spawnSync(process.execPath, ['--import', 'tsx', 'src/tests/fixtures/quality-journal-smoke.ts'], {

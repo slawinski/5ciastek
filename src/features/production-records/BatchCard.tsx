@@ -491,10 +491,13 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
     {!batchId && canWrite && (prefill ?
       <GuidedStart siteId={siteId} {...prefill} className={styles.guidedPrimary} /> :
       <Link href="/recipes" prefetch={false}>Wybierz recepturę na nową partię →</Link>)}
-    {card?.guided && view && <>
-      <GuidedBatch card={card} asOf={view.asOf} canWrite={canWrite} disabled={disabled} submit={submit} />
+    {card?.guided && view && <div className={styles.guidedWorkspace}>
+      <div className={styles.controls}>
+        <GuidedBatch card={card} asOf={view.asOf} canWrite={canWrite} disabled={disabled} submit={submit} />
+        <div className={styles.guidedOutcome}><Outcome card={card} /></div>
+      </div>
       <CardHistory card={card} />
-    </>}
+    </div>}
     {card && !card.guided && view && <>
       <div className={styles.overview}>
         <CurrentStage card={card} asOf={view.asOf} />

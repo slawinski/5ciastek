@@ -13,11 +13,14 @@ import { FermentationObservations, FermentationPhotos } from './collections/ferm
 import { QualityJournal } from './collections/quality-journal';
 import { KopiecIntelligence } from './collections/kopiec-intelligence';
 import { ProductionRecordEvents, ProductionRecordGroups } from './collections/production-records';
+import { isEditorialCollection, unfinishedFeaturesEnabled } from './features/release/scope';
 
 if (!process.env.PAYLOAD_SECRET || process.env.PAYLOAD_SECRET.length < 32) {
   throw new Error('PAYLOAD_SECRET must contain at least 32 characters.');
 }
 if (!process.env.DATABASE_URI) throw new Error('DATABASE_URI must name an explicit database.');
+
+const fullRelease = unfinishedFeaturesEnabled();
 
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
@@ -37,5 +40,9 @@ export default buildConfig({
       return schema;
     }],
   }),
-  collections: [Users, Ingredients, Recipes, Publications, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations, FermentationObservations, FermentationPhotos, QualityJournal, KopiecIntelligence, ProductionRecordGroups, ProductionRecordEvents],
+  collections: [Users, Ingredients, Recipes, Publications, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations, FermentationObservations, FermentationPhotos, QualityJournal, KopiecIntelligence, ProductionRecordGroups, ProductionRecordEvents].map(collection =>
+    fullRelease || isEditorialCollection(collection.slug)
+      ? collection
+      : { ...collection, admin: { ...collection.admin, hidden: true } },
+  ),
 });

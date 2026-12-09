@@ -21,7 +21,7 @@ function prepare(input: object, groups: CommittedGroup[], batchId = 'A', resolve
   const firstSequence = view.lastSequence + 1;
   const context: RecorderCommandContext = {
     ...scope, actorId: 'operator-a', commandId: `group-${firstSequence}`, firstSequence, recordedAt,
-    eventIds: Array.from({ length: 'kind' in input && input.kind === 'transition_phase' ? 2 : 1 }, (_, i) => `event-${firstSequence + i}`),
+    eventIds: Array.from({ length: 'kind' in input && ['transition_phase', 'start_guided_batch', 'advance_guided'].some(kind => kind === input.kind) ? 2 : 1 }, (_, i) => `event-${firstSequence + i}`),
     batch: view.batches.find(batch => batch.batchId === batchId) ?? null, publication: resolvedPublication,
   };
   return prepareRecorderCommand(input, context);
@@ -77,6 +77,44 @@ const discard = (expectedRevision: number, time: string, quantity?: { unit: 'g' 
   ...create, kind: 'discard_batch', expectedRevision, occurredAt: at(time), payload: { reason: 'Próba syntetyczna', quantity },
 });
 
+it('starts atomically and resumes the same batch for baking, cooling and loaf write-offs', () => {
+  const groups: CommittedGroup[] = [];
+  const action = (kind: string, revision: number, time: string, payload: object = {}) => ({
+    ...create, kind, expectedRevision: revision, occurredAt: at(time), payload,
+  });
+  const source = { ...publication, snapshot: { ...snapshot, process: ['Mieszanie', 'Dzielenie / ważenie', 'Schowaj do lodówki', 'Odpiek'].map(instruction => ({ instruction })) } };
+  const first = prepare({ ...create, kind: 'start_guided_batch' }, groups, 'A', source);
+  if (first.status !== 'prepared') throw new Error(first.reason);
+  groups.push(first.group);
+  expect(first.group.events.map(event => [event.type, event.occurredAt])).toEqual([['batch_created', at('07:55')], ['activity_started', at('07:55')]]);
+  expect(prepare(action('record_loaf_count', 1, '08:00', { pieces: 22 }), groups).status).toBe('conflict');
+  expect(prepare(action('retard_batch', 1, '08:00'), groups).status).toBe('conflict');
+  append(groups, count(1, '08:00', first.group.events[1].eventId, 2));
+  append(groups, action('advance_guided', 2, '08:15'));
+  append(groups, action('record_loaf_count', 3, '08:20', { pieces: 22 }));
+  append(groups, action('retard_batch', 4, '08:30'));
+  const [card] = projectRecorder(scope, JSON.parse(JSON.stringify(groups)), at('12:00')).batches;
+  expect(card).toMatchObject({ status: 'retarded', guided: { pieces: 22 }, pieceBalance: null });
+  expect(card.activities.map(run => [run.name, run.endedAt])).toEqual([['Mieszanie', at('08:15')], ['Dzielenie / ważenie', at('08:30')]]);
+  expect(card.activities[1].segments[0].workerCount).toBe(2);
+  expect(prepare(action('write_off_loaves', 5, '09:00', { pieces: 1 }), groups).status).toBe('conflict');
+  expect(prepare(action('resume_guided_batch', 5, '08:29'), groups).status).toBe('conflict');
+  const tomorrow = (kind: string, revision: number, time: string, payload: object = {}) => ({
+    ...action(kind, revision, time, payload), occurredAt: at(time, '09'),
+  });
+  append(groups, tomorrow('resume_guided_batch', 5, '06:00'));
+  append(groups, tomorrow('write_off_loaves', 6, '06:05', { pieces: 2 }));
+  expect(prepare(tomorrow('write_off_loaves', 7, '06:10', { pieces: 21 }), groups).status).toBe('conflict');
+  expect(prepare(tomorrow('complete_guided_batch', 7, '06:15'), groups).status).toBe('conflict');
+  append(groups, tomorrow('advance_guided', 7, '06:20'));
+  append(groups, tomorrow('write_off_loaves', 8, '06:25', { pieces: 1 }));
+  append(groups, tomorrow('complete_guided_batch', 9, '06:30'));
+  const [finished] = projectRecorder(scope, JSON.parse(JSON.stringify(groups)), at('12:00', '09')).batches;
+  expect(finished).toMatchObject({ status: 'finished', guided: { pieces: 22, losses: 3, remaining: 19 }, outcome: { usablePieces: 19 } });
+  expect(finished.activities.slice(2).map(run => [run.name, run.endedAt])).toEqual([['Pieczenie', at('06:20', '09')], ['Schładzanie', at('06:30', '09')]]);
+  expect(prepare(tomorrow('write_off_loaves', 10, '06:35', { pieces: 1 }), groups).status).toBe('conflict');
+});
+
 it('finishes with zero usable pieces and closes every running activity at the same instant', () => {
   const groups: CommittedGroup[] = [];
   append(groups, create);
@@ -90,6 +128,17 @@ it('finishes with zero usable pieces and closes every running activity at the sa
   expect(card.activities.map(run => [run.endedAt, run.closedPersonMinutes])).toEqual([[at('08:20'), 0], [at('08:20'), 10]]);
   expect(card.history.at(-1)).toMatchObject({ type: 'batch_finished', source: 'manual', payload });
 });
+
+it.each([[18, -2, '90'], [20, 0, '100'], [21, 1, '105']])(
+  'replays count-only closure with %i usable pieces without inventing gram loss', (usable, difference, yieldPercent) => {
+    const groups: CommittedGroup[] = [];
+    append(groups, create);
+    append(groups, measure(1, '08:00', { kind: 'retained_dough', value: '1' }));
+    append(groups, { ...stop(2, '08:20', 'Bulk'), kind: 'finish_batch', payload: { usable } });
+    const card = projectRecorder(scope, JSON.parse(JSON.stringify(groups)), at('12:00')).batches[0];
+    expect(card.pieceBalance).toEqual({ difference, yieldPercent });
+    expect(card.outcome).toMatchObject({ usablePieces: usable, measuredLossGrams: null, lossPercent: null });
+  });
 
 it('sums only measured loss in exact grams and never presents a partial mass percentage', () => {
   const groups: CommittedGroup[] = [];

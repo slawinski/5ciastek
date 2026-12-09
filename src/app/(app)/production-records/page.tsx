@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import { PageLayout } from '@/components/PageLayout';
-import Button from '@/components/Button';
-import { requireAppSession } from '@/features/auth/session.server';
+import { readAppSession, requireAppSession } from '@/features/auth/session.server';
+import { listRecorderSites } from '@/features/production-records/access';
 import BatchCard from '@/features/production-records/BatchCard';
 import styles from '@/features/production-records/BatchCard.module.css';
 import { loadProductionRecordsAction } from '@/features/production-records/record.actions';
@@ -18,24 +19,21 @@ export default async function ProductionRecordsPage({ searchParams }: { searchPa
     ? { publicationId, plannedPieces: pieces } : undefined;
   await requireAppSession('/production-records', { site, publicationId: prefill?.publicationId, plannedPieces: prefill ? String(pieces) : undefined });
   if (site !== undefined && (typeof site !== 'string' || !/^[a-z0-9-]{1,80}$/.test(site))) notFound();
-  if (site) return <BatchCard key={`${site}:${prefill?.publicationId ?? ''}:${prefill?.plannedPieces ?? ''}`}
-    siteId={site} prefill={prefill} initial={await loadProductionRecordsAction(site)} />;
+  const sites = site ? [] : await listRecorderSites(await readAppSession());
+  const selected = site ?? (sites.length === 1 ? sites[0].id : undefined);
+  if (selected) return <BatchCard key={`${selected}:${prefill?.publicationId ?? ''}:${prefill?.plannedPieces ?? ''}`}
+    siteId={selected} prefill={prefill} initial={await loadProductionRecordsAction(selected)} />;
 
-  return <PageLayout title="Rejestr produkcji" className={styles.workspace}>
+  return <PageLayout title="Produkcja" className={styles.workspace}>
     <p className={styles.badge}>Dane syntetyczne</p>
     <section className={styles.panel} aria-labelledby="records-site-title">
-      <h3 id="records-site-title">Otwórz listę partii</h3>
-      <p>Wpisz kod zakładu z zestawu demonstracyjnego. Dostęp jest sprawdzany dla wybranego zakładu.</p>
-      <form className={styles.form} action="/production-records" method="get">
-        {prefill && <>
-          <input type="hidden" name="publicationId" value={prefill.publicationId} />
-          <input type="hidden" name="plannedPieces" value={prefill.plannedPieces} />
-          <p className={styles.wide}>Do formularza partii trafi publikacja {prefill.publicationId} i skala {prefill.plannedPieces} szt.</p>
-        </>}
-        <label htmlFor="records-site">Kod zakładu</label>
-        <input id="records-site" name="site" pattern="[a-z0-9\-]{1,80}" autoComplete="off" required />
-        <Button type="submit">Otwórz zakład</Button>
-      </form>
+      <h3 id="records-site-title">Wybierz zakład</h3>
+      {sites.length === 0 ? <p>To konto nie ma dostępnych zakładów w rejestrze produkcji.</p> :
+        <ul className={styles.cards}>{sites.map(option => <li className={styles.batchTile} key={option.id}>
+          <Link href={`/production-records?${new URLSearchParams({ site: option.id, ...(prefill && {
+            publicationId: prefill.publicationId, plannedPieces: String(prefill.plannedPieces),
+          }) })}`} prefetch={false}>{option.label}</Link>
+        </li>)}</ul>}
     </section>
   </PageLayout>;
 }

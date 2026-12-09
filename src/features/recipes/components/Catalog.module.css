@@ -71,6 +71,21 @@
 .secondary summary { cursor: pointer; min-height: 44px; padding: .65rem 0; font-weight: 700; }
 .secondary select { display: block; min-height: 44px; border: var(--border-width) solid var(--color-black); padding: .4rem; font: inherit; margin: .25rem 0; }
 .note { margin: 1rem 0 0; font-size: .875rem; }
+.createBatch {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  margin-top: .75rem;
+  border: var(--border-width) solid var(--color-black);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-black);
+  background: var(--color-black);
+  color: var(--color-white);
+  font: 700 1rem var(--font-mono);
+  text-decoration: none;
+}
+.createBatch:hover { background: var(--color-white); color: var(--color-black); }
 
 @media (--tablet) {
   .recipeRow { grid-template-columns: minmax(0, 1fr) auto auto; padding-inline: .85rem; }

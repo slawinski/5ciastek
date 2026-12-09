@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Button from '@/components/Button';
+import GuidedStart from './GuidedStart';
+import { afterRetarder } from './guided-stages';
 import { PageLayout } from '@/components/PageLayout';
 import { loadProductionRecordsAction, saveProductionRecordAction, type RecordRead } from './record.actions';
 import { recorderCommandSchema, type RecorderCommand } from './schema';
@@ -21,7 +23,9 @@ const listHref = (siteId: string) => `${root}?${new URLSearchParams({ site: site
 const cardHref = (siteId: string, batchId: string) => `${root}/${encodeURIComponent(siteId)}/${encodeURIComponent(batchId)}`;
 const commands = { create_batch: 'Utwórz partię', start_activity: 'Rozpocznij aktywność', stop_activity: 'Zakończ aktywność',
   transition_phase: 'Przejdź do następnego etapu', change_worker_count: 'Zmień liczbę osób',
-  record_measurement: 'Zapisz pomiar', finish_batch: 'Rozlicz partię', discard_batch: 'Odrzuć partię' };
+  record_measurement: 'Zapisz pomiar', finish_batch: 'Rozlicz partię', discard_batch: 'Odrzuć partię',
+  start_guided_batch: 'Utwórz i rozpocznij partię', advance_guided: 'Następny etap', record_loaf_count: 'Zapisz bochenki', retard_batch: 'Schowaj do retardera',
+  resume_guided_batch: 'Wznów i rozpocznij pieczenie', complete_guided_batch: 'Zakończ partię', write_off_loaves: 'Spisz bochenki na straty' };
 const shortcuts = { activity: 'Aktywności', record_measurement: 'Pomiar', finish_batch: 'Rozliczenie', discard_batch: 'Odrzucenie' } as const;
 type Action = keyof typeof shortcuts;
 const measurementLabels = { input_mass: 'Masa wejściowa', dough_loss: 'Strata ciasta', retained_dough: 'Odłożona resztka ciasta',
@@ -30,7 +34,7 @@ const measurementUnit = (kind: MeasurementKind) => kind === 'temperature' ? '°C
 const closed = (card: Card) => card.status === 'finished' || card.status === 'discarded';
 const batchStatus = (status: Card['status']) => status === 'unstarted' ? 'Nierozpoczęta'
   : status === 'active' ? 'Aktywności trwają' : status === 'finished' ? 'Rozliczona'
-    : status === 'discarded' ? 'Odrzucona' : 'Brak trwających aktywności';
+    : status === 'discarded' ? 'Odrzucona' : status === 'retarded' ? 'W retarderze' : 'Brak trwających aktywności';
 const classifications = { active: 'Aktywny', passive: 'Pasywny', support: 'Pomocniczy' };
 const timeTypes = ['active', 'passive', 'support'] as const;
 const minutes = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 });
@@ -54,6 +58,104 @@ function RunningTime({ activity, asOf }: { activity: Activity; asOf: string }) {
   return <span>{Math.floor(seconds / 60)} min {seconds % 60} s</span>;
 }
 
+type QuickCommand = Extract<RecorderCommand, { kind: 'advance_guided' | 'retard_batch' | 'change_worker_count' | 'record_loaf_count' | 'discard_batch'
+  | 'resume_guided_batch' | 'complete_guided_batch' | 'write_off_loaves' }>;
+type QuickIntent = {
+  [K in QuickCommand['kind']]: Pick<Extract<QuickCommand, { kind: K }>, 'kind' | 'payload'>
+}[QuickCommand['kind']];
+
+function GuidedBatch({ card, asOf, canWrite, disabled, submit }: { card: Card; asOf: string; canWrite: boolean; disabled: boolean; submit: (command: RecorderCommand) => void }) {
+  const [detail, setDetail] = useState<'count' | 'loss' | 'discard' | null>(null);
+  const stages = card.plan.guidedStages!;
+  const guided = card.guided!;
+  const current = card.activities.at(-1);
+  const paused = card.status === 'retarded';
+  const postCold = guided.index >= stages.length;
+  const next = stages[guided.index + 1] ?? (guided.index === stages.length ? afterRetarder[1] : undefined);
+  const finalAction = postCold ? 'complete_guided_batch' : 'retard_batch';
+  const workerCount = current?.segments.at(-1)?.workerCount ?? 1;
+
+  function quick(intent: QuickIntent) {
+    if (disabled || !canWrite || closed(card)) return;
+    setDetail(null);
+    submit({ ...intent, batchId: card.batchId, expectedRevision: card.revision,
+      occurredAt: new Date().toISOString(), requestKey: crypto.randomUUID() });
+  }
+
+  return <section className={`${styles.panel} ${styles.guided}`} aria-labelledby="guided-title">
+    <p className={styles.eyebrow}>{card.plan.publication.label} · {card.plan.plannedPieces} szt. w planie</p>
+    {!closed(card) && !paused && <p className={styles.eyebrow}>{postCold ? 'Po retarderze' : `Etap ${guided.index + 1} z ${stages.length}`}</p>}
+    <h3 id="guided-title" className={styles.stage}>{paused || closed(card) ? (card.status === 'finished' ? 'Zakończona' : batchStatus(card.status)) : current?.name}</h3>
+    {!closed(card) && !paused && current && <p className={styles.guidedTimer}><RunningTime key={`${asOf}:${current.activityRunId}`} activity={current} asOf={asOf} /></p>}
+    {paused && <p>Wznów partię, gdy zaczniesz pieczenie.</p>}
+    {card.status === 'discarded' && card.history.at(-1)?.type === 'batch_discarded' && <p>Powód odrzucenia jest w historii partii.</p>}
+    {guided.pieces !== null && !postCold && <p><strong>{guided.pieces} szt.</strong> po podziale</p>}
+    {postCold && <p><strong>{guided.losses} szt.</strong> spisanych na straty{guided.remaining !== null && card.status !== 'discarded' && <> · <strong>{guided.remaining} szt.</strong> {closed(card) ? 'do sprzedaży' : 'pozostało'}</>}</p>}
+    {postCold && guided.remaining === null && card.status === 'finished' && <p>Liczba sztuk do sprzedaży: nieznana.</p>}
+    {canWrite && !closed(card) && current && <>
+      <Button className={styles.guidedPrimary} type="button" disabled={disabled}
+        onClick={() => quick({ kind: paused ? 'resume_guided_batch' : next ? 'advance_guided' : finalAction, payload: {} })}>
+        {paused ? commands.resume_guided_batch : next ? <>Następny etap <span aria-hidden="true">→</span><small>{next.name}</small></>
+          : postCold ? commands.complete_guided_batch : 'Schowaj do retardera'}
+      </Button>
+      {!paused && <div className={styles.guidedSecondary}>
+        <Button type="button" disabled={disabled} onClick={() => quick({ kind: 'change_worker_count', payload: { activityRunId: current.activityRunId, workerCount: workerCount + 1 } })}>+ Pracownik <span>({workerCount})</span></Button>
+        {workerCount > 1 && <Button type="button" disabled={disabled} aria-label="Usuń jednego pracownika" onClick={() => quick({ kind: 'change_worker_count', payload: { activityRunId: current.activityRunId, workerCount: workerCount - 1 } })}>−</Button>}
+        {guided.canCount && <Button type="button" disabled={disabled} aria-expanded={detail === 'count'} onClick={() => setDetail(detail === 'count' ? null : 'count')}>Podaj liczbę bochenków</Button>}
+        {postCold && guided.remaining !== 0 && <Button type="button" disabled={disabled} aria-expanded={detail === 'loss'} onClick={() => setDetail(detail === 'loss' ? null : 'loss')}>{commands.write_off_loaves}</Button>}
+      </div>}
+      {(detail === 'count' || detail === 'loss') && <form className={styles.guidedEntry} key={detail} onSubmit={event => {
+        event.preventDefault();
+        const value = new FormData(event.currentTarget).get('pieces');
+        if (typeof value !== 'string' || !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) return;
+        quick({ kind: detail === 'loss' ? 'write_off_loaves' : 'record_loaf_count', payload: { pieces: Number(value) } });
+      }}>
+        <label>{detail === 'loss' ? 'Ile bochenków spisać?' : 'Liczba bochenków'} <input name="pieces" type="number" inputMode="numeric"
+          min={detail === 'loss' ? 1 : 0} max={detail === 'loss' ? guided.remaining ?? undefined : undefined}
+          step={1} required defaultValue={detail === 'loss' ? 1 : guided.pieces ?? ''} /></label>
+        <Button type="submit" disabled={disabled}>Zapisz</Button>
+      </form>}
+      <button type="button" className={styles.discardLink} disabled={disabled} aria-expanded={detail === 'discard'} onClick={() => setDetail(detail === 'discard' ? null : 'discard')}>Odrzuć partię</button>
+      {detail === 'discard' && <div className={styles.guidedEntry}>
+        <p>Odrzucić całą partię? Historia zostanie zachowana.</p>
+        <Button type="button" disabled={disabled} onClick={() => quick({ kind: 'discard_batch', payload: { reason: 'Decyzja operatora: przerwano produkcję partii.' } })}>Tak, odrzuć całą partię</Button>
+      </div>}
+    </>}
+  </section>;
+}
+
+function BatchOverview({ view, siteId }: { view: View; siteId: string }) {
+  const active = view.batches.filter(batch => batch.status === 'active');
+  const cold = view.batches.filter(batch => batch.status === 'retarded');
+  const waiting = view.batches.filter(batch => batch.status === 'idle' || batch.status === 'unstarted');
+  const archived = view.batches.filter(closed);
+  const groups = [
+    { key: 'active', title: 'Trwające partie', batches: active, empty: 'Żadna partia nie jest teraz w toku.' },
+    { key: 'cold', title: 'W retarderze', batches: cold },
+    { key: 'waiting', title: 'Do rozpoczęcia lub wznowienia', batches: waiting },
+    { key: 'history', title: 'Zakończone i odrzucone', batches: archived },
+  ];
+  return <div className={styles.batchOverview}>
+    {groups.filter(group => group.batches.length || group.empty).map(group => <section key={group.key} aria-labelledby={`batches-${group.key}`}>
+      <h3 id={`batches-${group.key}`}>{group.title} <span className={styles.count}>{group.batches.length}</span></h3>
+      {group.batches.length ? <ul className={styles.cards}>{group.batches.map(batch => {
+        const running = batch.activities.filter(activity => activity.status === 'active');
+        const current = running.find(activity => activity.kind === 'phase') ?? running[0];
+        return <li className={styles.batchTile} data-active={batch.status === 'active'} key={batch.batchId}>
+          <p className={styles.eyebrow}>{batchStatus(batch.status)}</p>
+          <h4>{batch.plan.publication.label}</h4>
+          <p>Plan: {minutes.format(batch.plan.plannedPieces)} szt.</p>
+          {current && <p><strong>{current.name}</strong> · <RunningTime key={view.asOf} activity={current} asOf={view.asOf} /></p>}
+          <Link className={styles.tileLink} href={cardHref(siteId, batch.batchId)} prefetch={false}
+            aria-label={`${closed(batch) ? 'Zobacz partię' : 'Wróć do partii'}: ${batch.plan.publication.label} (${batch.batchId})`}>
+            {closed(batch) ? 'Zobacz partię' : 'Wróć do partii'} <span aria-hidden="true">→</span>
+          </Link>
+        </li>;
+      })}</ul> : <p>{group.empty}</p>}
+    </section>)}
+  </div>;
+}
+
 function historyLabel(event: Card['history'][number], activityNames: ReadonlyMap<string, string>) {
   switch (event.type) {
     case 'batch_created': return 'Utworzono partię';
@@ -62,6 +164,10 @@ function historyLabel(event: Card['history'][number], activityNames: ReadonlyMap
     case 'worker_count_changed': return `Zmieniono liczbę osób: ${activityNames.get(event.activityRunId)} → ${event.payload.workerCount}`;
     case 'measurement_recorded': return `${measurementLabels[event.payload.kind]}: ${decimal(event.payload.value)} ${measurementUnit(event.payload.kind)}`;
     case 'batch_finished': return 'Rozliczono partię';
+    case 'batch_retarded': return 'Schowano do retardera';
+    case 'loaf_count_recorded': return `Zapisano liczbę bochenków: ${event.payload.pieces} szt.`;
+    case 'loaves_written_off': return `Spisano na straty: ${event.payload.pieces} szt. · ${activityNames.get(event.activityRunId)}`;
+    case 'guided_batch_completed': return 'Zakończono partię po schładzaniu';
     case 'batch_discarded': return 'Odrzucono partię';
   }
 }
@@ -92,18 +198,22 @@ function Outcome({ card }: { card: Card }) {
     <h3 id="record-plan">Wynik partii</h3>
     <dl className={`${styles.facts} ${styles.metrics}`}>
       <div><dt>Rzeczywisty uzysk</dt><dd>{usablePieces === null ? 'Brak danych' : `${minutes.format(usablePieces)} szt.`}</dd></div>
-      <div><dt>Zmierzona strata ciasta</dt><dd>{measuredLossGrams === null ? 'Brak danych' : `${decimal(measuredLossGrams)} g`}</dd></div>
-      <div><dt>Udział straty w masie wejściowej</dt><dd>{lossPercent === null ? 'Brak danych' : `${decimal(lossPercent)}%`}</dd></div>
+      {card.pieceBalance && <>
+        <div><dt>Uzysk względem planu</dt><dd>{decimal(card.pieceBalance.yieldPercent)}%</dd></div>
+        <div><dt>{card.pieceBalance.difference > 0 ? 'Nadwyżka względem planu' : 'Brakujące sztuki względem planu'}</dt>
+          <dd>{minutes.format(Math.abs(card.pieceBalance.difference))} szt.</dd></div>
+      </>}
+      {measuredLossGrams !== null && <div><dt>Zmierzona strata ciasta</dt><dd>{decimal(measuredLossGrams)} g</dd></div>}
+      {lossPercent !== null && <div><dt>Udział straty w masie wejściowej</dt><dd>{decimal(lossPercent)}%</dd></div>}
     </dl>
-    {lossIncomplete && <p><strong>Wynik straty jest niepełny.</strong></p>}
-    {lossPercent === null && <p>Do obliczenia procentu potrzebny jest pełny pomiar straty i porównywalna masa wejściowa.</p>}
-    {terminal?.type === 'batch_finished' && <p>Przed wypiekiem: <strong>{minutes.format(terminal.payload.beforeBake)} szt.</strong> · Po wypieku: <strong>{minutes.format(terminal.payload.afterBake)} szt.</strong></p>}
+    {measuredLossGrams !== null && lossIncomplete && <p><strong>Wynik straty masy jest niepełny.</strong></p>}
+    {terminal?.type === 'batch_finished' && 'beforeBake' in terminal.payload && <p>Przed wypiekiem: <strong>{minutes.format(terminal.payload.beforeBake)} szt.</strong> · Po wypieku: <strong>{minutes.format(terminal.payload.afterBake)} szt.</strong></p>}
     {terminal?.type === 'batch_discarded' && <>
       <p>Powód odrzucenia: <strong>{terminal.payload.reason}</strong></p>
       <p>Pozostały odpad: {terminal.payload.quantity ? `${decimal(terminal.payload.quantity.value)} ${terminal.payload.quantity.unit === 'pcs' ? 'szt.' : 'g'}` : 'Ilość niezmierzona'}</p>
     </>}
     <p>Publikacja: <strong>{publication.label}</strong> · Wersja {publication.versionKey} · ID {publication.id}</p>
-    <p>Plan: <strong>{minutes.format(plannedPieces)} szt.</strong> · {decimal(plannedGrams)} g · Wersja partii: {card.revision}</p>
+    <p>Plan: <strong>{minutes.format(plannedPieces)} szt.</strong> · Masa wejściowa z receptury: {decimal(plannedGrams)} g · Wersja partii: {card.revision}</p>
     <dl className={styles.facts}>
       <div><dt>Zajęcie urządzeń</dt><dd>Brak danych</dd></div>
       <div><dt>Transfery</dt><dd>Brak danych</dd></div>
@@ -171,9 +281,8 @@ function newCommand(form: HTMLFormElement, kind: RecorderCommand['kind'], card?:
     case 'change_worker_count': payload = { ...target, workerCount: count ? Number(count) : Number.NaN }; break;
     case 'record_measurement': payload = { kind: text('measurementKind'), value: numeric('value'),
       reason: text('reason') || undefined, location: text('location') || undefined, activityRunId: text('measurementActivity') || undefined }; break;
-    case 'finish_batch': payload = { beforeBake: integer('beforeBake'), afterBake: integer('afterBake'), usable: integer('usable') }; break;
-    case 'discard_batch': payload = { reason: text('reason'),
-      ...(text('quantity') ? { quantity: { unit: text('quantityUnit'), value: numeric('quantity') } } : {}) }; break;
+    case 'finish_batch': payload = { usable: integer('usable') }; break;
+    case 'discard_batch': payload = { reason: text('reason') }; break;
   }
   return recorderCommandSchema.safeParse({ kind, payload, batchId: card?.batchId ?? crypto.randomUUID(), requestKey: crypto.randomUUID(),
     occurredAt: text('occurredAt') || new Date().toISOString(), expectedRevision: card?.revision ?? 0 });
@@ -183,7 +292,7 @@ function CommandForm({ card, site, action = 'activity', prefill, disabled, submi
   prefill?: Prefill; disabled: boolean;
   submit: (command: RecorderCommand | null) => void }) {
   const [kind, setKind] = useState<RecorderCommand['kind']>('start_activity');
-  const [measurementKind, setMeasurementKind] = useState<MeasurementKind>('input_mass');
+  const [measurementKind, setMeasurementKind] = useState<MeasurementKind>('temperature');
   const operation = card ? (action === 'activity' ? kind : action) : 'create_batch';
   const active = card?.activities.filter(activity => activity.status === 'active') ?? [];
   const needsTarget = ['stop_activity', 'transition_phase', 'change_worker_count'].includes(operation);
@@ -241,9 +350,9 @@ function CommandForm({ card, site, action = 'activity', prefill, disabled, submi
       {operation === 'record_measurement' && <>
         <label>Rodzaj pomiaru<select name="measurementKind" value={measurementKind} onChange={event => {
           const value = event.target.value;
-          if (value === 'input_mass' || value === 'dough_loss' || value === 'retained_dough' || value === 'temperature') setMeasurementKind(value);
+          if (value === 'retained_dough' || value === 'temperature') setMeasurementKind(value);
         }}>
-          {Object.entries(measurementLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+          {(['temperature', 'retained_dough'] as const).map(value => <option key={value} value={value}>{measurementLabels[value]}</option>)}
         </select></label>
         <label>Wartość ({measurementUnit(measurementKind)})<input key={measurementKind} name="value" inputMode="decimal" required /></label>
         <label>Powód (opcjonalnie)<input name="reason" maxLength={200} /></label>
@@ -256,16 +365,12 @@ function CommandForm({ card, site, action = 'activity', prefill, disabled, submi
         </select></label>}
       </>}
       {operation === 'finish_batch' && <>
-        <p className={styles.wide}>Rozliczenie zamknie partię i zakończy trwające aktywności.</p>
-        <label>Sztuki przed wypiekiem<input name="beforeBake" type="number" min="0" step="1" required /></label>
-        <label>Sztuki po wypieku<input name="afterBake" type="number" min="0" step="1" required /></label>
+        <p className={styles.wide}>Podaj liczbę dobrych sztuk. Po zamknięciu partii karta pokaże uzysk i różnicę względem planu.</p>
         <label>Dobre sztuki<input name="usable" type="number" min="0" step="1" required /></label>
       </>}
       {operation === 'discard_batch' && <>
         <p className={styles.wide}>Odrzucenie zamknie całą partię i zakończy trwające aktywności. Nie usuwa historii.</p>
         <label className={styles.wide}>Powód odrzucenia<input name="reason" maxLength={200} required /></label>
-        <label>Ilość odpadu (opcjonalnie)<input name="quantity" inputMode="decimal" /></label>
-        <label>Jednostka odpadu<select name="quantityUnit"><option value="g">Gramy (g)</option><option value="pcs">Sztuki</option></select></label>
       </>}
       <div className={`${styles.wide} ${styles.field}`}>
         <label htmlFor="record-occurred-at">Czas zdarzenia (opcjonalnie)</label>
@@ -302,7 +407,7 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
   const disabled = !!working || !!pending || needsRefresh;
   const submit = (command: RecorderCommand | null) => command ? void run('write', () => write(command)) : setNotice('Sprawdź dane polecenia, w tym format czasu zdarzenia.');
 
-  useEffect(() => { if (notice) status.current?.focus(); }, [notice]);
+  useEffect(() => { if (notice && notice !== 'Zapis potwierdzony w historii.') status.current?.focus(); }, [notice]);
 
   async function run(kind: 'write' | 'read', request: () => Promise<void>) {
     if (busy.current) return;
@@ -358,18 +463,18 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
     await refresh(attempt);
   }
 
-  return <PageLayout title={batchId ? 'Karta partii' : 'Rejestr produkcji'} className={styles.workspace}>
+  return <PageLayout title={batchId ? 'Karta partii' : 'Produkcja'} className={styles.workspace}>
     <nav className={styles.links} aria-label="Nawigacja rejestru">
       {batchId && <Link href={listHref(siteId)} prefetch={false}>Lista partii</Link>}
       <Link href={prefill ? `${root}?${new URLSearchParams({ publicationId: prefill.publicationId, plannedPieces: String(prefill.plannedPieces) })}` : root}
-        prefetch={false}>Wybierz zakład</Link>
+        prefetch={false}>Wszystkie dostępne zakłady</Link>
     </nav>
-    <header className={styles.heading}>
+    {!card?.guided && <header className={styles.heading}>
       <p className={styles.badge}>Dane syntetyczne</p>
       <p>Zakład: <strong>{site}</strong>{batchId && <> · Partia: <strong>{batchId}</strong></>}</p>
       {view && <p>{canWrite ? 'Odczyt i zapis' : 'Tylko odczyt'} · Odczyt z <Clock at={view.asOf} /></p>}
-    </header>
-    <div className={styles.panel}>
+    </header>}
+    {(!card?.guided || pending || working || needsRefresh || (notice && notice !== 'Zapis potwierdzony w historii.')) && <div className={styles.panel}>
       <Button type="button" disabled={!!working} onClick={() => void run('read', () => refresh(pending))}>Odśwież potwierdzoną historię</Button>
       {working && <p role="status">{working === 'write' ? 'Wysyłanie polecenia…' : 'Odczytywanie historii…'}</p>}
       {!read.ok && !notice && <p role="alert">{read.message}</p>}
@@ -381,9 +486,16 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
           onClick={() => void run('write', () => write(pending.command))}>Ponów to samo polecenie</Button>}
         <p>Po przeładowaniu strony najpierw sprawdź historię. Strona sama nie ponawia poleceń.</p>
       </div>}
-    </div>
-    {!batchId && canWrite && <CommandForm site={site} prefill={prefill} disabled={disabled} submit={submit} />}
-    {card && view && <>
+    </div>}
+    {!batchId && view && !prefill && <BatchOverview view={view} siteId={siteId} />}
+    {!batchId && canWrite && (prefill ?
+      <GuidedStart siteId={siteId} {...prefill} className={styles.guidedPrimary} /> :
+      <Link href="/recipes" prefetch={false}>Wybierz recepturę na nową partię →</Link>)}
+    {card?.guided && view && <>
+      <GuidedBatch card={card} asOf={view.asOf} canWrite={canWrite} disabled={disabled} submit={submit} />
+      <CardHistory card={card} />
+    </>}
+    {card && !card.guided && view && <>
       <div className={styles.overview}>
         <CurrentStage card={card} asOf={view.asOf} />
         {canWrite && <div className={styles.controls}>
@@ -399,12 +511,6 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
       <CardHistory card={card} />
       <LaborEvidence card={card} />
     </>}
-    {!batchId && view && <section className={styles.panel} aria-labelledby="record-list">
-      <h3 id="record-list">Partie w zakładzie</h3>
-      {view.batches.length ? <ul className={styles.rows}>{view.batches.map(batch => <li key={batch.batchId}>
-        <Link href={cardHref(siteId, batch.batchId)} prefetch={false}>{batch.plan.publication.label} · Partia {batch.batchId}</Link>
-        <p>Wersja {batch.plan.publication.versionKey} · {minutes.format(batch.plan.plannedPieces)} szt. · {batchStatus(batch.status)}</p>
-      </li>)}</ul> : <p>Brak partii w dostępnym zakresie.</p>}
-    </section>}
+    {!batchId && view && prefill && <BatchOverview view={view} siteId={siteId} />}
   </PageLayout>;
 }

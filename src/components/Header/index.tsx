@@ -141,6 +141,7 @@ export default function Header({ signedIn = false }: { signedIn?: boolean }) {
           <Link href="/investment-scenarios" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Scenariusze inwestycyjne</span></Link>
           <Link href="/kopiec-intelligence" prefetch={false} onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Kopiec Intelligence</span></Link>
           <Link href="/recipes" onClick={() => setIsOpen(false)} className={styles.navLink}><Croissant size={20} /><span>Receptury</span></Link>
+          <Link href="/production-records" prefetch={false} onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Produkcja</span></Link>
           <Link
             href="/"
             onClick={() => setIsOpen(false)}

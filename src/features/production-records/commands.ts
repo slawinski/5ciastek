@@ -1,5 +1,6 @@
 import { scaleRecipe } from '../recipes/scaling';
 import type { Snapshot } from '../recipes/schema';
+import { afterRetarder, guidedStagesFor } from './guided-stages';
 import { ActivityConflict, RecorderSourceError, applyBatchGroup, type BatchCard } from './projection';
 import { RECORDER_VERSION, committedGroupSchema, recorderCommandSchema, recorderEventCount,
   type CommittedGroup, type RecorderCommand, type StoredEvent } from './schema';
@@ -29,7 +30,9 @@ export function canonicalRecorderIntent(command: RecorderCommand): string {
   const { kind, batchId, occurredAt, expectedRevision } = command;
   let payload;
   switch (command.kind) {
-    case 'create_batch': payload = { publicationId: command.payload.publicationId, plannedPieces: command.payload.plannedPieces }; break;
+    case 'create_batch': case 'start_guided_batch': payload = { publicationId: command.payload.publicationId, plannedPieces: command.payload.plannedPieces }; break;
+    case 'advance_guided': case 'retard_batch': case 'resume_guided_batch': case 'complete_guided_batch': payload = {}; break;
+    case 'record_loaf_count': case 'write_off_loaves': payload = { pieces: command.payload.pieces }; break;
     case 'start_activity': payload = normalizedStart(command.payload); break;
     case 'stop_activity': payload = { activityRunId: command.payload.activityRunId }; break;
     case 'transition_phase': {
@@ -44,8 +47,10 @@ export function canonicalRecorderIntent(command: RecorderCommand): string {
       break;
     }
     case 'finish_batch': {
-      const { beforeBake, afterBake, usable } = command.payload;
-      payload = { beforeBake, afterBake, usable };
+      const { usable } = command.payload;
+      payload = 'beforeBake' in command.payload
+        ? { beforeBake: command.payload.beforeBake, afterBake: command.payload.afterBake, usable }
+        : { usable };
       break;
     }
     case 'discard_batch': {
@@ -65,7 +70,7 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
   const { publication, firstSequence, commandId, siteId, actorId, recordedAt, eventIds, batch } = context;
   const { batchId, kind, occurredAt, expectedRevision } = command;
   if (batch && (batch.batchId !== batchId || batch.siteId !== siteId)) throw new RecorderSourceError('Niewłaściwa historia partii.');
-  if (expectedRevision !== (batch?.revision ?? 0) || (kind === 'create_batch' ? batch !== null : batch === null)) {
+  if (expectedRevision !== (batch?.revision ?? 0) || (kind === 'create_batch' || kind === 'start_guided_batch' ? batch !== null : batch === null)) {
     return { status: 'conflict', reason: 'Brak wymaganej wersji partii.' };
   }
 
@@ -81,14 +86,36 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
 
   let events: StoredEvent[];
   switch (command.kind) {
-    case 'create_batch': {
+    case 'create_batch': case 'start_guided_batch': {
       if (!publication || publication.id !== command.payload.publicationId) throw new RecorderSourceError('Brak dokładnej, uprawnionej publikacji.');
       const { plannedPieces } = command.payload;
       const scaled = scaleRecipe(publication.snapshot, plannedPieces);
+      const guidedStages = kind === 'start_guided_batch' ? guidedStagesFor(publication.snapshot) : undefined;
       events = [{ ...envelope(0), type: 'batch_created', payload: {
         publication: { id: publication.id, versionKey: publication.versionKey, label: publication.snapshot.name },
-        plannedPieces, plannedGrams: scaled.totalGrams,
+        plannedPieces, plannedGrams: scaled.totalGrams, ...(guidedStages ? { guidedStages } : {}),
       } }];
+      if (guidedStages) events.push(started(1, { ...guidedStages[0], activityRunId: eventIds[1], kind: 'phase', workerCount: 1 }));
+      break;
+    }
+    case 'advance_guided': {
+      const current = batch?.activities.at(-1);
+      const stages = batch?.plan.guidedStages;
+      const index = batch?.activities.length ?? 0;
+      const next = stages && (index < stages.length ? stages[index] : index === stages.length + 1 ? afterRetarder[1] : undefined);
+      if (!current || !next || current.endedAt !== null) return { status: 'conflict', reason: 'Brak następnego etapu.' };
+      events = [completed(current.activityRunId), started(1, { ...next, activityRunId: eventIds[1], kind: 'phase', workerCount: current.segments.at(-1)?.workerCount })];
+      break;
+    }
+    case 'record_loaf_count': events = [{ ...envelope(0), type: 'loaf_count_recorded', payload: command.payload }]; break;
+    case 'retard_batch': events = [{ ...envelope(0), type: 'batch_retarded', payload: {} }]; break;
+    case 'resume_guided_batch': events = [started(0, { ...afterRetarder[0], activityRunId: eventIds[0], kind: 'phase',
+      workerCount: batch?.activities.at(-1)?.segments.at(-1)?.workerCount })]; break;
+    case 'complete_guided_batch': events = [{ ...envelope(0), type: 'guided_batch_completed', payload: {} }]; break;
+    case 'write_off_loaves': {
+      const current = batch?.activities.at(-1);
+      if (!current) return { status: 'conflict', reason: 'Brak bieżącego etapu.' };
+      events = [{ ...envelope(0), type: 'loaves_written_off', activityRunId: current.activityRunId, payload: command.payload }];
       break;
     }
     case 'start_activity': events = [started(0, command.payload)]; break;

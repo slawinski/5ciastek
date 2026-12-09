@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import GuidedStart from '@/features/production-records/GuidedStart';
 import { useMemo, useState, type ReactNode, type Ref } from 'react';
 import Button from '@/components/Button';
 import { scaleRecipe } from '../scaling';
@@ -13,6 +14,7 @@ const formatters = {
 const number = (value: string, unit: 'g' | 'kg' = 'g') => formatters[unit].format(Number(value) / (unit === 'kg' ? 1000 : 1));
 
 interface Props {
+  quickStartSite?: string;
   publication: Publication;
   versions: Publication[];
   desktop: boolean;
@@ -27,7 +29,7 @@ function RecipeSection({ title, desktop, children }: { title: string; desktop: b
     : <details><summary>{title}</summary>{children}</details>;
 }
 
-export default function RecipeWorkbench({ publication, versions, desktop, headingRef, onVersionChange, onBack }: Props) {
+export default function RecipeWorkbench({ publication, versions, desktop, headingRef, onVersionChange, onBack, quickStartSite }: Props) {
   const [target, setTarget] = useState(10);
   const [unit, setUnit] = useState<Unit>('g');
   const { snapshot, version } = publication;
@@ -52,8 +54,9 @@ export default function RecipeWorkbench({ publication, versions, desktop, headin
         <strong>{target} szt. · {number(result.totalGrams, 'kg')} kg ciasta</strong>
         <span>Porcja ciasta: {number(result.portionGrams)} g</span>
       </div>
-      <Link href={`/production-records?${new URLSearchParams({ publicationId: String(publication.id), plannedPieces: String(target) })}`}
-        prefetch={false}>Przygotuj partię w rejestrze produkcji</Link>
+      {quickStartSite ? <GuidedStart siteId={quickStartSite} publicationId={String(publication.id)} plannedPieces={target} className={styles.createBatch} />
+        : <Link className={styles.createBatch} href={`/production-records?${new URLSearchParams({ publicationId: String(publication.id), plannedPieces: String(target) })}`}
+          prefetch={false}>Utwórz partię <span aria-hidden="true">→</span></Link>}
       <section className={styles.weighing} aria-labelledby="recipe-weighing">
         <h4 id="recipe-weighing">Składniki do odważenia</h4>
         <fieldset className={styles.fieldset}>

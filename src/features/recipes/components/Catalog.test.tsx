@@ -3,6 +3,7 @@ import { StrictMode, type PropsWithChildren } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Catalog from './Catalog';
+vi.mock('@/features/production-records/record.actions', () => ({ saveProductionRecordAction: vi.fn() }));
 import { freezeRecipe } from '../publication';
 
 vi.mock('@/components/PageLayout', () => ({ PageLayout: ({ children, containerClassName }: PropsWithChildren<{ containerClassName: string }>) => <main className={containerClassName}>{children}</main> }));

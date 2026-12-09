@@ -45,6 +45,15 @@ function actorGrant(actor: PayloadRequest['user'], site: Site) {
     actor.role === (grant.role === 'operator' ? 'baker' : 'administrator'));
 }
 
+/** Navigation hints only; all batch reads and writes still use withRecorderRequest. */
+export async function listRecorderSites(actor: PayloadRequest['user'], forCreation = false) {
+  const setup = await sandboxSetup();
+  return setup?.sites.filter(site => {
+    const grant = actorGrant(actor, site);
+    return grant && (!forCreation || (grant.role === 'operator' && !grant.batchIds));
+  }).map(({ id, label }) => ({ id, label })) ?? [];
+}
+
 const adapterTarget = (payload: Payload) => (payload.db as Partial<Pick<SQLiteAdapter, 'clientConfig'>>).clientConfig?.url;
 export const recorderDenied = () => new APIError('Brak dostępu do rejestru produkcji.', 403);
 export const recorderUnavailable = () => new APIError('Nie można potwierdzić stanu rejestru. Spróbuj ponownie.', 503);
@@ -52,7 +61,11 @@ export const permitsBatch = (grant: Grant, batchId: string) => !grant.batchIds |
 
 type RequestGrant = { req: PayloadRequest; actor: Actor; site: Site; grant: Grant; write: boolean;
   transactionId: string | number; session: object };
-const authority = new WeakMap<object, RequestGrant>();
+// Payload can initialize its hooks from a different route bundle than the action.
+// Share only the registry; each grant still requires the live request and transaction.
+const registryKey = Symbol.for('5ciastek.productionRecords.requestAuthority');
+const registryOwner = globalThis as typeof globalThis & { [registryKey]?: WeakMap<object, RequestGrant> };
+const authority = registryOwner[registryKey] ??= new WeakMap<object, RequestGrant>();
 function liveGrant(req: PayloadRequest) {
   const entry = authority.get(req.context?.productionRecords as object);
   if (!entry || req.user?.collection !== 'users' || req.user.id !== entry.actor.id || req.user.role !== entry.actor.role) return;

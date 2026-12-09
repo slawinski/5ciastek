@@ -30,7 +30,7 @@ function fixture() {
   function commit(command: RecorderCommand): RecordWrite {
     const current = projectRecorder(scope, groups, at('12:15'));
     const firstSequence = current.lastSequence + 1;
-    const eventIds = Array.from({ length: command.kind === 'transition_phase' ? 2 : 1 }, (_, index) => `event-${firstSequence + index}`);
+    const eventIds = Array.from({ length: ['transition_phase', 'start_guided_batch', 'advance_guided'].includes(command.kind) ? 2 : 1 }, (_, index) => `event-${firstSequence + index}`);
     const result = prepareRecorderCommand(command, { ...scope, firstSequence, eventIds, actorId: 'operator',
       commandId: `group-${firstSequence}`, recordedAt: at('12:15'), publication: { id: '1', versionKey: 'recipe:1', snapshot },
       batch: current.batches.find(batch => batch.batchId === command.batchId) ?? null });
@@ -57,35 +57,46 @@ const start = (): Extract<RecorderCommand, { kind: 'start_activity' }> => ({ ...
 
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.useRealTimers(); });
 
-it('creates an unstarted batch from an exact publication and links to the confirmed card', async () => {
+it('starts the exact publication and retains one intent when confirmation is lost', async () => {
   const ledger = fixture();
-  save.mockImplementation((_site, command: RecorderCommand) => ledger.commit(command));
-  load.mockImplementation(() => ledger.read());
+  save.mockResolvedValue({ ok: false, code: 'unconfirmed', message: 'Nie potwierdzono zapisu.' });
+  render(<BatchCard siteId={site.id} initial={ledger.read()} prefill={{ publicationId: '1', plannedPieces: 20 }} />);
+  expect(screen.getByText('Żadna partia nie jest teraz w toku.')).toBeTruthy();
+  click('Utwórz i rozpocznij partię');
+  await screen.findByText('Nie potwierdzono zapisu.');
+  click('Ponów ten sam start');
+  expect(save.mock.calls[0][1]).toMatchObject({ kind: 'start_guided_batch', payload: { publicationId: '1', plannedPieces: 20 } });
+  expect(save.mock.calls[1][1]).toEqual(save.mock.calls[0][1]);
+});
+
+it('puts running batches before closed batches and links to the current stage', () => {
+  const ledger = fixture();
+  ledger.commit({ ...plan, batchId: 'finished' });
+  ledger.commit({ ...plan, batchId: 'finished', kind: 'finish_batch', expectedRevision: 1, occurredAt: at('09:00'), payload: { usable: 15 } });
+  ledger.commit(plan);
+  ledger.commit(start());
   render(<BatchCard siteId={site.id} initial={ledger.read()} />);
-  expect(screen.getByText('Brak partii w dostępnym zakresie.')).toBeTruthy();
-  change('ID opublikowanej wersji', '1');
-  change('Planowana liczba sztuk', '20');
-  click('Utwórz partię');
-  await screen.findByText('Zapis potwierdzony w historii.');
-  expect(ledger.groups[0]).toMatchObject({ kind: 'create_batch', batchRevision: 1, events: [{ type: 'batch_created' }] });
-  expect(screen.getByRole('link', { name: /Chleb syntetyczny · Partia/ }).getAttribute('href'))
-    .toBe(`/production-records/${site.id}/${ledger.groups[0].batchId}`);
-  expect(screen.getByText(/Wersja recipe:1 · 20 szt. · Nierozpoczęta/)).toBeTruthy();
+  const running = screen.getByRole('region', { name: /Trwające partie/ });
+  const archived = screen.getByRole('region', { name: /Zakończone i odrzucone/ });
+  expect(running.compareDocumentPosition(archived) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(within(running).getByText('Autoliza')).toBeTruthy();
+  expect(within(running).getByRole('link', { name: /Wróć do partii/ }).getAttribute('href')).toBe(`/production-records/${site.id}/${plan.batchId}`);
+  expect(within(archived).getByRole('link', { name: /Zobacz partię/ })).toBeTruthy();
+  expect(screen.queryByRole('form', { name: 'Nowa partia' })).toBeNull();
 });
 
 it('prefills the exact publication and count only in a writable list', () => {
   const ledger = fixture();
   const prefill = { publicationId: '37', plannedPieces: 15 };
   const mounted = render(<BatchCard siteId={site.id} initial={ledger.read()} prefill={prefill} />);
-  expect((screen.getByLabelText('ID opublikowanej wersji') as HTMLInputElement).value).toBe('37');
-  expect((screen.getByLabelText('Planowana liczba sztuk') as HTMLInputElement).value).toBe('15');
+  expect(screen.getByRole('button', { name: 'Utwórz i rozpocznij partię' })).toBeTruthy();
   mounted.unmount();
   render(<BatchCard siteId={site.id} initial={ledger.read(false)} prefill={prefill} />);
-  expect(screen.queryByRole('form', { name: 'Nowa partia' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Utwórz i rozpocznij partię' })).toBeNull();
   expect(save).not.toHaveBeenCalled();
 });
 
-it('records a contextual dough loss and shows it as incomplete without a measured input', async () => {
+it('offers only temperature and retained dough as manual measurements', async () => {
   const ledger = fixture();
   ledger.commit(plan);
   ledger.commit(start());
@@ -93,18 +104,20 @@ it('records a contextual dough loss and shows it as incomplete without a measure
   load.mockImplementation(() => ledger.read());
   render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read()} />);
   click('Pomiar');
-  change('Rodzaj pomiaru', 'dough_loss');
+  expect(screen.queryByRole('option', { name: 'Strata ciasta' })).toBeNull();
+  expect(screen.queryByRole('option', { name: 'Masa wejściowa' })).toBeNull();
+  expect(screen.getByRole('option', { name: 'Temperatura' })).toBeTruthy();
+  change('Rodzaj pomiaru', 'retained_dough');
   change('Wartość (g)', '180,125');
   change('Powód (opcjonalnie)', 'Resztki na stole');
   change('Miejsce (opcjonalnie)', 'Stół A');
   change('Powiązana aktywność (opcjonalnie)', 'autoliza');
   await confirm('Zapisz pomiar', '08:05');
   expect(save.mock.calls[0][1]).toMatchObject({ kind: 'record_measurement', payload: {
-    kind: 'dough_loss', value: '180.125', reason: 'Resztki na stole', location: 'Stół A', activityRunId: 'autoliza',
+    kind: 'retained_dough', value: '180.125', reason: 'Resztki na stole', location: 'Stół A', activityRunId: 'autoliza',
   } });
   expect(history().getByText(/Resztki na stole/).textContent).toContain('Autoliza');
-  expect(screen.getByText('Zmierzona strata ciasta').nextElementSibling?.textContent).toBe('180,125 g');
-  expect(screen.getByText(/Wynik straty jest niepełny/)).toBeTruthy();
+  expect(screen.queryByText('Zmierzona strata ciasta')).toBeNull();
 });
 
 it('waits for confirmed finish history, then preserves an explicit zero and removes write controls', async () => {
@@ -116,8 +129,8 @@ it('waits for confirmed finish history, then preserves an explicit zero and remo
   load.mockResolvedValueOnce(previous).mockImplementation(() => ledger.read());
   render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={previous} />);
   click('Rozliczenie');
-  change('Sztuki przed wypiekiem', '20');
-  change('Sztuki po wypieku', '19');
+  expect(screen.queryByLabelText('Sztuki przed wypiekiem')).toBeNull();
+  expect(screen.queryByLabelText('Sztuki po wypieku')).toBeNull();
   change('Dobre sztuki', '0');
   change('Czas zdarzenia (opcjonalnie)', at('09:00'));
   click('Rozlicz partię');
@@ -130,6 +143,7 @@ it('waits for confirmed finish history, then preserves an explicit zero and remo
   click('Odśwież potwierdzoną historię');
   await screen.findByText('Zapis potwierdzony w historii.');
   expect(screen.getByText('Rzeczywisty uzysk').nextElementSibling?.textContent).toBe('0 szt.');
+  expect(screen.getByText('Uzysk względem planu').nextElementSibling?.textContent).toMatch(/^0(,00)?%$/);
   expect(history().getByText('Rozliczono partię')).toBeTruthy();
   expect(active().queryByText('Autoliza')).toBeNull();
   expect(screen.queryByRole('form')).toBeNull();
@@ -144,12 +158,10 @@ it('handles discard denial without exposing stale history or prefilled write con
   render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read()} />);
   click('Odrzucenie');
   change('Powód odrzucenia', 'Partia zanieczyszczona');
-  change('Jednostka odpadu', 'pcs');
-  change('Ilość odpadu (opcjonalnie)', '7');
   click('Odrzuć partię');
   await screen.findByText('Brak dostępu do rejestru produkcji.');
   expect(save.mock.calls[0][1]).toMatchObject({ kind: 'discard_batch', payload: {
-    reason: 'Partia zanieczyszczona', quantity: { unit: 'pcs', value: '7' },
+     reason: 'Partia zanieczyszczona',
   } });
   expect(screen.queryByRole('form')).toBeNull();
   expect(screen.queryByRole('region', { name: 'Potwierdzona historia' })).toBeNull();

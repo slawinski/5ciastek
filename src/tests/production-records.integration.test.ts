@@ -423,6 +423,17 @@ test('owned SQLite migrates and stores complete scoped production commands', asy
         assert.deepEqual(await save(command), receipt);
       });
 
+      await t.test('persists and retries one-tap guided batch startup in a single group', async () => {
+        const batchId = 'guided-batch';
+        const launch = { ...create(batchId, 'open-guided'), kind: 'start_guided_batch' };
+        const receipt = await save(launch);
+        assert.equal(receipt.eventIds.length, 2);
+        assert.deepEqual(await save(launch), receipt);
+        const [card] = (await read(batchId)).view.batches;
+        assert.equal(card.activities.length, 1);
+        assert.equal(card.status, 'active');
+      });
+
       await t.test('additive migration preserves an owned baseline copy with publications and protected rows', async () => {
         const snapshot = async (name: string) => JSON.parse(await readFile(`src/migrations/${name}.json`, 'utf8')).tables;
         const baseline = await snapshot('20261207_150143_kopiec_intelligence');

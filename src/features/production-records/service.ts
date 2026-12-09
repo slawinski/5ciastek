@@ -105,7 +105,7 @@ export async function saveProductionRecord(headers: Headers, siteId: string, inp
 
     const { projection, receipts } = await loadHistory(req, { siteId, batchId }, asOf);
     const batch = projection.batches[0] ?? null;
-    if (kind !== 'create_batch' && !batch) throw recorderDenied();
+    if (kind !== 'create_batch' && kind !== 'start_guided_batch' && !batch) throw recorderDenied();
     const fingerprint = `${RECORDER_VERSION}:${createHash('sha256').update(canonicalRecorderIntent(command)).digest('hex')}`;
     if (prior) {
       if (!fingerprintPattern.test(prior.fingerprint)) throw recorderUnavailable();
@@ -116,7 +116,7 @@ export async function saveProductionRecord(headers: Headers, siteId: string, inp
     }
 
     let publication;
-    if (kind === 'create_batch') {
+    if (kind === 'create_batch' || kind === 'start_guided_batch') {
       const id = Number(command.payload.publicationId);
       if (String(id) !== command.payload.publicationId || !site.publicationIds.includes(id)) throw recorderDenied();
       const doc = await req.payload.findByID({ collection: 'publications', id, ...query(req), disableErrors: true });

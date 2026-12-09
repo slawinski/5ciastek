@@ -335,8 +335,11 @@ async function main() {
       payload: { activityRunId, kind, name, classification: kind === 'phase' ? 'passive' : 'active' } });
   const end = (id: string, revision: number, time: string, activityRunId: string, suffix = ''): RecorderCommand =>
     ({ ...fields(id, revision, time, `stop-${activityRunId}${suffix}`), kind: 'stop_activity', payload: { activityRunId } });
-  assert.ok((await page(route, operator)).includes('Otwórz zakład'));
-  assert.ok((await page(`${route}?site=${north}`, operator)).includes('Utwórz partię'));
+  const siteChoice = await page(`${route}?publicationId=${seed.publication}&plannedPieces=20`, operator);
+  assert.ok(siteChoice.includes('Wybierz zakład') && siteChoice.includes('Syntetyczny Północ') && siteChoice.includes('Syntetyczny Południe'));
+  const viewerLanding = await page(route, viewer);
+  assert.ok(viewerLanding.includes('Trwające partie') && !viewerLanding.includes('Syntetyczny Południe'));
+  assert.ok((await page(`${route}?site=${north}&publicationId=${seed.publication}&plannedPieces=20`, operator)).includes('Utwórz i rozpocznij partię'));
   assert.equal((await receipt(operator, create(batch))).firstSequence, 1);
   assert.equal((await receipt(operator, begin(batch, 1, '08:00', 'auto', 'Autoliza', 'phase'))).firstSequence, 2);
   const initial = await ledger(source.url);

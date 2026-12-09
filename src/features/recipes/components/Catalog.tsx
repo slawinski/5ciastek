@@ -23,7 +23,7 @@ function subscribeToDesktop(change: () => void) {
   return () => media?.removeEventListener('change', change);
 }
 
-export default function Catalog() {
+export default function Catalog({ quickStartSite }: { quickStartSite?: string }) {
   const desktop = useSyncExternalStore(subscribeToDesktop, desktopScreen, narrowScreen);
   const [publications, setPublications] = useState<Publication[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error' | 'expired' | 'denied'>('loading');
@@ -148,7 +148,7 @@ export default function Catalog() {
         </footer>
       </section>
       {desktop && !active && matching.length > 0 && <div className={styles.panel}><p>Wybierz recepturę, aby zobaczyć składniki i proces.</p></div>}
-      {active && <RecipeWorkbench publication={active} versions={publications.filter(doc => doc.recipe === active.recipe)}
+      {active && <RecipeWorkbench publication={active} versions={publications.filter(doc => doc.recipe === active.recipe)} quickStartSite={quickStartSite}
         desktop={desktop} headingRef={heading} onVersionChange={changeVersion} onBack={() => window.history.back()} />}
     </div>}
   </PageLayout>;

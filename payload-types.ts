@@ -217,6 +217,10 @@ export interface Recipe {
   id: number;
   name: string;
   code?: string | null;
+  /**
+   * Ukrywa wszystkie wersje w katalogu i jego eksporcie. Odznacz i zapisz, aby przywrócić recepturę.
+   */
+  archived?: boolean | null;
   audience: 'bakers' | 'editors';
   standalone?: boolean | null;
   yield?: number | null;
@@ -875,6 +879,7 @@ export interface IngredientsSelect<T extends boolean = true> {
 export interface RecipesSelect<T extends boolean = true> {
   name?: T;
   code?: T;
+  archived?: T;
   audience?: T;
   standalone?: T;
   yield?: T;

@@ -10,6 +10,7 @@ import * as migration_20261207_111857_fermentation_observations from './20261207
 import * as migration_20261207_133919_quality_journal from './20261207_133919_quality_journal';
 import * as migration_20261207_150143_kopiec_intelligence from './20261207_150143_kopiec_intelligence';
 import * as migration_20261208_131929_production_records from './20261208_131929_production_records';
+import * as migration_20261210_153603_recipe_archive from './20261210_153603_recipe_archive';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261208_131929_production_records.up,
     down: migration_20261208_131929_production_records.down,
-    name: '20261208_131929_production_records'
+    name: '20261208_131929_production_records',
+  },
+  {
+    up: migration_20261210_153603_recipe_archive.up,
+    down: migration_20261210_153603_recipe_archive.down,
+    name: '20261210_153603_recipe_archive'
   },
 ];

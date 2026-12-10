@@ -58,6 +58,8 @@ System musi sprawdzać uprawnienia zapisu/edycji po stronie obsługującej API, 
 
 Po otwarciu katalogu zalogowany użytkownik musi widzieć dostępne opublikowane receptury z nazwą i opcjonalnym kodem. Filtr nazwy zawęża listę; brak dopasowań daje pusty stan, nie błąd aplikacji. Szczegóły muszą wskazywać opublikowaną wersję, opis, pełne masy w g, sumę bazową i etapy w zapisanej kolejności. Nieudane pobranie musi mieć czytelny komunikat i możliwość ponowienia, a nie udawać pusty katalog lub aktualny poprawny wynik.
 
+Administrator może zarchiwizować i przywrócić recepturę w panelu. Żadna wersja zarchiwizowanej receptury nie pojawia się w katalogu ani w jego eksporcie. Stan archiwizacji nie zmienia opublikowanych migawek ani uprawnień do ich odczytu historycznego.
+
 ### REC-REQ-008
 
 Piekarz musi móc wybrać 10, 15, 20 lub 30 sztuk i tryb g, kg albo procentów piekarskich. Podsumowanie musi podawać T, masę porcji ciasta, masę partii i wybraną jednostkę. Kalkulator przyjmuje T jako parametr niezależnie od jego źródła i liczy deterministycznie, bez AI. Dowolne dodatnie całkowite T w formularzu jest opcjonalnym rozszerzeniem, nie warunkiem presetów. Niepoprawny uzysk lub niepełne masy powodują zrozumiały błąd bez dzielenia przez zero.

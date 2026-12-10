@@ -221,6 +221,14 @@ export interface Recipe {
   standalone?: boolean | null;
   yield?: number | null;
   portionGrams?: string | null;
+  formats?:
+    | {
+        name: string;
+        doughGrams: string;
+        dividerCapacity?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   description?: string | null;
   ingredients?:
     | {
@@ -879,6 +887,14 @@ export interface RecipesSelect<T extends boolean = true> {
   standalone?: T;
   yield?: T;
   portionGrams?: T;
+  formats?:
+    | T
+    | {
+        name?: T;
+        doughGrams?: T;
+        dividerCapacity?: T;
+        id?: T;
+      };
   description?: T;
   ingredients?:
     | T

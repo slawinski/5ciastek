@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { createClient } from '@libsql/client';
 import { APIError, getPayload, readMigrationFiles } from 'payload';
 import { ZodError } from 'zod';
+import { freezeRecipe } from '@/features/recipes/publication';
 import { analyzeDecision, captureEvidence, listDrafts, listEvidence, readDraft, reopenAnalysisDraft, reviewEvidence, storeDraft } from '@/features/kopiec-intelligence/service';
 import { readRevision, readRuns, runScenario, saveScenario } from '@/features/investment-scenarios/service';
 import { missing, scenarioFixture } from './fixtures/investment-scenarios';
@@ -60,13 +61,16 @@ test('private evidence and decision persistence with clean and upgrade migration
       data: { name: 'Mąka', kind: 'flour', flourType: 'pszenna' } });
     const publications: number[] = [];
     for (const name of ['A', 'B']) {
-      const recipe = await payload.create({ collection: 'recipes', user: owner, overrideAccess: false, data: {
-        name, audience: 'bakers', yield: 1, standalone: true, description: name, process: [{ instruction: 'Etap' }],
-        ingredients: [{ ingredient: ingredient.id, mass: '500' }], publishNow: true,
-      } });
-      const { docs: [publication] } = await payload.find({ collection: 'publications', user: owner, overrideAccess: false,
-        where: { recipe: { equals: recipe.id } } });
-      publications.push(publication.id);
+      // Seed the historical schema directly: the current Recipes adapter also queries recipes_formats.
+      const { rows: [recipe] } = await client.execute({ sql: 'INSERT INTO recipes (name, publication_number) VALUES (?, 1) RETURNING id', args: [name] });
+      const recipeId = Number(recipe.id);
+      const snapshot = freezeRecipe({ name, yield: 1, standalone: true, description: name, process: [{ instruction: 'Etap' }],
+        ingredients: [{ ingredient: { ...ingredient, composition: null }, mass: '500' }] });
+      const { rows: [publication] } = await client.execute({
+        sql: "INSERT INTO publications (recipe_id, version, version_key, audience, snapshot) VALUES (?, 1, ?, 'bakers', ?) RETURNING id",
+        args: [recipeId, `${recipeId}:1`, JSON.stringify(snapshot)],
+      });
+      publications.push(Number(publication.id));
     }
     const scenarioKey = 'fixture';
     const revision = await saveScenario(payload, owner, {

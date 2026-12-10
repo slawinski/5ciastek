@@ -8,6 +8,7 @@ import { loginHref } from '@/features/auth/navigation';
 import { snapshotSchema } from '../schema';
 import { scaleRecipe } from '../scaling';
 import RecipeWorkbench from './RecipeWorkbench';
+import type { RecorderSiteOption } from '@/features/production-records/access';
 import styles from './Catalog.module.css';
 
 const publicationSchema = z.object({ id: z.number(), recipe: z.number(), version: z.number().int().positive(), snapshot: snapshotSchema });
@@ -51,7 +52,7 @@ function CardName({ id, name }: { id: string; name: string }) {
   return <strong ref={ref} id={id} title={name} className={styles.cardName}>{name}</strong>;
 }
 
-export default function Catalog({ quickStartSite }: { quickStartSite?: string }) {
+export default function Catalog({ startSites = [] }: { startSites?: RecorderSiteOption[] }) {
   const desktop = useSyncExternalStore(subscribeToDesktop, desktopScreen, narrowScreen);
   const [publications, setPublications] = useState<Publication[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error' | 'expired' | 'denied'>('loading');
@@ -215,7 +216,7 @@ export default function Catalog({ quickStartSite }: { quickStartSite?: string })
           <a href="/admin">Panel redakcyjny</a>
         </footer>
       </section>
-      {active && <RecipeWorkbench publication={active} versions={publications.filter(doc => doc.recipe === active.recipe)} quickStartSite={quickStartSite}
+      {active && <RecipeWorkbench publication={active} versions={publications.filter(doc => doc.recipe === active.recipe)} startSites={startSites}
         desktop={desktop} headingRef={heading} onVersionChange={changeVersion} onBack={() => window.history.back()} />}
     </div>}
   </PageLayout>;

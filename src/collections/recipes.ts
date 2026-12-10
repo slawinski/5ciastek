@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import type { Access, CollectionConfig, PayloadRequest } from 'payload';
 import { APIError, ValidationError } from 'payload';
 import { ZodError } from 'zod';
 import { freezeRecipe } from '@/features/recipes/publication';
-import { draftSchema, massSchema, snapshotSchema, type Snapshot } from '@/features/recipes/schema';
+import { draftFormatsSchema, draftSchema, massSchema, MAX_RECIPE_FORMATS, snapshotSchema, type Snapshot } from '@/features/recipes/schema';
 
 export const administrator = ({ req }: { req: Pick<PayloadRequest, 'user'> }) => req.user?.role === 'administrator';
 export const editor = ({ req }: { req: Pick<PayloadRequest, 'user'> }) => ['administrator', 'editor'].includes(req.user?.role ?? '');
@@ -94,6 +95,14 @@ export const Recipes: CollectionConfig = {
       return args;
     }],
     beforeChange: [async ({ data, originalDoc, req, operation }) => {
+      if (Array.isArray(data.formats)) {
+        // Fill missing row IDs before the publication is frozen, not during the database write.
+        const formats = draftFormatsSchema.safeParse(data.formats.map((row: { id?: string | null }) => ({ ...row, id: row.id ?? randomUUID() })));
+        if (!formats.success) throw new ValidationError({ collection: 'recipes', errors: formats.error.issues.map(issue => ({
+          path: ['formats', ...issue.path].join('.'), message: issue.message,
+        })) });
+        data.formats = formats.data;
+      }
       const merged = { ...originalDoc, ...data };
       if (!data.publishNow) return data;
       if (!['administrator', 'editor'].includes(req.user?.role ?? '')) throw new Error('Brak prawa publikacji.');
@@ -135,6 +144,12 @@ export const Recipes: CollectionConfig = {
     { name: 'standalone', label: 'Pełna samodzielna receptura (nie same dodatki)', type: 'checkbox', defaultValue: true },
     { name: 'yield', label: 'Uzysk (szt.)', type: 'number', min: 1, validate: (value: number | null | undefined) => value == null || Number.isSafeInteger(value) || 'Uzysk musi być całkowity.' },
     { name: 'portionGrams', label: 'Pomocnicza masa porcji ciasta (g)', type: 'text', validate: validMass },
+    { name: 'formats', label: 'Formaty produktu', type: 'array', maxRows: MAX_RECIPE_FORMATS, fields: [
+      { name: 'name', label: 'Nazwa formatu', type: 'text', required: true, maxLength: 200 },
+      { name: 'doughGrams', label: 'Surowe ciasto na sztukę (g)', type: 'text', required: true, validate: validMass },
+      { name: 'dividerCapacity', label: 'Pojemność dzielarki (szt. na cykl)', type: 'number', min: 1,
+        validate: (value: number | null | undefined) => value == null || (Number.isSafeInteger(value) && value > 0) || 'Podaj dodatnią całkowitą pojemność dzielarki.' },
+    ] },
     { name: 'description', label: 'Opis', type: 'textarea' },
     { name: 'ingredients', label: 'Składniki do odważenia', type: 'array', fields: [
       { name: 'ingredient', label: 'Surowiec', type: 'relationship', relationTo: 'ingredients', required: true },

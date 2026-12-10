@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { snapshotSchema, type Snapshot } from './schema';
 import { add, grams, multiply, percent, ratio, roundGrams, type Rational } from './precision';
+import { portionPlanSchema, type PortionPlan } from './portion-plan';
 
 function flourShares(types: Map<string, Rational>, total: Rational) {
   const shares = [...types].map(([name, mass], index) => {
@@ -21,7 +22,29 @@ function flourShares(types: Map<string, Rational>, total: Rational) {
 export function scaleRecipe(input: Snapshot, target: number) {
   const base = snapshotSchema.parse(input);
   z.number().int().positive().safe().parse(target);
-  const n = BigInt(base.yield), t = BigInt(target);
+  const total = ingredientTotal(base);
+  const factor = ratio(BigInt(target), BigInt(base.yield));
+  return scaleMix(base, factor, {
+    target, portionGrams: roundGrams(ratio(total, factor.denominator)),
+    totalGrams: roundGrams(multiply(ratio(total), factor.numerator, factor.denominator)),
+  });
+}
+
+export function scaleRecipeForPortions(input: Snapshot, inputPlan: PortionPlan) {
+  const base = snapshotSchema.parse(input);
+  const { plannedPieces, totalGrams } = portionPlanSchema.parse(inputPlan);
+  const mass = grams(totalGrams);
+  return scaleMix(base, ratio(mass, ingredientTotal(base)), {
+    target: plannedPieces, totalGrams, portionGrams: roundGrams(ratio(mass, BigInt(plannedPieces))),
+  });
+}
+
+function ingredientTotal(base: Snapshot) {
+  return base.ingredients.reduce((sum, row) => sum + grams(row.mass), 0n);
+}
+
+function scaleMix(base: Snapshot, factor: Rational, summary: { target: number; portionGrams: string; totalGrams: string }) {
+  const { numerator: t, denominator: n } = factor;
   let flour = ratio(0n), water = ratio(0n);
   const types = new Map<string, Rational>();
   const missing: string[] = [];
@@ -46,9 +69,8 @@ export function scaleRecipe(input: Snapshot, target: number) {
   if (!flour.numerator) missing.push('Brak poprawnej podstawy mąki.');
   const complete = missing.length === 0;
   const shares = complete ? flourShares(types, flour) : new Map<string, string>();
-  const total = base.ingredients.reduce((sum, row) => sum + grams(row.mass), 0n);
   return {
-    target, portionGrams: roundGrams(ratio(total, n)), totalGrams: roundGrams(ratio(total * t, n)), missing,
+    ...summary, missing,
     flourGrams: complete ? roundGrams(multiply(flour, t, n)) : null,
     hydration: complete ? percent(water, flour) : null,
     flours: complete ? [...types].map(([name, mass]) => ({ name, grams: roundGrams(multiply(mass, t, n)), percent: shares.get(name)! })) : [],

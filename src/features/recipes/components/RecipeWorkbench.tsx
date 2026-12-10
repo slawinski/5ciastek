@@ -1,8 +1,11 @@
 import Link from 'next/link';
+import type { RecorderSiteOption } from '@/features/production-records/access';
 import GuidedStart from '@/features/production-records/GuidedStart';
+import { batchStartHref } from '@/features/production-records/start-handoff';
 import { useMemo, useState, type ReactNode, type Ref } from 'react';
 import Button from '@/components/Button';
-import { scaleRecipe } from '../scaling';
+import { calculatePortionPlan, type PortionChoices } from '../portion-plan';
+import { scaleRecipe, scaleRecipeForPortions } from '../scaling';
 import type { Publication } from './Catalog';
 import styles from './Catalog.module.css';
 
@@ -12,9 +15,13 @@ const formatters = {
   kg: new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 6 }),
 };
 const number = (value: string, unit: 'g' | 'kg' = 'g') => formatters[unit].format(Number(value) / (unit === 'kg' ? 1000 : 1));
+type FormatInput = { quantity: string; division: PortionChoices[number]['division'] };
+const emptyFormat: FormatInput = { quantity: '', division: 'manual-remainder' };
+const validQuantity = (value: string) => /^\d+$/.test(value) && Number.isSafeInteger(Number(value));
+const hasRemainder = (value: string, capacity?: number) => capacity !== undefined && validQuantity(value) && Number(value) % capacity !== 0;
 
 interface Props {
-  quickStartSite?: string;
+  startSites: RecorderSiteOption[];
   publication: Publication;
   versions: Publication[];
   desktop: boolean;
@@ -29,12 +36,43 @@ function RecipeSection({ title, desktop, children }: { title: string; desktop: b
     : <details><summary>{title}</summary>{children}</details>;
 }
 
-export default function RecipeWorkbench({ publication, versions, desktop, headingRef, onVersionChange, onBack, quickStartSite }: Props) {
+export default function RecipeWorkbench({ publication, versions, desktop, headingRef, onVersionChange, onBack, startSites }: Props) {
   const [target, setTarget] = useState(10);
   const [unit, setUnit] = useState<Unit>('g');
+  const [selectedSite, setSelectedSite] = useState('');
   const { snapshot, version } = publication;
-  const result = useMemo(() => scaleRecipe(snapshot, target), [snapshot, target]);
+  const [selection, setSelection] = useState({ publicationId: publication.id, rows: new Map<string, FormatInput>() });
+  if (selection.publicationId !== publication.id) setSelection({ publicationId: publication.id, rows: new Map() });
+  const formats = snapshot.formats;
+  const { portions, plan, result, error } = useMemo(() => {
+    if (!formats?.length) return { result: scaleRecipe(snapshot, target) };
+    const portions: PortionChoices = [];
+    for (const format of formats) {
+      const { quantity, division } = selection.rows.get(format.id) ?? emptyFormat;
+      if (quantity === '') continue;
+      if (!validQuantity(quantity)) return { error: 'Wpisz nieujemną, całkowitą liczbę sztuk dla każdego formatu.' };
+      const pieces = Number(quantity);
+      if (pieces > 0) portions.push({ formatId: format.id, pieces,
+        division: hasRemainder(quantity, format.dividerCapacity) ? division : 'manual-remainder' });
+    }
+    if (!portions.length) return {};
+    try {
+      const plan = calculatePortionPlan(snapshot, portions);
+      return { portions, plan, result: scaleRecipeForPortions(snapshot, plan) };
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : 'Nie można przeliczyć planu podziału.' };
+    }
+  }, [formats, selection.rows, snapshot, target]);
+  const start = result && { publicationId: String(publication.id), plannedPieces: result.target, ...(portions && { portions }) };
+  const formatted = Boolean(formats?.length);
+  const siteId = startSites.length === 1 ? startSites[0].id
+    : formatted ? startSites.find(site => site.id === selectedSite)?.id : undefined;
+  const legacyHref = !formatted && !siteId && start ? batchStartHref(start) : undefined;
   const weightUnit = unit === 'g' ? 'g' : 'kg';
+
+  function updateFormat(id: string, input: FormatInput) {
+    setSelection(previous => ({ ...previous, rows: new Map(previous.rows).set(id, input) }));
+  }
 
   return <article className={styles.workbench} aria-label="Szczegóły receptury">
     {!desktop && <button type="button" className={styles.back} onClick={onBack}><span aria-hidden="true">← </span>Wróć do katalogu</button>}
@@ -44,20 +82,53 @@ export default function RecipeWorkbench({ publication, versions, desktop, headin
         <p id="active-recipe-version">Opublikowana wersja <strong>v{version}</strong></p>
       </header>
       <div className={styles.ingredients}>
-      <fieldset className={styles.fieldset}>
+      {formats?.length ? <fieldset className={styles.fieldset}>
+        <legend>Formaty produktu</legend>
+        <p>Wpisz zamówioną liczbę sztuk. Puste pole pomija format.</p>
+        <div className={styles.portionFormats}>{formats.map(format => {
+          const input = selection.rows.get(format.id) ?? emptyFormat;
+          return <div key={format.id} className={styles.portionFormat}>
+            <label>{format.name} · {number(format.doughGrams)} g/szt.
+              <input aria-label={`Liczba sztuk: ${format.name}`} type="number" min="0" max={Number.MAX_SAFE_INTEGER} step="1" inputMode="numeric"
+                value={input.quantity} onChange={event => updateFormat(format.id, { ...input, quantity: event.target.value })} />
+            </label>
+            {hasRemainder(input.quantity, format.dividerCapacity) && <label>Reszta: {format.name}
+              <select value={input.division} onChange={event => updateFormat(format.id, { ...input,
+                division: event.target.value === 'extra-cycle' ? 'extra-cycle' : 'manual-remainder' })}>
+                <option value="manual-remainder">Dokończ ręcznie</option>
+                <option value="extra-cycle">Dodaj pełny cykl</option>
+              </select>
+            </label>}
+          </div>;
+        })}</div>
+      </fieldset> : <fieldset className={styles.fieldset}>
         <legend>Docelowa liczba sztuk</legend>
         <div className={styles.controls}>{[10, 15, 20, 30].map(count =>
           <Button key={count} type="button" aria-pressed={target === count} onClick={() => setTarget(count)}>{count} szt.</Button>)}
         </div>
-      </fieldset>
+      </fieldset>}
       <div className={styles.result} role="status" aria-atomic="true">
-        <strong>{target} szt. · {number(result.totalGrams, 'kg')} kg ciasta</strong>
-        <span>Porcja ciasta: {number(result.portionGrams)} g</span>
+        {result ? <>
+          <strong>{result.target} szt.{plan ? ' zamówionych' : ''} · {number(result.totalGrams, 'kg')} kg ciasta</strong>
+          {plan ? <ul>{plan.rows.map(row => <li key={row.formatId}>
+            {row.name}: {row.pieces} szt. zamówionych
+            {row.dividerCapacity !== undefined && ` · Cykle: ${row.cycles} po ${row.dividerCapacity} szt.`}
+            {' · '}Ręcznie: {row.manualPieces} szt.
+            {row.excessPieces > 0 && ` · Nadmiar: ${row.excessPieces} szt. / ${number(row.excessGrams)} g`}
+          </li>)}</ul> : <span>Porcja ciasta: {number(result.portionGrams)} g</span>}
+        </> : <span>{error ?? 'Wpisz liczbę sztuk, aby przeliczyć masę ciasta.'}</span>}
       </div>
-      {quickStartSite ? <GuidedStart siteId={quickStartSite} publicationId={String(publication.id)} plannedPieces={target} className={styles.createBatch} />
-        : <Link className={styles.createBatch} href={`/production-records?${new URLSearchParams({ publicationId: String(publication.id), plannedPieces: String(target) })}`}
-          prefetch={false}>Utwórz partię <span aria-hidden="true">→</span></Link>}
-      <section className={styles.weighing} aria-labelledby="recipe-weighing">
+      {formatted && startSites.length > 1 && <label className={styles.startSite}>Zakład produkcyjny
+        <select value={siteId ?? ''} onChange={event => setSelectedSite(event.target.value)}>
+          <option value="">Wybierz zakład</option>
+          {startSites.map(site => <option key={site.id} value={site.id}>{site.label}</option>)}
+        </select>
+      </label>}
+      <GuidedStart siteId={siteId} payload={start} className={styles.createBatch} fallback={
+        legacyHref ? <Link className={styles.createBatch} href={legacyHref} prefetch={false}>Utwórz partię <span aria-hidden="true">→</span></Link>
+          : formatted && !startSites.length ? <p>To konto nie ma dostępnych zakładów do utworzenia partii.</p> : undefined
+      } />
+      {result && <><section className={styles.weighing} aria-labelledby="recipe-weighing">
         <h4 id="recipe-weighing">Składniki do odważenia</h4>
         <fieldset className={styles.fieldset}>
           <legend>Jednostka i widok</legend>
@@ -67,7 +138,7 @@ export default function RecipeWorkbench({ publication, versions, desktop, headin
         </fieldset>
         <div className={styles.tableScroll}>
         <table className={styles.table} aria-labelledby="recipe-weighing">
-          <thead><tr><th scope="col">Surowiec</th><th scope="col">Masa dla {target} szt.</th>{unit === '%' && <th scope="col">%</th>}<th scope="col">Baza (g)</th></tr></thead>
+          <thead><tr><th scope="col">Surowiec</th><th scope="col">{plan ? 'Masa dla planu' : `Masa dla ${target} szt.`}</th>{unit === '%' && <th scope="col">%</th>}<th scope="col">Baza (g)</th></tr></thead>
           <tbody>{result.ingredients.map((row, index) => <tr key={`${row.ingredientId}-${index}`}>
             <th scope="row">{row.name}</th>
             <td><strong>{number(row.grams, weightUnit)} {weightUnit}</strong></td>
@@ -79,6 +150,7 @@ export default function RecipeWorkbench({ publication, versions, desktop, headin
       </section>
       {result.missing.length > 0 && <section className={styles.notice} role="status"><h4>Niepełne dane kompozycji</h4><ul>{result.missing.map(item => <li key={item}>{item}</li>)}</ul><p>Procenty, mąka łącznie i hydracja nie są potwierdzone. Znane masy do odważenia pozostają widoczne.</p></section>}
       {unit === '%' && result.flourGrams && <section className={styles.notice}><h4>Mąka łącznie: {number(result.flourGrams, 'kg')} kg</h4><p>Hydracja: {result.hydration}%</p><ul>{result.flours.map(flour => <li key={flour.name}>{flour.name}: {flour.percent}% · {number(flour.grams, 'kg')} kg</li>)}</ul><p>Podział analityczny obejmuje mąkę w zakwasie. Nie jest dodatkową listą ważenia.</p></section>}
+      </>}
       </div>
       <div className={styles.secondary}>
         <RecipeSection title="Proces" desktop={desktop}>

@@ -15,6 +15,7 @@ const siteSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]{1,80}$/), l
     new Set(grants.map(grant => grant.accountId)).size === grants.length) });
 const sitesSchema = z.tuple([siteSchema, siteSchema]).refine(([a, b]) => a.id !== b.id);
 type Site = z.infer<typeof siteSchema>;
+export type RecorderSiteOption = Pick<Site, 'id' | 'label'>;
 type Grant = z.infer<typeof grantSchema>;
 type Actor = NonNullable<PayloadRequest['user']>;
 
@@ -46,7 +47,7 @@ function actorGrant(actor: PayloadRequest['user'], site: Site) {
 }
 
 /** Navigation hints only; all batch reads and writes still use withRecorderRequest. */
-export async function listRecorderSites(actor: PayloadRequest['user'], forCreation = false) {
+export async function listRecorderSites(actor: PayloadRequest['user'], forCreation = false): Promise<RecorderSiteOption[]> {
   const setup = await sandboxSetup();
   return setup?.sites.filter(site => {
     const grant = actorGrant(actor, site);

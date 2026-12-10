@@ -434,6 +434,52 @@ test('owned SQLite migrates and stores complete scoped production commands', asy
         assert.equal(card.status, 'active');
       });
 
+      await t.test('freezes mixed portions from the authorized publication without recording an outcome', async () => {
+        const formats = [{ id: 'roll', name: 'Bułki', doughGrams: '60', dividerCapacity: 30 },
+          { id: 'toast', name: 'Tostowy', doughGrams: '3200' }];
+        const formatted = await payload.create({ collection: 'recipes', user: editor, overrideAccess: false,
+          data: { ...recipeData, name: 'Brioche testowe', formats, publishNow: true } });
+        const publication = await exactPublication(formatted.id, 1);
+        const allowed = structuredClone(sites);
+        allowed[0].publicationIds.push(publication.id);
+        process.env.PRODUCTION_RECORDS_GRANTS = JSON.stringify(allowed);
+        try {
+          const batchId = 'mixed-portions';
+          const portions = [{ formatId: 'roll', pieces: 55, division: 'extra-cycle' },
+            { formatId: 'toast', pieces: 1, division: 'manual-remainder' }];
+          const command = { ...create(batchId, 'mixed-portions', publication.id), kind: 'start_guided_batch',
+            payload: { publicationId: String(publication.id), plannedPieces: 56, portions } };
+          const before = await ledger();
+          await assert.rejects(saveProductionRecord(operatorHeaders, other, command), status(403));
+          await assert.rejects(saveProductionRecord(viewerHeaders, site, command), status(403));
+          for (const kind of ['create_batch', 'start_guided_batch']) {
+            await assert.rejects(save({ ...command, kind, payload: { publicationId: String(publication.id), plannedPieces: 56 } }), status(400));
+          }
+          await assert.rejects(save({ ...command, payload: { ...command.payload, plannedGrams: '1.000' } }), status(400));
+          await assert.rejects(save({ ...command, payload: { ...command.payload, plannedPieces: 61 } }), status(400));
+          await assert.rejects(save({ ...command, payload: { ...command.payload,
+            portions: [{ ...portions[0], formatId: 'unknown' }, portions[1]] } }), status(400));
+          assert.deepEqual(await ledger(), before);
+
+          const receipt = await save(command);
+          await payload.update({ collection: 'recipes', id: formatted.id, user: editor, overrideAccess: false,
+            data: { formats: [{ ...formats[0], doughGrams: '120' }, formats[1]], publishNow: true } });
+          assert.deepEqual(await save(command), receipt);
+          await assert.rejects(save({ ...command, payload: { ...command.payload,
+            portions: [{ ...portions[0], division: 'manual-remainder' }, portions[1]] } }), status(409));
+          const [card] = (await read(batchId)).view.batches;
+          assert.equal(card.plan.plannedGrams, '6800.000');
+          assert.equal(card.plan.plannedPieces, 56);
+          assert.deepEqual(card.plan.portionPlan, { plannedPieces: 56, totalGrams: '6800.000', rows: [
+            { ...portions[0], name: 'Bułki', doughGrams: '60', dividerCapacity: 30, cycles: 2, manualPieces: 0, excessPieces: 5, excessGrams: '300.000' },
+            { ...portions[1], name: 'Tostowy', doughGrams: '3200', cycles: 0, manualPieces: 1, excessPieces: 0, excessGrams: '0.000' },
+          ] });
+          assert.equal(card.guided?.pieces, null);
+          assert.equal(card.outcome.measuredLossGrams, null);
+          assert.deepEqual(card.history.map(event => event.type), ['batch_created', 'activity_started']);
+        } finally { process.env.PRODUCTION_RECORDS_GRANTS = grants; }
+      });
+
       await t.test('additive migration preserves an owned baseline copy with publications and protected rows', async () => {
         const snapshot = async (name: string) => JSON.parse(await readFile(`src/migrations/${name}.json`, 'utf8')).tables;
         const baseline = await snapshot('20261207_150143_kopiec_intelligence');

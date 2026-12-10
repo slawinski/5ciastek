@@ -10,6 +10,7 @@ import { snapshotSchema } from '@/features/recipes/schema';
 import { up, down } from '@/migrations/20261124_172929_mvp_zero';
 import { up as upScenarios, down as downScenarios } from '@/migrations/20261125_155445_mvp_one';
 import { down as downComparisons } from '@/migrations/20261127_093515_mvp_two_comparisons';
+import { up as upFormats, down as downFormats } from '@/migrations/20261210_210620_dough_portion_formats';
 import { sql } from '@payloadcms/db-sqlite';
 import { pathToFileURL } from 'node:url';
 import { setImmediate } from 'node:timers/promises';
@@ -153,6 +154,24 @@ test('isolated SQLite publication, authorization, history, export and restore', 
     const optionalVersions = await payload.find({ collection: 'publications', user: editor, overrideAccess: false, where: { recipe: { equals: optional.id } }, sort: 'version' });
     assert.deepEqual(optionalVersions.docs.map(doc => snapshotSchema.parse(doc.snapshot).portionGrams), ['800.000', '800.000', '800.000', '800.000']);
     assert.equal((await payload.findByID({ collection: 'recipes', id: optional.id })).publicationNumber, 4);
+    const formatDraft = await payload.update({ collection: 'recipes', id: optional.id, user: editor, overrideAccess: false, data: {
+      formats: [{ name: 'Bułka', doughGrams: '60', dividerCapacity: 30 }, { name: 'Tostowy', doughGrams: '3200' }], publishNow: true,
+    } });
+    const [roll, tin] = formatDraft.formats ?? [];
+    assert.ok(roll?.id && tin?.id);
+    const formatHistory = () => payload.find({ collection: 'publications', user: editor, overrideAccess: false, where: { recipe: { equals: optional.id } }, sort: 'version' });
+    const v5 = snapshotSchema.parse((await formatHistory()).docs[4].snapshot);
+    assert.deepEqual(v5.formats, [{ id: roll.id, name: 'Bułka', doughGrams: '60', dividerCapacity: 30 }, { id: tin.id, name: 'Tostowy', doughGrams: '3200' }]);
+    await assert.rejects(payload.update({ collection: 'recipes', id: optional.id, user: editor, overrideAccess: false, data: {
+      formats: [{ ...roll, dividerCapacity: 1.5 }],
+    } }));
+    await payload.update({ collection: 'recipes', id: optional.id, user: editor, overrideAccess: false, data: {
+      formats: [tin, { ...roll, doughGrams: '120' }], publishNow: true,
+    } });
+    const { docs: history } = await formatHistory();
+    assert.equal(snapshotSchema.parse(history[0].snapshot).formats, undefined);
+    assert.deepEqual(snapshotSchema.parse(history[4].snapshot), v5);
+    assert.deepEqual(snapshotSchema.parse(history[5].snapshot).formats, [v5.formats![1], { ...v5.formats![0], doughGrams: '120' }]);
     // Populate all child-table families before exercising the actual initial down/up.
     await payload.db.drizzle.run(sql`INSERT INTO users_sessions (_order, _parent_id, id, expires_at) VALUES (1, ${admin.id}, 'synthetic-session', '2099-01-01')`);
     await payload.db.drizzle.run(sql`INSERT INTO payload_preferences (id, key, value) VALUES (1, 'test', '{}')`);
@@ -196,6 +215,15 @@ test('isolated SQLite publication, authorization, history, export and restore', 
     const { down: downQualityJournal } = await import('@/migrations/20261207_133919_quality_journal');
     const { down: downIntelligence } = await import('@/migrations/20261207_150143_kopiec_intelligence');
     const { down: downProductionRecords } = await import('@/migrations/20261208_131929_production_records');
+    const existingSchema = () => client.execute("SELECT name, sql FROM sqlite_master WHERE tbl_name != 'recipes_formats' ORDER BY name").then(result => result.rows);
+    const schemaBefore = await existingSchema();
+    await downFormats({ db, payload, req });
+    await upFormats({ db, payload, req });
+    assert.deepEqual(await existingSchema(), schemaBefore);
+    assert.deepEqual((await client.execute('SELECT * FROM recipes ORDER BY id')).rows, recipesBeforeScenarioMigration);
+    assert.deepEqual((await client.execute('SELECT * FROM publications ORDER BY id')).rows, publicationsBeforeScenarioMigration);
+    assert.deepEqual((await client.execute('PRAGMA foreign_key_check')).rows, []);
+    await downFormats({ db, payload, req });
     await downProductionRecords({ db, payload, req });
     await downIntelligence({ db, payload, req });
     await downQualityJournal({ db, payload, req });

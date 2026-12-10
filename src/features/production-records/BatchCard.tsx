@@ -9,13 +9,13 @@ import { PageLayout } from '@/components/PageLayout';
 import { loadProductionRecordsAction, saveProductionRecordAction, type RecordRead } from './record.actions';
 import { recorderCommandSchema, type RecorderCommand } from './schema';
 import type { ProductionRecordReceipt } from './service';
+import { batchStartHref, type BatchStart } from './start-handoff';
 import styles from './BatchCard.module.css';
 
 type View = Extract<RecordRead, { ok: true }>['view'];
 type Card = View['batches'][number];
 type Activity = Card['activities'][number];
 type Pending = { command: RecorderCommand; receipt?: ProductionRecordReceipt };
-type Prefill = Pick<Extract<RecorderCommand, { kind: 'create_batch' }>['payload'], 'publicationId' | 'plannedPieces'>;
 type MeasurementKind = Extract<RecorderCommand, { kind: 'record_measurement' }>['payload']['kind'];
 
 const root = '/production-records';
@@ -222,6 +222,19 @@ function Outcome({ card }: { card: Card }) {
   </section>;
 }
 
+function FrozenPortionPlan({ plan }: { plan: NonNullable<Card['plan']['portionPlan']> }) {
+  return <section className={styles.panel} aria-labelledby="record-portions">
+    <h3 id="record-portions">Plan podziału ciasta</h3>
+    <p>Docelowa masa ciasta: <strong>{decimal(plan.totalGrams)} g</strong></p>
+    <ul>{plan.rows.map(row => <li key={row.formatId}>
+      <strong>{row.name}</strong> · {decimal(row.doughGrams)} g/szt. · Zamówiono: {minutes.format(row.pieces)} szt.
+      {row.dividerCapacity !== undefined && <> · Cykle dzielarki: {minutes.format(row.cycles)} po {minutes.format(row.dividerCapacity)} szt.</>}
+      {' · '}Ręcznie: {minutes.format(row.manualPieces)} szt.
+      {row.excessPieces > 0 && <> · Planowany nadmiar: {minutes.format(row.excessPieces)} szt. / {decimal(row.excessGrams)} g</>}
+    </li>)}</ul>
+  </section>;
+}
+
 function CardHistory({ card }: { card: Card }) {
   const [expanded, setExpanded] = useState(false);
   const activityNames = new Map(card.activities.map(({ activityRunId, name }) => [activityRunId, name]));
@@ -288,8 +301,8 @@ function newCommand(form: HTMLFormElement, kind: RecorderCommand['kind'], card?:
     occurredAt: text('occurredAt') || new Date().toISOString(), expectedRevision: card?.revision ?? 0 });
 }
 
-function CommandForm({ card, site, action = 'activity', prefill, disabled, submit }: { card?: Card; site: string; action?: Action;
-  prefill?: Prefill; disabled: boolean;
+function CommandForm({ card, site, action = 'activity', disabled, submit }: { card?: Card; site: string; action?: Action;
+  disabled: boolean;
   submit: (command: RecorderCommand | null) => void }) {
   const [kind, setKind] = useState<RecorderCommand['kind']>('start_activity');
   const [measurementKind, setMeasurementKind] = useState<MeasurementKind>('temperature');
@@ -322,8 +335,8 @@ function CommandForm({ card, site, action = 'activity', prefill, disabled, submi
         <option value="change_worker_count">{commands.change_worker_count}</option>
       </select></label>}
       {!card && <>
-        <label>ID opublikowanej wersji<input name="publicationId" defaultValue={prefill?.publicationId} inputMode="numeric" pattern="[1-9][0-9]*" required /></label>
-        <label>Planowana liczba sztuk<input name="plannedPieces" defaultValue={prefill?.plannedPieces} type="number" min="1" step="1" required /></label>
+        <label>ID opublikowanej wersji<input name="publicationId" inputMode="numeric" pattern="[1-9][0-9]*" required /></label>
+        <label>Planowana liczba sztuk<input name="plannedPieces" type="number" min="1" step="1" required /></label>
         <p className={styles.wide}>Użyj dokładnego ID publikacji z zestawu demonstracyjnego tego zakładu.</p>
       </>}
       {needsTarget && <label>Trwająca aktywność<select key={operation} name="target" defaultValue="" required>
@@ -391,7 +404,7 @@ async function withDeadline<T>(request: () => Promise<T>) {
 }
 
 /** A request-scoped list or card. Only an authorized snapshot can replace its confirmed history. */
-export default function BatchCard({ siteId, batchId, initial, prefill }: { siteId: string; batchId?: string; initial: RecordRead; prefill?: Prefill }) {
+export default function BatchCard({ siteId, batchId, initial, prefill }: { siteId: string; batchId?: string; initial: RecordRead; prefill?: BatchStart }) {
   const [read, setRead] = useState(initial);
   const [pending, setPending] = useState<Pending>();
   const [working, setWorking] = useState<'write' | 'read'>();
@@ -466,7 +479,7 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
   return <PageLayout title={batchId ? 'Karta partii' : 'Produkcja'} className={styles.workspace}>
     <nav className={styles.links} aria-label="Nawigacja rejestru">
       {batchId && <Link href={listHref(siteId)} prefetch={false}>Lista partii</Link>}
-      <Link href={prefill ? `${root}?${new URLSearchParams({ publicationId: prefill.publicationId, plannedPieces: String(prefill.plannedPieces) })}` : root}
+      <Link href={(prefill && batchStartHref(prefill)) ?? root}
         prefetch={false}>Wszystkie dostępne zakłady</Link>
     </nav>
     {!card?.guided && <header className={styles.heading}>
@@ -489,10 +502,11 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
     </div>}
     {!batchId && view && !prefill && <BatchOverview view={view} siteId={siteId} />}
     {!batchId && canWrite && (prefill ?
-      <GuidedStart siteId={siteId} {...prefill} className={styles.guidedPrimary} /> :
+      <GuidedStart siteId={siteId} payload={prefill} className={styles.guidedPrimary} /> :
       <Link href="/recipes" prefetch={false}>Wybierz recepturę na nową partię →</Link>)}
     {card?.guided && view && <>
       <GuidedBatch card={card} asOf={view.asOf} canWrite={canWrite} disabled={disabled} submit={submit} />
+      {card.plan.portionPlan && <FrozenPortionPlan plan={card.plan.portionPlan} />}
       <CardHistory card={card} />
     </>}
     {card && !card.guided && view && <>
@@ -508,6 +522,7 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
         </div>}
         <Outcome card={card} />
       </div>
+      {card.plan.portionPlan && <FrozenPortionPlan plan={card.plan.portionPlan} />}
       <CardHistory card={card} />
       <LaborEvidence card={card} />
     </>}

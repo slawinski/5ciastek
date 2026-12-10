@@ -95,7 +95,13 @@
 .guidedEntry input { width: 10rem; min-height: 44px; padding: .4rem; border: var(--border-width) solid var(--color-black); font: inherit; }
 .discardLink { justify-self: start; padding: 0; border: 0; background: transparent; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; }
 
-.overview, .controls { display: grid; min-width: 0; gap: 1.25rem; align-content: start; }
+.overview, .controls, .guidedWorkspace { display: grid; min-width: 0; gap: 1.25rem; align-content: start; }
+.durationList { list-style: none; padding: 0; margin: 0; }
+.durationList li { display: flex; justify-content: space-between; gap: .75rem; padding-block: .45rem; }
+.durationList li + li { border-top: 1px solid var(--color-black); }
+.durationList strong { white-space: nowrap; }
+.batchDetails > summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+.batchDetails > section { margin-block-start: 1rem; }
 .current { border-block-start-width: 0.5rem; border-block-start-color: var(--color-yellow); }
 .eyebrow { font: 700 0.875rem var(--font-mono); text-transform: uppercase; }
 .stage { font-size: clamp(1.375rem, 3vw, 2rem); margin-block-end: 0; }
@@ -118,7 +124,7 @@
 }
 
 @media (--laptop) {
-  .overview { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+  .overview, .guidedWorkspace { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
   .outcome { grid-column: 1 / -1; }
   .collapsedHistory { display: block; }
   .history .historyToggle { display: none; }

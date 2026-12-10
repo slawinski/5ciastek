@@ -57,6 +57,30 @@ const start = (): Extract<RecorderCommand, { kind: 'start_activity' }> => ({ ...
 
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.useRealTimers(); });
 
+it('summarizes completed stages and cold storage using event times, with exact times under details', () => {
+  const ledger = fixture();
+  ledger.commit({ ...plan, kind: 'start_guided_batch', occurredAt: at('08:00') });
+  ledger.commit({ ...plan, kind: 'advance_guided', expectedRevision: 1, requestKey: 'next', occurredAt: at('08:12'), payload: {} });
+  ledger.commit({ ...plan, kind: 'retard_batch', expectedRevision: 2, requestKey: 'cold', occurredAt: at('08:30'), payload: {} });
+  const view = render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read(false, at('10:45'))} />);
+  const durations = () => within(screen.getByRole('region', { name: 'Czas etapów' }));
+  expect(screen.getByText('2 godz. 15 min')).toBeTruthy();
+  expect(durations().queryByText('Chłodnia')).toBeNull();
+  view.unmount();
+
+  ledger.commit({ ...plan, kind: 'resume_guided_batch', expectedRevision: 3, requestKey: 'bake', occurredAt: at('11:00'), payload: {} });
+  render(<BatchCard siteId={site.id} batchId={plan.batchId} initial={ledger.read(false, at('11:10'))} />);
+  expect(durations().getAllByRole('listitem').map(row => row.textContent)).toEqual([
+    'Test12 min', 'Dzielenie / ważenie18 min', 'Chłodnia2 godz. 30 min',
+  ]);
+  expect(screen.getByRole('heading', { name: 'Pieczenie' })).toBeTruthy();
+  const details = screen.getByText('Szczegóły').closest('details')!;
+  expect(details.open).toBe(false);
+  expect(durations().queryByText(/Zapisano:/)).toBeNull();
+  details.open = true;
+  expect(details.querySelector(`time[datetime="${at('08:30')}"]`)).toBeTruthy();
+});
+
 it('starts the exact publication and retains one intent when confirmation is lost', async () => {
   const ledger = fixture();
   save.mockResolvedValue({ ok: false, code: 'unconfirmed', message: 'Nie potwierdzono zapisu.' });

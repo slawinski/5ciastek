@@ -64,7 +64,7 @@ it.each(['401', '403', 'network rejection', 'malformed JSON', 'stale success'])(
   expect(pending).toHaveLength(3);
   expect(pending[2].url).toBe(pending[1].url);
   await act(async () => pending[2].resolve(json({ docs: [publication(2, 'Fresh bread')] })));
-  fireEvent.click(screen.getByRole('button', { name: 'Fresh bread · v1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fresh bread' }));
   expect(screen.getByRole('article', { name: 'Szczegóły receptury' })).toBeTruthy();
   await act(async () => {
     if (completion === 'network rejection') pending[0].reject(new Error('delayed failure'));
@@ -76,7 +76,7 @@ it.each(['401', '403', 'network rejection', 'malformed JSON', 'stale success'])(
   expect(screen.getByRole('article', { name: 'Szczegóły receptury' }).textContent).toContain('Fresh bread');
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.queryByRole('link', { name: /zaloguj/i })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Old bread · v1' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Old bread' })).toBeNull();
   expect(pending[0].signal?.aborted).toBe(true);
 });
 
@@ -87,7 +87,7 @@ it('weighs a filtered recipe and restores the list in one Back step after a vers
   const older = { ...publication(1, 'Chleb pszenny'), recipe: 1 };
   await act(async () => pending[0].resolve(json({ docs: [newest, older, publication(2, 'Bułki')] })));
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'chleb' } });
-  const opener = screen.getByRole('button', { name: 'Chleb pszenny · v2' });
+  const opener = screen.getByRole('button', { name: 'Chleb pszenny' });
   expect(screen.queryByRole('button', { name: /Bułki/ })).toBeNull();
   const scroller = screen.getByRole('main');
   scroller.scrollTop = 320;
@@ -138,9 +138,9 @@ it('ignores body parsing from a previous catalog visit after a new visit loads',
   view.unmount();
   render(<Catalog />);
   await act(async () => pending[1].resolve(json({ docs: [publication(2, 'Fresh bread')] })));
-  fireEvent.click(screen.getByRole('button', { name: 'Fresh bread · v1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fresh bread' }));
   await act(async () => finishBody({ docs: [publication(1, 'Obsolete body')] }));
   expect(screen.getByRole('article', { name: 'Szczegóły receptury' }).textContent).toContain('Fresh bread');
-  expect(screen.queryByRole('button', { name: 'Obsolete body · v1' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Obsolete body' })).toBeNull();
   expect(pending[0].signal?.aborted).toBe(true);
 });

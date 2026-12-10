@@ -26,6 +26,9 @@ Przed migracją zachować zrzuty referencyjne aktualnych ekranów mobilnych i de
 | `--color-pink` | `#ff90e8` |
 | `--color-yellow` | `#ffd338` |
 | `--color-green` | `#05ff00` |
+| `--color-sky-blue` | `#a8ddff` |
+| `--color-apricot` | `#ffbc87` |
+| `--color-lavender` | `#cbbaff` |
 | `--color-grey-soft` | `#f0f0f0` |
 | `--border-width` | `3px` |
 | `--shadow-offset` | `6px` |
@@ -33,6 +36,7 @@ Przed migracją zachować zrzuty referencyjne aktualnych ekranów mobilnych i de
 | `--font-sans` | Inter, system sans-serif |
 
 **Charakterystyczne reguły:**
+- Karty receptur używają sześciu kolorów akcentu w polu hydracji. Kolor jest przypisany do receptury i nie oznacza wartości hydracji; brak danych oznaczają neutralne tło i znaki zapytania.
 - Widoczne czarne obramowania, kontrastowe tła i przesunięte cienie bez rozmycia.
 - Mocne nagłówki o kroju monospace, dużym ciężarze i często wielkich literach.
 - Proste geometryczne powierzchnie. Nie zastępować tego stylu przypadkowymi gradientami, subtelnymi cieniami, efektem szkła ani domyślnym wyglądem gotowego zestawu komponentów.

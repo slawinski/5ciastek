@@ -6,12 +6,15 @@ import { InputField } from '@/components/InputField';
 import Button from '@/components/Button';
 import { loginHref } from '@/features/auth/navigation';
 import { snapshotSchema } from '../schema';
+import { scaleRecipe } from '../scaling';
 import RecipeWorkbench from './RecipeWorkbench';
 import styles from './Catalog.module.css';
 
 const publicationSchema = z.object({ id: z.number(), recipe: z.number(), version: z.number().int().positive(), snapshot: snapshotSchema });
 const responseSchema = z.object({ docs: z.array(publicationSchema) });
 export type Publication = z.infer<typeof publicationSchema>;
+const cardsPerPage = 4;
+const cardAccents = ['pink', 'yellow', 'sky-blue', 'apricot', 'lavender', 'green'] as const;
 
 // Match --laptop in src/media-queries.css.
 const desktopQuery = '(min-width: 1024px)';
@@ -23,6 +26,31 @@ function subscribeToDesktop(change: () => void) {
   return () => media?.removeEventListener('change', change);
 }
 
+function CardName({ id, name }: { id: string; name: string }) {
+  const ref = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const title = ref.current;
+    if (!title) return;
+    let active = true;
+    function fit() {
+      if (!title || !active || !title.clientWidth) return;
+      title.style.removeProperty('--card-name-size');
+      for (const size of ['1.0625rem', '.9375rem', '.875rem']) {
+        if (title.scrollWidth <= title.clientWidth) break;
+        title.style.setProperty('--card-name-size', size);
+      }
+    }
+    fit();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    observer?.observe(title);
+    void document.fonts?.ready.then(fit);
+    return () => { active = false; observer?.disconnect(); };
+  }, [name]);
+
+  return <strong ref={ref} id={id} title={name} className={styles.cardName}>{name}</strong>;
+}
+
 export default function Catalog({ quickStartSite }: { quickStartSite?: string }) {
   const desktop = useSyncExternalStore(subscribeToDesktop, desktopScreen, narrowScreen);
   const [publications, setPublications] = useState<Publication[]>([]);
@@ -32,7 +60,9 @@ export default function Catalog({ quickStartSite }: { quickStartSite?: string })
   const content = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
-  const returnPoint = useRef<{ top: number; opener: HTMLButtonElement; keyboard: boolean } | null>(null);
+  const cards = useRef<HTMLUListElement>(null);
+  const [page, setPage] = useState(0);
+  const returnPoint = useRef<{ top: number; left: number; opener: HTMLButtonElement; keyboard: boolean } | null>(null);
   const wasFocusedScreen = useRef(false);
   const active = publications.find(doc => doc.id === selected);
   const focusedScreen = !desktop && Boolean(active);
@@ -60,8 +90,9 @@ export default function Catalog({ quickStartSite }: { quickStartSite?: string })
       if (scroll) scroll.scrollTop = 0;
       heading.current?.focus({ preventScroll: true });
     } else if (!desktop && wasFocusedScreen.current && returnPoint.current) {
-      const { top, opener, keyboard } = returnPoint.current;
+      const { top, left, opener, keyboard } = returnPoint.current;
       if (scroll) scroll.scrollTop = top;
+      if (cards.current) cards.current.scrollLeft = left;
       if (keyboard) {
         const target = opener.isConnected ? opener : searchField.current;
         target?.focus({ preventScroll: true });
@@ -72,7 +103,7 @@ export default function Catalog({ quickStartSite }: { quickStartSite?: string })
 
   function openRecipe(event: MouseEvent<HTMLButtonElement>, id: number) {
     const scroll = content.current?.closest<HTMLElement>(`.${styles.scroller}`);
-    returnPoint.current = { top: scroll?.scrollTop ?? 0, opener: event.currentTarget, keyboard: event.detail === 0 };
+    returnPoint.current = { top: scroll?.scrollTop ?? 0, left: cards.current?.scrollLeft ?? 0, opener: event.currentTarget, keyboard: event.detail === 0 };
     if (desktop && active) {
       changeVersion(id);
     } else {
@@ -126,28 +157,64 @@ export default function Catalog({ quickStartSite }: { quickStartSite?: string })
   }
   const query = search.toLocaleLowerCase('pl');
   const matching = [...latest.values()].filter(doc => doc.snapshot.name.toLocaleLowerCase('pl').includes(query));
+  const pages = Math.ceil(matching.length / cardsPerPage);
+  function movePage(index: number) {
+    const rail = cards.current;
+    const first = rail?.children.item(index * cardsPerPage);
+    if (!rail || !first || index < 0 || index >= pages) return;
+    rail.scrollLeft += first.getBoundingClientRect().left - rail.getBoundingClientRect().left - rail.clientLeft;
+  }
   return <PageLayout title="Receptury" containerClassName={styles.scroller}>
     {state === 'loading' && <p role="status">Pobieranie opublikowanych receptur…</p>}
     {state === 'error' && <section role="alert"><h2>Nie udało się pobrać receptur</h2><p>Nie potwierdzono aktualnych danych.</p><Button onClick={() => void load()}>Spróbuj ponownie</Button></section>}
     {state === 'expired' && <section role="alert"><h2>Sesja wygasła</h2><a href={loginHref('/recipes')}>Zaloguj się ponownie</a></section>}
     {state === 'denied' && <p role="alert">Brak dostępu do katalogu receptur.</p>}
-    {state === 'ready' && <div ref={content} className={styles.workspace}>
-      <section className={styles.panel} aria-label="Katalog publikacji" hidden={focusedScreen}>
-        <InputField ref={searchField} id="recipe-search" name="search" label="Szukaj po nazwie" value={search} onChange={event => setSearch(event.target.value)} type="search" />
+    {state === 'ready' && <div ref={content} className={`${styles.workspace} ${desktop && active ? styles.split : ''}`}>
+      <section className={styles.catalog} aria-label="Katalog publikacji" hidden={focusedScreen}>
+        <div className={styles.catalogToolbar}>
+          <InputField ref={searchField} id="recipe-search" name="search" label="Szukaj po nazwie" value={search} onChange={event => {
+            setSearch(event.target.value);
+            setPage(0);
+            if (cards.current) cards.current.scrollLeft = 0;
+          }} type="search" />
+          <p>Opublikowane receptury <strong>{matching.length}</strong></p>
+        </div>
         {matching.length === 0 && <p role="status">Brak pasujących opublikowanych receptur.</p>}
-        <ul className={styles.list}>{matching.map(doc => <li key={doc.id}>
-          <button type="button" className={styles.recipeRow} aria-current={active?.recipe === doc.recipe || undefined} onClick={event => openRecipe(event, doc.id)}>
-            <strong>{doc.snapshot.name}</strong>{' '}
-            <span className={styles.recipeMeta}>{doc.snapshot.code ? `· ${doc.snapshot.code} ` : ''}· v{doc.version}</span>
-            <span className={styles.arrow} aria-hidden="true">→</span>
-          </button>
-        </li>)}</ul>
+        {matching.length > 0 && <ul id="recipe-cards" ref={cards} className={styles.cards} onScroll={event => {
+          const rail = event.currentTarget;
+          const step = (rail.children.item(cardsPerPage)?.getBoundingClientRect().left ?? 0) - (rail.firstElementChild?.getBoundingClientRect().left ?? 0);
+          if (step > 0) setPage(Math.min(pages - 1, Math.round(rail.scrollLeft / step)));
+        }}>{matching.map(doc => {
+          const { hydration, flours } = scaleRecipe(doc.snapshot, doc.snapshot.yield);
+          const blend = flours.sort((a, b) => Number(b.percent) - Number(a.percent))
+            .map(({ name, percent }) => `${percent.replace('.', ',')}% ${name}`).join(' · ');
+          return <li key={doc.id}>
+            <button type="button" className={styles.recipeCard} data-accent={cardAccents[doc.recipe % cardAccents.length]}
+              aria-labelledby={`recipe-name-${doc.id}`} aria-describedby={hydration === null ? `recipe-unknown-${doc.id}` : `recipe-hydration-${doc.id} recipe-blend-${doc.id}`}
+              aria-current={active?.recipe === doc.recipe || undefined} onClick={event => openRecipe(event, doc.id)}>
+              <span className={styles.cardTitle}>
+                {doc.snapshot.code && <span className={styles.cardCode}>{doc.snapshot.code}</span>}
+                <CardName id={`recipe-name-${doc.id}`} name={doc.snapshot.name} />
+              </span>
+              <span id={`recipe-hydration-${doc.id}`} className={styles.cardHydration} data-known={hydration !== null}>
+                <strong>{hydration === null ? '??%' : `${hydration.replace('.', ',')}%`}</strong>
+                <span>Hydracja</span>
+              </span>
+              <span id={`recipe-blend-${doc.id}`} className={styles.cardBlend}>{blend || '?? · ?? · ??'}</span>
+              {hydration === null && <span id={`recipe-unknown-${doc.id}`} hidden>Brak danych o hydracji i proporcjach mąk.</span>}
+            </button>
+          </li>;
+        })}</ul>}
+        {pages > 1 && <div className={styles.pager} aria-label="Strony katalogu">
+          <Button type="button" aria-label="Poprzednie receptury" aria-controls="recipe-cards" aria-disabled={page === 0} onClick={() => movePage(page - 1)}>←</Button>
+          <span aria-live="polite">{Math.min(page + 1, pages)} / {pages}</span>
+          <Button type="button" aria-label="Następne receptury" aria-controls="recipe-cards" aria-disabled={page >= pages - 1} onClick={() => movePage(page + 1)}>→</Button>
+        </div>}
         <footer className={styles.catalogLinks}>
           <a href="/api/publications?limit=0&depth=0" download="receptury.json">Eksport dostępnych publikacji (JSON)</a>
           <a href="/admin">Panel redakcyjny</a>
         </footer>
       </section>
-      {desktop && !active && matching.length > 0 && <div className={styles.panel}><p>Wybierz recepturę, aby zobaczyć składniki i proces.</p></div>}
       {active && <RecipeWorkbench publication={active} versions={publications.filter(doc => doc.recipe === active.recipe)} quickStartSite={quickStartSite}
         desktop={desktop} headingRef={heading} onVersionChange={changeVersion} onBack={() => window.history.back()} />}
     </div>}

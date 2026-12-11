@@ -15,7 +15,26 @@ import {
 } from "lucide-react";
 import styles from "./Header.module.css";
 
-export default function Header({ signedIn = false }: { signedIn?: boolean }) {
+const navigation = [
+  { href: '/flow-map', label: 'Mapa procesu — demo', Icon: Route, unfinished: true },
+  { href: '/b2b-orders', label: 'Zamówienia B2B', Icon: ClipboardClock, unfinished: true },
+  { href: '/workforce', label: 'Grafiki pracy', Icon: ClipboardClock, unfinished: true },
+  { href: '/operational-balances', label: 'Sprzedaż CSV', Icon: ClipboardClock, unfinished: true },
+  { href: '/owner-dashboard', label: 'Panel właściciela', Icon: ClipboardClock, unfinished: true, prefetch: false },
+  { href: '/demand-history', label: 'Historia sprzedaży i dostępności', Icon: ClipboardClock, unfinished: true },
+  { href: '/production-plans', label: 'Plany produkcji', Icon: ClipboardClock, unfinished: true },
+  { href: '/fermentation-observations', label: 'Obserwacje fermentacji', Icon: ClipboardClock, unfinished: true, prefetch: false },
+  { href: '/investment-scenarios', label: 'Scenariusze inwestycyjne', Icon: ClipboardClock, unfinished: true },
+  { href: '/kopiec-intelligence', label: 'Kopiec Intelligence', Icon: ClipboardClock, unfinished: true, prefetch: false },
+  { href: '/recipes', label: 'Receptury', Icon: Croissant },
+  { href: '/production-records', label: 'Produkcja', Icon: ClipboardClock, prefetch: false },
+  { href: '/', label: 'Fermentation Calculator', Icon: Home },
+  { href: '/hydration', label: 'Hydration Calculator', Icon: Droplets },
+  { href: '/bake-a-long', label: 'Bake-A-Long', Icon: Route, unfinished: true },
+  { href: '/bake-history', label: 'Bake History', Icon: ClipboardClock, unfinished: true },
+];
+
+export default function Header({ signedIn = false, showUnfinished = false }: { signedIn?: boolean; showUnfinished?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
@@ -130,50 +149,11 @@ export default function Header({ signedIn = false }: { signedIn?: boolean }) {
 
         <div className={styles.desktopAuth}>{authControls}</div>
         <nav className={styles.nav}>
-          <Link href="/flow-map" onClick={() => setIsOpen(false)} className={styles.navLink}><Route size={20} /><span>Mapa procesu — demo</span></Link>
-          <Link href="/b2b-orders" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Zamówienia B2B</span></Link>
-          <Link href="/workforce" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Grafiki pracy</span></Link>
-          <Link href="/operational-balances" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Sprzedaż CSV</span></Link>
-          <Link href="/owner-dashboard" prefetch={false} onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Panel właściciela</span></Link>
-          <Link href="/demand-history" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Historia sprzedaży i dostępności</span></Link>
-          <Link href="/production-plans" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Plany produkcji</span></Link>
-          <Link href="/fermentation-observations" prefetch={false} onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Obserwacje fermentacji</span></Link>
-          <Link href="/investment-scenarios" onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Scenariusze inwestycyjne</span></Link>
-          <Link href="/kopiec-intelligence" prefetch={false} onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Kopiec Intelligence</span></Link>
-          <Link href="/recipes" onClick={() => setIsOpen(false)} className={styles.navLink}><Croissant size={20} /><span>Receptury</span></Link>
-          <Link href="/production-records" prefetch={false} onClick={() => setIsOpen(false)} className={styles.navLink}><ClipboardClock size={20} /><span>Produkcja</span></Link>
-          <Link
-            href="/"
-            onClick={() => setIsOpen(false)}
-            className={styles.navLink}
-          >
-            <Home size={20} />
-            <span>Fermentation Calculator</span>
-          </Link>
-          <Link
-            href="/hydration"
-            onClick={() => setIsOpen(false)}
-            className={styles.navLink}
-          >
-            <Droplets size={20} />
-            <span>Hydration Calculator</span>
-          </Link>
-          <Link
-            href="/bake-a-long"
-            onClick={() => setIsOpen(false)}
-            className={styles.navLink}
-          >
-            <Route size={20} />
-            <span>Bake-A-Long</span>
-          </Link>
-          <Link
-            href="/bake-history"
-            onClick={() => setIsOpen(false)}
-            className={styles.navLink}
-          >
-            <ClipboardClock size={20} />
-            <span>Bake History</span>
-          </Link>
+          {navigation.filter(item => showUnfinished || !item.unfinished).map(({ href, label, Icon, prefetch }) => (
+            <Link key={href} href={href} prefetch={prefetch} onClick={() => setIsOpen(false)} className={styles.navLink}>
+              <Icon size={20} /><span>{label}</span>
+            </Link>
+          ))}
         </nav>
       </aside>
     </>

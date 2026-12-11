@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Header from '@/components/Header';
 import Modal from '@/components/Modal';
@@ -20,7 +20,7 @@ it('opens and closes help repeatedly without changing its hook sequence', () => 
 });
 
 it('moves focus into open navigation and returns it to the trigger on Escape', () => {
-  render(<Header />);
+  render(<Header showUnfinished />);
   const trigger = screen.getByRole('button', { name: 'Open menu' });
   fireEvent.click(trigger);
   expect(screen.getByRole('link', { name: 'Mapa procesu — demo' }).getAttribute('href')).toBe('/flow-map');
@@ -35,4 +35,12 @@ it('moves focus into open navigation and returns it to the trigger on Escape', (
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(trigger.getAttribute('aria-expanded')).toBe('false');
   expect(document.activeElement).toBe(trigger);
+});
+
+it('shows only the four core features in focused navigation', () => {
+  render(<Header />);
+  const nav = within(screen.getByRole('navigation'));
+  expect(nav.getAllByRole('link').map(link => link.getAttribute('href'))).toEqual([
+    '/recipes', '/production-records', '/', '/hydration',
+  ]);
 });

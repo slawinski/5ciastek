@@ -148,6 +148,7 @@ async function main() {
   directory = await mkdtemp(join(await realpath(tmpdir()), '5ciastek-owner-dashboard-'));
   const target = pathToFileURL(join(directory, 'smoke.db')).href;
   const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
+    ENABLE_UNFINISHED_FEATURES: 'true',
     NODE_ENV: 'production', DATABASE_URI: target, CONFIRM_DATABASE_URI: target,
     PAYLOAD_SECRET: randomBytes(32).toString('hex'), NEXT_TELEMETRY_DISABLED: '1' };
   function run(args: string[], childEnv: NodeJS.ProcessEnv) {

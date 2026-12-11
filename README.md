@@ -137,6 +137,10 @@ Specyfikacja opisuje wymagane zachowanie. Raport weryfikacji mówi, co sprawdzon
 
 Użyj wersji Node zapisanej w [`.node-version`](.node-version). Przed startem ustaw `PAYLOAD_SECRET` i `DATABASE_URI` według [`.env.example`](.env.example). [Instrukcja architektury i konfiguracji](docs/architecture/mvp-zero.md) opisuje przygotowanie bazy, migracje i dane syntetyczne.
 
+Domyślnie dostępne są Receptury, Produkcja oraz kalkulatory fermentacji i nawodnienia. Bezpośrednie adresy pozostałych modułów zwracają 404. Aby przetestować pełny zakres, ustaw `ENABLE_UNFINISHED_FEATURES=true` w środowisku serwera i uruchom go ponownie. Flaga nie zmienia danych ani uprawnień użytkowników.
+
+Lokalne testy HTTP niedokończonych modułów uruchamiaj z tą samą flagą, np. `ENABLE_UNFINISHED_FEATURES=true npm run test:map:production`. `npm run test:focused-release:production` sam sprawdza oba tryby po kompilacji.
+
 ```bash
 npm ci
 npm run dev

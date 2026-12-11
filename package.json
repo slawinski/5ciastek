@@ -12,6 +12,7 @@
     "test:integration": "NODE_ENV=test tsx --test src/tests/*.integration.test.ts",
     "test:scenarios": "NODE_ENV=test tsx --test src/tests/investment-scenarios.integration.test.ts",
     "test:production": "node scripts/production-smoke.mjs",
+    "test:focused-release:production": "node scripts/focused-release-smoke.mjs",
     "test:app-auth:production": "node scripts/app-route-auth-smoke.mjs",
     "test:scenarios:production": "tsx scripts/investment-scenarios-smoke.ts",
     "test:plans:production": "tsx scripts/production-plans-smoke.ts",

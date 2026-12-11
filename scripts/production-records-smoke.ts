@@ -303,6 +303,7 @@ async function main() {
   phase = 'owned fresh migration and synthetic seed';
   const source = await target();
   const base = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, NODE_ENV: 'production' as const,
+    ENABLE_UNFINISHED_FEATURES: 'true',
     NEXT_TELEMETRY_DISABLED: '1', PAYLOAD_SECRET: randomBytes(32).toString('hex') };
   const migration = spawnSync(process.execPath, ['scripts/migrate.mjs'], { env: { ...base, ...source.env }, timeout: 60_000 });
   assert.equal(migration.status, 0, 'Fresh migration failed');

@@ -8,6 +8,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      ENABLE_UNFINISHED_FEATURES: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,6 +22,8 @@ jobs:
       - run: npm test
       - run: npm run test:integration
       - name: Production build
+        env:
+          ENABLE_UNFINISHED_FEATURES: ''
         run: PAYLOAD_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" DATABASE_URI="file:$RUNNER_TEMP/mvp-ci.db" npm run build
       - run: npm run typecheck
       - run: npm run security
@@ -45,3 +49,5 @@ jobs:
         run: npm run test:quality-journal:production
       - name: Verify the synthetic production recorder
         run: npm run test:production-records:production
+      - name: Verify focused and full release modes
+        run: npm run test:focused-release:production

@@ -33,11 +33,13 @@ it('scales one mixed dough, shows excess separately, and submits only the select
   expect(startButton().disabled).toBe(true);
   enter('Bułki', '55');
   enter('Tostowy', '1');
-  expect(screen.getByText('56 szt. zamówionych · 6,5 kg ciasta')).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toContain('56 szt. zamówionych 6,5 kg ciasta');
+  expect(screen.getByText('Szczegóły podziału').closest('details')?.open).toBe(false);
   expect(screen.getByText(/Cykle: 1 po 30 szt.*Ręcznie: 25 szt\./)).toBeTruthy();
   expect(screen.getAllByText('3250 g')).toHaveLength(2);
   fireEvent.change(screen.getByLabelText('Reszta: Bułki'), { target: { value: 'extra-cycle' } });
-  expect(screen.getByText('56 szt. zamówionych · 6,8 kg ciasta')).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toContain('56 szt. zamówionych 6,8 kg ciasta');
+  expect(screen.getByRole('status').textContent).toContain('Nadmiar: 5 szt. / 300 g');
   expect(screen.getByText(/Cykle: 2 po 30 szt.*Nadmiar: 5 szt. \/ 300 g/)).toBeTruthy();
 
   expect(startButton().disabled).toBe(true);

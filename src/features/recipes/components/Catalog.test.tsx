@@ -97,7 +97,7 @@ it('weighs a filtered recipe and restores the list in one Back step after a vers
   expect(screen.queryByRole('searchbox')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '15 szt.' }));
   const table = screen.getByRole('table', { name: 'Składniki do odważenia' });
-  expect(screen.getByRole('status').textContent).toContain('15 szt. · 0,015 kg ciasta');
+  expect(screen.getByRole('status').textContent).toContain('15 szt. 0,015 kg ciasta');
   expect(within(table).getByRole('cell', { name: '15 g' })).toBeTruthy();
   fireEvent.click(screen.getByText('Wersja i opis receptury'));
   fireEvent.change(screen.getByRole('combobox', { name: 'Opublikowana wersja' }), { target: { value: '1' } });

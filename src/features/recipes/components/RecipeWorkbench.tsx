@@ -107,16 +107,27 @@ export default function RecipeWorkbench({ publication, versions, desktop, headin
           <Button key={count} type="button" aria-pressed={target === count} onClick={() => setTarget(count)}>{count} szt.</Button>)}
         </div>
       </fieldset>}
-      <div className={styles.result} role="status" aria-atomic="true">
+      <div className={styles.result}>
+        <div role="status" aria-atomic="true">
         {result ? <>
-          <strong>{result.target} szt.{plan ? ' zamówionych' : ''} · {number(result.totalGrams, 'kg')} kg ciasta</strong>
-          {plan ? <ul>{plan.rows.map(row => <li key={row.formatId}>
+          <div className={styles.resultTotals}>
+            <strong>{result.target} szt.{plan ? ' zamówionych' : ''}</strong>{' '}
+            <strong>{number(result.totalGrams, 'kg')} kg ciasta</strong>
+          </div>
+          {plan ? plan.rows.filter(row => row.excessPieces > 0).map(row => <p key={row.formatId} className={styles.resultNote}>
+            <b>Nadmiar:</b> {row.excessPieces} szt. / {number(row.excessGrams)} g{plan.rows.length > 1 && ` · ${row.name}`}
+          </p>) : <p className={styles.resultNote}>Porcja ciasta: {number(result.portionGrams)} g</p>}
+        </> : <span>{error ?? 'Wpisz liczbę sztuk, aby przeliczyć masę ciasta.'}</span>}
+        </div>
+        {plan && <details className={styles.resultDetails}>
+          <summary>Szczegóły podziału</summary>
+          <ul>{plan.rows.map(row => <li key={row.formatId}>
             {row.name}: {row.pieces} szt. zamówionych
             {row.dividerCapacity !== undefined && ` · Cykle: ${row.cycles} po ${row.dividerCapacity} szt.`}
             {' · '}Ręcznie: {row.manualPieces} szt.
             {row.excessPieces > 0 && ` · Nadmiar: ${row.excessPieces} szt. / ${number(row.excessGrams)} g`}
-          </li>)}</ul> : <span>Porcja ciasta: {number(result.portionGrams)} g</span>}
-        </> : <span>{error ?? 'Wpisz liczbę sztuk, aby przeliczyć masę ciasta.'}</span>}
+          </li>)}</ul>
+        </details>}
       </div>
       {formatted && startSites.length > 1 && <label className={styles.startSite}>Zakład produkcyjny
         <select value={siteId ?? ''} onChange={event => setSelectedSite(event.target.value)}>

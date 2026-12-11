@@ -131,27 +131,28 @@ function BatchOverview({ view, siteId }: { view: View; siteId: string }) {
   const archived = view.batches.filter(closed);
   const groups = [
     { key: 'active', title: 'Trwające partie', batches: active, empty: 'Żadna partia nie jest teraz w toku.' },
-    { key: 'cold', title: 'W retarderze', batches: cold },
-    { key: 'waiting', title: 'Do rozpoczęcia lub wznowienia', batches: waiting },
-    { key: 'history', title: 'Zakończone i odrzucone', batches: archived },
+    { key: 'cold', title: 'W retarderze', batches: cold, empty: 'Żadna partia nie jest w retarderze.' },
+    { key: 'waiting', title: 'Do rozpoczęcia lub wznowienia', batches: waiting, empty: 'Brak partii do rozpoczęcia lub wznowienia.' },
+    { key: 'history', title: 'Zakończone i odrzucone', batches: archived, empty: 'Brak zakończonych lub odrzuconych partii.' },
   ];
   return <div className={styles.batchOverview}>
-    {groups.filter(group => group.batches.length || group.empty).map(group => <section key={group.key} aria-labelledby={`batches-${group.key}`}>
-      <h3 id={`batches-${group.key}`}>{group.title} <span className={styles.count}>{group.batches.length}</span></h3>
-      {group.batches.length ? <ul className={styles.cards}>{group.batches.map(batch => {
+    {groups.map(group => <section className={styles.lane} data-lane={group.key} key={group.key} aria-labelledby={`batches-${group.key}`}>
+      <h3 className={styles.laneHeading} id={`batches-${group.key}`}>{group.title} <span className={styles.count}>{group.batches.length}</span></h3>
+      {group.batches.length ? <ul className={styles.tickets}>{group.batches.map(batch => {
         const running = batch.activities.filter(activity => activity.status === 'active');
         const current = running.find(activity => activity.kind === 'phase') ?? running[0];
-        return <li className={styles.batchTile} data-active={batch.status === 'active'} key={batch.batchId}>
-          <p className={styles.eyebrow}>{batchStatus(batch.status)}</p>
+        const linkLabel = closed(batch) ? 'Zobacz partię' : 'Wróć do partii';
+        return <li className={styles.ticket} key={batch.batchId}>
           <h4>{batch.plan.publication.label}</h4>
-          <p>Plan: {minutes.format(batch.plan.plannedPieces)} szt.</p>
-          {current && <p><strong>{current.name}</strong> · <RunningTime key={view.asOf} activity={current} asOf={view.asOf} /></p>}
+          <p>{current?.name ?? batchStatus(batch.status)}</p>
+          <p className={styles.ticketMetrics}><strong>{minutes.format(batch.plan.plannedPieces)} szt.</strong> w planie
+            {current && <> · <RunningTime key={view.asOf} activity={current} asOf={view.asOf} /></>}</p>
           <Link className={styles.tileLink} href={cardHref(siteId, batch.batchId)} prefetch={false}
-            aria-label={`${closed(batch) ? 'Zobacz partię' : 'Wróć do partii'}: ${batch.plan.publication.label} (${batch.batchId})`}>
-            {closed(batch) ? 'Zobacz partię' : 'Wróć do partii'} <span aria-hidden="true">→</span>
+             aria-label={`${linkLabel}: ${batch.plan.publication.label} (${batch.batchId})`}>
+            {linkLabel} <span aria-hidden="true">→</span>
           </Link>
         </li>;
-      })}</ul> : <p>{group.empty}</p>}
+      })}</ul> : <p className={styles.emptyLane}>{group.empty}</p>}
     </section>)}
   </div>;
 }
@@ -475,7 +476,10 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
       {view && <p>{canWrite ? 'Odczyt i zapis' : 'Tylko odczyt'} · Odczyt z <Clock at={view.asOf} /></p>}
     </header>}
     {(!card?.guided || pending || working || needsRefresh || (notice && notice !== 'Zapis potwierdzony w historii.')) && <div className={styles.panel}>
-      <Button type="button" disabled={!!working} onClick={() => void run('read', () => refresh(pending))}>Odśwież potwierdzoną historię</Button>
+       <div className={styles.listActions}>
+         <Button type="button" disabled={!!working} onClick={() => void run('read', () => refresh(pending))}>Odśwież potwierdzoną historię</Button>
+         {!batchId && canWrite && !prefill && <Link className={styles.newBatchLink} href="/recipes" prefetch={false}>Wybierz recepturę na nową partię <span aria-hidden="true">→</span></Link>}
+       </div>
       {working && <p role="status">{working === 'write' ? 'Wysyłanie polecenia…' : 'Odczytywanie historii…'}</p>}
       {!read.ok && !notice && <p role="alert">{read.message}</p>}
       <p className={styles.status} ref={status} role="status" tabIndex={-1}>{notice}</p>
@@ -488,9 +492,7 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
       </div>}
     </div>}
     {!batchId && view && !prefill && <BatchOverview view={view} siteId={siteId} />}
-    {!batchId && canWrite && (prefill ?
-      <GuidedStart siteId={siteId} {...prefill} className={styles.guidedPrimary} /> :
-      <Link href="/recipes" prefetch={false}>Wybierz recepturę na nową partię →</Link>)}
+    {!batchId && canWrite && prefill && <GuidedStart siteId={siteId} {...prefill} className={styles.guidedPrimary} />}
     {card?.guided && view && <>
       <GuidedBatch card={card} asOf={view.asOf} canWrite={canWrite} disabled={disabled} submit={submit} />
       <CardHistory card={card} />

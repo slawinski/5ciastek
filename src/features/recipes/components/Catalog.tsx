@@ -12,6 +12,7 @@ import styles from './Catalog.module.css';
 
 const publicationSchema = z.object({ id: z.number(), recipe: z.number(), version: z.number().int().positive(), snapshot: snapshotSchema });
 const responseSchema = z.object({ docs: z.array(publicationSchema) });
+const catalogUrl = '/api/publications/catalog';
 export type Publication = z.infer<typeof publicationSchema>;
 const cardsPerPage = 4;
 const cardAccents = ['pink', 'yellow', 'sky-blue', 'apricot', 'lavender', 'green'] as const;
@@ -129,7 +130,7 @@ export default function Catalog({ quickStartSite }: { quickStartSite?: string })
     const request = beginRequest();
     setState('loading');
     try {
-      const response = await fetch('/api/publications?limit=0&depth=0&sort=-createdAt', { cache: 'no-store', signal: request.signal });
+      const response = await fetch(catalogUrl, { cache: 'no-store', signal: request.signal });
       if (!request.isCurrent()) return;
       if (response.status === 401 || response.status === 403) {
         setPublications([]);
@@ -211,7 +212,7 @@ export default function Catalog({ quickStartSite }: { quickStartSite?: string })
           <Button type="button" aria-label="Następne receptury" aria-controls="recipe-cards" aria-disabled={page >= pages - 1} onClick={() => movePage(page + 1)}>→</Button>
         </div>}
         <footer className={styles.catalogLinks}>
-          <a href="/api/publications?limit=0&depth=0" download="receptury.json">Eksport dostępnych publikacji (JSON)</a>
+          <a href={catalogUrl} download="receptury.json">Eksport dostępnych publikacji (JSON)</a>
           <a href="/admin">Panel redakcyjny</a>
         </footer>
       </section>

@@ -133,6 +133,25 @@ try {
   const optionalVersions = await success(`publications?where[recipe][equals]=${optional.id}&sort=version`, editor);
   assert.deepEqual(optionalVersions.docs.map(doc => doc.snapshot.portionGrams), ['800.000', '800.000', '800.000', '800.000']);
   assert.equal(beforeInvalid.publicationNumber, 4);
+  assert.equal((await request('publications/catalog')).status, 401);
+  const catalogFor = async token => (await success('publications/catalog', token)).docs;
+  const beforeArchive = await catalogFor(baker);
+  assert.ok(beforeArchive.some(doc => doc.id === first.id));
+  assert.ok(!beforeArchive.some(doc => doc.id === privateVersion.id));
+  assert.ok((await catalogFor(editor)).some(doc => doc.id === privateVersion.id));
+  await success(`recipes/${recipe.id}`, editor, 'PATCH', { archived: true });
+  assert.notEqual((await success(`recipes/${recipe.id}`, admin)).archived, true);
+  await success(`recipes/${recipe.id}`, admin, 'PATCH', { archived: true });
+  for (const token of [baker, editor, admin]) {
+    assert.ok(!(await catalogFor(token)).some(doc => doc.recipe === recipe.id));
+  }
+  await success(`recipes/${recipe.id}`, editor, 'PATCH', { archived: false });
+  assert.equal((await success(`recipes/${recipe.id}`, admin)).archived, true);
+  assert.equal((await request(`publications/${privateVersion.id}`, baker)).status, 404);
+  assert.deepEqual((await success(`publications/${first.id}`, baker)).snapshot, first.snapshot);
+  await success(`recipes/${recipe.id}`, admin, 'PATCH', { archived: false });
+  assert.deepEqual(await catalogFor(baker), beforeArchive);
+  console.log('Recipe archive HTTP smoke passed: scope, roles, frozen history and restore.');
   console.log('Production migrated HTTP smoke passed: login, publication/history, exact masses, contention recovery, bulk publication rejection, draft bulk edit, single publication, optional portion and role/privacy denials.');
 } finally {
   if (server && server.exitCode === null) {

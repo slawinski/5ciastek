@@ -84,7 +84,7 @@ export const Ingredients: CollectionConfig = {
 
 export const Recipes: CollectionConfig = {
   slug: 'recipes', labels: { singular: 'Receptura', plural: 'Receptury' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'publicationNumber', 'updatedAt'] },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'archived', 'publicationNumber', 'updatedAt'] },
   access: { create: editor, read: editor, update: editor, delete: () => false },
   hooks: {
     beforeOperation: [({ args, operation }) => {
@@ -131,6 +131,9 @@ export const Recipes: CollectionConfig = {
   fields: [
     { name: 'name', label: 'Nazwa', type: 'text', required: true },
     { name: 'code', label: 'Kod', type: 'text' },
+    { name: 'archived', label: 'Archiwizuj recepturę', type: 'checkbox', defaultValue: false,
+      access: { create: administrator, update: administrator },
+      admin: { position: 'sidebar', description: 'Ukrywa wszystkie wersje w katalogu i jego eksporcie. Odznacz i zapisz, aby przywrócić recepturę.' } },
     { name: 'audience', label: 'Odbiorcy publikacji', type: 'select', defaultValue: 'bakers', required: true, options: [{ label: 'Piekarze', value: 'bakers' }, { label: 'Tylko redakcja', value: 'editors' }] },
     { name: 'standalone', label: 'Pełna samodzielna receptura (nie same dodatki)', type: 'checkbox', defaultValue: true },
     { name: 'yield', label: 'Uzysk (szt.)', type: 'number', min: 1, validate: (value: number | null | undefined) => value == null || Number.isSafeInteger(value) || 'Uzysk musi być całkowity.' },
@@ -150,6 +153,17 @@ export const Publications: CollectionConfig = {
   slug: 'publications', labels: { singular: 'Opublikowana wersja', plural: 'Historia publikacji' },
   admin: { useAsTitle: 'versionKey', defaultColumns: ['versionKey', 'recipe', 'createdAt'] },
   access: { create: () => false, update: () => false, delete: () => false, read: publicationsRead },
+  endpoints: [{ path: '/catalog', method: 'get', handler: async req => {
+    const headers = { 'Cache-Control': 'private, no-store' };
+    if (!req.user) return Response.json({ message: 'Zaloguj się, aby otworzyć katalog.' }, { status: 401, headers });
+    const archived = await req.payload.find({ collection: 'recipes', req, overrideAccess: true,
+      where: { archived: { equals: true } }, depth: 0, pagination: false, select: { archived: true } });
+    const ids = archived.docs.map(recipe => recipe.id);
+    const result = await req.payload.find({ collection: 'publications', req, overrideAccess: false,
+      where: ids.length ? { recipe: { not_in: ids } } : undefined,
+      depth: 0, pagination: false, sort: '-createdAt' });
+    return Response.json(result, { headers });
+  } }],
   hooks: { beforeChange: [({ data, req, operation }) => {
     if (operation !== 'create' || !req.context.publicationFromRecipe) throw new Error('Opublikowane wersje są niezmienne.');
     return data;

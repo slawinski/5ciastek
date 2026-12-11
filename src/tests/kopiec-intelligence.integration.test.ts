@@ -93,6 +93,10 @@ test('private evidence and decision persistence with clean and upgrade migration
       assert.deepEqual((await readRuns(payload, owner, revision.id)).docs, [run]);
     });
 
+    // The remaining scenarios exercise the current Payload config, after the historical assertion above.
+    await payload.db.migrate({ migrations });
+    const currentBaseline = await baseline();
+
     await t.test('rejects new URL userinfo without making stored references unreadable', async () => {
       const url = 'https://user:example@example.invalid/oven';
       for (const invalid of [url, 'https://@example.invalid/oven', 'http://user@example.invalid']) {
@@ -274,7 +278,7 @@ test('private evidence and decision persistence with clean and upgrade migration
         await assert.rejects(payload.delete({ ...args, id: first.id }), status(403));
       }
     });
-    assert.deepEqual(await baseline(), before, 'Intelligence operations do not change scenario history or other schemas');
+    assert.deepEqual(await baseline(), currentBaseline, 'Intelligence operations do not change scenario history or other schemas');
 
     await t.test('analyzes and reopens the exact saved payback, retaining qualifications without guessing', async () => {
       const input = persistedMonthInput(publications[0], ingredient.id);

@@ -35,6 +35,8 @@ function append(groups: CommittedGroup[], input: object, batchId?: string) {
 }
 
 it('pins exact publication and scaled plan on an unstarted batch, retaining distinct envelope times', () => {
+  expect(canonicalRecorderIntent(recorderCommandSchema.parse(create))).toBe(
+    '{"schemaVersion":1,"kind":"create_batch","batchId":"A","occurredAt":"2026-12-08T07:55:00+01:00","expectedRevision":0,"payload":{"publicationId":"pub-1","plannedPieces":20}}');
   const groups: CommittedGroup[] = [];
   append(groups, create);
   const serialized = JSON.stringify(groups);
@@ -56,6 +58,28 @@ it('pins exact publication and scaled plan on an unstarted batch, retaining dist
   const reopened = projectRecorder(scope, [...groups, second.group], at('08:00')).batches;
   expect(reopened[0]).toEqual(view.batches[0]);
   expect(reopened[1].plan).toMatchObject({ publication: { id: 'pub-2', versionKey: 'recipe:2', label: 'Chleb v2' }, plannedGrams: '20.000' });
+});
+
+it.each(['create_batch', 'start_guided_batch'])('recomputes the ordered count and mass for %s', kind => {
+  const formatted = { ...publication, snapshot: { ...snapshot, formats: [
+    { id: 'roll', name: 'Bułka', doughGrams: '60', dividerCapacity: 30 },
+    { id: 'toast', name: 'Tostowy', doughGrams: '3200' },
+  ] } };
+  expect(prepare({ ...create, kind }, [], 'A', formatted)).toMatchObject({ status: 'invalid' });
+  const payload = { publicationId: publication.id, plannedPieces: 56, portions: [
+    { formatId: 'roll', pieces: 55, division: 'extra-cycle' },
+    { formatId: 'toast', pieces: 1, division: 'manual-remainder' },
+  ] };
+  const result = prepare({ ...create, kind, payload }, [], 'A', formatted);
+  expect(result).toMatchObject({ status: 'prepared', group: { events: [{}, ...(kind === 'start_guided_batch' ? [{}] : [])] } });
+  if (result.status !== 'prepared') throw new Error(result.reason);
+  const [batch] = projectRecorder(scope, JSON.parse(JSON.stringify([result.group])), at('08:00')).batches;
+  expect(batch.plan).toMatchObject({ plannedPieces: 56, plannedGrams: '6800.000', portionPlan: { rows: [
+    { name: 'Bułka', doughGrams: '60', cycles: 2, manualPieces: 0, excessPieces: 5, excessGrams: '300.000' },
+    { name: 'Tostowy', doughGrams: '3200', cycles: 0, manualPieces: 1, excessPieces: 0 },
+  ] } });
+  expect(prepare({ ...create, kind, payload: { ...payload, plannedPieces: 61 } }, [], 'A', formatted).status).toBe('invalid');
+  expect(prepare({ ...create, kind, payload: { ...payload, plannedGrams: '1.000' } }, [], 'A', formatted).status).toBe('invalid');
 });
 
 const start = (revision: number, time: string, activityRunId: string, kind = 'task', classification = 'active', workerCount?: number) => ({

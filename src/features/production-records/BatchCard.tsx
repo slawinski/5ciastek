@@ -9,6 +9,7 @@ import { PageLayout } from '@/components/PageLayout';
 import { loadProductionRecordsAction, saveProductionRecordAction, type RecordRead } from './record.actions';
 import { recorderCommandSchema, type RecorderCommand } from './schema';
 import type { ProductionRecordReceipt } from './service';
+import { batchStartHref, type BatchStart } from './start-handoff';
 import styles from './BatchCard.module.css';
 
 type View = Extract<RecordRead, { ok: true }>['view'];
@@ -182,7 +183,7 @@ function BatchOverview({ view, siteId }: { view: View; siteId: string }) {
           <p className={styles.ticketMetrics}><strong>{minutes.format(batch.plan.plannedPieces)} szt.</strong> w planie
             {current && <> · <RunningTime key={view.asOf} activity={current} asOf={view.asOf} /></>}</p>
           <Link className={styles.tileLink} href={cardHref(siteId, batch.batchId)} prefetch={false}
-             aria-label={`${linkLabel}: ${batch.plan.publication.label} (${batch.batchId})`}>
+            aria-label={`${linkLabel}: ${batch.plan.publication.label} (${batch.batchId})`}>
             {linkLabel} <span aria-hidden="true">→</span>
           </Link>
         </li>;
@@ -426,7 +427,7 @@ async function withDeadline<T>(request: () => Promise<T>) {
 }
 
 /** A request-scoped list or card. Only an authorized snapshot can replace its confirmed history. */
-export default function BatchCard({ siteId, batchId, initial, prefill }: { siteId: string; batchId?: string; initial: RecordRead; prefill?: Prefill }) {
+export default function BatchCard({ siteId, batchId, initial, prefill }: { siteId: string; batchId?: string; initial: RecordRead; prefill?: BatchStart }) {
   const [read, setRead] = useState(initial);
   const [pending, setPending] = useState<Pending>();
   const [working, setWorking] = useState<'write' | 'read'>();
@@ -502,7 +503,7 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
   return <PageLayout title={batchId ? 'Karta partii' : 'Produkcja'} className={styles.workspace}>
     <nav className={styles.links} aria-label="Nawigacja rejestru">
       {batchId && <Link href={listHref(siteId)} prefetch={false}>Lista partii</Link>}
-      <Link href={prefill ? `${root}?${new URLSearchParams({ publicationId: prefill.publicationId, plannedPieces: String(prefill.plannedPieces) })}` : root}
+      <Link href={(prefill && batchStartHref(prefill)) ?? root}
         prefetch={false}>Wszystkie dostępne zakłady</Link>
     </nav>
     {!card?.guided && <header className={styles.heading}>
@@ -511,10 +512,10 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
       {view && <p>{canWrite ? 'Odczyt i zapis' : 'Tylko odczyt'} · Odczyt z <Clock at={view.asOf} /></p>}
     </header>}
     {(!card?.guided || pending || working || needsRefresh || (notice && notice !== 'Zapis potwierdzony w historii.')) && <div className={styles.panel}>
-       <div className={styles.listActions}>
-         <Button type="button" disabled={!!working} onClick={() => void run('read', () => refresh(pending))}>Odśwież potwierdzoną historię</Button>
-         {!batchId && canWrite && !prefill && <Link className={styles.newBatchLink} href="/recipes" prefetch={false}>Wybierz recepturę na nową partię <span aria-hidden="true">→</span></Link>}
-       </div>
+      <div className={styles.listActions}>
+        <Button type="button" disabled={!!working} onClick={() => void run('read', () => refresh(pending))}>Odśwież potwierdzoną historię</Button>
+        {!batchId && canWrite && !prefill && <Link className={styles.newBatchLink} href="/recipes" prefetch={false}>Wybierz recepturę na nową partię <span aria-hidden="true">→</span></Link>}
+      </div>
       {working && <p role="status">{working === 'write' ? 'Wysyłanie polecenia…' : 'Odczytywanie historii…'}</p>}
       {!read.ok && !notice && <p role="alert">{read.message}</p>}
       <p className={styles.status} ref={status} role="status" tabIndex={-1}>{notice}</p>
@@ -527,12 +528,13 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
       </div>}
     </div>}
     {!batchId && view && !prefill && <BatchOverview view={view} siteId={siteId} />}
-    {!batchId && canWrite && prefill && <GuidedStart siteId={siteId} {...prefill} className={styles.guidedPrimary} />}
+    {!batchId && canWrite && prefill && <GuidedStart siteId={siteId} payload={prefill} className={styles.guidedPrimary} />}
     {card?.guided && view && <>
       <div className={styles.guidedWorkspace}>
         <GuidedBatch card={card} asOf={view.asOf} cold={cold} canWrite={canWrite} disabled={disabled} submit={submit} />
         <StageDurations card={card} cold={cold} />
       </div>
+      {card.plan.portionPlan && <FrozenPortionPlan plan={card.plan.portionPlan} />}
       <details className={`${styles.panel} ${styles.batchDetails}`}>
         <summary>Szczegóły</summary>
         <Outcome card={card} />
@@ -553,9 +555,23 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
         </div>}
         <Outcome card={card} />
       </div>
+      {card.plan.portionPlan && <FrozenPortionPlan plan={card.plan.portionPlan} />}
       <CardHistory card={card} />
       <LaborEvidence card={card} />
     </>}
     {!batchId && view && prefill && <BatchOverview view={view} siteId={siteId} />}
   </PageLayout>;
+}
+
+function FrozenPortionPlan({ plan }: { plan: NonNullable<Card['plan']['portionPlan']> }) {
+  return <section className={styles.panel} aria-labelledby="record-portions">
+    <h3 id="record-portions">Plan podziału ciasta</h3>
+    <p>Docelowa masa ciasta: <strong>{decimal(plan.totalGrams)} g</strong></p>
+    <ul>{plan.rows.map(row => <li key={row.formatId}>
+      <strong>{row.name}</strong> · {decimal(row.doughGrams)} g/szt. · Zamówiono: {minutes.format(row.pieces)} szt.
+      {row.dividerCapacity !== undefined && <> · Cykle dzielarki: {minutes.format(row.cycles)} po {minutes.format(row.dividerCapacity)} szt.</>}
+      {' · '}Ręcznie: {minutes.format(row.manualPieces)} szt.
+      {row.excessPieces > 0 && <> · Planowany nadmiar: {minutes.format(row.excessPieces)} szt. / {decimal(row.excessGrams)} g</>}
+    </li>)}</ul>
+  </section>;
 }

@@ -71,6 +71,7 @@ export interface Config {
     ingredients: Ingredient;
     recipes: Recipe;
     publications: Publication;
+    'recipe-procedures': RecipeProcedure;
     'scenario-revisions': ScenarioRevision;
     'scenario-runs': ScenarioRun;
     'scenario-comparisons': ScenarioComparison;
@@ -101,6 +102,7 @@ export interface Config {
     ingredients: IngredientsSelect<false> | IngredientsSelect<true>;
     recipes: RecipesSelect<false> | RecipesSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
+    'recipe-procedures': RecipeProceduresSelect<false> | RecipeProceduresSelect<true>;
     'scenario-revisions': ScenarioRevisionsSelect<false> | ScenarioRevisionsSelect<true>;
     'scenario-runs': ScenarioRunsSelect<false> | ScenarioRunsSelect<true>;
     'scenario-comparisons': ScenarioComparisonsSelect<false> | ScenarioComparisonsSelect<true>;
@@ -225,6 +227,14 @@ export interface Recipe {
   standalone?: boolean | null;
   yield?: number | null;
   portionGrams?: string | null;
+  formats?:
+    | {
+        name: string;
+        doughGrams: string;
+        dividerCapacity?: number | null;
+        id?: string | null;
+      }[]
+    | null;
   description?: string | null;
   ingredients?:
     | {
@@ -233,6 +243,10 @@ export interface Recipe {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Etapy z wybranej procedury są kopiowane do nowej publikacji przy zapisie.
+   */
+  procedure?: (number | null) | RecipeProcedure;
   process?:
     | {
         instruction: string;
@@ -241,6 +255,21 @@ export interface Recipe {
     | null;
   publicationNumber?: number | null;
   publishNow?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipe-procedures".
+ */
+export interface RecipeProcedure {
+  id: number;
+  name: string;
+  key: string;
+  steps: {
+    instruction: string;
+    id?: string | null;
+  }[];
   updatedAt: string;
   createdAt: string;
 }
@@ -763,6 +792,10 @@ export interface PayloadLockedDocument {
         value: number | Publication;
       } | null)
     | ({
+        relationTo: 'recipe-procedures';
+        value: number | RecipeProcedure;
+      } | null)
+    | ({
         relationTo: 'scenario-revisions';
         value: number | ScenarioRevision;
       } | null)
@@ -884,6 +917,14 @@ export interface RecipesSelect<T extends boolean = true> {
   standalone?: T;
   yield?: T;
   portionGrams?: T;
+  formats?:
+    | T
+    | {
+        name?: T;
+        doughGrams?: T;
+        dividerCapacity?: T;
+        id?: T;
+      };
   description?: T;
   ingredients?:
     | T
@@ -892,6 +933,7 @@ export interface RecipesSelect<T extends boolean = true> {
         mass?: T;
         id?: T;
       };
+  procedure?: T;
   process?:
     | T
     | {
@@ -913,6 +955,22 @@ export interface PublicationsSelect<T extends boolean = true> {
   versionKey?: T;
   audience?: T;
   snapshot?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipe-procedures_select".
+ */
+export interface RecipeProceduresSelect<T extends boolean = true> {
+  name?: T;
+  key?: T;
+  steps?:
+    | T
+    | {
+        instruction?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

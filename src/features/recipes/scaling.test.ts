@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { freezeRecipe } from './publication';
-import { scaleRecipe } from './scaling';
+import { scaleRecipe, scaleRecipeCard } from './scaling';
 
 const snapshot = freezeRecipe({ name: 'Baza', yield: 5, standalone: true, description: 'Test', process: [{ instruction: 'Mieszanie' }], ingredients: [
   { ingredient: { id: 1, name: 'Mąka', kind: 'flour', flourType: 'pszenna' }, mass: '2000' },
@@ -30,13 +30,25 @@ it('counts starter flour and water exactly once and reports missing composition'
   expect(result.totalGrams).toBe('3000.000');
   expect(result.flourGrams).toBe('2500.000');
   expect(result.hydration).toBe('20');
+  expect(scaleRecipeCard(freezeRecipe(recipe)).inoculation).toBe('40');
   expect(result.ingredients).toHaveLength(2);
   expect(result.flours.map(row => row.percent)).toEqual(['80', '20']);
   delete recipe.ingredients[1].ingredient.composition;
   const missing = scaleRecipe(freezeRecipe(recipe), 1);
   expect(missing.flourGrams).toBeNull();
+  expect(scaleRecipeCard(freezeRecipe(recipe)).inoculation).toBeNull();
   expect(missing.ingredients[1].grams).toBe('1000.000');
   expect(missing.ingredients[0].percent).toBeNull();
+});
+
+it('omits inoculation for a mixed sourdough and commercial yeast recipe', () => {
+  const mixed = { ...snapshot, ingredients: [...snapshot.ingredients,
+    { ingredientId: 5, name: 'Zakwas', kind: 'starter' as const, mass: '200',
+      composition: { waterGrams: '100', flours: [{ flourType: 'pszenna', grams: '100' }] } },
+    { ingredientId: 6, name: 'Drożdże instant', kind: 'other' as const, mass: '2' },
+  ] };
+  expect(scaleRecipeCard(mixed).inoculation).toBeNull();
+  expect(scaleRecipeCard(snapshot).inoculation).toBeNull();
 });
 
 it.each([['1', '1', '1'], ['1', '1', '4']])('allocates flour display shares to exactly 100%% for %j', (...masses) => {

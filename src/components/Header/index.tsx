@@ -123,7 +123,7 @@ export default function Header({ signedIn = false, showUnfinished = false }: { s
         </Button>
         <h1 className={styles.title}>
           <Link href="/" className={styles["centered-link-content"]}>
-            <Croissant /> 5ciastek
+            <Croissant /> KopiecOS
           </Link>
         </h1>
         {authControls}
@@ -133,7 +133,7 @@ export default function Header({ signedIn = false, showUnfinished = false }: { s
         <div className={styles["sidebar-header"]}>
           <h2 className={styles["sidebar-title"]}>
             <Link href="/" className={styles["desktop-title"]} onClick={() => setIsOpen(false)}>
-              <Croissant /> 5ciastek
+              <Croissant /> KopiecOS
             </Link>
             <span className={styles["mobile-title"]}>Navigation</span>
           </h2>

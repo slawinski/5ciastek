@@ -6,6 +6,20 @@ const water = { id: 2, name: 'Woda', kind: 'water' };
 const base = { name: 'Chleb', yield: 5, standalone: true, description: 'Pełna receptura', process: [{ instruction: 'Mieszanie' }], ingredients: [{ ingredient: flour, mass: '2500' }, { ingredient: water, mass: '1500' }] };
 
 describe('recipe publication contract', () => {
+  it('freezes format IDs and values independently of the draft, without changing legacy snapshots', () => {
+    expect(freezeRecipe(base)).not.toHaveProperty('formats');
+    const formats = [{ id: 'roll', name: 'Bułka', doughGrams: '60', dividerCapacity: 30 }];
+    const snapshot = freezeRecipe({ ...base, formats });
+    formats[0].doughGrams = '120';
+    expect(snapshot.formats).toEqual([{ id: 'roll', name: 'Bułka', doughGrams: '60', dividerCapacity: 30 }]);
+  });
+  it('rejects invalid format masses, unsafe divider sizes and duplicate IDs', () => {
+    const format = { id: 'roll', name: 'Bułka', doughGrams: '60' };
+    for (const formats of [[{ ...format, doughGrams: '0' }], [{ ...format, doughGrams: '0.0001' }],
+      [{ ...format, dividerCapacity: Number.MAX_SAFE_INTEGER + 1 }], [format, { ...format, name: 'Inna' }]]) {
+      expect(() => freezeRecipe({ ...base, formats })).toThrow();
+    }
+  });
   it('freezes exact masses and source values without retaining mutable references', () => {
     const draft = structuredClone(base);
     const snapshot = freezeRecipe(draft);

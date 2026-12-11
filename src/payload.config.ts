@@ -1,7 +1,7 @@
 import { buildConfig } from 'payload';
 import type { SQLiteAdapter } from '@payloadcms/db-sqlite';
 import { durableSQLiteAdapter } from './db/sqlite';
-import { Users, Ingredients, Recipes, Publications } from './collections/recipes';
+import { Users, Ingredients, Recipes, Publications, RecipeProcedures } from './collections/recipes';
 import { ScenarioRevisions, ScenarioRuns } from './collections/investment-scenarios';
 import { ScenarioComparisons } from './collections/scenario-comparisons';
 import { PlanRevisions, PlanApprovals } from './collections/production-plans';
@@ -40,7 +40,7 @@ export default buildConfig({
       return schema;
     }],
   }),
-  collections: [Users, Ingredients, Recipes, Publications, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations, FermentationObservations, FermentationPhotos, QualityJournal, KopiecIntelligence, ProductionRecordGroups, ProductionRecordEvents].map(collection =>
+  collections: [Users, Ingredients, Recipes, Publications, RecipeProcedures, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations, FermentationObservations, FermentationPhotos, QualityJournal, KopiecIntelligence, ProductionRecordGroups, ProductionRecordEvents].map(collection =>
     fullRelease || isEditorialCollection(collection.slug)
       ? collection
       : { ...collection, admin: { ...collection.admin, hidden: true } },

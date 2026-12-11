@@ -8,13 +8,14 @@ import { z } from 'zod';
 import { recorderIdSchema } from './schema';
 
 const accountId = z.int().positive();
-const grantSchema = z.strictObject({ accountId, role: z.enum(['operator', 'viewer']),
+const grantSchema = z.strictObject({ accountId, role: z.enum(['operator', 'admin-operator', 'viewer']),
   batchIds: z.array(recorderIdSchema).min(1).optional() });
 const siteSchema = z.strictObject({ id: z.string().regex(/^[a-z0-9-]{1,80}$/), label: z.string().trim().min(1).max(100),
-  publicationIds: z.array(accountId), grants: z.array(grantSchema).refine(grants =>
+  publicationIds: z.union([z.array(accountId), z.literal('catalog')]), grants: z.array(grantSchema).refine(grants =>
     new Set(grants.map(grant => grant.accountId)).size === grants.length) });
 const sitesSchema = z.tuple([siteSchema, siteSchema]).refine(([a, b]) => a.id !== b.id);
 type Site = z.infer<typeof siteSchema>;
+export type RecorderSiteOption = Pick<Site, 'id' | 'label'>;
 type Grant = z.infer<typeof grantSchema>;
 type Actor = NonNullable<PayloadRequest['user']>;
 
@@ -45,12 +46,14 @@ function actorGrant(actor: PayloadRequest['user'], site: Site) {
     actor.role === (grant.role === 'operator' ? 'baker' : 'administrator'));
 }
 
+export const permitsWrite = (grant: Grant) => grant.role !== 'viewer';
+
 /** Navigation hints only; all batch reads and writes still use withRecorderRequest. */
 export async function listRecorderSites(actor: PayloadRequest['user'], forCreation = false) {
   const setup = await sandboxSetup();
   return setup?.sites.filter(site => {
     const grant = actorGrant(actor, site);
-    return grant && (!forCreation || (grant.role === 'operator' && !grant.batchIds));
+    return grant && (!forCreation || (permitsWrite(grant) && !grant.batchIds));
   }).map(({ id, label }) => ({ id, label })) ?? [];
 }
 
@@ -83,12 +86,12 @@ export function recorderRead({ req }: { req: PayloadRequest }) {
 
 export function recorderAppend({ req }: { req: PayloadRequest }) {
   const entry = liveGrant(req);
-  return Boolean(entry?.req === req && entry.write && entry.grant.role === 'operator');
+  return Boolean(entry?.req === req && entry.write && permitsWrite(entry.grant));
 }
 
 export function recorderAppendScope(req: PayloadRequest, data: { siteId?: string; batchId?: string }) {
   const entry = liveGrant(req);
-  return entry && entry.req === req && entry.write && entry.grant.role === 'operator'
+  return entry && entry.req === req && entry.write && permitsWrite(entry.grant)
     && entry.site.id === data.siteId && data.batchId !== undefined
     && permitsBatch(entry.grant, data.batchId);
 }
@@ -103,7 +106,7 @@ export async function withRecorderRequest<T>(headers: Headers, siteId: string, w
   if (adapterTarget(payload) !== setup.target) throw recorderDenied();
   const { user } = await payload.auth({ headers, canSetHeaders: false }).catch(() => { throw recorderUnavailable(); });
   const initial = actorGrant(user, selected);
-  if (!user || !initial || (write && initial.role !== 'operator')) throw recorderDenied();
+  if (!user || !initial || (write && !permitsWrite(initial))) throw recorderDenied();
 
   const token = {};
   const req = await createLocalReq({ user, context: { productionRecords: token } }, payload);

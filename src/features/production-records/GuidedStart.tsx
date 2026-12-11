@@ -1,42 +1,53 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { saveProductionRecordAction } from './record.actions';
 import type { RecorderCommand } from './schema';
+import type { BatchStart } from './start-handoff';
 
 type Start = Extract<RecorderCommand, { kind: 'start_guided_batch' }>;
+type Attempt = { siteId: string; command: Start };
 
-export default function GuidedStart({ siteId, publicationId, plannedPieces, className }: Start['payload'] & { siteId: string; className?: string }) {
-  const request = useRef<Start | null>(null);
+export default function GuidedStart({ siteId, payload, className, fallback, startLabel = 'Utwórz i rozpocznij partię' }: {
+  siteId?: string; payload?: BatchStart; className?: string; fallback?: ReactNode; startLabel?: string;
+}) {
   const busy = useRef(false);
   const [working, setWorking] = useState(false);
+  const [retry, setRetry] = useState<Attempt>();
   const [message, setMessage] = useState('');
 
   async function start() {
     if (busy.current) return;
+    const attempt: Attempt | undefined = retry ?? (siteId && payload ? { siteId, command: {
+      kind: 'start_guided_batch', batchId: crypto.randomUUID(), requestKey: crypto.randomUUID(),
+      expectedRevision: 0, occurredAt: new Date().toISOString(), payload,
+    } } : undefined);
+    if (!attempt) return;
     busy.current = true;
     setWorking(true);
     setMessage('');
-    const command: Start = request.current ?? { kind: 'start_guided_batch', batchId: crypto.randomUUID(), requestKey: crypto.randomUUID(),
-      expectedRevision: 0, occurredAt: new Date().toISOString(), payload: { publicationId, plannedPieces } };
-    request.current = command;
     try {
-      const result = await saveProductionRecordAction(siteId, command);
+      const result = await saveProductionRecordAction(attempt.siteId, attempt.command);
       if (result.ok) {
         window.location.assign(`/production-records/${encodeURIComponent(result.receipt.siteId)}/${encodeURIComponent(result.receipt.batchId)}`);
         return;
       }
-      if (result.code !== 'unconfirmed') request.current = null;
+      setRetry(result.code === 'unconfirmed' ? attempt : undefined);
       setMessage(result.message);
-    } catch { setMessage('Nie potwierdzono startu partii. Ponów ten sam start.'); }
+    } catch {
+      setRetry(attempt);
+      setMessage('Nie potwierdzono startu partii. Ponów ten sam start.');
+    }
     busy.current = false;
     setWorking(false);
   }
 
   return <div>
-    <button className={className} type="button" disabled={working} onClick={() => void start()}>
-      {working ? 'Uruchamianie…' : request.current ? 'Ponów ten sam start' : 'Utwórz i rozpocznij partię'} <span aria-hidden="true">→</span>
-    </button>
+    {!siteId && !working && !retry && fallback !== undefined ? fallback :
+      <button className={className} type="button" disabled={working || ((!siteId || !payload) && !retry)} onClick={() => void start()}>
+        {working ? 'Uruchamianie…' : retry ? 'Ponów ten sam start' : startLabel} <span aria-hidden="true">→</span>
+      </button>}
     {message && <p role="alert">{message}</p>}
+    {retry && <p>Ponowienie użyje pierwotnego zakładu, wersji receptury i ilości, niezależnie od zmian w kalkulatorze.</p>}
   </div>;
 }

@@ -1,4 +1,5 @@
 import { scaleRecipe } from '../recipes/scaling';
+import { calculatePortionPlan, type PortionPlan } from '../recipes/portion-plan';
 import type { Snapshot } from '../recipes/schema';
 import { afterRetarder, guidedStagesFor } from './guided-stages';
 import { ActivityConflict, RecorderSourceError, applyBatchGroup, type BatchCard } from './projection';
@@ -30,7 +31,13 @@ export function canonicalRecorderIntent(command: RecorderCommand): string {
   const { kind, batchId, occurredAt, expectedRevision } = command;
   let payload;
   switch (command.kind) {
-    case 'create_batch': case 'start_guided_batch': payload = { publicationId: command.payload.publicationId, plannedPieces: command.payload.plannedPieces }; break;
+    case 'create_batch': case 'start_guided_batch': {
+      const { publicationId, plannedPieces, portions } = command.payload;
+      payload = { publicationId, plannedPieces, ...(portions && {
+        portions: portions.map(({ formatId, pieces, division }) => ({ formatId, pieces, division })),
+      }) };
+      break;
+    }
     case 'advance_guided': case 'retard_batch': case 'resume_guided_batch': case 'complete_guided_batch': payload = {}; break;
     case 'record_loaf_count': case 'write_off_loaves': payload = { pieces: command.payload.pieces }; break;
     case 'start_activity': payload = normalizedStart(command.payload); break;
@@ -88,12 +95,20 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
   switch (command.kind) {
     case 'create_batch': case 'start_guided_batch': {
       if (!publication || publication.id !== command.payload.publicationId) throw new RecorderSourceError('Brak dokładnej, uprawnionej publikacji.');
-      const { plannedPieces } = command.payload;
-      const scaled = scaleRecipe(publication.snapshot, plannedPieces);
+      const { plannedPieces, portions } = command.payload;
+      if (publication.snapshot.formats?.length && !portions) {
+        return { status: 'invalid', reason: 'Wybierz formaty i ilości dla tej publikacji.' };
+      }
+      let portionPlan: PortionPlan | undefined;
+      if (portions) {
+        try { portionPlan = calculatePortionPlan(publication.snapshot, portions); }
+        catch { return { status: 'invalid', reason: 'Niepoprawny plan podziału dla tej publikacji.' }; }
+      }
+      const plannedGrams = portionPlan?.totalGrams ?? scaleRecipe(publication.snapshot, plannedPieces).totalGrams;
       const guidedStages = kind === 'start_guided_batch' ? guidedStagesFor(publication.snapshot) : undefined;
       events = [{ ...envelope(0), type: 'batch_created', payload: {
         publication: { id: publication.id, versionKey: publication.versionKey, label: publication.snapshot.name },
-        plannedPieces, plannedGrams: scaled.totalGrams, ...(guidedStages ? { guidedStages } : {}),
+        plannedPieces, plannedGrams, ...(guidedStages ? { guidedStages } : {}), ...(portionPlan ? { portionPlan } : {}),
       } }];
       if (guidedStages) events.push(started(1, { ...guidedStages[0], activityRunId: eventIds[1], kind: 'phase', workerCount: 1 }));
       break;

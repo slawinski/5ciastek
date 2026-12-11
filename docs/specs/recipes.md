@@ -60,6 +60,12 @@ Po otwarciu katalogu zalogowany użytkownik musi widzieć dostępne opublikowane
 
 Administrator może zarchiwizować i przywrócić recepturę w panelu. Żadna wersja zarchiwizowanej receptury nie pojawia się w katalogu ani w jego eksporcie. Stan archiwizacji nie zmienia opublikowanych migawek ani uprawnień do ich odczytu historycznego.
 
+Udziały mąk na karcie katalogu dotyczą tylko mąk dodanych bezpośrednio do receptury. Brak danych o składzie zakwasu nie blokuje wyświetlenia tych udziałów. Hydrację i procenty piekarskie określa REC-REQ-009.
+
+Jeśli receptura nie zawiera wody ani zakwasu, pole hydracji na karcie katalogu pozostaje puste.
+
+Jeśli jedynym składnikiem spulchniającym jest zakwas i znana jest całkowita masa mąki, karta pokazuje inokulację: masę całego zakwasu podzieloną przez całkowitą masę mąki, w procentach. Całkowita masa obejmuje mąkę z zakwasu.
+
 ### REC-REQ-008
 
 Piekarz musi móc wybrać 10, 15, 20 lub 30 sztuk i tryb g, kg albo procentów piekarskich. Podsumowanie musi podawać T, masę porcji ciasta, masę partii i wybraną jednostkę. Kalkulator przyjmuje T jako parametr niezależnie od jego źródła i liczy deterministycznie, bez AI. Dowolne dodatnie całkowite T w formularzu jest opcjonalnym rozszerzeniem, nie warunkiem presetów. Niepoprawny uzysk lub niepełne masy powodują zrozumiały błąd bez dzielenia przez zero.

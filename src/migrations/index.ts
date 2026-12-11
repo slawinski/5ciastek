@@ -11,6 +11,8 @@ import * as migration_20261207_133919_quality_journal from './20261207_133919_qu
 import * as migration_20261207_150143_kopiec_intelligence from './20261207_150143_kopiec_intelligence';
 import * as migration_20261208_131929_production_records from './20261208_131929_production_records';
 import * as migration_20261210_153603_recipe_archive from './20261210_153603_recipe_archive';
+import * as migration_20261210_185837_recipe_procedures from './20261210_185837_recipe_procedures';
+import * as migration_20261210_215640_dough_portion_formats from './20261210_215640_dough_portion_formats';
 
 export const migrations = [
   {
@@ -76,6 +78,16 @@ export const migrations = [
   {
     up: migration_20261210_153603_recipe_archive.up,
     down: migration_20261210_153603_recipe_archive.down,
-    name: '20261210_153603_recipe_archive'
+    name: '20261210_153603_recipe_archive',
+  },
+  {
+    up: migration_20261210_185837_recipe_procedures.up,
+    down: migration_20261210_185837_recipe_procedures.down,
+    name: '20261210_185837_recipe_procedures',
+  },
+  {
+    up: migration_20261210_215640_dough_portion_formats.up,
+    down: migration_20261210_215640_dough_portion_formats.down,
+    name: '20261210_215640_dough_portion_formats'
   },
 ];

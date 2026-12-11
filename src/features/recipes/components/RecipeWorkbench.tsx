@@ -92,12 +92,11 @@ export default function RecipeWorkbench({ publication, versions, desktop, headin
               <input aria-label={`Liczba sztuk: ${format.name}`} type="number" min="0" max={Number.MAX_SAFE_INTEGER} step="1" inputMode="numeric"
                 value={input.quantity} onChange={event => updateFormat(format.id, { ...input, quantity: event.target.value })} />
             </label>
-            {hasRemainder(input.quantity, format.dividerCapacity) && <label>Reszta: {format.name}
-              <select value={input.division} onChange={event => updateFormat(format.id, { ...input,
-                division: event.target.value === 'extra-cycle' ? 'extra-cycle' : 'manual-remainder' })}>
-                <option value="manual-remainder">Dokończ ręcznie</option>
-                <option value="extra-cycle">Dodaj pełny cykl</option>
-              </select>
+            {hasRemainder(input.quantity, format.dividerCapacity) && <label className={styles.cycleSwitch}>
+              <input type="checkbox" role="switch" aria-label={`Pełny dodatkowy cykl: ${format.name}`} checked={input.division === 'extra-cycle'}
+                onChange={event => updateFormat(format.id, { ...input, division: event.target.checked ? 'extra-cycle' : 'manual-remainder' })} />
+              <span className={styles.cycleTrack} aria-hidden="true" />
+              Pełny dodatkowy cykl
             </label>}
           </div>;
         })}</div>

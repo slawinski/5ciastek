@@ -68,6 +68,8 @@ Jedno ciasto o tych samych proporcjach. Bez dziedziczenia składników lub aloka
 
 ## Verification Contract
 
+Wybór reszty: wariant C (session-settled: user-directed — chosen over two buttons and two outcome previews). Jedyny przełącznik „Pełny dodatkowy cykl” pojawia się przy reszcie; domyślnie jest wyłączony i oznacza podział ręczny. Włączenie pokazuje nadmiar w dotychczasowym podsumowaniu. Sprawdzić oba stany i brak przełącznika dla pełnego cyklu.
+
 Podsumowanie robocze: wariant B (session-settled: user-directed — chosen over the inline row and the table caption: a quiet gray strip groups the quantities before batch start). Lewa strona pokazuje zamówioną liczbę sztuk, prawa masę ciasta. Nadmiar jest widoczny bez rozwijania; cykle i ręczny podział są w zwiniętych domyślnie „Szczegółach podziału”. Zachować obliczenia oraz zapis partii. Sprawdzić przykłady AE1–AE2 i otwieranie szczegółów na telefonie oraz komputerze.
 
 Lint, testy jednostkowe i integracyjne, kompilacja, weryfikacja typów i sprawdzenie obu sposobów dzielenia w przeglądarce.

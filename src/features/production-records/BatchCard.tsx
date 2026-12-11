@@ -141,14 +141,15 @@ function BatchOverview({ view, siteId }: { view: View; siteId: string }) {
       {group.batches.length ? <ul className={styles.tickets}>{group.batches.map(batch => {
         const running = batch.activities.filter(activity => activity.status === 'active');
         const current = running.find(activity => activity.kind === 'phase') ?? running[0];
+        const linkLabel = closed(batch) ? 'Zobacz partię' : 'Wróć do partii';
         return <li className={styles.ticket} key={batch.batchId}>
           <h4>{batch.plan.publication.label}</h4>
           <p>{current?.name ?? batchStatus(batch.status)}</p>
           <p className={styles.ticketMetrics}><strong>{minutes.format(batch.plan.plannedPieces)} szt.</strong> w planie
             {current && <> · <RunningTime key={view.asOf} activity={current} asOf={view.asOf} /></>}</p>
           <Link className={styles.tileLink} href={cardHref(siteId, batch.batchId)} prefetch={false}
-            aria-label={`${closed(batch) ? 'Zobacz partię' : 'Wróć do partii'}: ${batch.plan.publication.label} (${batch.batchId})`}>
-            {closed(batch) ? 'Zobacz partię' : 'Wróć do partii'} <span aria-hidden="true">→</span>
+             aria-label={`${linkLabel}: ${batch.plan.publication.label} (${batch.batchId})`}>
+            {linkLabel} <span aria-hidden="true">→</span>
           </Link>
         </li>;
       })}</ul> : <p className={styles.emptyLane}>{group.empty}</p>}
@@ -477,7 +478,7 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
     {(!card?.guided || pending || working || needsRefresh || (notice && notice !== 'Zapis potwierdzony w historii.')) && <div className={styles.panel}>
        <div className={styles.listActions}>
          <Button type="button" disabled={!!working} onClick={() => void run('read', () => refresh(pending))}>Odśwież potwierdzoną historię</Button>
-         {!batchId && canWrite && !prefill && <Link className={styles.newBatchLink} href="/recipes" prefetch={false}>Wybierz recepturę na nową partię →</Link>}
+         {!batchId && canWrite && !prefill && <Link className={styles.newBatchLink} href="/recipes" prefetch={false}>Wybierz recepturę na nową partię <span aria-hidden="true">→</span></Link>}
        </div>
       {working && <p role="status">{working === 'write' ? 'Wysyłanie polecenia…' : 'Odczytywanie historii…'}</p>}
       {!read.ok && !notice && <p role="alert">{read.message}</p>}

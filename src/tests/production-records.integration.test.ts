@@ -434,6 +434,52 @@ test('owned SQLite migrates and stores complete scoped production commands', asy
         assert.equal(card.status, 'active');
       });
 
+      await t.test('freezes mixed portions from the authorized publication without recording an outcome', async () => {
+        const formats = [{ id: 'roll', name: 'Bułki', doughGrams: '60', dividerCapacity: 30 },
+          { id: 'toast', name: 'Tostowy', doughGrams: '3200' }];
+        const formatted = await payload.create({ collection: 'recipes', user: editor, overrideAccess: false,
+          data: { ...recipeData, name: 'Brioche testowe', formats, publishNow: true } });
+        const publication = await exactPublication(formatted.id, 1);
+        const allowed = structuredClone(sites);
+        allowed[0].publicationIds.push(publication.id);
+        process.env.PRODUCTION_RECORDS_GRANTS = JSON.stringify(allowed);
+        try {
+          const batchId = 'mixed-portions';
+          const portions = [{ formatId: 'roll', pieces: 55, division: 'extra-cycle' },
+            { formatId: 'toast', pieces: 1, division: 'manual-remainder' }];
+          const command = { ...create(batchId, 'mixed-portions', publication.id), kind: 'start_guided_batch',
+            payload: { publicationId: String(publication.id), plannedPieces: 56, portions } };
+          const before = await ledger();
+          await assert.rejects(saveProductionRecord(operatorHeaders, other, command), status(403));
+          await assert.rejects(saveProductionRecord(viewerHeaders, site, command), status(403));
+          for (const kind of ['create_batch', 'start_guided_batch']) {
+            await assert.rejects(save({ ...command, kind, payload: { publicationId: String(publication.id), plannedPieces: 56 } }), status(400));
+          }
+          await assert.rejects(save({ ...command, payload: { ...command.payload, plannedGrams: '1.000' } }), status(400));
+          await assert.rejects(save({ ...command, payload: { ...command.payload, plannedPieces: 61 } }), status(400));
+          await assert.rejects(save({ ...command, payload: { ...command.payload,
+            portions: [{ ...portions[0], formatId: 'unknown' }, portions[1]] } }), status(400));
+          assert.deepEqual(await ledger(), before);
+
+          const receipt = await save(command);
+          await payload.update({ collection: 'recipes', id: formatted.id, user: editor, overrideAccess: false,
+            data: { formats: [{ ...formats[0], doughGrams: '120' }, formats[1]], publishNow: true } });
+          assert.deepEqual(await save(command), receipt);
+          await assert.rejects(save({ ...command, payload: { ...command.payload,
+            portions: [{ ...portions[0], division: 'manual-remainder' }, portions[1]] } }), status(409));
+          const [card] = (await read(batchId)).view.batches;
+          assert.equal(card.plan.plannedGrams, '6800.000');
+          assert.equal(card.plan.plannedPieces, 56);
+          assert.deepEqual(card.plan.portionPlan, { plannedPieces: 56, totalGrams: '6800.000', rows: [
+            { ...portions[0], name: 'Bułki', doughGrams: '60', dividerCapacity: 30, cycles: 2, manualPieces: 0, excessPieces: 5, excessGrams: '300.000' },
+            { ...portions[1], name: 'Tostowy', doughGrams: '3200', cycles: 0, manualPieces: 1, excessPieces: 0, excessGrams: '0.000' },
+          ] });
+          assert.equal(card.guided?.pieces, null);
+          assert.equal(card.outcome.measuredLossGrams, null);
+          assert.deepEqual(card.history.map(event => event.type), ['batch_created', 'activity_started']);
+        } finally { process.env.PRODUCTION_RECORDS_GRANTS = grants; }
+      });
+
       await t.test('additive migration preserves an owned baseline copy with publications and protected rows', async () => {
         const snapshot = async (name: string) => JSON.parse(await readFile(`src/migrations/${name}.json`, 'utf8')).tables;
         const baseline = await snapshot('20261207_150143_kopiec_intelligence');
@@ -472,6 +518,26 @@ test('owned SQLite migrates and stores complete scoped production commands', asy
           assert.equal((await copy.execute('SELECT COUNT(*) AS n FROM production_record_events')).rows[0].n, 0);
           assert.equal((await copy.execute('PRAGMA index_list(production_record_groups)')).rows.filter(row => row.unique === 1).length, 5);
         } finally { copy.close(); }
+      });
+      await t.test('catalog sites accept new publications for a granted administrator and exclude archived or private recipes', async () => {
+        const catalogSites = [{ ...sites[0], publicationIds: 'catalog', grants: [{ accountId: viewer.id, role: 'admin-operator' }] }, sites[1]];
+        process.env.PRODUCTION_RECORDS_GRANTS = JSON.stringify(catalogSites);
+        try {
+          const v2 = await exactPublication(recipe.id, 2);
+          const createAsAdmin = (batchId: string, publicationId: number) => saveProductionRecord(viewerHeaders, site, create(batchId, batchId, publicationId));
+          const receipt = await createAsAdmin('catalog-v2', v2.id);
+          assert.equal(receipt.batchRevision, 1);
+          assert.equal((await readProductionRecords(viewerHeaders, site, 'catalog-v2')).view.batches[0].plan.publication.id, String(v2.id));
+          await assert.rejects(createAsAdmin('catalog-private', privatePublication.id), status(403));
+          await assert.rejects(saveProductionRecord(viewerHeaders, other, create('catalog-foreign')), status(403));
+          await payload.update({ collection: 'recipes', id: recipe.id, user: viewer, overrideAccess: false, data: { archived: true } });
+          try {
+            await assert.rejects(createAsAdmin('catalog-archived', v2.id), status(403));
+            assert.deepEqual(await createAsAdmin('catalog-v2', v2.id), receipt);
+          } finally {
+            await payload.update({ collection: 'recipes', id: recipe.id, user: viewer, overrideAccess: false, data: { archived: false } });
+          }
+        } finally { process.env.PRODUCTION_RECORDS_GRANTS = grants; }
       });
     } finally { client.close(); await payload.destroy(); }
   } finally {

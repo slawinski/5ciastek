@@ -12,5 +12,8 @@ export function freezeRecipe(input: DraftInput): Snapshot {
     name: data.name, code: data.code, yield: data.yield, description: data.description,
     process: data.process, totalGrams: roundGrams(ratio(total)), portionGrams, unit: 'g',
     ingredients: data.ingredients.map(({ ingredient: { id, ...ingredient }, mass }) => ({ ...ingredient, ingredientId: id, mass })),
+    ...(data.formats?.length ? { formats: data.formats.map(({ dividerCapacity, ...row }) => (
+      dividerCapacity === undefined ? row : { ...row, dividerCapacity }
+    )) } : {}),
   };
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { grams } from '../recipes/precision';
+import { portionChoicesSchema, portionPlanSchema } from '../recipes/portion-plan';
 
 export const RECORDER_VERSION = 1;
 
@@ -17,9 +18,12 @@ const workerCount = z.int().nonnegative();
 const activityKind = z.enum(['phase', 'task']);
 const target = { activityRunId: recorderIdSchema };
 const newRun = { ...target, name: z.string().trim().min(1).max(200), classification, workerCount: workerCount.optional() };
-const createPayload = z.strictObject({ publicationId: recorderIdSchema, plannedPieces: position });
-const createBatch = z.strictObject({ ...commandFields, kind: z.literal('create_batch'), payload: createPayload });
-const startGuidedBatch = z.strictObject({ ...commandFields, kind: z.literal('start_guided_batch'), payload: createPayload });
+export const batchStartPayloadSchema = z.strictObject({ publicationId: recorderIdSchema, plannedPieces: position,
+  portions: portionChoicesSchema.optional() }).refine(({ plannedPieces, portions }) => !portions ||
+    portions.reduce((total, row) => total + row.pieces, 0) === plannedPieces,
+  'Planowana liczba sztuk musi odpowiadać zamówionym formatom.');
+const createBatch = z.strictObject({ ...commandFields, kind: z.literal('create_batch'), payload: batchStartPayloadSchema });
+const startGuidedBatch = z.strictObject({ ...commandFields, kind: z.literal('start_guided_batch'), payload: batchStartPayloadSchema });
 const advanceGuided = z.strictObject({ ...commandFields, kind: z.literal('advance_guided'), payload: z.strictObject({}) });
 const retardBatch = z.strictObject({ ...commandFields, kind: z.literal('retard_batch'), payload: z.strictObject({}) });
 const resumeBatch = z.strictObject({ ...commandFields, kind: z.literal('resume_guided_batch'), payload: z.strictObject({}) });
@@ -67,7 +71,9 @@ const frozenPlan = z.strictObject({
   plannedPieces: position,
   plannedGrams: z.string().regex(/^(?:0|[1-9]\d*)\.\d{3}$/),
   guidedStages: z.array(z.strictObject({ name: storedLabel, classification, countHere: z.boolean() })).min(1).optional(),
-});
+  portionPlan: portionPlanSchema.optional(),
+}).refine(({ plannedPieces, plannedGrams, portionPlan }) => !portionPlan ||
+  (portionPlan.plannedPieces === plannedPieces && portionPlan.totalGrams === plannedGrams), 'Niespójna skala partii.');
 
 const eventFields = {
   schemaVersion: version, eventId: recorderIdSchema, commandId: recorderIdSchema, siteId: recorderIdSchema, batchId: recorderIdSchema,

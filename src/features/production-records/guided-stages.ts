@@ -13,7 +13,7 @@ export function guidedStagesFor(snapshot: Snapshot): NonNullable<FrozenPlan['gui
     const text = instruction.trim();
     if (!text) continue;
     const normalized = text.toLocaleLowerCase('pl');
-    if (/^(?:retard|chłodzeni|odpiek|wypiek|piec\b|piecz\b)|(?:schowaj|wstaw|przenieś|włoż|włóż) .*?(?:retard|lodów|chłodni)/.test(normalized)) break;
+    if (/^(?:retard|chłodzeni|odpiek|wypiek|pieczenie|piec\b|piecz\b)|(?:schowaj|wstaw|przenieś|włoż|włóż|odłożenie) .*?(?:retard|lodów|chłodni)/.test(normalized)) break;
     const passive = /autoliz|ferment|garowani|rozrost|odstaw/.test(normalized);
     stages.push({ name: text.slice(0, 200).trimEnd(), classification: passive ? 'passive' : 'active',
       countHere: /(?:^|\s)(?:podziel|dziel|waż|zważ|porcjuj|formuj|formowani)/.test(normalized) });

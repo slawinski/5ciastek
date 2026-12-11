@@ -6,8 +6,9 @@ import { InputField } from '@/components/InputField';
 import Button from '@/components/Button';
 import { loginHref } from '@/features/auth/navigation';
 import { snapshotSchema } from '../schema';
-import { scaleRecipe } from '../scaling';
+import { directFlourBlend, scaleRecipeCard } from '../scaling';
 import RecipeWorkbench from './RecipeWorkbench';
+import type { RecorderSiteOption } from '@/features/production-records/access';
 import styles from './Catalog.module.css';
 
 const publicationSchema = z.object({ id: z.number(), recipe: z.number(), version: z.number().int().positive(), snapshot: snapshotSchema });
@@ -52,7 +53,7 @@ function CardName({ id, name }: { id: string; name: string }) {
   return <strong ref={ref} id={id} title={name} className={styles.cardName}>{name}</strong>;
 }
 
-export default function Catalog({ quickStartSite }: { quickStartSite?: string }) {
+export default function Catalog({ startSites = [] }: { startSites?: RecorderSiteOption[] }) {
   const desktop = useSyncExternalStore(subscribeToDesktop, desktopScreen, narrowScreen);
   const [publications, setPublications] = useState<Publication[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error' | 'expired' | 'denied'>('loading');
@@ -186,23 +187,33 @@ export default function Catalog({ quickStartSite }: { quickStartSite?: string })
           const step = (rail.children.item(cardsPerPage)?.getBoundingClientRect().left ?? 0) - (rail.firstElementChild?.getBoundingClientRect().left ?? 0);
           if (step > 0) setPage(Math.min(pages - 1, Math.round(rail.scrollLeft / step)));
         }}>{matching.map(doc => {
-          const { hydration, flours } = scaleRecipe(doc.snapshot, doc.snapshot.yield);
-          const blend = flours.sort((a, b) => Number(b.percent) - Number(a.percent))
+          const { hydration, inoculation } = scaleRecipeCard(doc.snapshot);
+          const showHydration = doc.snapshot.ingredients.some(row => row.kind === 'water' || row.kind === 'starter');
+          const blend = directFlourBlend(doc.snapshot.ingredients).sort((a, b) => Number(b.percent) - Number(a.percent))
             .map(({ name, percent }) => `${percent.replace('.', ',')}% ${name}`).join(' · ');
+          const metricDescription = showHydration ? `recipe-hydration-${hydration === null ? 'unknown-' : ''}${doc.id} ` : '';
           return <li key={doc.id}>
             <button type="button" className={styles.recipeCard} data-accent={cardAccents[doc.recipe % cardAccents.length]}
-              aria-labelledby={`recipe-name-${doc.id}`} aria-describedby={hydration === null ? `recipe-unknown-${doc.id}` : `recipe-hydration-${doc.id} recipe-blend-${doc.id}`}
+              aria-labelledby={`recipe-name-${doc.id}`}
+              aria-describedby={`${metricDescription}recipe-blend-${blend ? '' : 'unknown-'}${doc.id}`}
               aria-current={active?.recipe === doc.recipe || undefined} onClick={event => openRecipe(event, doc.id)}>
               <span className={styles.cardTitle}>
                 {doc.snapshot.code && <span className={styles.cardCode}>{doc.snapshot.code}</span>}
                 <CardName id={`recipe-name-${doc.id}`} name={doc.snapshot.name} />
               </span>
-              <span id={`recipe-hydration-${doc.id}`} className={styles.cardHydration} data-known={hydration !== null}>
-                <strong>{hydration === null ? '??%' : `${hydration.replace('.', ',')}%`}</strong>
-                <span>Hydracja</span>
+              <span id={`recipe-hydration-${doc.id}`} className={styles.cardHydration} data-known={!showHydration || hydration !== null}>
+                {showHydration && <span className={styles.cardMetric}>
+                  <strong>{hydration === null ? '??%' : `${Math.round(Number(hydration))}%`}</strong>
+                  <span>Hydracja</span>
+                </span>}
+                {inoculation !== null && <span className={styles.cardMetric}>
+                  <strong>{Math.round(Number(inoculation))}%</strong>
+                  <span>Inokulacja</span>
+                </span>}
               </span>
               <span id={`recipe-blend-${doc.id}`} className={styles.cardBlend}>{blend || '?? · ?? · ??'}</span>
-              {hydration === null && <span id={`recipe-unknown-${doc.id}`} hidden>Brak danych o hydracji i proporcjach mąk.</span>}
+              {showHydration && hydration === null && <span id={`recipe-hydration-unknown-${doc.id}`} hidden>Brak danych o hydracji.</span>}
+              {!blend && <span id={`recipe-blend-unknown-${doc.id}`} hidden>Brak danych o proporcjach mąk dodanych bezpośrednio.</span>}
             </button>
           </li>;
         })}</ul>}
@@ -216,7 +227,7 @@ export default function Catalog({ quickStartSite }: { quickStartSite?: string })
           <a href="/admin">Panel redakcyjny</a>
         </footer>
       </section>
-      {active && <RecipeWorkbench publication={active} versions={publications.filter(doc => doc.recipe === active.recipe)} quickStartSite={quickStartSite}
+      {active && <RecipeWorkbench publication={active} versions={publications.filter(doc => doc.recipe === active.recipe)} startSites={startSites}
         desktop={desktop} headingRef={heading} onVersionChange={changeVersion} onBack={() => window.history.back()} />}
     </div>}
   </PageLayout>;

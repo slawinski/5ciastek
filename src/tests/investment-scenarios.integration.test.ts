@@ -20,6 +20,7 @@ import { missing } from '@/features/investment-scenarios/reference';
 import { persistedMonthInput } from './fixtures/investment-month';
 import { up as comparisonUp, down as comparisonDown } from '@/migrations/20261127_093515_mvp_two_comparisons';
 import { up as plansUp, down as plansDown } from '@/migrations/20261127_160015_production_plans';
+import { up as proceduresUp, down as proceduresDown } from '@/migrations/20261210_185837_recipe_procedures';
 
 function growthInput(publicationId: number, ingredientId: number): ScenarioGrowthInput {
   const operational = persistedMonthInput(publicationId, ingredientId);
@@ -205,10 +206,13 @@ test('scenario revisions are owned, immutable, idempotent and independently comm
     await runScenario(payload, admin, { revisionId: beforeMigrationV2.id, requestKey: randomUUID() });
     const beforeMigration = (await independent.execute('SELECT id, body FROM scenario_runs ORDER BY id')).rows;
     const migrationArgs = { db: payload.db.drizzle, payload, req: await createLocalReq({ user: admin }, payload) };
+    // The historical rollback rebuilds Payload's lock relations without the later procedure column.
+    await proceduresDown(migrationArgs);
     await plansDown(migrationArgs);
     await comparisonDown(migrationArgs);
     await comparisonUp(migrationArgs);
     await plansUp(migrationArgs);
+    await proceduresUp(migrationArgs);
     assert.deepEqual((await independent.execute('SELECT id, body FROM scenario_runs ORDER BY id')).rows, beforeMigration);
     const pairInputs = [40, 84].map(hours => {
       const input = upgradeScenario(command.input); input.name = `Wariant ${hours} h`; input.period = 'week';

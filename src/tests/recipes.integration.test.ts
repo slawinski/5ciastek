@@ -185,6 +185,10 @@ test('isolated SQLite publication, authorization, history, export and restore', 
     const db = drizzle(client);
     assert.equal((await client.execute('PRAGMA foreign_keys')).rows[0].foreign_keys, 1);
     const req = await createLocalReq({}, payload);
+    const { down: downFormats } = await import('@/migrations/20261210_215640_dough_portion_formats');
+    const { down: downProcedures } = await import('@/migrations/20261210_185837_recipe_procedures');
+    await downFormats({ db, payload, req });
+    await downProcedures({ db, payload, req });
     const recipesBeforeScenarioMigration = (await client.execute('SELECT * FROM recipes ORDER BY id')).rows;
     const publicationsBeforeScenarioMigration = (await client.execute('SELECT * FROM publications ORDER BY id')).rows;
     const { down: downPlans } = await import('@/migrations/20261127_160015_production_plans');

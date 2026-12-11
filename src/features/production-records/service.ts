@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { APIError, type PayloadRequest, type Where } from 'payload';
 import { z } from 'zod';
 import { snapshotSchema } from '../recipes/schema';
-import { permitsBatch, recorderDenied, recorderUnavailable, withRecorderRequest } from './access';
+import { permitsBatch, permitsWrite, recorderDenied, recorderUnavailable, withRecorderRequest } from './access';
 import { canonicalRecorderIntent, prepareRecorderCommand } from './commands';
 import { projectRecorder, type BatchCard, type RecorderScope } from './projection';
 import { committedGroupSchema, RECORDER_VERSION, recorderCommandSchema, recorderEventCount, recorderIdSchema, storedEventSchema,
@@ -82,7 +82,7 @@ export async function readProductionRecords(headers: Headers, siteId: string, ba
     if (batchId !== undefined && !cards.length) throw recorderDenied();
     return {
       view: { schemaVersion: RECORDER_VERSION, asOf, synthetic: true as const,
-        site: { id: site.id, label: site.label }, canWrite: grant.role === 'operator', batches: cards.map(cardView) },
+        site: { id: site.id, label: site.label }, canWrite: permitsWrite(grant), batches: cards.map(cardView) },
       readPoint: { schemaVersion: RECORDER_VERSION, siteId, batchId: batchId ?? null,
         accountId: actor.id, role: grant.role, batchIds: grant.batchIds ?? null, lastCompletePosition },
     };
@@ -118,9 +118,16 @@ export async function saveProductionRecord(headers: Headers, siteId: string, inp
     let publication;
     if (kind === 'create_batch' || kind === 'start_guided_batch') {
       const id = Number(command.payload.publicationId);
-      if (String(id) !== command.payload.publicationId || !site.publicationIds.includes(id)) throw recorderDenied();
+      const catalog = site.publicationIds === 'catalog';
+      if (String(id) !== command.payload.publicationId || (site.publicationIds !== 'catalog' && !site.publicationIds.includes(id))) throw recorderDenied();
       const doc = await req.payload.findByID({ collection: 'publications', id, ...query(req), disableErrors: true });
-      if (!doc) throw recorderDenied();
+      if (!doc || doc.audience !== 'bakers') throw recorderDenied();
+      if (catalog) {
+        const recipeId = typeof doc.recipe === 'number' ? doc.recipe : doc.recipe.id;
+        const recipe = await req.payload.findByID({ collection: 'recipes', id: recipeId, req, overrideAccess: true,
+          depth: 0, select: { archived: true }, disableErrors: true });
+        if (!recipe || recipe.archived) throw recorderDenied();
+      }
       publication = { id: String(doc.id), versionKey: doc.versionKey, snapshot: snapshotSchema.parse(doc.snapshot) };
     }
 

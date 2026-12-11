@@ -189,6 +189,11 @@
   .timeline > li > p { width: 42%; margin-block: 0; }
 }
 
+@media (--desktop) {
+  .batchOverview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .laneHeading { min-height: 3.5rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .workspace button { transition: none; }
 }

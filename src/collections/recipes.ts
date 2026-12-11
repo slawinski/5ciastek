@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import type { Access, CollectionConfig, PayloadRequest } from 'payload';
 import { APIError, ValidationError } from 'payload';
 import { ZodError } from 'zod';
 import { freezeRecipe } from '@/features/recipes/publication';
-import { draftSchema, massSchema, snapshotSchema, type Snapshot } from '@/features/recipes/schema';
+import { draftFormatsSchema, draftSchema, massSchema, MAX_RECIPE_FORMATS, snapshotSchema, type Snapshot } from '@/features/recipes/schema';
 
 export const administrator = ({ req }: { req: Pick<PayloadRequest, 'user'> }) => req.user?.role === 'administrator';
 export const editor = ({ req }: { req: Pick<PayloadRequest, 'user'> }) => ['administrator', 'editor'].includes(req.user?.role ?? '');
@@ -82,6 +83,18 @@ export const Ingredients: CollectionConfig = {
   ],
 };
 
+export const RecipeProcedures: CollectionConfig = {
+  slug: 'recipe-procedures', labels: { singular: 'Procedura', plural: 'Procedury' },
+  admin: { useAsTitle: 'name' },
+  access: { create: editor, read: editor, update: editor, delete: () => false },
+  fields: [
+    { name: 'name', label: 'Nazwa', type: 'text', required: true },
+    { name: 'key', label: 'Kod', type: 'text', required: true, unique: true },
+    { name: 'steps', label: 'Etapy (w kolejności wykonania)', type: 'array', required: true, minRows: 1, maxRows: 100,
+      fields: [{ name: 'instruction', label: 'Etap lub instrukcja', type: 'textarea', required: true, maxLength: 10000 }] },
+  ],
+};
+
 export const Recipes: CollectionConfig = {
   slug: 'recipes', labels: { singular: 'Receptura', plural: 'Receptury' },
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'archived', 'publicationNumber', 'updatedAt'] },
@@ -94,6 +107,14 @@ export const Recipes: CollectionConfig = {
       return args;
     }],
     beforeChange: [async ({ data, originalDoc, req, operation }) => {
+      if (Array.isArray(data.formats)) {
+        // Fill missing row IDs before the publication is frozen, not during the database write.
+        const formats = draftFormatsSchema.safeParse(data.formats.map((row: { id?: string | null }) => ({ ...row, id: row.id ?? randomUUID() })));
+        if (!formats.success) throw new ValidationError({ collection: 'recipes', errors: formats.error.issues.map(issue => ({
+          path: ['formats', ...issue.path].join('.'), message: issue.message,
+        })) });
+        data.formats = formats.data;
+      }
       const merged = { ...originalDoc, ...data };
       if (!data.publishNow) return data;
       if (!['administrator', 'editor'].includes(req.user?.role ?? '')) throw new Error('Brak prawa publikacji.');
@@ -105,7 +126,12 @@ export const Recipes: CollectionConfig = {
       try {
         const snapshots: Map<string, Snapshot> = req.context.recipeSnapshots instanceof Map ? req.context.recipeSnapshots : new Map();
         req.context.recipeSnapshots = snapshots;
-        snapshots.set(operation === 'create' ? 'create' : String(originalDoc.id), freezeRecipe(draftSchema.parse({ ...merged, ingredients })));
+        const procedureId = typeof merged.procedure === 'object' ? merged.procedure?.id : merged.procedure;
+        const procedure = procedureId == null ? null : await req.payload.findByID({
+          collection: 'recipe-procedures', id: procedureId, req, overrideAccess: false, depth: 0,
+        });
+        const process = procedure ? procedure.steps : merged.process;
+        snapshots.set(operation === 'create' ? 'create' : String(originalDoc.id), freezeRecipe(draftSchema.parse({ ...merged, ingredients, process })));
       } catch (error) {
         const errors = error instanceof ZodError
           ? error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message }))
@@ -138,12 +164,20 @@ export const Recipes: CollectionConfig = {
     { name: 'standalone', label: 'Pełna samodzielna receptura (nie same dodatki)', type: 'checkbox', defaultValue: true },
     { name: 'yield', label: 'Uzysk (szt.)', type: 'number', min: 1, validate: (value: number | null | undefined) => value == null || Number.isSafeInteger(value) || 'Uzysk musi być całkowity.' },
     { name: 'portionGrams', label: 'Pomocnicza masa porcji ciasta (g)', type: 'text', validate: validMass },
+    { name: 'formats', label: 'Formaty produktu', type: 'array', maxRows: MAX_RECIPE_FORMATS, fields: [
+      { name: 'name', label: 'Nazwa formatu', type: 'text', required: true, maxLength: 200 },
+      { name: 'doughGrams', label: 'Surowe ciasto na sztukę (g)', type: 'text', required: true, validate: validMass },
+      { name: 'dividerCapacity', label: 'Pojemność dzielarki (szt. na cykl)', type: 'number', min: 1,
+        validate: (value: number | null | undefined) => value == null || (Number.isSafeInteger(value) && value > 0) || 'Podaj dodatnią całkowitą pojemność dzielarki.' },
+    ] },
     { name: 'description', label: 'Opis', type: 'textarea' },
     { name: 'ingredients', label: 'Składniki do odważenia', type: 'array', fields: [
       { name: 'ingredient', label: 'Surowiec', type: 'relationship', relationTo: 'ingredients', required: true },
       { name: 'mass', label: 'Masa bazowa (g)', type: 'text', validate: validMass },
     ] },
-    { name: 'process', label: 'Etapy procesu (kolejność zapisana)', type: 'array', fields: [{ name: 'instruction', label: 'Instrukcja, orientacyjny czas i temperatura', type: 'textarea', required: true }] },
+    { name: 'procedure', label: 'Procedura', type: 'relationship', relationTo: 'recipe-procedures',
+      admin: { description: 'Etapy z wybranej procedury są kopiowane do nowej publikacji przy zapisie.' } },
+    { name: 'process', label: 'Etapy własne (gdy nie wybrano procedury)', type: 'array', fields: [{ name: 'instruction', label: 'Instrukcja, orientacyjny czas i temperatura', type: 'textarea', required: true }] },
     { name: 'publicationNumber', label: 'Ostatnia wersja publikacji', type: 'number', defaultValue: 0, admin: { readOnly: true }, access: { create: () => false, update: () => false } },
     { name: 'publishNow', label: 'Opublikuj nową niezmienną wersję przy zapisie', type: 'checkbox', defaultValue: false },
   ],

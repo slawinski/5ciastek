@@ -46,16 +46,49 @@ function Clock({ at }: { at: string }) {
   return <time dateTime={at}>{clock.format(new Date(at))}</time>;
 }
 
-function RunningTime({ activity, asOf }: { activity: Activity; asOf: string }) {
+function formatDuration(value: number) {
+  const whole = Math.floor(value);
+  if (!whole) return value > 0 ? '< 1 min' : '0 min';
+  const hours = Math.floor(whole / 60);
+  return hours ? `${hours} godz.${whole % 60 ? ` ${whole % 60} min` : ''}` : `${whole} min`;
+}
+
+function ElapsedTime({ startedAt, asOf, minimum = 0 }: { startedAt: string; asOf: number; minimum?: number }) {
   const [offset, setOffset] = useState(0);
   useEffect(() => {
     const mountedAt = Date.now();
     const interval = setInterval(() => setOffset(Math.max(0, Date.now() - mountedAt)), 1_000);
     return () => clearInterval(interval);
   }, []);
-  const asOfMs = Math.max(Date.parse(asOf) + offset, Date.parse(activity.segments.at(-1)!.startedAt));
-  const seconds = Math.max(0, Math.floor((asOfMs - Date.parse(activity.startedAt)) / 1_000));
-  return <span>{Math.floor(seconds / 60)} min {seconds % 60} s</span>;
+  const seconds = Math.max(0, Math.floor((Math.max(asOf + offset, minimum) - Date.parse(startedAt)) / 1_000));
+  return <span>{seconds >= 3_600 ? formatDuration(seconds / 60) : `${Math.floor(seconds / 60)} min ${seconds % 60} s`}</span>;
+}
+
+function RunningTime({ activity, asOf }: { activity: Activity; asOf: string }) {
+  return <ElapsedTime startedAt={activity.startedAt} asOf={Date.parse(asOf)} minimum={Date.parse(activity.segments.at(-1)!.startedAt)} />;
+}
+
+function coldStorage(card: Card) {
+  const index = card.history.findIndex(event => event.type === 'batch_retarded');
+  if (index < 0) return;
+  const start = card.history[index];
+  const end = card.history.slice(index + 1).find(event => event.type === 'activity_started' || event.type === 'batch_discarded');
+  return { id: start.eventId, startedAt: start.occurredAt, endedAt: end?.occurredAt };
+}
+
+function StageDurations({ card, cold }: { card: Card; cold: ReturnType<typeof coldStorage> }) {
+  const stages = card.activities.filter(run => run.endedAt !== null).map(run => ({
+    id: run.activityRunId, name: run.name, startedAt: run.startedAt, duration: run.elapsedMinutes,
+  }));
+  if (cold?.endedAt) stages.push({ id: cold.id, name: 'Chłodnia', startedAt: cold.startedAt,
+    duration: (Date.parse(cold.endedAt) - Date.parse(cold.startedAt)) / 60_000 });
+  stages.sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
+  return <section className={styles.panel} aria-labelledby="record-durations">
+    <h3 id="record-durations">Czas etapów</h3>
+    {stages.length ? <ul className={styles.durationList}>{stages.map(stage => <li key={stage.id}>
+      <span>{stage.name}</span><strong>{formatDuration(stage.duration)}</strong>
+    </li>)}</ul> : <p>Nie zakończono jeszcze żadnego etapu.</p>}
+  </section>;
 }
 
 type QuickCommand = Extract<RecorderCommand, { kind: 'advance_guided' | 'retard_batch' | 'change_worker_count' | 'record_loaf_count' | 'discard_batch'
@@ -64,7 +97,7 @@ type QuickIntent = {
   [K in QuickCommand['kind']]: Pick<Extract<QuickCommand, { kind: K }>, 'kind' | 'payload'>
 }[QuickCommand['kind']];
 
-function GuidedBatch({ card, asOf, canWrite, disabled, submit }: { card: Card; asOf: string; canWrite: boolean; disabled: boolean; submit: (command: RecorderCommand) => void }) {
+function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit }: { card: Card; asOf: string; cold: ReturnType<typeof coldStorage>; canWrite: boolean; disabled: boolean; submit: (command: RecorderCommand) => void }) {
   const [detail, setDetail] = useState<'count' | 'loss' | 'discard' | null>(null);
   const stages = card.plan.guidedStages!;
   const guided = card.guided!;
@@ -87,6 +120,7 @@ function GuidedBatch({ card, asOf, canWrite, disabled, submit }: { card: Card; a
     {!closed(card) && !paused && <p className={styles.eyebrow}>{postCold ? 'Po retarderze' : `Etap ${guided.index + 1} z ${stages.length}`}</p>}
     <h3 id="guided-title" className={styles.stage}>{paused || closed(card) ? (card.status === 'finished' ? 'Zakończona' : batchStatus(card.status)) : current?.name}</h3>
     {!closed(card) && !paused && current && <p className={styles.guidedTimer}><RunningTime key={`${asOf}:${current.activityRunId}`} activity={current} asOf={asOf} /></p>}
+    {paused && cold && <p className={styles.guidedTimer}><ElapsedTime key={`${asOf}:${cold.id}`} startedAt={cold.startedAt} asOf={Date.parse(asOf)} /></p>}
     {paused && <p>Wznów partię, gdy zaczniesz pieczenie.</p>}
     {card.status === 'discarded' && card.history.at(-1)?.type === 'batch_discarded' && <p>Powód odrzucenia jest w historii partii.</p>}
     {guided.pieces !== null && !postCold && <p><strong>{guided.pieces} szt.</strong> po podziale</p>}
@@ -223,14 +257,14 @@ function Outcome({ card }: { card: Card }) {
   </section>;
 }
 
-function CardHistory({ card }: { card: Card }) {
+function CardHistory({ card, showTimeline = false }: { card: Card; showTimeline?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const activityNames = new Map(card.activities.map(({ activityRunId, name }) => [activityRunId, name]));
   return <section className={`${styles.panel} ${styles.history}`} aria-labelledby="record-history">
     <h3 id="record-history">Potwierdzona historia</h3>
-    <Button className={styles.historyToggle} type="button" aria-expanded={expanded} aria-controls="record-timeline"
-      onClick={() => setExpanded(!expanded)}>{expanded ? 'Ukryj oś zdarzeń' : `Pokaż oś zdarzeń (${card.history.length})`}</Button>
-    <div id="record-timeline" className={expanded ? undefined : styles.collapsedHistory}>
+    {!showTimeline && <Button className={styles.historyToggle} type="button" aria-expanded={expanded} aria-controls="record-timeline"
+      onClick={() => setExpanded(!expanded)}>{expanded ? 'Ukryj oś zdarzeń' : `Pokaż oś zdarzeń (${card.history.length})`}</Button>}
+    <div id="record-timeline" className={showTimeline || expanded ? undefined : styles.collapsedHistory}>
       <p>Czasy w strefie Europe/Warsaw. Wpisy ręczne w rejestrze syntetycznym.</p>
       <ol className={styles.timeline}>{card.history.map(event => <li key={event.eventId}>
         <div>
@@ -464,6 +498,7 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
     await refresh(attempt);
   }
 
+  const cold = card?.guided ? coldStorage(card) : undefined;
   return <PageLayout title={batchId ? 'Karta partii' : 'Produkcja'} className={styles.workspace}>
     <nav className={styles.links} aria-label="Nawigacja rejestru">
       {batchId && <Link href={listHref(siteId)} prefetch={false}>Lista partii</Link>}
@@ -494,8 +529,16 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
     {!batchId && view && !prefill && <BatchOverview view={view} siteId={siteId} />}
     {!batchId && canWrite && prefill && <GuidedStart siteId={siteId} {...prefill} className={styles.guidedPrimary} />}
     {card?.guided && view && <>
-      <GuidedBatch card={card} asOf={view.asOf} canWrite={canWrite} disabled={disabled} submit={submit} />
-      <CardHistory card={card} />
+      <div className={styles.guidedWorkspace}>
+        <GuidedBatch card={card} asOf={view.asOf} cold={cold} canWrite={canWrite} disabled={disabled} submit={submit} />
+        <StageDurations card={card} cold={cold} />
+      </div>
+      <details className={`${styles.panel} ${styles.batchDetails}`}>
+        <summary>Szczegóły</summary>
+        <Outcome card={card} />
+        <CardHistory card={card} showTimeline />
+        <LaborEvidence card={card} />
+      </details>
     </>}
     {card && !card.guided && view && <>
       <div className={styles.overview}>

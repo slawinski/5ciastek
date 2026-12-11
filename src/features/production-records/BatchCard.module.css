@@ -62,14 +62,64 @@
 .facts div { padding: 0.5rem; background: var(--color-grey-soft); }
 .facts dt { font-weight: 700; }
 .facts dd { margin: 0; }
-.batchOverview { display: grid; gap: 1.5rem; }
-.batchOverview h3 { margin: 0 0 .75rem; }
-.count { font: 700 .9rem var(--font-mono); background: var(--color-yellow); padding: .2rem .45rem; }
+.batchOverview { display: grid; gap: 1rem; align-items: start; }
+.lane {
+  --lane-color: var(--color-grey-soft);
+  min-width: 0;
+  background: var(--color-grey-soft);
+  border: var(--border-width) solid var(--color-black);
+}
+.lane[data-lane='active'] { --lane-color: var(--color-yellow); }
+.lane[data-lane='cold'] { --lane-color: var(--color-sky-blue); }
+.lane[data-lane='history'] { --lane-color: var(--color-pink); }
+.lane[data-lane='waiting'] { border-style: dashed; }
+.laneHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: 0;
+  padding: .625rem;
+  min-height: 3.125rem;
+  background: var(--lane-color);
+  border-block-end: var(--border-width) solid var(--color-black);
+  font: 800 .875rem/1.3 var(--font-mono);
+}
+.lane[data-lane='waiting'] .laneHeading { border-block-end-style: dashed; }
+.count {
+  flex: none;
+  background: var(--color-white);
+  border: 2px solid var(--color-black);
+  padding: .125rem .375rem;
+  font-variant-numeric: tabular-nums;
+}
+.tickets { display: grid; gap: .5rem; padding: .5rem; margin: 0; list-style: none; }
+.ticket {
+  display: grid;
+  gap: .375rem;
+  padding: .625rem;
+  background: var(--color-white);
+  border: 2px solid var(--color-black);
+}
+.ticket :is(h4, p) { margin: 0; }
+.ticket h4 { font: 800 1rem/1.3 var(--font-mono); }
+.ticket p, .emptyLane { font-size: .875rem; }
+.ticketMetrics { padding-block-start: .375rem; border-block-start: 2px dotted var(--color-black); }
+.emptyLane { margin: 0; padding: .75rem; }
+.listActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.ticket a.tileLink, .listActions a.newBatchLink {
+  justify-content: center;
+  gap: .375rem;
+  padding: .375rem .625rem;
+  border: 2px solid var(--color-black);
+  text-align: center;
+  text-decoration: none;
+  font: 800 .8125rem/1.3 var(--font-mono);
+}
+.listActions a.newBatchLink, .lane[data-lane='active'] a.tileLink { background: var(--color-black); color: var(--color-white); }
+.ticket a.tileLink:hover, .listActions a.newBatchLink:hover { background: var(--color-yellow); color: var(--color-black); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
 .batchTile { min-width: 0; background: var(--color-white); padding: 1rem; border: var(--border-width) solid var(--color-black); }
-.batchTile[data-active="true"] { border-top: .5rem solid var(--color-yellow); box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-black); }
-.batchTile h4 { margin: .4rem 0; font: 800 1.15rem var(--font-mono); }
-.tileLink { gap: .5rem; font-weight: 700; }
 .guided { display: grid; gap: .8rem; align-items: start; }
 .guided :is(p, h3) { margin: 0; }
 .guidedTimer { font: 800 clamp(1.7rem, 6vw, 3rem) var(--font-mono); }
@@ -113,8 +163,14 @@
 .eventTimes { font-size: 0.875rem; }
 
 @media (--tablet) {
+  .batchOverview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wide { grid-column: 1 / -1; }
+}
+
+@media (--desktop) {
+  .batchOverview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .laneHeading { min-height: 3.5rem; }
 }
 
 @media (--laptop) {

@@ -1,4 +1,4 @@
-import { buildConfig } from 'payload';
+import { buildConfig, type CollectionConfig } from 'payload';
 import type { SQLiteAdapter } from '@payloadcms/db-sqlite';
 import { durableSQLiteAdapter } from './db/sqlite';
 import { Users, Ingredients, Recipes, Publications, RecipeProcedures, BakingProfiles } from './collections/recipes';
@@ -21,6 +21,16 @@ if (!process.env.PAYLOAD_SECRET || process.env.PAYLOAD_SECRET.length < 32) {
 if (!process.env.DATABASE_URI) throw new Error('DATABASE_URI must name an explicit database.');
 
 const fullRelease = unfinishedFeaturesEnabled();
+const recipeEditor: CollectionConfig = {
+  ...Recipes,
+  admin: { ...Recipes.admin, components: { edit: { SaveButton: '/src/features/recipes/components/RecipeSaveActions#RecipeSaveActions' } } },
+  fields: Recipes.fields.map(field => {
+    if (field.type === 'checkbox' && field.name === 'publishNow') return { ...field, admin: { ...field.admin, hidden: true } };
+    if (field.type === 'relationship' && field.name === 'bakingProfile' && field.relationTo === 'baking-profiles') return { ...field, admin: { ...field.admin,
+      description: 'Użyj „Zapisz i opublikuj”, aby uwzględnić przypisanie w nowej wersji receptury.' } };
+    return field;
+  }),
+};
 
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
@@ -40,7 +50,7 @@ export default buildConfig({
       return schema;
     }],
   }),
-  collections: [Users, Ingredients, Recipes, Publications, RecipeProcedures, BakingProfiles, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations, FermentationObservations, FermentationPhotos, QualityJournal, KopiecIntelligence, ProductionRecordGroups, ProductionRecordEvents].map(collection =>
+  collections: [Users, Ingredients, recipeEditor, Publications, RecipeProcedures, BakingProfiles, ScenarioRevisions, ScenarioRuns, ScenarioComparisons, PlanRevisions, PlanApprovals, SalesAdmissionRows, SalesAdmissionBatches, WorkforceVersions, WorkforcePublications, B2BOrderRevisions, B2BOrderVerifications, B2BOrderConfirmations, DemandRecommendations, FermentationObservations, FermentationPhotos, QualityJournal, KopiecIntelligence, ProductionRecordGroups, ProductionRecordEvents].map(collection =>
     fullRelease || isEditorialCollection(collection.slug)
       ? collection
       : { ...collection, admin: { ...collection.admin, hidden: true } },

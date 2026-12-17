@@ -7,6 +7,7 @@ import Button from '@/components/Button';
 import { calculatePortionPlan, type PortionChoices } from '../portion-plan';
 import { scaleRecipe, scaleRecipeForPortions } from '../scaling';
 import type { Publication } from './Catalog';
+import BakingProfileSettings from './BakingProfileSettings';
 import styles from './Catalog.module.css';
 
 type Unit = 'g' | 'kg' | '%';
@@ -193,6 +194,12 @@ export default function RecipeWorkbench({ publication, versions, desktop, headin
         <RecipeSection title="Proces" desktop={desktop}>
           <ol>{snapshot.process.map((step, index) => <li key={index}>{step.instruction}</li>)}</ol>
         </RecipeSection>
+        {snapshot.bakingProfileId !== undefined && <RecipeSection title="Nastawy wypieku" desktop={desktop}>
+          {publication.bakingProfile ? <>
+            <BakingProfileSettings profile={publication.bakingProfile} />
+            <p>Aktualne nastawy przypisanego profilu. Wersję użytą przy wypieku znajdziesz na karcie partii.</p>
+          </> : <p>Nastawy przypisanego profilu są niedostępne.</p>}
+        </RecipeSection>}
         <section className={styles.recipeNotes} aria-labelledby="recipe-description">
           <h4 id="recipe-description">Opis receptury</h4>
           <p className={styles.recipeReference}><strong>v{version}</strong> · Baza: {snapshot.yield} szt. / {number(snapshot.totalGrams)} g ciasta</p>

@@ -250,7 +250,7 @@ export interface Recipe {
    */
   procedure?: (number | null) | RecipeProcedure;
   /**
-   * Opublikuj recepturę po zmianie przypisania. Nastawy są utrwalane przy rozpoczęciu wypieku.
+   * Użyj „Zapisz i opublikuj”, aby uwzględnić przypisanie w nowej wersji receptury.
    */
   bakingProfile?: (number | null) | BakingProfile;
   process?:

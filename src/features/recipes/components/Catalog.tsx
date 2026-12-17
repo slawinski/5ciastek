@@ -6,12 +6,14 @@ import { InputField } from '@/components/InputField';
 import Button from '@/components/Button';
 import { loginHref } from '@/features/auth/navigation';
 import { snapshotSchema } from '../schema';
+import { bakingProfileSchema } from '../baking-profile';
 import { directFlourBlend, scaleRecipeCard } from '../scaling';
 import RecipeWorkbench from './RecipeWorkbench';
 import type { RecorderSiteOption } from '@/features/production-records/access';
 import styles from './Catalog.module.css';
 
-const publicationSchema = z.object({ id: z.number(), recipe: z.number(), version: z.number().int().positive(), snapshot: snapshotSchema });
+const publicationSchema = z.object({ id: z.number(), recipe: z.number(), version: z.number().int().positive(), snapshot: snapshotSchema,
+  bakingProfile: bakingProfileSchema.optional() });
 const responseSchema = z.object({ docs: z.array(publicationSchema) });
 const catalogUrl = '/api/publications/catalog';
 export type Publication = z.infer<typeof publicationSchema>;

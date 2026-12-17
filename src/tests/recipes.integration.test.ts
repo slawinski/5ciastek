@@ -61,7 +61,19 @@ test('isolated SQLite publication, authorization, history, export and restore', 
     assert.equal((await read()).totalDocs, 2);
     assert.equal(snapshotSchema.parse((await read()).docs.find(doc => doc.version === 2)?.snapshot).bakingProfileId, profile.id);
     assert.deepEqual((await payload.findByID({ collection: 'publications', id: first.id, user: editor, overrideAccess: false, depth: 0 })).snapshot, frozen);
-    await payload.create({ collection: 'recipes', user: editor, overrideAccess: false, data: { name: 'Prywatna', audience: 'editors', standalone: true, yield: 1, description: 'Prywatne', ingredients: [{ ingredient: flour.id, mass: '1' }], process: [{ instruction: 'Test' }], publishNow: true } });
+    const privateProfile = await payload.create({ collection: 'baking-profiles', user: editor, overrideAccess: false,
+      data: { name: 'Prywatne nastawy', revision: 1, steps: [{ temperatureC: 220 }] } });
+    await payload.create({ collection: 'recipes', user: editor, overrideAccess: false, data: { name: 'Prywatna', audience: 'editors', standalone: true, yield: 1, description: 'Prywatne', ingredients: [{ ingredient: flour.id, mass: '1' }], process: [{ instruction: 'Test' }], bakingProfile: privateProfile.id, publishNow: true } });
+    const endpoints = payload.collections.publications.config.endpoints;
+    const catalog = endpoints && endpoints.find(endpoint => endpoint.path === '/catalog');
+    assert.ok(catalog);
+    const catalogResponse = await catalog.handler(await createLocalReq({ user: baker }, payload));
+    assert.equal(catalogResponse.status, 200);
+    const { docs: visible } = await catalogResponse.json();
+    assert.equal(visible.length, 2);
+    assert.equal(visible.find((doc: { version: number }) => doc.version === 2)?.bakingProfile?.revision, 2);
+    assert.equal(visible.find((doc: { version: number }) => doc.version === 1)?.bakingProfile, undefined);
+    assert.equal(JSON.stringify(visible).includes(privateProfile.name), false);
     assert.equal((await read()).totalDocs, 2);
     const exported = JSON.parse(JSON.stringify((await read()).docs));
     assert.equal(exported[0].snapshot.unit, 'g');

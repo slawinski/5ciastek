@@ -3,7 +3,7 @@ import type { Access, CollectionConfig, PayloadRequest } from 'payload';
 import { APIError, ValidationError } from 'payload';
 import { ZodError } from 'zod';
 import { freezeRecipe } from '@/features/recipes/publication';
-import { bakingSettingsSchema } from '@/features/recipes/baking-profile';
+import { bakingProfileSchema, bakingSettingsSchema, type BakingProfile } from '@/features/recipes/baking-profile';
 import { draftFormatsSchema, draftSchema, massSchema, MAX_RECIPE_FORMATS, snapshotSchema, type Snapshot } from '@/features/recipes/schema';
 
 export const administrator = ({ req }: { req: Pick<PayloadRequest, 'user'> }) => req.user?.role === 'administrator';
@@ -207,7 +207,7 @@ export const Recipes: CollectionConfig = {
     { name: 'procedure', label: 'Procedura', type: 'relationship', relationTo: 'recipe-procedures',
       admin: { description: 'Etapy z wybranej procedury są kopiowane do nowej publikacji przy zapisie.' } },
     { name: 'bakingProfile', label: 'Domyślny profil wypieku', type: 'relationship', relationTo: 'baking-profiles',
-      admin: { description: 'Opublikuj recepturę po zmianie przypisania. Nastawy są utrwalane przy rozpoczęciu wypieku.' } },
+      admin: { description: 'Użyj „Zapisz i opublikuj”, aby uwzględnić przypisanie w nowej wersji receptury.' } },
     { name: 'process', label: 'Etapy własne (gdy nie wybrano procedury)', type: 'array', fields: [{ name: 'instruction', label: 'Instrukcja, orientacyjny czas i temperatura', type: 'textarea', required: true }] },
     { name: 'publicationNumber', label: 'Ostatnia wersja publikacji', type: 'number', defaultValue: 0, admin: { readOnly: true }, access: { create: () => false, update: () => false } },
     { name: 'publishNow', label: 'Opublikuj nową niezmienną wersję przy zapisie', type: 'checkbox', defaultValue: false },
@@ -227,7 +227,20 @@ export const Publications: CollectionConfig = {
     const result = await req.payload.find({ collection: 'publications', req, overrideAccess: false,
       where: ids.length ? { recipe: { not_in: ids } } : undefined,
       depth: 0, pagination: false, sort: '-createdAt' });
-    return Response.json(result, { headers });
+    const publications = result.docs.map(doc => ({ doc, profileId: snapshotSchema.safeParse(doc.snapshot).data?.bakingProfileId }));
+    const profileIds = [...new Set(publications.flatMap(({ profileId }) => profileId === undefined ? [] : [profileId]))];
+    if (!profileIds.length) return Response.json(result, { headers });
+
+    // Expose only settings referenced by publications already visible in this catalog.
+    const { docs } = await req.payload.find({ collection: 'baking-profiles', req, overrideAccess: true,
+      where: { id: { in: profileIds } }, depth: 0, pagination: false });
+    const profiles = new Map<number, BakingProfile>();
+    for (const doc of docs) {
+      const profile = bakingProfileSchema.safeParse(doc);
+      if (profile.success) profiles.set(profile.data.id, profile.data);
+    }
+    return Response.json({ ...result, docs: publications.map(({ doc, profileId }) =>
+      profileId === undefined ? doc : { ...doc, bakingProfile: profiles.get(profileId) }) }, { headers });
   } }],
   hooks: { beforeChange: [({ data, req, operation }) => {
     if (operation !== 'create' || !req.context.publicationFromRecipe) throw new Error('Opublikowane wersje są niezmienne.');

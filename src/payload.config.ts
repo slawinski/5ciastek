@@ -26,8 +26,6 @@ const recipeEditor: CollectionConfig = {
   admin: { ...Recipes.admin, components: { edit: { SaveButton: '/src/features/recipes/components/RecipeSaveActions#RecipeSaveActions' } } },
   fields: Recipes.fields.map(field => {
     if (field.type === 'checkbox' && field.name === 'publishNow') return { ...field, admin: { ...field.admin, hidden: true } };
-    if (field.type === 'relationship' && field.name === 'bakingProfile' && field.relationTo === 'baking-profiles') return { ...field, admin: { ...field.admin,
-      description: 'Użyj „Zapisz i opublikuj”, aby uwzględnić przypisanie w nowej wersji receptury.' } };
     return field;
   }),
 };

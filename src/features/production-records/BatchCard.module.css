@@ -106,6 +106,9 @@
 .ticket p, .emptyLane { font-size: .875rem; }
 .ticketMetrics { padding-block-start: .375rem; border-block-start: 2px dotted var(--color-black); }
 .emptyLane { margin: 0; padding: .75rem; }
+.boardToolbar { padding-block-end: .875rem; border-block-end: 2px solid var(--color-black); }
+.toolbarRow { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; }
+.toolbarRow .heading p { margin-block: 0 .25rem; }
 .listActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .ticket a.tileLink, .listActions a.newBatchLink {
   justify-content: center;
@@ -120,9 +123,11 @@
 .ticket a.tileLink:hover, .listActions a.newBatchLink:hover { background: var(--color-yellow); color: var(--color-black); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
 .batchTile { min-width: 0; background: var(--color-white); padding: 1rem; border: var(--border-width) solid var(--color-black); }
-.guided { display: grid; gap: .8rem; align-items: start; }
-.guided :is(p, h3) { margin: 0; }
-.guidedTimer { font: 800 clamp(1.7rem, 6vw, 3rem) var(--font-mono); }
+.guided, .guidedSummary, .guidedActions { display: grid; min-width: 0; gap: .75rem; align-items: start; }
+.guidedSummary { border-inline-start: .375rem solid var(--color-black); padding-inline-start: .875rem; }
+.guidedSummary :is(p, h3), .guidedActions p { margin: 0; }
+.guidedTimer { font: 800 clamp(1.7rem, 6vw, 3rem) var(--font-mono); font-variant-numeric: tabular-nums; }
+.guidedActions { padding: .75rem; background: var(--color-grey-soft); border-block: 2px solid var(--color-black); }
 .guidedPrimary {
   display: grid;
   place-content: center;
@@ -146,8 +151,10 @@
 .discardLink { justify-self: start; padding: 0; border: 0; background: transparent; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; }
 
 .overview, .controls, .guidedWorkspace { display: grid; min-width: 0; gap: 1.25rem; align-content: start; }
+.durationSection { min-width: 0; }
+.durationSection h3 { margin: 0; padding-block-end: .5rem; border-block-end: 2px solid var(--color-black); }
 .durationList { list-style: none; padding: 0; margin: 0; }
-.durationList li { display: flex; justify-content: space-between; gap: .75rem; padding-block: .45rem; }
+.durationList li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem .75rem; padding-block: .45rem; }
 .durationList li + li { border-top: 1px solid var(--color-black); }
 .durationList strong { white-space: nowrap; }
 .batchDetails > summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
@@ -170,6 +177,7 @@
 
 @media (--tablet) {
   .batchOverview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guidedWorkspace { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: start; }
   .form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wide { grid-column: 1 / -1; }
 }
@@ -180,18 +188,13 @@
 }
 
 @media (--laptop) {
-  .overview, .guidedWorkspace { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+  .overview { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
   .outcome { grid-column: 1 / -1; }
   .collapsedHistory { display: block; }
   .history .historyToggle { display: none; }
   .timeline > li > div, .timeline > li > p { display: inline-block; vertical-align: top; }
   .timeline > li > div { width: 58%; padding-inline-end: 1rem; box-sizing: border-box; }
   .timeline > li > p { width: 42%; margin-block: 0; }
-}
-
-@media (--desktop) {
-  .batchOverview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .laneHeading { min-height: 3.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

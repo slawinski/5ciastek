@@ -84,7 +84,7 @@ function StageDurations({ card, cold }: { card: Card; cold: ReturnType<typeof co
   if (cold?.endedAt) stages.push({ id: cold.id, name: 'Chłodnia', startedAt: cold.startedAt,
     duration: (Date.parse(cold.endedAt) - Date.parse(cold.startedAt)) / 60_000 });
   stages.sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
-  return <section className={styles.panel} aria-labelledby="record-durations">
+  return <section className={styles.durationSection} aria-labelledby="record-durations">
     <h3 id="record-durations">Czas etapów</h3>
     {stages.length ? <ul className={styles.durationList}>{stages.map(stage => <li key={stage.id}>
       <span>{stage.name}</span><strong>{formatDuration(stage.duration)}</strong>
@@ -116,18 +116,20 @@ function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit }: { card: C
       occurredAt: new Date().toISOString(), requestKey: crypto.randomUUID() });
   }
 
-  return <section className={`${styles.panel} ${styles.guided}`} aria-labelledby="guided-title">
-    <p className={styles.eyebrow}>{card.plan.publication.label} · {card.plan.plannedPieces} szt. w planie</p>
-    {!closed(card) && !paused && <p className={styles.eyebrow}>{postCold ? 'Po retarderze' : `Etap ${guided.index + 1} z ${stages.length}`}</p>}
-    <h3 id="guided-title" className={styles.stage}>{paused || closed(card) ? (card.status === 'finished' ? 'Zakończona' : batchStatus(card.status)) : current?.name}</h3>
-    {!closed(card) && !paused && current && <p className={styles.guidedTimer}><RunningTime key={`${asOf}:${current.activityRunId}`} activity={current} asOf={asOf} /></p>}
-    {paused && cold && <p className={styles.guidedTimer}><ElapsedTime key={`${asOf}:${cold.id}`} startedAt={cold.startedAt} asOf={Date.parse(asOf)} /></p>}
-    {paused && <p>Wznów partię, gdy zaczniesz pieczenie.</p>}
-    {card.status === 'discarded' && card.history.at(-1)?.type === 'batch_discarded' && <p>Powód odrzucenia jest w historii partii.</p>}
-    {guided.pieces !== null && !postCold && <p><strong>{guided.pieces} szt.</strong> po podziale</p>}
-    {postCold && <p><strong>{guided.losses} szt.</strong> spisanych na straty{guided.remaining !== null && card.status !== 'discarded' && <> · <strong>{guided.remaining} szt.</strong> {closed(card) ? 'do sprzedaży' : 'pozostało'}</>}</p>}
-    {postCold && guided.remaining === null && card.status === 'finished' && <p>Liczba sztuk do sprzedaży: nieznana.</p>}
-    {canWrite && !closed(card) && current && <>
+  return <section className={styles.guided} aria-labelledby="guided-title">
+    <div className={styles.guidedSummary}>
+      <p className={styles.eyebrow}>{card.plan.publication.label} · {card.plan.plannedPieces} szt. w planie</p>
+      {!closed(card) && !paused && <p className={styles.eyebrow}>{postCold ? 'Po retarderze' : `Etap ${guided.index + 1} z ${stages.length}`}</p>}
+      <h3 id="guided-title" className={styles.stage}>{paused || closed(card) ? (card.status === 'finished' ? 'Zakończona' : batchStatus(card.status)) : current?.name}</h3>
+      {!closed(card) && !paused && current && <p className={styles.guidedTimer}><RunningTime key={`${asOf}:${current.activityRunId}`} activity={current} asOf={asOf} /></p>}
+      {paused && cold && <p className={styles.guidedTimer}><ElapsedTime key={`${asOf}:${cold.id}`} startedAt={cold.startedAt} asOf={Date.parse(asOf)} /></p>}
+      {paused && <p>Wznów partię, gdy zaczniesz pieczenie.</p>}
+      {card.status === 'discarded' && card.history.at(-1)?.type === 'batch_discarded' && <p>Powód odrzucenia jest w historii partii.</p>}
+      {guided.pieces !== null && !postCold && <p><strong>{guided.pieces} szt.</strong> po podziale</p>}
+      {postCold && <p><strong>{guided.losses} szt.</strong> spisanych na straty{guided.remaining !== null && card.status !== 'discarded' && <> · <strong>{guided.remaining} szt.</strong> {closed(card) ? 'do sprzedaży' : 'pozostało'}</>}</p>}
+      {postCold && guided.remaining === null && card.status === 'finished' && <p>Liczba sztuk do sprzedaży: nieznana.</p>}
+    </div>
+    {canWrite && !closed(card) && current && <div className={styles.guidedActions} role="group" aria-label="Akcje partii">
       <Button className={styles.guidedPrimary} type="button" disabled={disabled}
         onClick={() => quick({ kind: paused ? 'resume_guided_batch' : next ? 'advance_guided' : finalAction, payload: {} })}>
         {paused ? commands.resume_guided_batch : next ? <>Następny etap <span aria-hidden="true">→</span><small>{next.name}</small></>
@@ -155,7 +157,7 @@ function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit }: { card: C
         <p>Odrzucić całą partię? Historia zostanie zachowana.</p>
         <Button type="button" disabled={disabled} onClick={() => quick({ kind: 'discard_batch', payload: { reason: 'Decyzja operatora: przerwano produkcję partii.' } })}>Tak, odrzuć całą partię</Button>
       </div>}
-    </>}
+    </div>}
   </section>;
 }
 
@@ -500,22 +502,24 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
   }
 
   const cold = card?.guided ? coldStorage(card) : undefined;
+  const recordHeading = !card?.guided && <header className={styles.heading}>
+    <p className={styles.badge}>Dane syntetyczne</p>
+    <p>Zakład: <strong>{site}</strong>{batchId && <> · Partia: <strong>{batchId}</strong></>}</p>
+    {view && <p>{canWrite ? 'Odczyt i zapis' : 'Tylko odczyt'} · Odczyt z <Clock at={view.asOf} /></p>}
+  </header>;
+  const recordActions = <div className={styles.listActions}>
+    <Button type="button" disabled={!!working} onClick={() => void run('read', () => refresh(pending))}>Odśwież potwierdzoną historię</Button>
+    {!batchId && canWrite && !prefill && <Link className={styles.newBatchLink} href="/recipes" prefetch={false}>Wybierz recepturę na nową partię <span aria-hidden="true">→</span></Link>}
+  </div>;
   return <PageLayout title={batchId ? 'Karta partii' : 'Produkcja'} className={styles.workspace}>
     <nav className={styles.links} aria-label="Nawigacja rejestru">
       {batchId && <Link href={listHref(siteId)} prefetch={false}>Lista partii</Link>}
       <Link href={(prefill && batchStartHref(prefill)) ?? root}
         prefetch={false}>Wszystkie dostępne zakłady</Link>
     </nav>
-    {!card?.guided && <header className={styles.heading}>
-      <p className={styles.badge}>Dane syntetyczne</p>
-      <p>Zakład: <strong>{site}</strong>{batchId && <> · Partia: <strong>{batchId}</strong></>}</p>
-      {view && <p>{canWrite ? 'Odczyt i zapis' : 'Tylko odczyt'} · Odczyt z <Clock at={view.asOf} /></p>}
-    </header>}
-    {(!card?.guided || pending || working || needsRefresh || (notice && notice !== 'Zapis potwierdzony w historii.')) && <div className={styles.panel}>
-      <div className={styles.listActions}>
-        <Button type="button" disabled={!!working} onClick={() => void run('read', () => refresh(pending))}>Odśwież potwierdzoną historię</Button>
-        {!batchId && canWrite && !prefill && <Link className={styles.newBatchLink} href="/recipes" prefetch={false}>Wybierz recepturę na nową partię <span aria-hidden="true">→</span></Link>}
-      </div>
+    {batchId && recordHeading}
+    {(!card?.guided || pending || working || needsRefresh || (notice && notice !== 'Zapis potwierdzony w historii.')) && <div className={batchId ? styles.panel : styles.boardToolbar}>
+      {batchId ? recordActions : <div className={styles.toolbarRow}>{recordHeading}{recordActions}</div>}
       {working && <p role="status">{working === 'write' ? 'Wysyłanie polecenia…' : 'Odczytywanie historii…'}</p>}
       {!read.ok && !notice && <p role="alert">{read.message}</p>}
       <p className={styles.status} ref={status} role="status" tabIndex={-1}>{notice}</p>

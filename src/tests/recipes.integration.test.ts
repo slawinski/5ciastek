@@ -47,8 +47,19 @@ test('isolated SQLite publication, authorization, history, export and restore', 
     await assert.rejects(payload.update({ collection: 'publications', id: first.id, user: admin, overrideAccess: false, data: { version: 99 } }));
     await assert.rejects(payload.update({ collection: 'recipes', id: recipe.id, user: editor, overrideAccess: false, data: { portionGrams: '750', publishNow: true } }));
     assert.equal((await read()).totalDocs, 1);
-    await payload.update({ collection: 'recipes', id: recipe.id, user: editor, overrideAccess: false, data: { publishNow: true } });
+    const profile = await payload.create({ collection: 'baking-profiles', user: editor, overrideAccess: false,
+      data: { name: 'Chleb testowy', revision: 99, steps: [{ temperatureC: 230, minutes: 15 }] } });
+    assert.equal(profile.revision, 1);
+    await assert.rejects(payload.update({ collection: 'baking-profiles', id: profile.id, user: baker, overrideAccess: false, data: { program: 'Zmiana' } }));
+    await assert.rejects(payload.findByID({ collection: 'baking-profiles', id: profile.id, user: baker, overrideAccess: false }));
+    await assert.rejects(payload.update({ collection: 'baking-profiles', id: profile.id, user: editor, overrideAccess: false,
+      data: { steps: [{ temperatureC: 230.5 }] } }));
+    const updatedProfile = await payload.update({ collection: 'baking-profiles', id: profile.id, user: editor, overrideAccess: false,
+      data: { steps: [{ temperatureC: 225 }] } });
+    assert.equal(updatedProfile.revision, 2);
+    await payload.update({ collection: 'recipes', id: recipe.id, user: editor, overrideAccess: false, data: { bakingProfile: profile.id, publishNow: true } });
     assert.equal((await read()).totalDocs, 2);
+    assert.equal(snapshotSchema.parse((await read()).docs.find(doc => doc.version === 2)?.snapshot).bakingProfileId, profile.id);
     assert.deepEqual((await payload.findByID({ collection: 'publications', id: first.id, user: editor, overrideAccess: false, depth: 0 })).snapshot, frozen);
     await payload.create({ collection: 'recipes', user: editor, overrideAccess: false, data: { name: 'Prywatna', audience: 'editors', standalone: true, yield: 1, description: 'Prywatne', ingredients: [{ ingredient: flour.id, mass: '1' }], process: [{ instruction: 'Test' }], publishNow: true } });
     assert.equal((await read()).totalDocs, 2);
@@ -185,8 +196,10 @@ test('isolated SQLite publication, authorization, history, export and restore', 
     const db = drizzle(client);
     assert.equal((await client.execute('PRAGMA foreign_keys')).rows[0].foreign_keys, 1);
     const req = await createLocalReq({}, payload);
+    const { down: downBakingProfiles } = await import('@/migrations/20261217_171835_baking_profiles');
     const { down: downFormats } = await import('@/migrations/20261210_215640_dough_portion_formats');
     const { down: downProcedures } = await import('@/migrations/20261210_185837_recipe_procedures');
+    await downBakingProfiles({ db, payload, req });
     await downFormats({ db, payload, req });
     await downProcedures({ db, payload, req });
     const recipesBeforeScenarioMigration = (await client.execute('SELECT * FROM recipes ORDER BY id')).rows;

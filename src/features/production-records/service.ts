@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { APIError, type PayloadRequest, type Where } from 'payload';
 import { z } from 'zod';
 import { snapshotSchema } from '../recipes/schema';
+import { bakingProfileSchema } from '../recipes/baking-profile';
 import { permitsBatch, permitsWrite, recorderDenied, recorderUnavailable, withRecorderRequest } from './access';
 import { canonicalRecorderIntent, prepareRecorderCommand } from './commands';
 import { projectRecorder, type BatchCard, type RecorderScope } from './projection';
@@ -13,6 +14,16 @@ const query = (req: PayloadRequest) => ({ req, overrideAccess: false, depth: 0 }
 const whereScope = ({ siteId, batchId }: RecorderScope): Where => ({ siteId: { equals: siteId },
   ...(batchId === undefined ? {} : { batchId: { equals: batchId } }) });
 const fingerprintPattern = new RegExp(`^${RECORDER_VERSION}:[a-f0-9]{64}$`);
+
+async function loadBakingProfile(req: PayloadRequest, card: BatchCard) {
+  if (card.status !== 'retarded' || card.plan.bakingProfileId === undefined) return undefined;
+  // The recorder grant already scoped this card. Resolve only its frozen reference, not a client-supplied ID.
+  const doc = await req.payload.findByID({ collection: 'baking-profiles', id: card.plan.bakingProfileId,
+    req, overrideAccess: true, depth: 0, disableErrors: true });
+  const profile = bakingProfileSchema.safeParse(doc);
+  if (!profile.success) throw recorderUnavailable();
+  return profile.data;
+}
 
 function receiptFor(requestKey: string, group: CommittedGroup) {
   const { schemaVersion, commandId, siteId, batchId, firstSequence, lastSequence, batchRevision, events } = group;
@@ -80,9 +91,11 @@ export async function readProductionRecords(headers: Headers, siteId: string, ba
       cards.push(...projection.batches);
     }
     if (batchId !== undefined && !cards.length) throw recorderDenied();
+    const bakingProfilePreview = batchId === undefined ? undefined : await loadBakingProfile(req, cards[0]);
     return {
       view: { schemaVersion: RECORDER_VERSION, asOf, synthetic: true as const,
-        site: { id: site.id, label: site.label }, canWrite: permitsWrite(grant), batches: cards.map(cardView) },
+        site: { id: site.id, label: site.label }, canWrite: permitsWrite(grant), batches: cards.map(cardView),
+        ...(bakingProfilePreview ? { bakingProfilePreview } : {}) },
       readPoint: { schemaVersion: RECORDER_VERSION, siteId, batchId: batchId ?? null,
         accountId: actor.id, role: grant.role, batchIds: grant.batchIds ?? null, lastCompletePosition },
     };
@@ -135,6 +148,7 @@ export async function saveProductionRecord(headers: Headers, siteId: string, inp
     if (projection.lastSequence > head) throw recorderUnavailable();
     const candidate = prepareRecorderCommand(command, { siteId, actorId, commandId: randomUUID(), batch,
       firstSequence: head + 1, recordedAt: asOf, publication,
+      bakingProfile: kind === 'resume_guided_batch' && batch ? await loadBakingProfile(req, batch) : undefined,
       eventIds: Array.from({ length: recorderEventCount(kind) }, () => randomUUID()) });
     if (candidate.status !== 'prepared') throw new APIError(candidate.reason, candidate.status === 'conflict' ? 409 : 400);
     const { events, ...group } = candidate.group;

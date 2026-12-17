@@ -35,6 +35,7 @@ export const draftSchema = z.object({
   process: z.array(z.object({ instruction: z.string().trim().min(1).max(10000) })).min(1).max(100),
   ingredients: z.array(z.object({ ingredient: ingredientSchema, mass: massSchema })).min(1).max(200),
   formats: draftFormatsSchema,
+  bakingProfileId: z.int().positive().optional(),
 });
 export const snapshotSchema = draftSchema.omit({ standalone: true, portionGrams: true, ingredients: true, formats: true }).extend({
   ingredients: z.array(ingredientSchema.omit({ id: true }).extend({ ingredientId: z.number(), mass: massSchema })),
@@ -47,4 +48,5 @@ export interface DraftInput {
   description: string; process: { instruction: string }[];
   ingredients: { ingredient: { id: number; name: string; kind: string; flourType?: string | null; composition?: z.input<typeof compositionSchema> | null }; mass: string }[];
   formats?: z.input<typeof draftFormatsSchema>;
+  bakingProfileId?: number;
 }

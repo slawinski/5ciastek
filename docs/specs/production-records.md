@@ -110,6 +110,8 @@ Pod zegarem trwającej fermentacji w masie operator może wielokrotnie użyć pr
 
 Jeśli instrukcje receptury prowadzą kolejno przez „Autolizę”, „Mieszanie” i „Fermentację w masie”, ręczna karta nowej partii przechodzi bezpośrednio z autolizy do fermentacji w masie. Piekarz potwierdza rozpoczęcie autolizy przy pierwszym uruchomieniu miksera, a przy ponownym uruchomieniu potwierdza przejście jednym kliknięciem: koniec autolizy i początek fermentacji mają ten sam czas. Rejestr pracy miksera oraz dodania soli i zakwasu pozostaje do etapu [Kurhan](../company-milestones.md#milestone-kurhan), gdy dostępne będzie zdalne pozyskiwanie danych.
 
+Receptura może wskazać jeden współdzielony profil wypieku. Publikacja utrwala przypisanie, a start pieczenia utrwala sprawdzoną na karcie wersję i treść nastaw; zmiana wersji między odczytem a zapisem wymaga odświeżenia. Nastawy są instrukcją, nie pomiarem. W trakcie pieczenia operator może dopisać notatkę o odstępstwie. Czas notatki nie może wyprzedzać czasu serwera. Zdarzenie zachowuje autora na potrzeby audytu; karta pokazuje czas i tekst notatki. Brak przypisania nie blokuje wypieku.
+
 ### EVT-REQ-016
 
 Dla zarejestrowanej zmiany analityk musi móc porównać planowaną i rzeczywistą wydajność oraz wskazać trzy najdłuższe czynności na podstawie zapisanych czasów. Wynik musi rozdzielać czas procesu i nakład osób oraz ujawniać braki wpisów i nieuzgodnioną alokację. Weryfikacja użyteczności obejmuje czas uzupełnienia danych na partię, odsetek brakujących wpisów i rzeczywiste roboczogodziny na 100 sztuk; nie wolno przedstawiać ich jako zmierzonych KPI bez danych. Brak rzeczywistego uzysku nie jest zerowym mianownikiem do wyliczenia wydajności.

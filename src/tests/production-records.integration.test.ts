@@ -11,6 +11,7 @@ import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
 import { APIError, createLocalReq, getPayload, handleEndpoints } from 'payload';
 import { down } from '@/migrations/20261208_131929_production_records';
+import type { RecorderCommand } from '@/features/production-records/schema';
 
 const status = (code: number) => (error: unknown) => error instanceof APIError && error.status === code;
 const instant = (hhmm: string) => `2026-12-08T${hhmm}:00+01:00`;
@@ -537,6 +538,49 @@ test('owned SQLite migrates and stores complete scoped production commands', asy
           } finally {
             await payload.update({ collection: 'recipes', id: recipe.id, user: viewer, overrideAccess: false, data: { archived: false } });
           }
+        } finally { process.env.PRODUCTION_RECORDS_GRANTS = grants; }
+      });
+      await t.test('uses the reviewed profile revision at baking start and keeps it after a CMS edit', async () => {
+        process.env.PRODUCTION_RECORDS_GRANTS = JSON.stringify([{ ...sites[0], publicationIds: 'catalog',
+          grants: [{ accountId: viewer.id, role: 'admin-operator' }] }, sites[1]]);
+        try {
+          const profile = await payload.create({ collection: 'baking-profiles', user: viewer, overrideAccess: false,
+            data: { name: 'Wypiek testowy', revision: 1, steps: [{ temperatureC: 230, minutes: 15 }] } });
+          const updated = await payload.update({ collection: 'recipes', id: recipe.id, user: viewer, overrideAccess: false,
+            data: { bakingProfile: profile.id, publishNow: true } });
+          const published = await exactPublication(recipe.id, updated.publicationNumber!);
+          const batchId = 'profile-bake';
+          const save = (command: RecorderCommand) => saveProductionRecord(viewerHeaders, site, command);
+          const read = () => readProductionRecords(viewerHeaders, site, batchId);
+          let receipt = await save({ ...create(batchId, 'profile-start', published.id), kind: 'start_guided_batch' });
+          const envelope = (requestKey: string) => ({ batchId, requestKey, expectedRevision: receipt.batchRevision, occurredAt: new Date().toISOString() });
+          const plan = (await read()).view.batches[0].plan;
+          for (let i = 1; i < (plan.guidedStages?.length ?? 0); i++) {
+            receipt = await save({ ...envelope(`profile-advance-${i}`), kind: 'advance_guided', payload: {} });
+          }
+          receipt = await save({ ...envelope('profile-retard'), kind: 'retard_batch', payload: {} });
+          assert.equal((await read()).view.bakingProfilePreview?.revision, 1);
+          await payload.update({ collection: 'baking-profiles', id: profile.id, user: viewer, overrideAccess: false,
+            data: { steps: [{ temperatureC: 225 }] } });
+          const resume = { ...envelope('profile-resume'), kind: 'resume_guided_batch' as const };
+          await assert.rejects(save({ ...resume, payload: { profileRevision: 1 } }), status(409));
+          const refreshed = (await read()).view.bakingProfilePreview;
+          assert.equal(refreshed?.revision, 2);
+          const accepted = { ...resume, payload: { profileRevision: refreshed?.revision } };
+          receipt = await save(accepted);
+          await payload.update({ collection: 'baking-profiles', id: profile.id, user: viewer, overrideAccess: false,
+            data: { steps: [{ temperatureC: 215 }] } });
+          assert.deepEqual(await save(accepted), receipt);
+          const activity = (await read()).view.batches[0].activities.at(-1)!;
+          assert.equal(activity.bakingProfile?.revision, 2);
+          assert.equal(activity.bakingProfile.steps[0].temperatureC, 225);
+          const note = { ...envelope('profile-note'), kind: 'record_baking_note' as const,
+            payload: { activityRunId: activity.activityRunId, note: 'Dopiek 4 min dłużej' } };
+          receipt = await save(note);
+          assert.equal((await read()).view.batches[0].history.at(-1)?.type, 'baking_note_recorded');
+          receipt = await save({ ...envelope('profile-cooling'), kind: 'advance_guided', payload: {} });
+          await assert.rejects(save({ ...note, ...envelope('profile-late-note') }), status(409));
+          assert.equal((await read()).view.batches[0].activities.find(run => run.activityRunId === activity.activityRunId)?.bakingProfile?.revision, 2);
         } finally { process.env.PRODUCTION_RECORDS_GRANTS = grants; }
       });
     } finally { client.close(); await payload.destroy(); }

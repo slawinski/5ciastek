@@ -13,6 +13,7 @@ import * as migration_20261208_131929_production_records from './20261208_131929
 import * as migration_20261210_153603_recipe_archive from './20261210_153603_recipe_archive';
 import * as migration_20261210_185837_recipe_procedures from './20261210_185837_recipe_procedures';
 import * as migration_20261210_215640_dough_portion_formats from './20261210_215640_dough_portion_formats';
+import * as migration_20261217_171835_baking_profiles from './20261217_171835_baking_profiles';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261210_215640_dough_portion_formats.up,
     down: migration_20261210_215640_dough_portion_formats.down,
-    name: '20261210_215640_dough_portion_formats'
+    name: '20261210_215640_dough_portion_formats',
+  },
+  {
+    up: migration_20261217_171835_baking_profiles.up,
+    down: migration_20261217_171835_baking_profiles.down,
+    name: '20261217_171835_baking_profiles'
   },
 ];

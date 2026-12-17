@@ -2,7 +2,7 @@ export function unfinishedFeaturesEnabled() {
   return process.env.ENABLE_UNFINISHED_FEATURES === 'true';
 }
 
-const editorialCollections = new Set(['users', 'ingredients', 'recipes', 'publications', 'recipe-procedures']);
+const editorialCollections = new Set(['users', 'ingredients', 'recipes', 'publications', 'recipe-procedures', 'baking-profiles']);
 const supportingApiPaths = new Set(['payload-preferences', 'payload-locked-documents', 'production-record-groups', 'production-record-events']);
 const exactPaths = new Set([
   '/', '/hydration', '/login', '/recipes', '/api/access',

@@ -3,6 +3,7 @@ import type { Access, CollectionConfig, PayloadRequest } from 'payload';
 import { APIError, ValidationError } from 'payload';
 import { ZodError } from 'zod';
 import { freezeRecipe } from '@/features/recipes/publication';
+import { bakingSettingsSchema } from '@/features/recipes/baking-profile';
 import { draftFormatsSchema, draftSchema, massSchema, MAX_RECIPE_FORMATS, snapshotSchema, type Snapshot } from '@/features/recipes/schema';
 
 export const administrator = ({ req }: { req: Pick<PayloadRequest, 'user'> }) => req.user?.role === 'administrator';
@@ -95,6 +96,32 @@ export const RecipeProcedures: CollectionConfig = {
   ],
 };
 
+export const BakingProfiles: CollectionConfig = {
+  slug: 'baking-profiles', labels: { singular: 'Profil wypieku', plural: 'Profile wypieku' },
+  lockDocuments: false,
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'oven', 'program', 'revision'] },
+  access: { create: editor, read: editor, update: editor, delete: () => false },
+  hooks: { beforeChange: [({ data, originalDoc }) => {
+    const parsed = bakingSettingsSchema.safeParse({ ...originalDoc, ...data });
+    if (!parsed.success) throw new ValidationError({ collection: 'baking-profiles', errors: parsed.error.issues.map(issue => ({
+      path: issue.path.join('.'), message: 'Sprawdź wartość nastawy wypieku.',
+    })) });
+    return { ...data, name: parsed.data.name, revision: (originalDoc?.revision ?? 0) + 1 };
+  }] },
+  fields: [
+    { name: 'name', label: 'Nazwa', type: 'text', required: true, maxLength: 200 },
+    { name: 'oven', label: 'Piec', type: 'text', maxLength: 200 },
+    { name: 'program', label: 'Program pieca', type: 'text', maxLength: 200 },
+    { name: 'steps', label: 'Kroki wypieku', type: 'array', required: true, minRows: 1, maxRows: 20, fields: [
+      { name: 'temperatureC', label: 'Temperatura (°C)', type: 'number', required: true, min: 1, max: 500 },
+      { name: 'minutes', label: 'Czas tego kroku (min)', type: 'number', min: 1, max: 1440 },
+      { name: 'instruction', label: 'Instrukcja, np. para lub wyciąg', type: 'textarea', maxLength: 1000 },
+    ] },
+    { name: 'revision', label: 'Wersja', type: 'number', required: true, admin: { readOnly: true },
+      access: { create: () => false, update: () => false } },
+  ],
+};
+
 export const Recipes: CollectionConfig = {
   slug: 'recipes', labels: { singular: 'Receptura', plural: 'Receptury' },
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'archived', 'publicationNumber', 'updatedAt'] },
@@ -131,7 +158,9 @@ export const Recipes: CollectionConfig = {
           collection: 'recipe-procedures', id: procedureId, req, overrideAccess: false, depth: 0,
         });
         const process = procedure ? procedure.steps : merged.process;
-        snapshots.set(operation === 'create' ? 'create' : String(originalDoc.id), freezeRecipe(draftSchema.parse({ ...merged, ingredients, process })));
+        const bakingProfileId = typeof merged.bakingProfile === 'object' ? merged.bakingProfile?.id : merged.bakingProfile;
+        if (bakingProfileId != null) await req.payload.findByID({ collection: 'baking-profiles', id: bakingProfileId, req, overrideAccess: false, depth: 0 });
+        snapshots.set(operation === 'create' ? 'create' : String(originalDoc.id), freezeRecipe(draftSchema.parse({ ...merged, ingredients, process, bakingProfileId })));
       } catch (error) {
         const errors = error instanceof ZodError
           ? error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message }))
@@ -177,6 +206,8 @@ export const Recipes: CollectionConfig = {
     ] },
     { name: 'procedure', label: 'Procedura', type: 'relationship', relationTo: 'recipe-procedures',
       admin: { description: 'Etapy z wybranej procedury są kopiowane do nowej publikacji przy zapisie.' } },
+    { name: 'bakingProfile', label: 'Domyślny profil wypieku', type: 'relationship', relationTo: 'baking-profiles',
+      admin: { description: 'Opublikuj recepturę po zmianie przypisania. Nastawy są utrwalane przy rozpoczęciu wypieku.' } },
     { name: 'process', label: 'Etapy własne (gdy nie wybrano procedury)', type: 'array', fields: [{ name: 'instruction', label: 'Instrukcja, orientacyjny czas i temperatura', type: 'textarea', required: true }] },
     { name: 'publicationNumber', label: 'Ostatnia wersja publikacji', type: 'number', defaultValue: 0, admin: { readOnly: true }, access: { create: () => false, update: () => false } },
     { name: 'publishNow', label: 'Opublikuj nową niezmienną wersję przy zapisie', type: 'checkbox', defaultValue: false },

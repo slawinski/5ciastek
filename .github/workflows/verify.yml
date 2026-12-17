@@ -19,7 +19,7 @@ jobs:
       - name: Environment and lockfile installation
         run: node --version && npm --version && git rev-parse HEAD && npm ci
       - run: npm run lint
-      - run: npm test
+      - run: npm test -- --maxWorkers=3
       - run: npm run test:integration
       - name: Production build
         env:

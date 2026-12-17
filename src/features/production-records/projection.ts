@@ -1,5 +1,5 @@
 import { grams, percent, ratio, roundGrams } from '../recipes/precision';
-import { afterRetarder } from './guided-stages';
+import { afterRetarder, isBulkFermentation } from './guided-stages';
 import { RECORDER_VERSION, committedGroupSchema, instantSchema, type CommittedGroup, type FrozenPlan, type StoredEvent } from './schema';
 
 export class RecorderSourceError extends Error {}
@@ -57,6 +57,15 @@ export function applyBatchGroup(runs: Map<string, ActivityRun>, history: readonl
       if (!paused || index !== stages.length - 1 || Date.parse(event.occurredAt) < Date.parse(previous.occurredAt)
         || event.type !== 'activity_started' || event.payload.kind !== 'phase' || event.payload.name !== afterRetarder[0].name
         || event.payload.classification !== afterRetarder[0].classification) throw new ActivityConflict('Możesz wznowić tylko partię z retardera.');
+      if (first.type !== 'batch_created' || event.payload.bakingProfile?.id !== first.payload.bakingProfileId) {
+        throw new ActivityConflict('Niewłaściwy profil wypieku.');
+      }
+    } else if (kind === 'record_baking_note') {
+      const event = events[0];
+      if (event.type !== 'baking_note_recorded' || index !== stages.length || !current || current.endedAt !== null
+        || event.activityRunId !== current.activityRunId || Date.parse(event.occurredAt) < Date.parse(current.startedAt)) {
+        throw new ActivityConflict('Notatkę można zapisać tylko w trakcie bieżącego pieczenia.');
+      }
     } else if (kind === 'complete_guided_batch') {
       if (index !== stages.length + 1 || current?.endedAt !== null) throw new ActivityConflict('Najpierw zakończ schładzanie.');
     } else if (kind === 'write_off_loaves') {
@@ -69,17 +78,25 @@ export function applyBatchGroup(runs: Map<string, ActivityRun>, history: readonl
       if (!Number.isSafeInteger(counts.losses + event.payload.pieces) || (counts.remaining !== null && event.payload.pieces > counts.remaining)) {
         throw new ActivityConflict('Zbyt wiele bochenków do spisania.');
       }
+    } else if (kind === 'record_dough_fold') {
+      const event = events[0];
+      if (event.type !== 'dough_fold_recorded' || !current || current.endedAt !== null || !isBulkFermentation(current.name)
+        || event.activityRunId !== current.activityRunId || Date.parse(event.occurredAt) < Date.parse(current.startedAt)) {
+        throw new ActivityConflict('Składanie można zapisać tylko w trakcie bieżącej fermentacji w masie.');
+      }
     } else if (kind === 'record_loaf_count') {
       if (postCold || !stages.slice(0, index + 1).some(stage => stage.countHere)) throw new ActivityConflict('Liczbę bochenków podaj od dzielenia do schowania partii.');
     } else if (kind !== 'change_worker_count' && kind !== 'record_measurement' && kind !== 'discard_batch') {
       throw new ActivityConflict('Użyj akcji bieżącego etapu.');
     }
   } else if (kind === 'start_guided_batch' || kind === 'advance_guided' || kind === 'record_loaf_count' || kind === 'retard_batch'
-    || kind === 'resume_guided_batch' || kind === 'complete_guided_batch' || kind === 'write_off_loaves') {
+    || kind === 'resume_guided_batch' || kind === 'complete_guided_batch' || kind === 'write_off_loaves' || kind === 'record_dough_fold'
+    || kind === 'record_baking_note') {
     throw new ActivityConflict('Partia nie ma ustalonych etapów.');
   }
   for (const event of events) {
-    if (event.type === 'batch_created' || event.type === 'loaf_count_recorded' || event.type === 'loaves_written_off') continue;
+    if (event.type === 'batch_created' || event.type === 'loaf_count_recorded' || event.type === 'loaves_written_off'
+      || event.type === 'dough_fold_recorded' || event.type === 'baking_note_recorded') continue;
     if (event.type === 'batch_finished' || event.type === 'batch_discarded' || event.type === 'guided_batch_completed' || event.type === 'batch_retarded') {
       const end = Date.parse(event.occurredAt);
       if (history.some(fact => Date.parse(fact.occurredAt) > end)) {
@@ -101,10 +118,12 @@ export function applyBatchGroup(runs: Map<string, ActivityRun>, history: readonl
     const run = runs.get(activityRunId);
     if (event.type === 'activity_started') {
       if (run) throw new ActivityConflict('Aktywność już została rozpoczęta.');
-      const { name, kind: runKind, classification, workerCount } = event.payload;
+      const { name, kind: runKind, classification, workerCount, bakingProfile } = event.payload;
+      if (bakingProfile && kind !== 'resume_guided_batch') throw new ActivityConflict('Profil można utrwalić tylko w chwili rozpoczęcia wypieku.');
       if (kind === 'transition_phase' && runKind !== 'phase') throw new ActivityConflict('Przejście wymaga etapu.');
       runs.set(activityRunId, { activityRunId, kind: runKind, name, classification,
-        startedAt: occurredAt, endedAt: null, segments: [{ startedAt: occurredAt, endedAt: null, workerCount }] });
+        ...(bakingProfile ? { bakingProfile } : {}), startedAt: occurredAt, endedAt: null,
+        segments: [{ startedAt: occurredAt, endedAt: null, workerCount }] });
       continue;
     }
     if (!run || run.endedAt !== null) throw new ActivityConflict('Aktywność nie trwa.');

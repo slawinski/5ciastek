@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Button from '@/components/Button';
 import GuidedStart from './GuidedStart';
-import { afterRetarder } from './guided-stages';
+import { afterRetarder, isBulkFermentation } from './guided-stages';
+import type { BakingProfile } from '../recipes/baking-profile';
 import { PageLayout } from '@/components/PageLayout';
 import { loadProductionRecordsAction, saveProductionRecordAction, type RecordRead } from './record.actions';
 import { recorderCommandSchema, type RecorderCommand } from './schema';
@@ -26,7 +27,8 @@ const commands = { create_batch: 'Utwórz partię', start_activity: 'Rozpocznij 
   transition_phase: 'Przejdź do następnego etapu', change_worker_count: 'Zmień liczbę osób',
   record_measurement: 'Zapisz pomiar', finish_batch: 'Rozlicz partię', discard_batch: 'Odrzuć partię',
   start_guided_batch: 'Utwórz i rozpocznij partię', advance_guided: 'Następny etap', record_loaf_count: 'Zapisz bochenki', retard_batch: 'Schowaj do retardera',
-  resume_guided_batch: 'Wznów i rozpocznij pieczenie', complete_guided_batch: 'Zakończ partię', write_off_loaves: 'Spisz bochenki na straty' };
+  resume_guided_batch: 'Wznów i rozpocznij pieczenie', complete_guided_batch: 'Zakończ partię', write_off_loaves: 'Spisz bochenki na straty',
+  record_dough_fold: 'Zapisz składanie', record_baking_note: 'Zapisz notatkę o wypieku' };
 const shortcuts = { activity: 'Aktywności', record_measurement: 'Pomiar', finish_batch: 'Rozliczenie', discard_batch: 'Odrzucenie' } as const;
 type Action = keyof typeof shortcuts;
 const measurementLabels = { input_mass: 'Masa wejściowa', dough_loss: 'Strata ciasta', retained_dough: 'Odłożona resztka ciasta',
@@ -40,6 +42,7 @@ const classifications = { active: 'Aktywny', passive: 'Pasywny', support: 'Pomoc
 const timeTypes = ['active', 'passive', 'support'] as const;
 const minutes = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 });
 const clock = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Europe/Warsaw' });
+const foldClock = new Intl.DateTimeFormat('pl-PL', { timeStyle: 'medium', timeZone: 'Europe/Warsaw' });
 const unconfirmed = 'Nie potwierdzono zapisu. Odczytaj historię lub ponów to samo polecenie.';
 const decimal = (value: string) => value.replace('.', ',');
 
@@ -93,13 +96,13 @@ function StageDurations({ card, cold }: { card: Card; cold: ReturnType<typeof co
 }
 
 type QuickCommand = Extract<RecorderCommand, { kind: 'advance_guided' | 'retard_batch' | 'change_worker_count' | 'record_loaf_count' | 'discard_batch'
-  | 'resume_guided_batch' | 'complete_guided_batch' | 'write_off_loaves' }>;
+  | 'resume_guided_batch' | 'complete_guided_batch' | 'write_off_loaves' | 'record_dough_fold' | 'record_baking_note' }>;
 type QuickIntent = {
   [K in QuickCommand['kind']]: Pick<Extract<QuickCommand, { kind: K }>, 'kind' | 'payload'>
 }[QuickCommand['kind']];
 
-function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit }: { card: Card; asOf: string; cold: ReturnType<typeof coldStorage>; canWrite: boolean; disabled: boolean; submit: (command: RecorderCommand) => void }) {
-  const [detail, setDetail] = useState<'count' | 'loss' | 'discard' | null>(null);
+function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit, bakingProfilePreview }: { card: Card; asOf: string; cold: ReturnType<typeof coldStorage>; canWrite: boolean; disabled: boolean; submit: (command: RecorderCommand) => void; bakingProfilePreview?: BakingProfile }) {
+  const [detail, setDetail] = useState<'count' | 'loss' | 'discard' | 'baking-note' | null>(null);
   const stages = card.plan.guidedStages!;
   const guided = card.guided!;
   const current = card.activities.at(-1);
@@ -108,6 +111,12 @@ function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit }: { card: C
   const next = stages[guided.index + 1] ?? (guided.index === stages.length ? afterRetarder[1] : undefined);
   const finalAction = postCold ? 'complete_guided_batch' : 'retard_batch';
   const workerCount = current?.segments.at(-1)?.workerCount ?? 1;
+  const baking = guided.index === stages.length && current?.status === 'active';
+  const recordedProfile = card.activities[stages.length]?.bakingProfile;
+  const profile = paused ? bakingProfilePreview : recordedProfile;
+  const activeFermentation = current?.status === 'active' && isBulkFermentation(current.name) ? current : null;
+  const folds = activeFermentation ? card.history.filter(event => event.type === 'dough_fold_recorded'
+    && event.activityRunId === activeFermentation.activityRunId) : [];
 
   function quick(intent: QuickIntent) {
     if (disabled || !canWrite || closed(card)) return;
@@ -121,15 +130,36 @@ function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit }: { card: C
     {!closed(card) && !paused && <p className={styles.eyebrow}>{postCold ? 'Po retarderze' : `Etap ${guided.index + 1} z ${stages.length}`}</p>}
     <h3 id="guided-title" className={styles.stage}>{paused || closed(card) ? (card.status === 'finished' ? 'Zakończona' : batchStatus(card.status)) : current?.name}</h3>
     {!closed(card) && !paused && current && <p className={styles.guidedTimer}><RunningTime key={`${asOf}:${current.activityRunId}`} activity={current} asOf={asOf} /></p>}
+    {activeFermentation && <div className={styles.foldRow}>
+      {canWrite && <Button type="button" disabled={disabled} onClick={() => quick({ kind: 'record_dough_fold',
+        payload: { activityRunId: activeFermentation.activityRunId } })}>+ {commands.record_dough_fold}</Button>}
+      <p role="status">{folds.length ? `Liczba zapisów: ${folds.length}` : 'Nie zapisano składania'}</p>
+      {folds.length > 0 && <ol className={styles.foldTimes} aria-label="Godziny składania">
+        {folds.map(event => <li key={event.eventId}>
+          <time dateTime={event.occurredAt} title={clock.format(new Date(event.occurredAt))}>{foldClock.format(new Date(event.occurredAt))}</time>
+        </li>)}
+      </ol>}
+    </div>}
     {paused && cold && <p className={styles.guidedTimer}><ElapsedTime key={`${asOf}:${cold.id}`} startedAt={cold.startedAt} asOf={Date.parse(asOf)} /></p>}
     {paused && <p>Wznów partię, gdy zaczniesz pieczenie.</p>}
+    {profile && <section className={styles.bakingProfile} aria-label="Nastawy wypieku">
+      <h4>{profile.name} · wersja {profile.revision}</h4>
+      {profile.oven && <p>Piec: {profile.oven}</p>}
+      {profile.program && <p>Program: {profile.program}</p>}
+      <ol>{profile.steps.map((step, index) => <li key={index}>
+        {step.temperatureC} °C{step.minutes != null && <> · {step.minutes} min</>}{step.instruction && <> · {step.instruction}</>}
+      </li>)}</ol>
+      <p>{paused ? 'Nastawy do użycia przy starcie wypieku.' : 'Nastawy zapisane przy starcie wypieku.'}</p>
+    </section>}
+    {paused && !profile && <p>Brak przypisanego profilu wypieku.</p>}
     {card.status === 'discarded' && card.history.at(-1)?.type === 'batch_discarded' && <p>Powód odrzucenia jest w historii partii.</p>}
     {guided.pieces !== null && !postCold && <p><strong>{guided.pieces} szt.</strong> po podziale</p>}
     {postCold && <p><strong>{guided.losses} szt.</strong> spisanych na straty{guided.remaining !== null && card.status !== 'discarded' && <> · <strong>{guided.remaining} szt.</strong> {closed(card) ? 'do sprzedaży' : 'pozostało'}</>}</p>}
     {postCold && guided.remaining === null && card.status === 'finished' && <p>Liczba sztuk do sprzedaży: nieznana.</p>}
     {canWrite && !closed(card) && current && <>
       <Button className={styles.guidedPrimary} type="button" disabled={disabled}
-        onClick={() => quick({ kind: paused ? 'resume_guided_batch' : next ? 'advance_guided' : finalAction, payload: {} })}>
+        onClick={() => paused ? quick({ kind: 'resume_guided_batch', payload: { profileRevision: bakingProfilePreview?.revision } })
+          : quick({ kind: next ? 'advance_guided' : finalAction, payload: {} })}>
         {paused ? commands.resume_guided_batch : next ? <>Następny etap <span aria-hidden="true">→</span><small>{next.name}</small></>
           : postCold ? commands.complete_guided_batch : 'Schowaj do retardera'}
       </Button>
@@ -138,7 +168,16 @@ function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit }: { card: C
         {workerCount > 1 && <Button type="button" disabled={disabled} aria-label="Usuń jednego pracownika" onClick={() => quick({ kind: 'change_worker_count', payload: { activityRunId: current.activityRunId, workerCount: workerCount - 1 } })}>−</Button>}
         {guided.canCount && <Button type="button" disabled={disabled} aria-expanded={detail === 'count'} onClick={() => setDetail(detail === 'count' ? null : 'count')}>Podaj liczbę bochenków</Button>}
         {postCold && guided.remaining !== 0 && <Button type="button" disabled={disabled} aria-expanded={detail === 'loss'} onClick={() => setDetail(detail === 'loss' ? null : 'loss')}>{commands.write_off_loaves}</Button>}
+        {baking && <Button type="button" disabled={disabled} aria-expanded={detail === 'baking-note'} onClick={() => setDetail(detail === 'baking-note' ? null : 'baking-note')}>Dodaj notatkę o wypieku</Button>}
       </div>}
+      {baking && detail === 'baking-note' && <form className={styles.guidedEntry} onSubmit={event => {
+        event.preventDefault();
+        const note = new FormData(event.currentTarget).get('note');
+        if (typeof note === 'string' && note.trim()) quick({ kind: 'record_baking_note', payload: { activityRunId: current.activityRunId, note: note.trim() } });
+      }}>
+        <label>Notatka o wypieku <textarea name="note" rows={2} maxLength={500} required /></label>
+        <Button type="submit" disabled={disabled}>Zapisz notatkę</Button>
+      </form>}
       {(detail === 'count' || detail === 'loss') && <form className={styles.guidedEntry} key={detail} onSubmit={event => {
         event.preventDefault();
         const value = new FormData(event.currentTarget).get('pieces');
@@ -202,6 +241,8 @@ function historyLabel(event: Card['history'][number], activityNames: ReadonlyMap
     case 'batch_finished': return 'Rozliczono partię';
     case 'batch_retarded': return 'Schowano do retardera';
     case 'loaf_count_recorded': return `Zapisano liczbę bochenków: ${event.payload.pieces} szt.`;
+    case 'dough_fold_recorded': return 'Zapisano składanie ciasta';
+    case 'baking_note_recorded': return `Notatka o wypieku: ${event.payload.note}`;
     case 'loaves_written_off': return `Spisano na straty: ${event.payload.pieces} szt. · ${activityNames.get(event.activityRunId)}`;
     case 'guided_batch_completed': return 'Zakończono partię po schładzaniu';
     case 'batch_discarded': return 'Odrzucono partię';
@@ -531,7 +572,7 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
     {!batchId && canWrite && prefill && <GuidedStart siteId={siteId} payload={prefill} className={styles.guidedPrimary} />}
     {card?.guided && view && <>
       <div className={styles.guidedWorkspace}>
-        <GuidedBatch card={card} asOf={view.asOf} cold={cold} canWrite={canWrite} disabled={disabled} submit={submit} />
+        <GuidedBatch card={card} asOf={view.asOf} cold={cold} canWrite={canWrite} disabled={disabled} submit={submit} bakingProfilePreview={view.bakingProfilePreview} />
         <StageDurations card={card} cold={cold} />
       </div>
       {card.plan.portionPlan && <FrozenPortionPlan plan={card.plan.portionPlan} />}

@@ -275,7 +275,7 @@ it.each(['save', 'verify', 'confirm'] as const)('retains the exact ambiguous %s 
   expect(screen.getByLabelText('Nazwa kontrahenta').matches(':disabled')).toBe(true);
   click('Ponów dokładnie tę operację'); await waitFor(() => expect(mocks[kind]).toHaveBeenCalledTimes(2));
   expect(mocks[kind].mock.calls[1][0]).toEqual(mocks[kind].mock.calls[0][0]);
-  expect(screen.getByText('Brak dostępu.')).toBeTruthy();
+  expect(await screen.findByText('Brak dostępu.')).toBeTruthy();
 });
 it('uses globally latest verification as expected base even when head has no check', async () => {
   const order = verified(); order.head = { ...order.head, id: 4, version: 2 }; order.selectedRevision = order.head; order.headVerification = null; order.confirmationPreview = null; mount(order);

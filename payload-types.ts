@@ -72,6 +72,7 @@ export interface Config {
     recipes: Recipe;
     publications: Publication;
     'recipe-procedures': RecipeProcedure;
+    'baking-profiles': BakingProfile;
     'scenario-revisions': ScenarioRevision;
     'scenario-runs': ScenarioRun;
     'scenario-comparisons': ScenarioComparison;
@@ -103,6 +104,7 @@ export interface Config {
     recipes: RecipesSelect<false> | RecipesSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
     'recipe-procedures': RecipeProceduresSelect<false> | RecipeProceduresSelect<true>;
+    'baking-profiles': BakingProfilesSelect<false> | BakingProfilesSelect<true>;
     'scenario-revisions': ScenarioRevisionsSelect<false> | ScenarioRevisionsSelect<true>;
     'scenario-runs': ScenarioRunsSelect<false> | ScenarioRunsSelect<true>;
     'scenario-comparisons': ScenarioComparisonsSelect<false> | ScenarioComparisonsSelect<true>;
@@ -247,6 +249,10 @@ export interface Recipe {
    * Etapy z wybranej procedury są kopiowane do nowej publikacji przy zapisie.
    */
   procedure?: (number | null) | RecipeProcedure;
+  /**
+   * Opublikuj recepturę po zmianie przypisania. Nastawy są utrwalane przy rozpoczęciu wypieku.
+   */
+  bakingProfile?: (number | null) | BakingProfile;
   process?:
     | {
         instruction: string;
@@ -270,6 +276,25 @@ export interface RecipeProcedure {
     instruction: string;
     id?: string | null;
   }[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "baking-profiles".
+ */
+export interface BakingProfile {
+  id: number;
+  name: string;
+  oven?: string | null;
+  program?: string | null;
+  steps: {
+    temperatureC: number;
+    minutes?: number | null;
+    instruction?: string | null;
+    id?: string | null;
+  }[];
+  revision: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -934,6 +959,7 @@ export interface RecipesSelect<T extends boolean = true> {
         id?: T;
       };
   procedure?: T;
+  bakingProfile?: T;
   process?:
     | T
     | {
@@ -971,6 +997,26 @@ export interface RecipeProceduresSelect<T extends boolean = true> {
         instruction?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "baking-profiles_select".
+ */
+export interface BakingProfilesSelect<T extends boolean = true> {
+  name?: T;
+  oven?: T;
+  program?: T;
+  steps?:
+    | T
+    | {
+        temperatureC?: T;
+        minutes?: T;
+        instruction?: T;
+        id?: T;
+      };
+  revision?: T;
   updatedAt?: T;
   createdAt?: T;
 }

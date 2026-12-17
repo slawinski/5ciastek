@@ -1,6 +1,7 @@
 import { scaleRecipe } from '../recipes/scaling';
 import { calculatePortionPlan, type PortionPlan } from '../recipes/portion-plan';
 import type { Snapshot } from '../recipes/schema';
+import type { BakingProfile } from '../recipes/baking-profile';
 import { afterRetarder, guidedStagesFor } from './guided-stages';
 import { ActivityConflict, RecorderSourceError, applyBatchGroup, type BatchCard } from './projection';
 import { RECORDER_VERSION, committedGroupSchema, recorderCommandSchema, recorderEventCount,
@@ -15,6 +16,7 @@ export type RecorderCommandContext = {
   eventIds: readonly string[];
   batch: BatchCard | null;
   publication?: { id: string; versionKey: string; snapshot: Snapshot };
+  bakingProfile?: BakingProfile;
 };
 
 type PreparedCommand = { status: 'prepared'; group: CommittedGroup }
@@ -38,10 +40,12 @@ export function canonicalRecorderIntent(command: RecorderCommand): string {
       }) };
       break;
     }
-    case 'advance_guided': case 'retard_batch': case 'resume_guided_batch': case 'complete_guided_batch': payload = {}; break;
+    case 'advance_guided': case 'retard_batch': case 'complete_guided_batch': payload = {}; break;
+    case 'resume_guided_batch': payload = { profileRevision: command.payload.profileRevision }; break;
+    case 'record_baking_note': payload = { activityRunId: command.payload.activityRunId, note: command.payload.note }; break;
     case 'record_loaf_count': case 'write_off_loaves': payload = { pieces: command.payload.pieces }; break;
     case 'start_activity': payload = normalizedStart(command.payload); break;
-    case 'stop_activity': payload = { activityRunId: command.payload.activityRunId }; break;
+    case 'stop_activity': case 'record_dough_fold': payload = { activityRunId: command.payload.activityRunId }; break;
     case 'transition_phase': {
       const { activityRunId, next } = command.payload;
       payload = { activityRunId, next: normalizedStart({ ...next, kind: 'phase' }) };
@@ -74,7 +78,7 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
   const parsed = recorderCommandSchema.safeParse(input);
   if (!parsed.success) return { status: 'invalid', reason: 'Niepoprawne polecenie.' };
   const command = parsed.data;
-  const { publication, firstSequence, commandId, siteId, actorId, recordedAt, eventIds, batch } = context;
+  const { publication, bakingProfile, firstSequence, commandId, siteId, actorId, recordedAt, eventIds, batch } = context;
   const { batchId, kind, occurredAt, expectedRevision } = command;
   if (batch && (batch.batchId !== batchId || batch.siteId !== siteId)) throw new RecorderSourceError('Niewłaściwa historia partii.');
   if (expectedRevision !== (batch?.revision ?? 0) || (kind === 'create_batch' || kind === 'start_guided_batch' ? batch !== null : batch === null)) {
@@ -85,7 +89,7 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
   if (eventIds.length !== size || new Set(eventIds).size !== size) throw new RecorderSourceError('Niewłaściwe identyfikatory zdarzeń.');
   const envelope = (index: number): Omit<StoredEvent, 'type' | 'payload'> => ({ schemaVersion: RECORDER_VERSION,
     eventId: eventIds[index], commandId, siteId, batchId, actorId, source: 'manual', sequence: firstSequence + index, occurredAt, recordedAt });
-  const started = (index: number, run: StartRun): StoredEvent => {
+  const started = (index: number, run: StartRun): Extract<StoredEvent, { type: 'activity_started' }> => {
     const { activityRunId, ...payload } = normalizedStart(run);
     return { ...envelope(index), type: 'activity_started', activityRunId, payload };
   };
@@ -108,7 +112,8 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
       const guidedStages = kind === 'start_guided_batch' ? guidedStagesFor(publication.snapshot) : undefined;
       events = [{ ...envelope(0), type: 'batch_created', payload: {
         publication: { id: publication.id, versionKey: publication.versionKey, label: publication.snapshot.name },
-        plannedPieces, plannedGrams, ...(guidedStages ? { guidedStages } : {}), ...(portionPlan ? { portionPlan } : {}),
+         plannedPieces, plannedGrams, ...(guidedStages ? { guidedStages } : {}), ...(portionPlan ? { portionPlan } : {}),
+        ...(guidedStages && publication.snapshot.bakingProfileId !== undefined ? { bakingProfileId: publication.snapshot.bakingProfileId } : {}),
       } }];
       if (guidedStages) events.push(started(1, { ...guidedStages[0], activityRunId: eventIds[1], kind: 'phase', workerCount: 1 }));
       break;
@@ -123,9 +128,23 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
       break;
     }
     case 'record_loaf_count': events = [{ ...envelope(0), type: 'loaf_count_recorded', payload: command.payload }]; break;
+    case 'record_dough_fold': events = [{ ...envelope(0), type: 'dough_fold_recorded', activityRunId: command.payload.activityRunId, payload: {} }]; break;
     case 'retard_batch': events = [{ ...envelope(0), type: 'batch_retarded', payload: {} }]; break;
-    case 'resume_guided_batch': events = [started(0, { ...afterRetarder[0], activityRunId: eventIds[0], kind: 'phase',
-      workerCount: batch?.activities.at(-1)?.segments.at(-1)?.workerCount })]; break;
+    case 'resume_guided_batch': {
+      if (command.payload.profileRevision !== bakingProfile?.revision || batch?.plan.bakingProfileId !== bakingProfile?.id) {
+        return { status: 'conflict', reason: 'Profil wypieku zmienił się. Odśwież kartę.' };
+      }
+      const event = started(0, { ...afterRetarder[0], activityRunId: eventIds[0], kind: 'phase',
+        workerCount: batch?.activities.at(-1)?.segments.at(-1)?.workerCount });
+      events = [bakingProfile ? { ...event, payload: { ...event.payload, bakingProfile } } : event];
+      break;
+    }
+    case 'record_baking_note': {
+      if (Date.parse(occurredAt) > Date.parse(recordedAt)) return { status: 'invalid', reason: 'Czas notatki nie może wyprzedzać czasu serwera.' };
+      events = [{ ...envelope(0), type: 'baking_note_recorded', activityRunId: command.payload.activityRunId,
+        payload: { note: command.payload.note } }];
+      break;
+    }
     case 'complete_guided_batch': events = [{ ...envelope(0), type: 'guided_batch_completed', payload: {} }]; break;
     case 'write_off_loaves': {
       const current = batch?.activities.at(-1);

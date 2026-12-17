@@ -14,6 +14,8 @@ Rejestrator zapisuje czynności w strumieniu zdarzeń [EVT](../specs/production-
 <a id="safe-local-reproduction"></a>
 ## Bezpieczne powtórzenie testu lokalnie
 
+Profile wypieku wymagają migracji `20261217_171835_baking_profiles`. Po opublikowaniu przypisań lub zapisaniu nowych zdarzeń nie cofaj samej migracji ani samego kodu: starszy rejestr nie odtworzy nowych zdarzeń. Powrót do poprzedniego wydania wymaga odtworzenia razem poprzedniego kodu i sprawdzonej kopii bazy sprzed wdrożenia. Nowszą bazę zachowaj osobno, aby nie utracić późniejszych wpisów.
+
 W katalogu głównym repozytorium, z projektową wersją Node i zainstalowanymi zależnościami, najpierw zbuduj aplikację, jawnie wskazując jednorazową bazę na potrzeby kompilacji. Następnie uruchom test podstawowy rejestratora, nie podstawiając własnej bazy, uprawnień ani hasła:
 
 ```sh

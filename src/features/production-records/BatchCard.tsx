@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Button from '@/components/Button';
 import GuidedStart from './GuidedStart';
-import { afterRetarder } from './guided-stages';
+import { afterRetarder, isBulkFermentation } from './guided-stages';
 import { PageLayout } from '@/components/PageLayout';
 import { loadProductionRecordsAction, saveProductionRecordAction, type RecordRead } from './record.actions';
 import { recorderCommandSchema, type RecorderCommand } from './schema';
@@ -26,7 +26,8 @@ const commands = { create_batch: 'Utwórz partię', start_activity: 'Rozpocznij 
   transition_phase: 'Przejdź do następnego etapu', change_worker_count: 'Zmień liczbę osób',
   record_measurement: 'Zapisz pomiar', finish_batch: 'Rozlicz partię', discard_batch: 'Odrzuć partię',
   start_guided_batch: 'Utwórz i rozpocznij partię', advance_guided: 'Następny etap', record_loaf_count: 'Zapisz bochenki', retard_batch: 'Schowaj do retardera',
-  resume_guided_batch: 'Wznów i rozpocznij pieczenie', complete_guided_batch: 'Zakończ partię', write_off_loaves: 'Spisz bochenki na straty' };
+  resume_guided_batch: 'Wznów i rozpocznij pieczenie', complete_guided_batch: 'Zakończ partię', write_off_loaves: 'Spisz bochenki na straty',
+  record_dough_fold: 'Zapisz składanie' };
 const shortcuts = { activity: 'Aktywności', record_measurement: 'Pomiar', finish_batch: 'Rozliczenie', discard_batch: 'Odrzucenie' } as const;
 type Action = keyof typeof shortcuts;
 const measurementLabels = { input_mass: 'Masa wejściowa', dough_loss: 'Strata ciasta', retained_dough: 'Odłożona resztka ciasta',
@@ -40,6 +41,7 @@ const classifications = { active: 'Aktywny', passive: 'Pasywny', support: 'Pomoc
 const timeTypes = ['active', 'passive', 'support'] as const;
 const minutes = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 });
 const clock = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Europe/Warsaw' });
+const foldClock = new Intl.DateTimeFormat('pl-PL', { timeStyle: 'medium', timeZone: 'Europe/Warsaw' });
 const unconfirmed = 'Nie potwierdzono zapisu. Odczytaj historię lub ponów to samo polecenie.';
 const decimal = (value: string) => value.replace('.', ',');
 
@@ -93,7 +95,7 @@ function StageDurations({ card, cold }: { card: Card; cold: ReturnType<typeof co
 }
 
 type QuickCommand = Extract<RecorderCommand, { kind: 'advance_guided' | 'retard_batch' | 'change_worker_count' | 'record_loaf_count' | 'discard_batch'
-  | 'resume_guided_batch' | 'complete_guided_batch' | 'write_off_loaves' }>;
+  | 'resume_guided_batch' | 'complete_guided_batch' | 'write_off_loaves' | 'record_dough_fold' }>;
 type QuickIntent = {
   [K in QuickCommand['kind']]: Pick<Extract<QuickCommand, { kind: K }>, 'kind' | 'payload'>
 }[QuickCommand['kind']];
@@ -108,6 +110,9 @@ function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit }: { card: C
   const next = stages[guided.index + 1] ?? (guided.index === stages.length ? afterRetarder[1] : undefined);
   const finalAction = postCold ? 'complete_guided_batch' : 'retard_batch';
   const workerCount = current?.segments.at(-1)?.workerCount ?? 1;
+  const activeFermentation = current?.status === 'active' && isBulkFermentation(current.name) ? current : null;
+  const folds = activeFermentation ? card.history.filter(event => event.type === 'dough_fold_recorded'
+    && event.activityRunId === activeFermentation.activityRunId) : [];
 
   function quick(intent: QuickIntent) {
     if (disabled || !canWrite || closed(card)) return;
@@ -121,6 +126,16 @@ function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit }: { card: C
     {!closed(card) && !paused && <p className={styles.eyebrow}>{postCold ? 'Po retarderze' : `Etap ${guided.index + 1} z ${stages.length}`}</p>}
     <h3 id="guided-title" className={styles.stage}>{paused || closed(card) ? (card.status === 'finished' ? 'Zakończona' : batchStatus(card.status)) : current?.name}</h3>
     {!closed(card) && !paused && current && <p className={styles.guidedTimer}><RunningTime key={`${asOf}:${current.activityRunId}`} activity={current} asOf={asOf} /></p>}
+    {activeFermentation && <div className={styles.foldRow}>
+      {canWrite && <Button type="button" disabled={disabled} onClick={() => quick({ kind: 'record_dough_fold',
+        payload: { activityRunId: activeFermentation.activityRunId } })}>+ {commands.record_dough_fold}</Button>}
+      <p role="status">{folds.length ? `Liczba zapisów: ${folds.length}` : 'Nie zapisano składania'}</p>
+      {folds.length > 0 && <ol className={styles.foldTimes} aria-label="Godziny składania">
+        {folds.map(event => <li key={event.eventId}>
+          <time dateTime={event.occurredAt} title={clock.format(new Date(event.occurredAt))}>{foldClock.format(new Date(event.occurredAt))}</time>
+        </li>)}
+      </ol>}
+    </div>}
     {paused && cold && <p className={styles.guidedTimer}><ElapsedTime key={`${asOf}:${cold.id}`} startedAt={cold.startedAt} asOf={Date.parse(asOf)} /></p>}
     {paused && <p>Wznów partię, gdy zaczniesz pieczenie.</p>}
     {card.status === 'discarded' && card.history.at(-1)?.type === 'batch_discarded' && <p>Powód odrzucenia jest w historii partii.</p>}
@@ -202,6 +217,7 @@ function historyLabel(event: Card['history'][number], activityNames: ReadonlyMap
     case 'batch_finished': return 'Rozliczono partię';
     case 'batch_retarded': return 'Schowano do retardera';
     case 'loaf_count_recorded': return `Zapisano liczbę bochenków: ${event.payload.pieces} szt.`;
+    case 'dough_fold_recorded': return 'Zapisano składanie ciasta';
     case 'loaves_written_off': return `Spisano na straty: ${event.payload.pieces} szt. · ${activityNames.get(event.activityRunId)}`;
     case 'guided_batch_completed': return 'Zakończono partię po schładzaniu';
     case 'batch_discarded': return 'Odrzucono partię';

@@ -41,7 +41,7 @@ export function canonicalRecorderIntent(command: RecorderCommand): string {
     case 'advance_guided': case 'retard_batch': case 'resume_guided_batch': case 'complete_guided_batch': payload = {}; break;
     case 'record_loaf_count': case 'write_off_loaves': payload = { pieces: command.payload.pieces }; break;
     case 'start_activity': payload = normalizedStart(command.payload); break;
-    case 'stop_activity': payload = { activityRunId: command.payload.activityRunId }; break;
+    case 'stop_activity': case 'record_dough_fold': payload = { activityRunId: command.payload.activityRunId }; break;
     case 'transition_phase': {
       const { activityRunId, next } = command.payload;
       payload = { activityRunId, next: normalizedStart({ ...next, kind: 'phase' }) };
@@ -123,6 +123,7 @@ export function prepareRecorderCommand(input: unknown, context: RecorderCommandC
       break;
     }
     case 'record_loaf_count': events = [{ ...envelope(0), type: 'loaf_count_recorded', payload: command.payload }]; break;
+    case 'record_dough_fold': events = [{ ...envelope(0), type: 'dough_fold_recorded', activityRunId: command.payload.activityRunId, payload: {} }]; break;
     case 'retard_batch': events = [{ ...envelope(0), type: 'batch_retarded', payload: {} }]; break;
     case 'resume_guided_batch': events = [started(0, { ...afterRetarder[0], activityRunId: eventIds[0], kind: 'phase',
       workerCount: batch?.activities.at(-1)?.segments.at(-1)?.workerCount })]; break;

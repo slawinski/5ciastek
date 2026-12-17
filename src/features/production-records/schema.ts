@@ -25,6 +25,7 @@ export const batchStartPayloadSchema = z.strictObject({ publicationId: recorderI
 const createBatch = z.strictObject({ ...commandFields, kind: z.literal('create_batch'), payload: batchStartPayloadSchema });
 const startGuidedBatch = z.strictObject({ ...commandFields, kind: z.literal('start_guided_batch'), payload: batchStartPayloadSchema });
 const advanceGuided = z.strictObject({ ...commandFields, kind: z.literal('advance_guided'), payload: z.strictObject({}) });
+const recordDoughFold = z.strictObject({ ...commandFields, kind: z.literal('record_dough_fold'), payload: z.strictObject(target) });
 const retardBatch = z.strictObject({ ...commandFields, kind: z.literal('retard_batch'), payload: z.strictObject({}) });
 const resumeBatch = z.strictObject({ ...commandFields, kind: z.literal('resume_guided_batch'), payload: z.strictObject({}) });
 const completeGuided = z.strictObject({ ...commandFields, kind: z.literal('complete_guided_batch'), payload: z.strictObject({}) });
@@ -63,7 +64,7 @@ const finishBatch = z.strictObject({ ...commandFields, kind: z.literal('finish_b
 const discardBatch = z.strictObject({ ...commandFields, kind: z.literal('discard_batch'), payload: discard });
 export const recorderCommandSchema = z.discriminatedUnion('kind', [createBatch, startActivity, stopActivity, transitionPhase,
   changeWorkerCount, recordMeasurement, finishBatch, discardBatch, startGuidedBatch, advanceGuided, recordLoafCount, retardBatch,
-  resumeBatch, completeGuided, writeOffLoaves]);
+  resumeBatch, completeGuided, writeOffLoaves, recordDoughFold]);
 export type RecorderCommand = z.infer<typeof recorderCommandSchema>;
 
 const frozenPlan = z.strictObject({
@@ -93,8 +94,9 @@ const loafCountRecorded = z.strictObject({ ...eventFields, type: z.literal('loaf
 const batchRetarded = z.strictObject({ ...eventFields, type: z.literal('batch_retarded'), payload: z.strictObject({}) });
 const guidedCompleted = z.strictObject({ ...eventFields, type: z.literal('guided_batch_completed'), payload: z.strictObject({}) });
 const loavesWrittenOff = z.strictObject({ ...eventFields, ...target, type: z.literal('loaves_written_off'), payload: loafLoss });
+const doughFoldRecorded = z.strictObject({ ...eventFields, ...target, type: z.literal('dough_fold_recorded'), payload: z.strictObject({}) });
 export const storedEventSchema = z.discriminatedUnion('type', [batchCreated, activityStarted, activityCompleted, workerCountChanged,
-  measurementRecorded, batchFinished, batchDiscarded, loafCountRecorded, batchRetarded, guidedCompleted, loavesWrittenOff]);
+  measurementRecorded, batchFinished, batchDiscarded, loafCountRecorded, batchRetarded, guidedCompleted, loavesWrittenOff, doughFoldRecorded]);
 export type StoredEvent = z.infer<typeof storedEventSchema>;
 export type FrozenPlan = z.infer<typeof frozenPlan>;
 
@@ -105,6 +107,7 @@ const groupEventTypes = {
   start_guided_batch: ['batch_created', 'activity_started'], advance_guided: ['activity_completed', 'activity_started'],
   record_loaf_count: ['loaf_count_recorded'], retard_batch: ['batch_retarded'],
   resume_guided_batch: ['activity_started'], complete_guided_batch: ['guided_batch_completed'], write_off_loaves: ['loaves_written_off'],
+  record_dough_fold: ['dough_fold_recorded'],
 } as const satisfies Record<RecorderCommand['kind'], readonly StoredEvent['type'][]>;
 
 export const recorderEventCount = (kind: RecorderCommand['kind']) => groupEventTypes[kind].length;
@@ -113,7 +116,7 @@ export const committedGroupSchema = z.strictObject({
   schemaVersion: version, commandId: recorderIdSchema, siteId: recorderIdSchema, batchId: recorderIdSchema,
   kind: z.enum(['create_batch', 'start_activity', 'stop_activity', 'transition_phase', 'change_worker_count',
     'record_measurement', 'finish_batch', 'discard_batch', 'start_guided_batch', 'advance_guided', 'record_loaf_count', 'retard_batch',
-    'resume_guided_batch', 'complete_guided_batch', 'write_off_loaves']),
+    'resume_guided_batch', 'complete_guided_batch', 'write_off_loaves', 'record_dough_fold']),
   batchRevision: position, firstSequence: position, lastSequence: position,
   events: z.array(storedEventSchema).min(1).max(2),
 }).refine(group => {

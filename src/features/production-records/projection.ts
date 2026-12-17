@@ -1,5 +1,5 @@
 import { grams, percent, ratio, roundGrams } from '../recipes/precision';
-import { afterRetarder } from './guided-stages';
+import { afterRetarder, isBulkFermentation } from './guided-stages';
 import { RECORDER_VERSION, committedGroupSchema, instantSchema, type CommittedGroup, type FrozenPlan, type StoredEvent } from './schema';
 
 export class RecorderSourceError extends Error {}
@@ -69,17 +69,24 @@ export function applyBatchGroup(runs: Map<string, ActivityRun>, history: readonl
       if (!Number.isSafeInteger(counts.losses + event.payload.pieces) || (counts.remaining !== null && event.payload.pieces > counts.remaining)) {
         throw new ActivityConflict('Zbyt wiele bochenków do spisania.');
       }
+    } else if (kind === 'record_dough_fold') {
+      const event = events[0];
+      if (event.type !== 'dough_fold_recorded' || !current || current.endedAt !== null || !isBulkFermentation(current.name)
+        || event.activityRunId !== current.activityRunId || Date.parse(event.occurredAt) < Date.parse(current.startedAt)) {
+        throw new ActivityConflict('Składanie można zapisać tylko w trakcie bieżącej fermentacji w masie.');
+      }
     } else if (kind === 'record_loaf_count') {
       if (postCold || !stages.slice(0, index + 1).some(stage => stage.countHere)) throw new ActivityConflict('Liczbę bochenków podaj od dzielenia do schowania partii.');
     } else if (kind !== 'change_worker_count' && kind !== 'record_measurement' && kind !== 'discard_batch') {
       throw new ActivityConflict('Użyj akcji bieżącego etapu.');
     }
   } else if (kind === 'start_guided_batch' || kind === 'advance_guided' || kind === 'record_loaf_count' || kind === 'retard_batch'
-    || kind === 'resume_guided_batch' || kind === 'complete_guided_batch' || kind === 'write_off_loaves') {
+    || kind === 'resume_guided_batch' || kind === 'complete_guided_batch' || kind === 'write_off_loaves' || kind === 'record_dough_fold') {
     throw new ActivityConflict('Partia nie ma ustalonych etapów.');
   }
   for (const event of events) {
-    if (event.type === 'batch_created' || event.type === 'loaf_count_recorded' || event.type === 'loaves_written_off') continue;
+    if (event.type === 'batch_created' || event.type === 'loaf_count_recorded' || event.type === 'loaves_written_off'
+      || event.type === 'dough_fold_recorded') continue;
     if (event.type === 'batch_finished' || event.type === 'batch_discarded' || event.type === 'guided_batch_completed' || event.type === 'batch_retarded') {
       const end = Date.parse(event.occurredAt);
       if (history.some(fact => Date.parse(fact.occurredAt) > end)) {

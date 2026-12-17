@@ -139,6 +139,40 @@ it('starts atomically and resumes the same batch for baking, cooling and loaf wr
   expect(prepare(tomorrow('write_off_loaves', 10, '06:35', { pieces: 1 }), groups).status).toBe('conflict');
 });
 
+it('records repeated folds during bulk fermentation without splitting the stage or requiring a fold', () => {
+  const source = { ...publication, snapshot: { ...snapshot, process: ['Autoliza', 'Mieszanie', 'Fermentacja w masie',
+    'Składanie ciasta', 'Dzielenie / ważenie'].map(instruction => ({ instruction })) } };
+  const first = prepare({ ...create, kind: 'start_guided_batch' }, [], 'A', source);
+  if (first.status !== 'prepared') throw new Error(first.reason);
+  const groups = [first.group];
+  const advance = (expectedRevision: number, time: string) => ({ ...create, kind: 'advance_guided',
+    expectedRevision, occurredAt: at(time), payload: {} });
+  const fold = (expectedRevision: number, time: string, activityRunId: string) => ({ ...create, kind: 'record_dough_fold',
+    expectedRevision, occurredAt: at(time), payload: { activityRunId } });
+  const autolyseId = first.group.events[1].eventId;
+  expect(prepare(fold(1, '08:00', autolyseId), groups).status).toBe('conflict');
+  const fermentationId = append(groups, advance(1, '08:10')).events[1].eventId;
+  expect(groups[1].events).toMatchObject([
+    { type: 'activity_completed', activityRunId: autolyseId, occurredAt: at('08:10') },
+    { type: 'activity_started', occurredAt: at('08:10'), payload: { name: 'Fermentacja w masie' } },
+  ]);
+  expect(prepare(fold(2, '08:09', fermentationId), groups).status).toBe('conflict');
+  expect(prepare(fold(2, '08:30', autolyseId), groups).status).toBe('conflict');
+  const withoutFolds = [...groups];
+  append(withoutFolds, advance(2, '08:20'));
+  expect(projectRecorder(scope, withoutFolds, at('12:00')).batches[0].activities.at(-1)?.name).toBe('Dzielenie / ważenie');
+
+  const times = ['08:30', '08:45', '09:00'];
+  times.forEach((time, index) => append(groups, fold(index + 2, time, fermentationId)));
+  const [active] = projectRecorder(scope, JSON.parse(JSON.stringify(groups)), at('12:00')).batches;
+  expect(active.activities.at(-1)).toMatchObject({ name: 'Fermentacja w masie', startedAt: at('08:10'),
+    endedAt: null, segments: [{ startedAt: at('08:10'), endedAt: null }] });
+  expect(active.history.filter(event => event.type === 'dough_fold_recorded').map(event => event.occurredAt)).toEqual(times.map(time => at(time)));
+  expect(prepare(advance(5, '08:55'), groups).status).toBe('conflict');
+  append(groups, advance(5, '09:10'));
+  expect(prepare(fold(6, '09:15', fermentationId), groups).status).toBe('conflict');
+});
+
 it('finishes with zero usable pieces and closes every running activity at the same instant', () => {
   const groups: CommittedGroup[] = [];
   append(groups, create);

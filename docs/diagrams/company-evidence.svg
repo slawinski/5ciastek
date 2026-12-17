@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="348" viewBox="0 0 432 348" role="img" aria-labelledby="title desc" xml:lang="pl">
+  <title id="title">Kolejność dowodów i równoległe rozpoznanie</title>
+  <desc id="desc">Dowody narastają od Kopczyka przez Kopiec, Kurhan i Kofun do Kaldery. Badania sprzętu, rozmowy z klientami i rozpoznanie rynków mogą się nakładać. Układ nie wyznacza terminów.</desc>
+  <rect x="1" y="1" width="430" height="346" rx="8" fill="#faf8f2" stroke="#b6b3a5"/>
+  <g font-family="system-ui, sans-serif" fill="#202620">
+    <rect x="16" y="48" width="184" height="282" rx="5" fill="#e6eee6"/><rect x="215" y="48" width="201" height="282" rx="5" fill="#ebeff4"/>
+    <text x="18" y="31" font-size="19" font-weight="700">Rozwój firmy i prace równoległe</text>
+    <g font-size="15" font-weight="700">
+      <text x="28" y="74">Kolejność dowodów</text><text x="227" y="74">Prace mogą się nakładać</text>
+    </g>
+    <g fill="#faf8f2" stroke="#42715f">
+      <rect x="29" y="90" width="158" height="30" rx="4"/><rect x="29" y="135" width="158" height="30" rx="4"/>
+      <rect x="29" y="180" width="158" height="30" rx="4"/><rect x="29" y="225" width="158" height="30" rx="4"/>
+      <rect x="29" y="270" width="158" height="30" rx="4"/>
+    </g>
+    <g font-size="16" text-anchor="middle">
+      <text x="108" y="111">Kopczyk</text><text x="108" y="156">Kopiec</text><text x="108" y="201">Kurhan</text>
+      <text x="108" y="246">Kofun</text><text x="108" y="291">Kaldera</text>
+    </g>
+    <path d="M108 120v11m-4-4 4 4 4-4 M108 165v11m-4-4 4 4 4-4 M108 210v11m-4-4 4 4 4-4 M108 255v11m-4-4 4 4 4-4" fill="none" stroke="#325e4d" stroke-width="2"/>
+    <g fill="#d4e0ef">
+      <rect x="227" y="111" width="147" height="34" rx="4"/><rect x="242" y="155" width="164" height="34" rx="4"/>
+      <rect x="255" y="199" width="151" height="34" rx="4"/>
+    </g>
+    <g font-size="15">
+      <text x="237" y="133">Badania sprzętu</text><text x="252" y="177">Rozmowy z klientami</text><text x="265" y="221">Rozpoznanie rynków</text>
+      <text x="227" y="275">Układ nie wyznacza</text><text x="227" y="297">terminów prac.</text>
+    </g>
+  </g>
+</svg>

@@ -7,6 +7,18 @@
 - [Wybierz zadanie do realizacji](projects/README.md) — zakres i stan prac.
 - [Sprawdź wyniki weryfikacji](#verification-results) — wykonane próby i odsyłacze do raportów.
 
+<a id="docs-map"></a>
+
+## Mapa dokumentacji
+
+![Mapa lektury: z README można przejść do dokumentów o otwarciu piekarni, rozwoju firmy lub pracy nad aplikacją. Trzy trasy z odsyłaczami są poniżej.](diagrams/documentation-map.svg)
+
+Strzałki pokazują, dokąd zajrzeć po odpowiedź. [Otwórz mapę w pełnym rozmiarze](diagrams/documentation-map.svg).
+
+- **Otwarcie piekarni:** wypełnij [kartę wariantu otwarcia](business/investment-case.md), wybierz [próby do wykonania](kopczyk-evidence.md#próba-otwarcia) i sprawdź, [co już zweryfikowano na danych syntetycznych](kopiecos-stan-i-kryteria.md#co-już-sprawdzono-w-aplikacji).
+- **Rozwój firmy:** zacznij od [mapy rozwoju firmy](company-roadmap.md). [Kryteria kamieni milowych](company-milestones.md) mówią, co trzeba wykazać, a [plan produktu](product-plan.md) opisuje zakres aplikacji.
+- **Praca nad aplikacją:** wróć do [menu indeksu](#documentation-index), wybierz zadanie z [rejestru zadań](projects/README.md) i sprawdź jego reguły w [specyfikacjach funkcjonalnych](specs/README.md#capability-registry).
+
 Zacznij od [portfela produktów](product-plan.md): MVP-0 obejmuje receptury, MVP-1 łączy je z jednym wąsko zdefiniowanym scenariuszem inwestycyjnym, a MVP-2 pozwala porównywać warianty z różnymi produktami. Prace nad działalnością operacyjną i rozwojem to odrębne projekty, które można podjąć później, bez obowiązku wydawania ich w ustalonej kolejności. W pierwszym scenariuszu można wykorzystać ręczne pomiary z udokumentowanym źródłem, nawet bez kompletnego systemu rejestracji produkcji.
 
 <a id="reading-route-and-authority"></a>

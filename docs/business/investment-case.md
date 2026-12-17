@@ -1,6 +1,20 @@
 # Karta wariantu otwarcia — piekarnia z własnym detalem
 
-**Rewizja 1 · 2026-12-08 · Status: robocza, bez decyzji właściciela o wydatku.** Punkt wyjścia z [planu produktu](../product-plan.md): właściciel wypieka, odrębna osoba prowadzi sprzedaż. Do potwierdzenia dla tej próby: lokalizacja, podmiot, menu, godziny i aktualny cel dochodowy. [Warunki decyzji](../company-milestones.md#przed-najmem-lub-zakupem-sprzętu) stosuje się przed zaciągnięciem zobowiązania.
+**Rewizja 1 · 2026-12-08 · Status: robocza, bez decyzji właściciela o wydatku.** Punkt wyjścia z [planu produktu](../product-plan.md): właściciel wypieka, odrębna osoba prowadzi sprzedaż. Do potwierdzenia dla tej próby: lokalizacja, podmiot, menu, godziny i aktualny cel dochodowy.
+
+<a id="lease-reading-trail"></a>
+
+## Ścieżka czytania: czy podpisać umowę najmu?
+
+![Trzy kroki przed najmem: wpisz dane, sprawdź założenia, oceń dowody przed wydatkiem.](../diagrams/lease-reading-trail.svg)
+
+1. **Wpisz dane:** w [karcie poniżej](#opening-inputs) zapisz konkretną ofertę, kwotę, termin decyzji i koszt rezygnacji.
+2. **Sprawdź założenia:** wybierz [próby ceny, menu, czasu pracy i sprzętu](../kopczyk-evidence.md#próba-otwarcia), które pomogą uzupełnić brakujące dane.
+3. **Oceń dowody przed wydatkiem:** zastosuj [warunki decyzji przed najmem lub zakupem sprzętu](../company-milestones.md#przed-najmem-lub-zakupem-sprzętu), zanim zaciągniesz zobowiązanie.
+
+<a id="opening-inputs"></a>
+
+## Dane wariantu i dowody
 
 | Do wpisania przed próbą | Stan / kto uzupełnia |
 |---|---|

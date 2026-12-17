@@ -11,6 +11,8 @@ KopiecOS ma pomóc właścicielowi małej piekarni odpowiedzieć na dwa pytania:
 - [Jak zacząć pracę z repozytorium?](docs/index.md) — polecenia lokalne, zadania, specyfikacje i wyniki weryfikacji.
 - [Dokąd zmierza firma?](docs/company-roadmap.md) — pięć decyzji od oceny inwestycji po zastosowania poza piekarnictwem.
 
+Nie wiesz, który dokument otworzyć? [Mapa dokumentacji](docs/index.md#docs-map) pokazuje trzy ścieżki lektury.
+
 Na początek zobacz [dwa wypieki, jeden piec](#przykład-kopczyka-dwa-wypieki-jeden-piec): co zdąży na półkę, gdy obie partie potrzebują tego samego urządzenia?
 
 **Decyzja o wydatku: HOLD po audycie z 8 grudnia 2026 r.** [Podsumowanie audytu](docs/audit/2026-12-08-kopiec/00-executive-summary.md), [odbiór raportu](docs/audit/2026-12-08-kopiec/odbior-rewizji-2.md) i [plan działań właściciela](docs/audit/2026-12-08-kopiec/12-owner-decisions-and-action-plan.md) opisują, czego brakuje do decyzji.

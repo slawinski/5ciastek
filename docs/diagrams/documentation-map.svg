@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="410" viewBox="0 0 1000 410" role="img" aria-labelledby="title" aria-describedby="desc" xml:lang="pl">
+  <title id="title">KopiecOS — mapa dokumentacji</title>
+  <desc id="desc">README prowadzi do karty wariantu otwarcia, mapy rozwoju firmy i indeksu dokumentacji. Kartę uzupełniają próby do wykonania i wyniki prób syntetycznych. Mapa wskazuje kryteria kamieni milowych i wkład planu produktu. Indeks prowadzi do zadań i specyfikacji. Strzałki wskazują dalszą lekturę.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#687567"/></marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="408" rx="8" fill="#fffdf6" stroke="#c8c8b9"/>
+  <g font-family="system-ui, sans-serif">
+    <rect x="22" y="94" width="306" height="296" rx="8" fill="#f6eedb"/><rect x="347" y="94" width="306" height="296" rx="8" fill="#edf1e4"/><rect x="672" y="94" width="306" height="296" rx="8" fill="#e9eef2"/>
+    <rect x="381" y="15" width="238" height="48" rx="5" fill="#2b362b"/>
+    <text x="500" y="46" fill="#fffdf5" text-anchor="middle" font-size="19" font-weight="700">README · Zacznij tutaj</text>
+    <g fill="none" stroke="#687567" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M426 63C400 77 310 79 175 94"/><path d="M500 63V94"/><path d="M574 63C600 77 690 79 825 94"/>
+      <path d="M175 195V232"/><path d="M500 195V232"/><path d="M825 195V232"/><path d="M825 278V328"/>
+      <path d="M54 172H38V351H54"/><path d="M379 172H362V351H379"/>
+    </g>
+    <g fill="#343f35" font-size="15" font-weight="700" letter-spacing="1" text-anchor="middle">
+      <text x="175" y="126">01 / OTWARCIE PIEKARNI</text><text x="500" y="126">02 / ROZWÓJ FIRMY</text><text x="825" y="126">03 / PRACA NAD APLIKACJĄ</text>
+    </g>
+    <g fill="#fffdf7" stroke="#a4aa9c">
+      <rect x="54" y="149" width="242" height="46" rx="5"/><rect x="379" y="149" width="242" height="46" rx="5"/><rect x="704" y="149" width="242" height="46" rx="5"/>
+      <rect x="54" y="232" width="242" height="46" rx="5"/><rect x="379" y="232" width="242" height="46" rx="5"/><rect x="704" y="232" width="242" height="46" rx="5"/>
+      <rect x="54" y="328" width="242" height="46" rx="5"/><rect x="379" y="328" width="242" height="46" rx="5"/><rect x="704" y="328" width="242" height="46" rx="5"/>
+    </g>
+    <g fill="#252e25" font-size="17" font-weight="650" text-anchor="middle">
+      <text x="175" y="178">Karta wariantu otwarcia</text><text x="500" y="178">Mapa rozwoju firmy</text><text x="825" y="178">Indeks dokumentacji</text>
+      <text x="175" y="261">Próby do wykonania</text><text x="500" y="261">Kryteria kamieni milowych</text><text x="825" y="261">Rejestr zadań</text>
+      <text x="175" y="357">Co już sprawdzono</text><text x="500" y="357">Plan produktu</text><text x="825" y="357">Specyfikacje funkcjonalne</text>
+    </g>
+    <g fill="#3b493d" font-size="14">
+      <text x="187" y="219">jak zebrać dane</text><text x="512" y="219">co trzeba wykazać</text><text x="837" y="219">gdzie śledzić prace</text>
+      <text x="58" y="312">wyniki prób syntetycznych</text><text x="383" y="312">wkład aplikacji</text><text x="837" y="310">gdzie jest reguła</text>
+    </g>
+  </g>
+</svg>

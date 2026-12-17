@@ -6,6 +6,7 @@ import Button from '@/components/Button';
 import GuidedStart from './GuidedStart';
 import { afterRetarder, isBulkFermentation } from './guided-stages';
 import type { BakingProfile } from '../recipes/baking-profile';
+import BakingProfileSettings from '../recipes/components/BakingProfileSettings';
 import { PageLayout } from '@/components/PageLayout';
 import { loadProductionRecordsAction, saveProductionRecordAction, type RecordRead } from './record.actions';
 import { recorderCommandSchema, type RecorderCommand } from './schema';
@@ -143,15 +144,10 @@ function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit, bakingProfi
     {paused && cold && <p className={styles.guidedTimer}><ElapsedTime key={`${asOf}:${cold.id}`} startedAt={cold.startedAt} asOf={Date.parse(asOf)} /></p>}
     {paused && <p>Wznów partię, gdy zaczniesz pieczenie.</p>}
     {profile && <section className={styles.bakingProfile} aria-label="Nastawy wypieku">
-      <h4>{profile.name} · wersja {profile.revision}</h4>
-      {profile.oven && <p>Piec: {profile.oven}</p>}
-      {profile.program && <p>Program: {profile.program}</p>}
-      <ol>{profile.steps.map((step, index) => <li key={index}>
-        {step.temperatureC} °C{step.minutes != null && <> · {step.minutes} min</>}{step.instruction && <> · {step.instruction}</>}
-      </li>)}</ol>
+      <BakingProfileSettings profile={profile} />
       <p>{paused ? 'Nastawy do użycia przy starcie wypieku.' : 'Nastawy zapisane przy starcie wypieku.'}</p>
     </section>}
-    {paused && !profile && <p>Brak przypisanego profilu wypieku.</p>}
+    {paused && !profile && <p>Opublikowana wersja receptury użyta w tej partii nie ma profilu wypieku. Aby użyć nowego przypisania, opublikuj recepturę i rozpocznij nową partię z tej wersji.</p>}
     {card.status === 'discarded' && card.history.at(-1)?.type === 'batch_discarded' && <p>Powód odrzucenia jest w historii partii.</p>}
     {guided.pieces !== null && !postCold && <p><strong>{guided.pieces} szt.</strong> po podziale</p>}
     {postCold && <p><strong>{guided.losses} szt.</strong> spisanych na straty{guided.remaining !== null && card.status !== 'discarded' && <> · <strong>{guided.remaining} szt.</strong> {closed(card) ? 'do sprzedaży' : 'pozostało'}</>}</p>}

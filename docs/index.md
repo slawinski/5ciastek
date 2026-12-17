@@ -11,9 +11,9 @@
 
 ## Mapa dokumentacji
 
-![Mapa lektury: z README można przejść do dokumentów o otwarciu piekarni, rozwoju firmy lub pracy nad aplikacją. Trzy trasy z odsyłaczami są poniżej.](diagrams/documentation-map.svg)
+[![Otwórz klikalną mapę lektury: otwarcie piekarni, rozwój firmy i praca nad aplikacją.](diagrams/documentation-map.svg)](diagrams/documentation-map.svg?raw=true)
 
-Strzałki pokazują, dokąd zajrzeć po odpowiedź. [Otwórz mapę w pełnym rozmiarze](diagrams/documentation-map.svg).
+Strzałki pokazują, dokąd zajrzeć po odpowiedź. [Otwórz klikalną mapę](diagrams/documentation-map.svg?raw=true) i wybierz dokument albo skorzystaj z odsyłaczy poniżej.
 
 - **Otwarcie piekarni:** wypełnij [kartę wariantu otwarcia](business/investment-case.md), wybierz [próby do wykonania](kopczyk-evidence.md#próba-otwarcia) i sprawdź, [co już zweryfikowano na danych syntetycznych](kopiecos-stan-i-kryteria.md#co-już-sprawdzono-w-aplikacji).
 - **Rozwój firmy:** zacznij od [mapy rozwoju firmy](company-roadmap.md). [Kryteria kamieni milowych](company-milestones.md) mówią, co trzeba wykazać, a [plan produktu](product-plan.md) opisuje zakres aplikacji.

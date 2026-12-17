@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="190" viewBox="0 0 440 190" role="img" aria-labelledby="title" aria-describedby="desc" xml:lang="pl">
+  <title id="title">Przed podpisaniem umowy najmu</title>
+  <desc id="desc">Krok 1: wpisz dane do karty wariantu otwarcia. Krok 2: sprawdź założenia w próbach ceny, menu, czasu pracy i sprzętu. Krok 3: oceń dowody według warunków decyzji przed najmem.</desc>
+  <rect x="1" y="1" width="438" height="188" rx="8" fill="#faf8f2" stroke="#c8c8b9"/>
+  <path d="M35 37V153" stroke="#8a652c" stroke-width="2"/>
+  <g font-family="system-ui, sans-serif">
+    <g fill="#705222"><circle cx="35" cy="37" r="15"/><circle cx="35" cy="95" r="15"/><circle cx="35" cy="153" r="15"/></g>
+    <g fill="#fffdf5" font-size="14" font-weight="700" text-anchor="middle">
+      <text x="35" y="42">1</text><text x="35" y="100">2</text><text x="35" y="158">3</text>
+    </g>
+    <g fill="#252e25" font-size="17" font-weight="700">
+      <text x="66" y="35">Wpisz dane</text><text x="66" y="93">Sprawdź założenia</text><text x="66" y="151">Oceń dowody przed wydatkiem</text>
+    </g>
+    <g fill="#505950" font-size="14">
+      <text x="66" y="55">Karta wariantu otwarcia</text><text x="66" y="113">Próby ceny, menu, czasu pracy i sprzętu</text><text x="66" y="171">Warunki decyzji przed najmem</text>
+    </g>
+  </g>
+</svg>

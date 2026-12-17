@@ -2,17 +2,20 @@
 
 KopiecOS ma pomóc właścicielowi małej piekarni odpowiedzieć na dwa pytania: **czy warto otworzyć zakład i na jakich warunkach?** A po otwarciu: **czy sprzedaż wystarcza na utrzymanie piekarni, w tym na wynagrodzenie pracy właściciela?**
 
-## Od czego zacząć?
+<a id="od-czego-zacząć"></a>
 
-| Chcę… | Pierwszy dokument | Dokąd dalej |
-|---|---|---|
-| Zdecydować, czy podpisać najem lub kupić piec | [Karta wariantu otwarcia](docs/business/investment-case.md) — wpisz najbliższy wydatek, termin decyzji i koszt wycofania się. | [Warunki decyzji przed najmem](docs/company-milestones.md#przed-najmem-lub-zakupem-sprzętu) i [propozycje prób ceny, menu, czasu i sprzętu](docs/kopczyk-evidence.md). |
-| Zrozumieć kierunek firmy | [Mapa projektu poniżej](#mapa-projektu) — pięć decyzji od oceny inwestycji po sprzedaż technologii. | [Roadmapa firmy](docs/company-roadmap.md) i [kryteria uznania każdego kamienia](docs/company-milestones.md). |
-| Ocenić projekt jako finansujący | [Podsumowanie audytu](docs/audit/2026-12-08-kopiec/00-executive-summary.md) — werdykt i spis wszystkich raportów. | [Rachunki i brakujący model rozruchu](docs/audit/2026-12-08-kopiec/04-financial-and-operational-validation.md), [zgodność i finansowanie](docs/audit/2026-12-08-kopiec/06-compliance-and-funding-readiness.md) oraz [odbiór raportu](docs/audit/2026-12-08-kopiec/odbior-rewizji-2.md). |
-| Sprawdzić, co można już pokazać w aplikacji | [Przewodnik po modułach](#przewodnik-po-modułach) — od zadania do odpowiedniego raportu. | [Indeks techniczny](docs/index.md) podaje ścieżki ekranów i sposób odtworzenia prób. |
-| Rozwijać konkretną funkcję | [Plan produktu](docs/product-plan.md) → [rejestr zadań](docs/projects/README.md) → [specyfikacje](docs/specs/README.md). | [Uruchomienie lokalne](#uruchomienie-lokalne), [decyzje kontraktowe](docs/decisions.md) i [warunki wydania](docs/engineering-assurance.md). |
+## Zacznij tutaj
 
-**Stan decyzji inwestycyjnej po audycie z 8 grudnia 2026 r.: HOLD.** Właściciel przyjął raport z 3 ustaleniami zamkniętymi i 10 otwartymi. Do decyzji o wydatku potrzebne są m.in. płatne zakupy klientów, pomiar pełnego tygodnia pracy, oferty dla konkretnego lokalu i prognoza najniższego salda gotówki. [Plan działań właściciela](docs/audit/2026-12-08-kopiec/12-owner-decisions-and-action-plan.md) wskazuje kolejność zbierania dowodów.
+- [Jak ocenić otwarcie piekarni?](docs/business/investment-case.md) — dane potrzebne przed podpisaniem najmu lub zakupem pieca.
+- [Co już sprawdzono w aplikacji?](docs/kopiecos-stan-i-kryteria.md#co-już-sprawdzono-w-aplikacji) — wyniki prób syntetycznych i pytania, na które trzeba odpowiedzieć w zakładzie. Zobacz też [przewodnik po modułach](#przewodnik-po-modułach).
+- [Jak zacząć pracę z repozytorium?](docs/index.md) — polecenia lokalne, zadania, specyfikacje i wyniki weryfikacji.
+- [Dokąd zmierza firma?](docs/company-roadmap.md) — pięć decyzji od oceny inwestycji po zastosowania poza piekarnictwem.
+
+Nie wiesz, który dokument otworzyć? [Mapa dokumentacji](docs/index.md#docs-map) pokazuje trzy ścieżki lektury.
+
+Na początek zobacz [dwa wypieki, jeden piec](#przykład-kopczyka-dwa-wypieki-jeden-piec): co zdąży na półkę, gdy obie partie potrzebują tego samego urządzenia?
+
+**Decyzja o wydatku: HOLD po audycie z 8 grudnia 2026 r.** [Podsumowanie audytu](docs/audit/2026-12-08-kopiec/00-executive-summary.md), [odbiór raportu](docs/audit/2026-12-08-kopiec/odbior-rewizji-2.md) i [plan działań właściciela](docs/audit/2026-12-08-kopiec/12-owner-decisions-and-action-plan.md) opisują, czego brakuje do decyzji.
 
 ## Mapa projektu
 
@@ -38,15 +41,17 @@ Nazwy w tabeli oznaczają etapy rozwoju firmy. [Mapa rozwoju firmy](docs/company
 4. **Policzyć wynik i prosty zwrot.** Rachunek uwzględnia ceny, surowce, straty, płace, najem i pracę właściciela. Cel dochodu netto wymaga jawnych założeń o podatkach i składkach. Zanim wynik tygodnia stanie się podstawą oceny miesiąca, trzeba sprawdzić kalendarz i koszt odtworzenia zużytego zapasu oraz półproduktów, z którymi rozpoczyna się cykl. Prosty zwrot z nakładów na wyposażenie, lokal, kaucję i zapas można potwierdzić dopiero przy dodatniej, zweryfikowanej miesięcznej nadwyżce po zapewnieniu dochodu właściciela.
 5. **Zapisać i porównać alternatywę.** Właściciel może ponownie otworzyć i przeliczyć wariant, a następnie porównać go np. z droższym lokalem, węższym menu lub innym piecem. Porównanie pokazuje, co zmieniło się w założeniach, godzinach pracy, terminach i finansach. Poprzedni wynik pozostaje dostępny. Nieznany najem nie staje się kosztem zerowym: zależny od niego wniosek pozostaje niezweryfikowany.
 
-**Jak czytać rezultat:** znana niedodatnia nadwyżka oznacza brak skończonego zwrotu; brak ważnego kosztu oznacza, że zwrotu nie da się jeszcze ocenić. Dla ilustracji: przy nakładzie 120 000 zł i zweryfikowanej nadwyżce 2 000 zł miesięcznie prosty zwrot wynosi 60 miesięcy. To przykład działania rachunku. Na danych planowanego zakładu wynikiem może być otwarcie pod określonymi warunkami, zmiana planu, dodatkowy pomiar albo decyzja o nieotwieraniu.
+**Sprawdzone na danych syntetycznych:** [próba w przeglądarce](docs/verification/mvp-two.md#observed-browser-evidence) odtworzyła **60 miesięcy prostego zwrotu** przy nakładzie 120 000 zł i nadwyżce 2 000 zł miesięcznie. W drugim wariancie brak czynszu pozostawił zwrot **niezweryfikowany**. To wynik testu, nie prognoza dla lokalu ani zgoda na korzystanie z rzeczywistych danych. Gdy wiadomo, że nadwyżka jest zerowa lub ujemna, zwrot nie nastąpi przy tych założeniach.
 
 Przed najmem lub zakupem sprzętu właściciel uzupełnia [kartę wariantu otwarcia](docs/business/investment-case.md). W [Kopiec Intelligence](docs/architecture/kopiec-intelligence.md) administrator może przejrzeć źródła założeń dla konkretnego zapisanego przebiegu i zaplanować pomiar. Dostępny przebieg syntetyczny pokazuje metodę; lokalny pomiar pozostaje zadaniem właściciela.
 
 ### Przykład Kopczyka: dwa wypieki, jeden piec
 
-W sprawdzonym przypadku testowym partia **20 sztuk A** zajmuje piec od **06:00 do 06:30**. Partia **12 sztuk B** jest gotowa do włożenia o **06:15**, czeka **15 minut** i kończy wypiek o **06:50**. Jeśli oba produkty mają być na półce o 06:45, plan dostarcza do tego czasu 20 sztuk A i żadnej sztuki B. Nawet przy dostępnym piecu trzeba osobno sprawdzić, czy 15 minut oczekiwania mieści się w dopuszczalnym oknie dla B. Brak danych o tym oknie pozostawia ocenę technologiczną otwartą.
+![Oś czasu pieca: A piecze się od 06:00 do 06:30, B czeka od 06:15 do 06:30, a potem piecze się do 06:50. Przykładowy termin to 06:45.](docs/diagrams/shared-oven.svg)
 
-Rachunek dzienny z testu to **460 zł przychodu − 224 zł kosztów zmiennych = 236 zł wkładu**. Po odjęciu **100 zł kosztów dnia** i **80 zł kosztu sprzedawcy** pozostaje **56 zł przed pokryciem obciążeń i celu dochodowego właściciela**. To inna miara niż miesięczna nadwyżka służąca do obliczenia zwrotu. Godzina 06:45 jest przykładowym terminem zastosowanym do odczytu tej kolejności.
+**Na półce o 06:45: 20 sztuk A, 0 sztuk B.** To przykładowy termin nałożony na [sekwencję sprawdzoną na danych syntetycznych](docs/verification/mvp-one.md#requirement-and-unit-evidence). A zajmuje piec od 06:00 do 06:30. Partia 12 sztuk B jest gotowa do włożenia o 06:15, czeka 15 minut i kończy wypiek o 06:50. Osobno trzeba sprawdzić, czy B może tyle czekać bez pogorszenia jakości.
+
+Rachunek dzienny z testu to **460 zł przychodu − 224 zł kosztów zmiennych = 236 zł wkładu**. Po odjęciu **100 zł kosztów dnia** i **80 zł kosztu sprzedawcy** pozostaje **56 zł przed pokryciem obciążeń i celu dochodowego właściciela**. To inna miara niż miesięczna nadwyżka służąca do obliczenia zwrotu.
 
 ### Przykład Kopczyka: ile trzeba sprzedać?
 
@@ -57,6 +62,8 @@ Załóżmy dla uproszczenia jeden wyrób po **20 zł** i **8 zł kosztu zmienneg
 | Założona sprzedaż | 2 300 | Zakładana liczba kupionych sztuk; do sprawdzenia na rynku. |
 | Ilość dostępna na czas według planu | 2 200 | Nawet przy większym popycie badany plan nie dostarczy więcej na wymagane terminy. |
 | Sprzedaż wymagana | 2 400 | Przy tej cenie i kosztach planowi brakuje 200 sztuk dostępności, a założeniu sprzedaży — 100 sztuk. To dwie osobne luki, których się nie sumuje. |
+
+![Przykładowy miesiąc: do wymaganych 2 400 sztuk brakuje 200 sztuk gotowych na czas. Założona sprzedaż jest o 100 sztuk niższa od celu. Tych luk się nie sumuje.](docs/diagrams/sales-gaps.svg)
 
 **Następny krok:** porównać np. kolejność wypieków lub mniejsze menu, zanim rozważy się droższy piec. Uwolniona godzina poprawia dostępność; staje się oszczędnością płacową dopiero wtedy, gdy zmienia płatne godziny albo ich koszt.
 

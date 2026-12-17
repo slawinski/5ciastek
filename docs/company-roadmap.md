@@ -14,6 +14,10 @@ Dokument zapisuje kierunek uzgodniony z założycielem. [Kontrakt kamieni milowy
 
 ## Mapa
 
+![Dwie ścieżki: dowody narastają od Kopczyka przez Kopiec, Kurhan i Kofun do Kaldery. Badania sprzętu, rozmowy z klientami i rozpoznanie rynków mogą się nakładać.](diagrams/company-evidence.svg)
+
+Strzałki oznaczają **kolejność narastania dowodów**, nie daty wydań ani blokadę równoległej pracy. Badania sprzętu, rozmowy z klientami i rozpoznanie rynków mogą ruszyć wcześniej. Nie zastępują [dowodów wymaganych przy uznaniu kamienia](company-milestones.md).
+
 | Kamień | Pytanie biznesowe | Osiągnięcie | Granica dowodu |
 |---|---|---|---|
 | [Kopczyk](company-milestones.md#milestone-kopczyk) | Czy umiemy rzetelnie ocenić plan otwarcia piekarni? | Gotowa ścieżka aplikacji ocenia wykonalność i opłacalność wariantu na podstawie jawnych danych. Demonstracja może używać danych przykładowych; rzeczywiste dane można dostarczyć ręcznie. | Poprawny model nie potwierdza popytu ani rentowności nieotwartego zakładu. Wynik „nie otwierać przy tych założeniach” jest pełnoprawnym rezultatem. |

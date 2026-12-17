@@ -2,13 +2,34 @@
 
 # Indeks dokumentacji
 
+- [Uruchom aplikację lokalnie](../README.md#uruchomienie-lokalne) — konfiguracja, dostępne moduły i start. Zobacz też [polecenia testowe i skrypty](#commands).
+- [Znajdź regułę, która rozstrzyga zachowanie](#reading-route-and-authority) — prześledź skalowanie receptury od zadania do przykładu.
+- [Wybierz zadanie do realizacji](projects/README.md) — zakres i stan prac.
+- [Sprawdź wyniki weryfikacji](#verification-results) — wykonane próby i odsyłacze do raportów.
+
+<a id="docs-map"></a>
+
+## Mapa dokumentacji
+
+[![Otwórz klikalną mapę lektury: otwarcie piekarni, rozwój firmy i praca nad aplikacją.](diagrams/documentation-map.svg)](diagrams/documentation-map.svg?raw=true)
+
+Strzałki pokazują, dokąd zajrzeć po odpowiedź. [Otwórz klikalną mapę](diagrams/documentation-map.svg?raw=true) i wybierz dokument albo skorzystaj z odsyłaczy poniżej.
+
+- **Otwarcie piekarni:** wypełnij [kartę wariantu otwarcia](business/investment-case.md), wybierz [próby do wykonania](kopczyk-evidence.md#próba-otwarcia) i sprawdź, [co już zweryfikowano na danych syntetycznych](kopiecos-stan-i-kryteria.md#co-już-sprawdzono-w-aplikacji).
+- **Rozwój firmy:** zacznij od [mapy rozwoju firmy](company-roadmap.md). [Kryteria kamieni milowych](company-milestones.md) mówią, co trzeba wykazać, a [plan produktu](product-plan.md) opisuje zakres aplikacji.
+- **Praca nad aplikacją:** wróć do [menu indeksu](#documentation-index), wybierz zadanie z [rejestru zadań](projects/README.md) i sprawdź jego reguły w [specyfikacjach funkcjonalnych](specs/README.md#capability-registry).
+
 Zacznij od [portfela produktów](product-plan.md): MVP-0 obejmuje receptury, MVP-1 łączy je z jednym wąsko zdefiniowanym scenariuszem inwestycyjnym, a MVP-2 pozwala porównywać warianty z różnymi produktami. Prace nad działalnością operacyjną i rozwojem to odrębne projekty, które można podjąć później, bez obowiązku wydawania ich w ustalonej kolejności. W pierwszym scenariuszu można wykorzystać ręczne pomiary z udokumentowanym źródłem, nawet bez kompletnego systemu rejestracji produkcji.
 
 <a id="reading-route-and-authority"></a>
 
 ## Kolejność lektury i dokumenty rozstrzygające
 
-Od portfela przejdź do [zadania w repozytorium](projects/README.md) o określonym zakresie, potem do [wiążącej specyfikacji funkcjonalnej](specs/README.md#capability-registry) i wskazanych w niej REQ/AC, a następnie do odpowiedniej [decyzji](decisions.md) i zasad. Na końcu sięgnij po przykłady. Na przykład [TASK-REC-005](projects/recipes.md#task-rec-005) wskazuje przebieg skalowania receptury, [REC-REQ-002](specs/recipes.md#rec-req-002) określa regułę obliczeń, a [REC-AC-010](specs/recipes.md#rec-ac-010) podaje konkretne wyniki. Przed implementacją sprawdź zależności zadania i ograniczenie wynikające z DEC-001.
+Od portfela przejdź do [zadania w repozytorium](projects/README.md), następnie do [wiążącej specyfikacji](specs/README.md#capability-registry), obowiązujących decyzji i zasad. Przykład: **jak sprawdzić wynik skalowania receptury?**
+
+1. [TASK-REC-005](projects/recipes.md#task-rec-005) wskazuje zakres pracy, zależności i stan realizacji.
+2. [REC-REQ-002](specs/recipes.md#rec-req-002) określa regułę obliczeń. [DEC-001](decisions.md#dec-001) ustala dopuszczalną dokładność.
+3. [REC-AC-010](specs/recipes.md#rec-ac-010) podaje przykładowe oczekiwane wyniki.
 
 Specyfikacje funkcjonalne określają reguły biznesowe i zachowanie interfejsu. Stan realizacji śledź wyłącznie w sekcjach zadań projektowych; portfel i indeksy nie powielają tych informacji. Zgłoszenia w GitHub i [archiwum źródeł](migrations/spec-library/source-baseline.json) dokumentują jedynie pochodzenie ustaleń. [Zestawienie migracji](migrations/spec-library/coverage.md) wskazuje, dokąd przeniesiono materiał. Za [wycofanie starych materiałów](migrations/spec-library/retirement.md) po scaleniu zmian odpowiada osoba zlecająca; ta czynność nie oznacza ukończenia funkcji. Ani gotowa dokumentacja, ani demonstracja na danych syntetycznych nie potwierdzają implementacji czy zgody na użycie rzeczywistych danych.
 
@@ -62,7 +83,16 @@ Otwórz chroniony obszar roboczy bezpośrednio lub wybierz **Zaloguj się** w na
 
 Obszar powiązanych scenariuszy inwestycyjnych znajduje się pod adresem `/investment-scenarios`, a zapisana historia pod `/investment-scenarios/[scenarioKey]`. Właściciela scenariusza wyznacza obecnie przypisanie administratora do właściciela opisane w [architekturze implementacji](architecture/investment-scenarios.md). `npm run test:integration` uruchamia oba odizolowane zestawy testów bazodanowych: dla receptur i dla scenariuszy. `npm run test:scenarios` uruchamia tylko drugi zestaw. Po zbudowaniu aplikacji `npm run test:scenarios:production` sprawdza uwierzytelnione akcje scenariuszy i filtrowanie dostępu REST według właściciela, korzystając z własnej tymczasowej bazy z danymi syntetycznymi. [Wyniki lokalnej weryfikacji MVP-1](verification/mvp-one.md) wskazują, co sprawdzono i które warunki wdrożenia musi jeszcze spełnić osoba zlecająca.
 
-MVP-2 dodaje wersjonowane dane wejściowe dotyczące tygodnia, miesiąca i nakładów oraz historię przypiętą do konkretnej wersji pod `/investment-scenarios/comparisons/[comparisonKey]`. Podstawowy test scenariuszy faktycznie zapisuje, ponownie otwiera, przelicza i porównuje scenariusze v2. Sprawdza wynik 120000 PLN / 2000 PLN spełniające kryteria = 60 miesięcy, zachowanie informacji o brakującej kwocie czynszu, ponowienia przypięte do tej samej wersji oraz odmowy dostępu przez akcje i REST. [Wyniki weryfikacji MVP-2](verification/mvp-two.md) odróżniają wykonane testy wybranych funkcji od oczekujących kontroli na zbudowanym serwerze i w przeglądarce. Aby [pozostawić lokalny serwer do kontroli w przeglądarce](architecture/investment-scenarios.md#verification-commands), użyj portu 3198 na interfejsie pętli zwrotnej i jawnie ustaw jednorazowe `SMOKE_PASSWORD`. Nie umieszczaj danych logowania w udostępnianych materiałach. Ani dane testowe, ani przygotowany skrypt nie dowodzą, że test wykonano.
+<a id="verification-results"></a>
+
+## Wyniki weryfikacji
+
+- [Receptury: publikacja, historia i skalowanie](verification/mvp-zero.md).
+- [Jeden wariant otwarcia: harmonogram i rachunek dnia](verification/mvp-one.md).
+- [Porównanie wariantów: próby na zbudowanym serwerze i w przeglądarce](verification/mvp-two.md#integrated-caller-verification--2026-11-27). Na danych syntetycznych odtworzono **60 miesięcy prostego zwrotu** oraz wariant z **niezweryfikowanym zwrotem z powodu braku czynszu**. Wynik nie zatwierdza użycia danych rzeczywistych.
+- [Pozostałe raporty według modułu](../README.md#przewodnik-po-modułach).
+
+MVP-2 dodaje wersjonowane dane wejściowe dotyczące tygodnia, miesiąca i nakładów oraz historię przypiętą do wersji pod `/investment-scenarios/comparisons/[comparisonKey]`. Aby [pozostawić lokalny serwer do kontroli w przeglądarce](architecture/investment-scenarios.md#verification-commands), użyj portu 3198 na interfejsie pętli zwrotnej i jawnie ustaw jednorazowe `SMOKE_PASSWORD`. Nie umieszczaj danych logowania w udostępnianych materiałach.
 
 <a id="engineering-guidance"></a>
 

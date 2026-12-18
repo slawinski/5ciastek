@@ -5,14 +5,17 @@ import { z } from 'zod';
 import { snapshotSchema } from '../recipes/schema';
 import { bakingProfileSchema } from '../recipes/baking-profile';
 import { permitsBatch, permitsWrite, recorderDenied, recorderUnavailable, withRecorderRequest } from './access';
+import { boardDay } from './board-date';
 import { canonicalRecorderIntent, prepareRecorderCommand } from './commands';
-import { projectRecorder, type BatchCard, type RecorderScope } from './projection';
+import { isTerminal, projectRecorder, type BatchCard, type RecorderScope } from './projection';
 import { committedGroupSchema, RECORDER_VERSION, recorderCommandSchema, recorderEventCount, recorderIdSchema, storedEventSchema,
   type CommittedGroup, type StoredEvent } from './schema';
 
 const query = (req: PayloadRequest) => ({ req, overrideAccess: false, depth: 0 } as const);
 const whereScope = ({ siteId, batchId }: RecorderScope): Where => ({ siteId: { equals: siteId },
   ...(batchId === undefined ? {} : { batchId: { equals: batchId } }) });
+const inScope = (scope: RecorderScope, row: Required<RecorderScope>) => row.siteId === scope.siteId
+  && (scope.batchId === undefined || row.batchId === scope.batchId);
 const fingerprintPattern = new RegExp(`^${RECORDER_VERSION}:[a-f0-9]{64}$`);
 
 async function loadBakingProfile(req: PayloadRequest, card: BatchCard) {
@@ -37,6 +40,7 @@ async function loadHistory(req: PayloadRequest, scope: RecorderScope, asOf: stri
   // Sequential calls keep one request and one dedicated connection throughout the read.
   const { docs: groups } = await req.payload.find({ collection: 'production-record-groups', ...opts, sort: 'firstSequence' });
   const { docs: events } = await req.payload.find({ collection: 'production-record-events', ...opts, sort: 'sequence' });
+  if (!groups.every(row => inScope(scope, row)) || !events.every(row => inScope(scope, row))) throw recorderUnavailable();
   const byGroup = new Map<number, StoredEvent[]>();
   for (const row of events) {
     const body = storedEventSchema.parse(row.body);
@@ -62,7 +66,7 @@ async function loadHistory(req: PayloadRequest, scope: RecorderScope, asOf: stri
     return group;
   });
   if (byGroup.size) throw recorderUnavailable();
-  return { projection: projectRecorder(scope, complete, asOf), receipts };
+  return { projection: projectRecorder(scope, complete, asOf), receipts, complete };
 }
 
 async function sitePosition(req: PayloadRequest, siteId: string) {
@@ -75,29 +79,88 @@ function cardView({ history, ...card }: BatchCard) {
   return { ...card, history: history.map(({ sequence: _sequence, actorId: _actorId, ...event }) => event) };
 }
 
+async function loadScopedHistory({ req, site, grant, actor }: Parameters<Parameters<typeof withRecorderRequest>[3]>[0],
+  asOf: string, batchId?: string) {
+  const siteId = site.id;
+  const lastCompletePosition = await sitePosition(req, siteId);
+  const scopes = batchId === undefined && grant.batchIds
+    ? [...new Set(grant.batchIds)].map(id => ({ siteId, batchId: id })) : [{ siteId, batchId }];
+  const histories = [];
+  for (const scope of scopes) {
+    const history = await loadHistory(req, scope, asOf);
+    if (history.projection.lastSequence > lastCompletePosition ||
+      (scope.batchId === undefined && history.projection.lastSequence !== lastCompletePosition)) throw recorderUnavailable();
+    histories.push(history);
+  }
+  return { histories, readPoint: { schemaVersion: RECORDER_VERSION, siteId, batchId: batchId ?? null,
+    accountId: actor.id, role: grant.role, batchIds: grant.batchIds ?? null, lastCompletePosition } };
+}
+
+function replayDay(siteId: string, groups: CommittedGroup[], end: number, asOf: string) {
+  const byBatch = new Map<string, CommittedGroup[]>();
+  const excluded = new Set<string>();
+  // The group schema guarantees a common occurredAt for all events in a command.
+  for (const group of groups) {
+    if (Date.parse(group.events[0].occurredAt) >= end) {
+      excluded.add(group.batchId);
+      continue;
+    }
+    if (excluded.has(group.batchId)) throw recorderUnavailable();
+    const prefix = byBatch.get(group.batchId) ?? [];
+    prefix.push(group);
+    byBatch.set(group.batchId, prefix);
+  }
+  // Each prefix retains its original site sequences, including gaps for other batches.
+  return [...byBatch].flatMap(([batchId, prefix]) => projectRecorder({ siteId, batchId }, prefix, asOf).batches);
+}
+
+export async function readProductionBoard(headers: Headers, siteId: string, date?: unknown) {
+  return withRecorderRequest(headers, siteId, false, async entry => {
+    const now = new Date().toISOString();
+    const day = boardDay(date, now);
+    if (!day) throw new APIError('Wybierz poprawną datę, nie późniejszą niż dzisiaj.', 400);
+    const { histories, readPoint } = await loadScopedHistory(entry, now);
+    const asOf = day.historical ? new Date(day.end - 1).toISOString() : now;
+    const cards = histories.flatMap(({ projection, complete }) => day.historical
+      ? replayDay(siteId, complete, day.end, asOf) : projection.batches);
+    const open = [], closed = [];
+    for (const card of cards) {
+      const last = card.history.at(-1);
+      const closedAt = last && isTerminal(last) ? last.occurredAt : null;
+      if (closedAt && (Date.parse(closedAt) < day.start || Date.parse(closedAt) >= day.end)) continue;
+      const running = card.activities.filter(activity => activity.status === 'active');
+      const current = running.find(activity => activity.kind === 'phase') ?? running[0];
+      const tile = { batchId: card.batchId, status: card.status, label: card.plan.publication.label,
+        plannedPieces: card.plan.plannedPieces, closedAt, current: current ? { name: current.name,
+          startedAt: current.startedAt, segmentStartedAt: current.segments.at(-1)!.startedAt } : null };
+      if (closedAt) closed.push({ ...tile, closedAt });
+      else open.push(tile);
+    }
+    closed.sort((a, b) => Date.parse(b.closedAt) - Date.parse(a.closedAt));
+    return { view: { date: day.date, today: day.today, historical: day.historical, asOf,
+      site: { id: entry.site.id, label: entry.site.label },
+      canWrite: !day.historical && permitsWrite(entry.grant) && !entry.grant.batchIds,
+      batches: [...open, ...closed] }, readPoint };
+  });
+}
+
+export type ProductionBoardView = Awaited<ReturnType<typeof readProductionBoard>>['view'];
+
 /** Server read model. Pass only `view` across the client boundary; readPoint is not an input. */
 export async function readProductionRecords(headers: Headers, siteId: string, batchId?: string) {
-  return withRecorderRequest(headers, siteId, false, async ({ req, site, grant, actor }) => {
+  return withRecorderRequest(headers, siteId, false, async entry => {
+    const { req, site, grant } = entry;
     if (batchId !== undefined && (!recorderIdSchema.safeParse(batchId).success || !permitsBatch(grant, batchId))) throw recorderDenied();
     const asOf = new Date().toISOString();
-    const lastCompletePosition = await sitePosition(req, siteId);
-    const scopes = batchId === undefined && grant.batchIds
-      ? [...new Set(grant.batchIds)].map(id => ({ siteId, batchId: id })) : [{ siteId, batchId }];
-    const cards: BatchCard[] = [];
-    for (const scope of scopes) {
-      const { projection } = await loadHistory(req, scope, asOf);
-      if (projection.lastSequence > lastCompletePosition ||
-        (scope.batchId === undefined && projection.lastSequence !== lastCompletePosition)) throw recorderUnavailable();
-      cards.push(...projection.batches);
-    }
+    const { histories, readPoint } = await loadScopedHistory(entry, asOf, batchId);
+    const cards = histories.flatMap(({ projection }) => projection.batches);
     if (batchId !== undefined && !cards.length) throw recorderDenied();
     const bakingProfilePreview = batchId === undefined ? undefined : await loadBakingProfile(req, cards[0]);
     return {
       view: { schemaVersion: RECORDER_VERSION, asOf, synthetic: true as const,
         site: { id: site.id, label: site.label }, canWrite: permitsWrite(grant), batches: cards.map(cardView),
         ...(bakingProfilePreview ? { bakingProfilePreview } : {}) },
-      readPoint: { schemaVersion: RECORDER_VERSION, siteId, batchId: batchId ?? null,
-        accountId: actor.id, role: grant.role, batchIds: grant.batchIds ?? null, lastCompletePosition },
+      readPoint,
     };
   });
 }

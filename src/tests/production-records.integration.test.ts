@@ -33,7 +33,7 @@ test('owned SQLite migrates and stores complete scoped production commands', asy
     await chmod(join(directory, 'smoke.db'), 0o600);
     const config = (await import('@/payload.config')).default;
     const payload = await getPayload({ config });
-    const { readProductionRecords, saveProductionRecord } = await import('@/features/production-records/service');
+    const { readProductionBoard, readProductionRecords, saveProductionRecord } = await import('@/features/production-records/service');
     const client = createClient({ url: target });
     try {
       await t.test('fresh migration installs both ledger tables', async () => {
@@ -582,6 +582,60 @@ test('owned SQLite migrates and stores complete scoped production commands', asy
           await assert.rejects(save({ ...note, ...envelope('profile-late-note') }), status(409));
           assert.equal((await read()).view.batches[0].activities.find(run => run.activityRunId === activity.activityRunId)?.bakingProfile?.revision, 2);
         } finally { process.env.PRODUCTION_RECORDS_GRANTS = grants; }
+      });
+      await t.test('reconstructs Warsaw days by occurrence, with scoped reads and no ledger changes', async () => {
+        const batchId = 'calendar-bread';
+        let receipt = await save({ ...create(batchId, 'calendar-start'), kind: 'start_guided_batch', occurredAt: '2025-12-10T08:00:00+01:00' });
+        const advance = async (kind: 'advance_guided' | 'retard_batch' | 'resume_guided_batch' | 'complete_guided_batch', occurredAt: string) => {
+          receipt = await save({ batchId, requestKey: randomUUID(), expectedRevision: receipt.batchRevision, kind, occurredAt, payload: {} });
+        };
+        const { plan } = (await read(batchId)).view.batches[0];
+        for (let i = 1; i < plan.guidedStages!.length; i++) await advance('advance_guided', '2025-12-10T09:00:00+01:00');
+        await advance('retard_batch', '2025-12-10T10:00:00+01:00');
+        await save({ ...create('calendar-discard', 'calendar-discard'), occurredAt: '2025-12-11T09:00:00+01:00' });
+        await save({ ...create('calendar-rolls', 'calendar-rolls'), occurredAt: '2025-12-11T12:00:00+01:00' });
+        await save({ ...key('calendar-rolls', 1, '08:00'), kind: 'finish_batch', occurredAt: '2025-12-11T23:59:59.999+01:00', payload: { usable: 20 } });
+        await advance('resume_guided_batch', '2025-12-12T00:00:00+01:00');
+        await advance('advance_guided', '2025-12-12T01:00:00+01:00');
+        await advance('complete_guided_batch', '2025-12-12T02:00:00+01:00');
+        await save({ ...key('calendar-discard', 1, '08:00'), kind: 'discard_batch', occurredAt: '2025-12-11T11:00:00+01:00', payload: { reason: 'Próba' } });
+
+        const before = await ledger();
+        const thursday = await readProductionBoard(operatorHeaders, site, '2025-12-11');
+        assert.deepEqual(thursday.view.batches.map(({ batchId, status }) => [batchId, status]), [
+          ['calendar-bread', 'retarded'], ['calendar-rolls', 'finished'], ['calendar-discard', 'discarded'],
+        ]);
+        assert.equal(thursday.view.canWrite, false);
+        assert.ok(!('history' in thursday.view.batches[0]) && !('plan' in thursday.view.batches[0]));
+        const friday = await readProductionBoard(operatorHeaders, site, '2025-12-12');
+        assert.deepEqual(friday.view.batches.map(batch => batch.batchId), ['calendar-bread']);
+        assert.equal(friday.view.batches[0].closedAt, '2025-12-12T02:00:00+01:00');
+        const today = await readProductionBoard(operatorHeaders, site);
+        assert.equal(today.view.canWrite, true);
+        assert.ok(!today.view.batches.some(batch => batch.batchId.startsWith('calendar-')));
+        assert.equal(thursday.readPoint.lastCompletePosition, today.readPoint.lastCompletePosition);
+        assert.equal((await read(batchId)).view.batches[0].status, 'finished');
+        assert.deepEqual((await readProductionBoard(viewerHeaders, site, '2025-12-11')).view.batches, []);
+        await assert.rejects(readProductionBoard(viewerHeaders, other, 'invalid'), status(403));
+        await assert.rejects(readProductionBoard(operatorHeaders, site, '2025-02-29'), status(400));
+        assert.deepEqual(await ledger(), before);
+      });
+
+      await t.test('rejects a non-prefix day and validates even source groups after the cutoff', async () => {
+        const batchId = 'calendar-late';
+        await save({ ...create(batchId, 'calendar-late'), occurredAt: '2025-12-10T08:00:00+01:00' });
+        await save({ ...start(batchId, 'calendar-phase'), occurredAt: '2025-12-12T08:00:00+01:00' });
+        await save({ ...key(batchId, 2, '08:00'), kind: 'record_measurement', occurredAt: '2025-12-11T08:00:00+01:00', payload: { kind: 'temperature', value: '21' } });
+        await assert.rejects(readProductionBoard(operatorHeaders, site, '2025-12-11'), status(503));
+        assert.equal((await read(batchId)).view.batches[0].status, 'active');
+        // A restricted viewer does not compute history for this batch at all.
+        assert.deepEqual((await readProductionBoard(viewerHeaders, site, '2025-12-11')).view.batches, []);
+
+        // Remove a structurally valid suffix group and its event, leaving a gap in the batch/site replay.
+        await client.execute({ sql: 'DELETE FROM production_record_events WHERE site_id = ? AND batch_id = ? AND sequence = (SELECT first_sequence FROM production_record_groups WHERE site_id = ? AND batch_id = ? AND batch_revision = 2)', args: [site, batchId, site, batchId] });
+        await client.execute({ sql: 'DELETE FROM production_record_groups WHERE site_id = ? AND batch_id = ? AND batch_revision = 2', args: [site, batchId] });
+        await assert.rejects(readProductionBoard(operatorHeaders, site, '2025-12-10'), status(503));
+        assert.deepEqual((await readProductionBoard(viewerHeaders, site, '2025-12-10')).view.batches, []);
       });
     } finally { client.close(); await payload.destroy(); }
   } finally {

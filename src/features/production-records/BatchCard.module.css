@@ -107,6 +107,7 @@
 .ticketMetrics { padding-block-start: .375rem; border-block-start: 2px dotted var(--color-black); }
 .emptyLane { margin: 0; padding: .75rem; }
 .listActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.calendarForm { display: flex; flex-wrap: wrap; align-items: end; }
 .ticket a.tileLink, .listActions a.newBatchLink {
   justify-content: center;
   gap: .375rem;

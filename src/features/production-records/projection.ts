@@ -14,7 +14,7 @@ type BatchState = {
   siteId: string; batchId: string; revision: number; plan: FrozenPlan; history: StoredEvent[]; runs: Map<string, ActivityRun>;
 };
 
-function isTerminal(event: StoredEvent | undefined) {
+export function isTerminal(event: StoredEvent | undefined) {
   return event?.type === 'batch_finished' || event?.type === 'batch_discarded' || event?.type === 'guided_batch_completed';
 }
 
@@ -179,7 +179,8 @@ function renderBatch({ runs, ...batch }: BatchState, asOfMs: number) {
       elapsedMinutes, closedPersonMinutes: closedLaborMs / 60000 };
   });
   const terminal = batch.history.at(-1);
-  const status = terminal?.type === 'batch_retarded' ? 'retarded' : terminal?.type === 'batch_finished' || terminal?.type === 'guided_batch_completed' ? 'finished' : terminal?.type === 'batch_discarded' ? 'discarded'
+  const status: 'retarded' | 'finished' | 'discarded' | 'unstarted' | 'active' | 'idle' =
+    terminal?.type === 'batch_retarded' ? 'retarded' : terminal?.type === 'batch_finished' || terminal?.type === 'guided_batch_completed' ? 'finished' : terminal?.type === 'batch_discarded' ? 'discarded'
     : activities.length === 0 ? 'unstarted' : activities.some(run => run.status === 'active') ? 'active' : 'idle';
   const stages = batch.plan.guidedStages;
   const counts = stages ? guidedCounts(batch.history) : null;

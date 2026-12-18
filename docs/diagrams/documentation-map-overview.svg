@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="142" viewBox="0 0 540 142" role="img" aria-labelledby="title" aria-describedby="desc" xml:lang="pl">
+  <title id="title">Mapa dokumentacji KopiecOS</title>
+  <desc id="desc">Trzy ścieżki lektury: otwarcie piekarni, rozwój firmy i praca nad aplikacją.</desc>
+  <rect x="1" y="1" width="538" height="140" rx="8" fill="#fffdf6" stroke="#c8c8b9"/>
+  <path d="M270 50V61H98V76 M270 61V76 M270 61H442V76" fill="none" stroke="#687567" stroke-width="2"/>
+  <path d="M93 72H103L98 79Z M265 72H275L270 79Z M437 72H447L442 79Z" fill="#687567"/>
+  <rect x="148" y="9" width="244" height="41" rx="5" fill="#2b362b"/>
+  <rect x="16" y="80" width="164" height="49" rx="5" fill="#f6eedb" stroke="#a4aa9c"/>
+  <rect x="188" y="80" width="164" height="49" rx="5" fill="#edf1e4" stroke="#a4aa9c"/>
+  <rect x="360" y="80" width="164" height="49" rx="5" fill="#e9eef2" stroke="#a4aa9c"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" fill="#252e25">
+    <text x="270" y="37" font-size="23" fill="#fffdf5">Mapa dokumentacji</text>
+    <g font-size="20">
+      <text x="98" y="101">Otwarcie<tspan x="98" dy="20">piekarni</tspan></text>
+      <text x="270" y="112">Rozwój firmy</text>
+      <text x="442" y="101">Praca nad<tspan x="442" dy="20">aplikacją</tspan></text>
+    </g>
+  </g>
+</svg>

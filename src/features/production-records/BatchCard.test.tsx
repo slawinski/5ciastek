@@ -2,14 +2,16 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import BatchCard from './BatchCard';
+import ProductionBoard from './ProductionBoard';
 import { prepareRecorderCommand } from './commands';
 import { projectRecorder } from './projection';
 import type { RecordRead, RecordWrite } from './record.actions';
 import type { CommittedGroup, RecorderCommand } from './schema';
 import type { Snapshot } from '../recipes/schema';
 
-const { load, save } = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn() }));
+const { load, save, refresh } = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn(), refresh: vi.fn() }));
 vi.mock('./record.actions', () => ({ loadProductionRecordsAction: load, saveProductionRecordAction: save }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 const site = { id: 'sim-a', label: 'Zakład syntetyczny A' };
 const at = (hhmm: string) => `2026-12-08T${hhmm}:00+01:00`;
 const snapshot: Snapshot = { name: 'Chleb syntetyczny', yield: 5, description: 'Próba', process: [{ instruction: 'Test' }],
@@ -17,6 +19,7 @@ const snapshot: Snapshot = { name: 'Chleb syntetyczny', yield: 5, description: '
   totalGrams: '300.000', portionGrams: '60.000', unit: 'g' };
 const plan: RecorderCommand = { kind: 'create_batch', batchId: 'batch-a', requestKey: 'key-create',
   expectedRevision: 0, occurredAt: at('07:55'), payload: { publicationId: '1', plannedPieces: 20 } };
+const board = { date: '2026-12-08', today: '2026-12-08', historical: false, site, canWrite: true, asOf: at('12:15'), batches: [] };
 
 function fixture() {
   const groups: CommittedGroup[] = [];
@@ -82,26 +85,29 @@ it('summarizes completed stages and cold storage using event times, with exact t
 });
 
 it('starts the exact publication and retains one intent when confirmation is lost', async () => {
-  const ledger = fixture();
   save.mockResolvedValue({ ok: false, code: 'unconfirmed', message: 'Nie potwierdzono zapisu.' });
-  render(<BatchCard siteId={site.id} initial={ledger.read()} prefill={{ publicationId: '1', plannedPieces: 20 }} />);
+  const prefill = { publicationId: '1', plannedPieces: 20 };
+  const { rerender } = render(<ProductionBoard view={board} prefill={prefill} />);
   expect(screen.getByText('Żadna partia nie jest teraz w toku.')).toBeTruthy();
   click('Utwórz i rozpocznij partię');
   await screen.findByText('Nie potwierdzono zapisu.');
+  expect(screen.queryByLabelText('Data tablicy')).toBeNull();
+  click('Odśwież potwierdzoną historię');
+  expect(refresh).toHaveBeenCalledOnce();
+  rerender(<ProductionBoard view={{ ...board, asOf: at('12:16') }} prefill={prefill} />);
   click('Ponów ten sam start');
   expect(save.mock.calls[0][1]).toMatchObject({ kind: 'start_guided_batch', payload: { publicationId: '1', plannedPieces: 20 } });
   expect(save.mock.calls[1][1]).toEqual(save.mock.calls[0][1]);
 });
 
 it('puts running batches before closed batches and links to the current stage', () => {
-  const ledger = fixture();
-  ledger.commit({ ...plan, batchId: 'finished' });
-  ledger.commit({ ...plan, batchId: 'finished', kind: 'finish_batch', expectedRevision: 1, occurredAt: at('09:00'), payload: { usable: 15 } });
-  ledger.commit(plan);
-  ledger.commit(start());
-  render(<BatchCard siteId={site.id} initial={ledger.read()} />);
+  render(<ProductionBoard view={{ ...board, batches: [
+    { batchId: 'finished', status: 'finished', label: snapshot.name, plannedPieces: 20, closedAt: at('09:00'), current: null },
+    { batchId: plan.batchId, status: 'active', label: snapshot.name, plannedPieces: 20, closedAt: null,
+      current: { name: 'Autoliza', startedAt: at('08:00'), segmentStartedAt: at('08:00') } },
+  ] }} />);
   const running = screen.getByRole('region', { name: /Trwające partie/ });
-  const archived = screen.getByRole('region', { name: /Zakończone i odrzucone/ });
+  const archived = screen.getByRole('region', { name: /Zamknięte dzisiaj/ });
   expect(running.compareDocumentPosition(archived) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(running).getByText('Autoliza')).toBeTruthy();
   expect(within(running).getByRole('link', { name: /Wróć do partii/ }).getAttribute('href')).toBe(`/production-records/${site.id}/${plan.batchId}`);
@@ -110,13 +116,34 @@ it('puts running batches before closed batches and links to the current stage', 
 });
 
 it('prefills the exact publication and count only in a writable list', () => {
-  const ledger = fixture();
   const prefill = { publicationId: '37', plannedPieces: 15 };
-  const mounted = render(<BatchCard siteId={site.id} initial={ledger.read()} prefill={prefill} />);
+  const mounted = render(<ProductionBoard view={board} prefill={prefill} />);
   expect(screen.getByRole('button', { name: 'Utwórz i rozpocznij partię' })).toBeTruthy();
   mounted.unmount();
-  render(<BatchCard siteId={site.id} initial={ledger.read(false)} prefill={prefill} />);
+  render(<ProductionBoard view={{ ...board, canWrite: false }} prefill={prefill} />);
   expect(screen.queryByRole('button', { name: 'Utwórz i rozpocznij partię' })).toBeNull();
+  expect(save).not.toHaveBeenCalled();
+});
+
+it('freezes historical elapsed time, keeps the site in the date form and labels the live card', () => {
+  vi.useFakeTimers();
+  render(<ProductionBoard prefill={{ publicationId: '1', plannedPieces: 20 }} view={{
+    ...board, historical: true, canWrite: false, date: '2026-12-07', asOf: '2026-12-07T22:59:59.999Z',
+    batches: [{ batchId: plan.batchId, status: 'active', label: snapshot.name, plannedPieces: 20, closedAt: null,
+      current: { name: 'Autoliza', startedAt: '2026-12-07T23:59:30+01:00', segmentStartedAt: '2026-12-07T23:59:30+01:00' } }],
+  }} />);
+  const input = screen.getByLabelText<HTMLInputElement>('Data tablicy');
+  expect(input.value).toBe('2026-12-07');
+  expect(input.max).toBe('2026-12-08');
+  expect(input.form?.method).toBe('get');
+  expect(new FormData(input.form!).get('site')).toBe(site.id);
+  expect(screen.getByRole('link', { name: 'Wróć do dzisiaj' }).getAttribute('href')).toBe(`/production-records?site=${site.id}`);
+  expect(screen.getByRole('link', { name: /Otwórz bieżącą kartę/ }).getAttribute('href')).toBe(`/production-records/${site.id}/${plan.batchId}`);
+  expect(screen.queryByRole('button', { name: 'Utwórz i rozpocznij partię' })).toBeNull();
+  expect(screen.queryByRole('link', { name: /Wybierz recepturę/ })).toBeNull();
+  expect(screen.getByText('0 min 29 s')).toBeTruthy();
+  act(() => vi.advanceTimersByTime(3_000));
+  expect(screen.getByText('0 min 29 s')).toBeTruthy();
   expect(save).not.toHaveBeenCalled();
 });
 

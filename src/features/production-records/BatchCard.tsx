@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Button from '@/components/Button';
-import GuidedStart from './GuidedStart';
+import ElapsedTime, { formatDuration } from './ElapsedTime';
 import { afterRetarder, isBulkFermentation } from './guided-stages';
 import type { BakingProfile } from '../recipes/baking-profile';
 import BakingProfileSettings from '../recipes/components/BakingProfileSettings';
@@ -11,7 +11,6 @@ import { PageLayout } from '@/components/PageLayout';
 import { loadProductionRecordsAction, saveProductionRecordAction, type RecordRead } from './record.actions';
 import { recorderCommandSchema, type RecorderCommand } from './schema';
 import type { ProductionRecordReceipt } from './service';
-import { batchStartHref, type BatchStart } from './start-handoff';
 import styles from './BatchCard.module.css';
 
 type View = Extract<RecordRead, { ok: true }>['view'];
@@ -23,7 +22,6 @@ type MeasurementKind = Extract<RecorderCommand, { kind: 'record_measurement' }>[
 
 const root = '/production-records';
 const listHref = (siteId: string) => `${root}?${new URLSearchParams({ site: siteId })}`;
-const cardHref = (siteId: string, batchId: string) => `${root}/${encodeURIComponent(siteId)}/${encodeURIComponent(batchId)}`;
 const commands = { create_batch: 'Utwórz partię', start_activity: 'Rozpocznij aktywność', stop_activity: 'Zakończ aktywność',
   transition_phase: 'Przejdź do następnego etapu', change_worker_count: 'Zmień liczbę osób',
   record_measurement: 'Zapisz pomiar', finish_batch: 'Rozlicz partię', discard_batch: 'Odrzuć partię',
@@ -49,24 +47,6 @@ const decimal = (value: string) => value.replace('.', ',');
 
 function Clock({ at }: { at: string }) {
   return <time dateTime={at}>{clock.format(new Date(at))}</time>;
-}
-
-function formatDuration(value: number) {
-  const whole = Math.floor(value);
-  if (!whole) return value > 0 ? '< 1 min' : '0 min';
-  const hours = Math.floor(whole / 60);
-  return hours ? `${hours} godz.${whole % 60 ? ` ${whole % 60} min` : ''}` : `${whole} min`;
-}
-
-function ElapsedTime({ startedAt, asOf, minimum = 0 }: { startedAt: string; asOf: number; minimum?: number }) {
-  const [offset, setOffset] = useState(0);
-  useEffect(() => {
-    const mountedAt = Date.now();
-    const interval = setInterval(() => setOffset(Math.max(0, Date.now() - mountedAt)), 1_000);
-    return () => clearInterval(interval);
-  }, []);
-  const seconds = Math.max(0, Math.floor((Math.max(asOf + offset, minimum) - Date.parse(startedAt)) / 1_000));
-  return <span>{seconds >= 3_600 ? formatDuration(seconds / 60) : `${Math.floor(seconds / 60)} min ${seconds % 60} s`}</span>;
 }
 
 function RunningTime({ activity, asOf }: { activity: Activity; asOf: string }) {
@@ -192,39 +172,6 @@ function GuidedBatch({ card, asOf, cold, canWrite, disabled, submit, bakingProfi
       </div>}
     </>}
   </section>;
-}
-
-function BatchOverview({ view, siteId }: { view: View; siteId: string }) {
-  const active = view.batches.filter(batch => batch.status === 'active');
-  const cold = view.batches.filter(batch => batch.status === 'retarded');
-  const waiting = view.batches.filter(batch => batch.status === 'idle' || batch.status === 'unstarted');
-  const archived = view.batches.filter(closed);
-  const groups = [
-    { key: 'active', title: 'Trwające partie', batches: active, empty: 'Żadna partia nie jest teraz w toku.' },
-    { key: 'cold', title: 'W retarderze', batches: cold, empty: 'Żadna partia nie jest w retarderze.' },
-    { key: 'waiting', title: 'Do rozpoczęcia lub wznowienia', batches: waiting, empty: 'Brak partii do rozpoczęcia lub wznowienia.' },
-    { key: 'history', title: 'Zakończone i odrzucone', batches: archived, empty: 'Brak zakończonych lub odrzuconych partii.' },
-  ];
-  return <div className={styles.batchOverview}>
-    {groups.map(group => <section className={styles.lane} data-lane={group.key} key={group.key} aria-labelledby={`batches-${group.key}`}>
-      <h3 className={styles.laneHeading} id={`batches-${group.key}`}>{group.title} <span className={styles.count}>{group.batches.length}</span></h3>
-      {group.batches.length ? <ul className={styles.tickets}>{group.batches.map(batch => {
-        const running = batch.activities.filter(activity => activity.status === 'active');
-        const current = running.find(activity => activity.kind === 'phase') ?? running[0];
-        const linkLabel = closed(batch) ? 'Zobacz partię' : 'Wróć do partii';
-        return <li className={styles.ticket} key={batch.batchId}>
-          <h4>{batch.plan.publication.label}</h4>
-          <p>{current?.name ?? batchStatus(batch.status)}</p>
-          <p className={styles.ticketMetrics}><strong>{minutes.format(batch.plan.plannedPieces)} szt.</strong> w planie
-            {current && <> · <RunningTime key={view.asOf} activity={current} asOf={view.asOf} /></>}</p>
-          <Link className={styles.tileLink} href={cardHref(siteId, batch.batchId)} prefetch={false}
-            aria-label={`${linkLabel}: ${batch.plan.publication.label} (${batch.batchId})`}>
-            {linkLabel} <span aria-hidden="true">→</span>
-          </Link>
-        </li>;
-      })}</ul> : <p className={styles.emptyLane}>{group.empty}</p>}
-    </section>)}
-  </div>;
 }
 
 function historyLabel(event: Card['history'][number], activityNames: ReadonlyMap<string, string>) {
@@ -463,8 +410,8 @@ async function withDeadline<T>(request: () => Promise<T>) {
   finally { clearTimeout(timer); }
 }
 
-/** A request-scoped list or card. Only an authorized snapshot can replace its confirmed history. */
-export default function BatchCard({ siteId, batchId, initial, prefill }: { siteId: string; batchId?: string; initial: RecordRead; prefill?: BatchStart }) {
+/** Only an authorized snapshot can replace the card's confirmed history. */
+export default function BatchCard({ siteId, batchId, initial }: { siteId: string; batchId: string; initial: RecordRead }) {
   const [read, setRead] = useState(initial);
   const [pending, setPending] = useState<Pending>();
   const [working, setWorking] = useState<'write' | 'read'>();
@@ -474,9 +421,9 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
   const busy = useRef(false);
   const status = useRef<HTMLParagraphElement>(null);
   const view = read.ok ? read.view : undefined;
-  const card = batchId ? view?.batches.find(batch => batch.batchId === batchId) : undefined;
+  const card = view?.batches.find(batch => batch.batchId === batchId);
   const site = view ? `${view.site.label} (${view.site.id})` : siteId;
-  const canWrite = !!view?.canWrite && (!batchId || (!!card && !closed(card)));
+  const canWrite = !!view?.canWrite && !!card && !closed(card);
   const disabled = !!working || !!pending || needsRefresh;
   const submit = (command: RecorderCommand | null) => command ? void run('write', () => write(command)) : setNotice('Sprawdź dane polecenia, w tym format czasu zdarzenia.');
 
@@ -537,21 +484,19 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
   }
 
   const cold = card?.guided ? coldStorage(card) : undefined;
-  return <PageLayout title={batchId ? 'Karta partii' : 'Produkcja'} className={styles.workspace}>
+  return <PageLayout title="Karta partii" className={styles.workspace}>
     <nav className={styles.links} aria-label="Nawigacja rejestru">
-      {batchId && <Link href={listHref(siteId)} prefetch={false}>Lista partii</Link>}
-      <Link href={(prefill && batchStartHref(prefill)) ?? root}
-        prefetch={false}>Wszystkie dostępne zakłady</Link>
+      <Link href={listHref(siteId)} prefetch={false}>Lista partii</Link>
+      <Link href={root} prefetch={false}>Wszystkie dostępne zakłady</Link>
     </nav>
     {!card?.guided && <header className={styles.heading}>
       <p className={styles.badge}>Dane syntetyczne</p>
-      <p>Zakład: <strong>{site}</strong>{batchId && <> · Partia: <strong>{batchId}</strong></>}</p>
+      <p>Zakład: <strong>{site}</strong> · Partia: <strong>{batchId}</strong></p>
       {view && <p>{canWrite ? 'Odczyt i zapis' : 'Tylko odczyt'} · Odczyt z <Clock at={view.asOf} /></p>}
     </header>}
     {(!card?.guided || pending || working || needsRefresh || (notice && notice !== 'Zapis potwierdzony w historii.')) && <div className={styles.panel}>
       <div className={styles.listActions}>
         <Button type="button" disabled={!!working} onClick={() => void run('read', () => refresh(pending))}>Odśwież potwierdzoną historię</Button>
-        {!batchId && canWrite && !prefill && <Link className={styles.newBatchLink} href="/recipes" prefetch={false}>Wybierz recepturę na nową partię <span aria-hidden="true">→</span></Link>}
       </div>
       {working && <p role="status">{working === 'write' ? 'Wysyłanie polecenia…' : 'Odczytywanie historii…'}</p>}
       {!read.ok && !notice && <p role="alert">{read.message}</p>}
@@ -564,8 +509,6 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
         <p>Po przeładowaniu strony najpierw sprawdź historię. Strona sama nie ponawia poleceń.</p>
       </div>}
     </div>}
-    {!batchId && view && !prefill && <BatchOverview view={view} siteId={siteId} />}
-    {!batchId && canWrite && prefill && <GuidedStart siteId={siteId} payload={prefill} className={styles.guidedPrimary} />}
     {card?.guided && view && <>
       <div className={styles.guidedWorkspace}>
         <GuidedBatch card={card} asOf={view.asOf} cold={cold} canWrite={canWrite} disabled={disabled} submit={submit} bakingProfilePreview={view.bakingProfilePreview} />
@@ -596,7 +539,6 @@ export default function BatchCard({ siteId, batchId, initial, prefill }: { siteI
       <CardHistory card={card} />
       <LaborEvidence card={card} />
     </>}
-    {!batchId && view && prefill && <BatchOverview view={view} siteId={siteId} />}
   </PageLayout>;
 }
 

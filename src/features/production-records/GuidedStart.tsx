@@ -1,12 +1,19 @@
 'use client';
 
 import { useRef, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import Button from '@/components/Button';
 import { saveProductionRecordAction } from './record.actions';
 import type { RecorderCommand } from './schema';
 import type { BatchStart } from './start-handoff';
 
 type Start = Extract<RecorderCommand, { kind: 'start_guided_batch' }>;
 type Attempt = { siteId: string; command: Start };
+
+export function RefreshProductionBoard() {
+  const router = useRouter();
+  return <Button type="button" onClick={() => router.refresh()}>Odśwież potwierdzoną historię</Button>;
+}
 
 export default function GuidedStart({ siteId, payload, className, fallback, startLabel = 'Utwórz i rozpocznij partię' }: {
   siteId?: string; payload?: BatchStart; className?: string; fallback?: ReactNode; startLabel?: string;

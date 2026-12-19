@@ -43,3 +43,16 @@
 | EVT-AC-016 | W zbudowanej aplikacji sprawdzono polecenia i historię, zadeklarowany nakład pracy oraz wynik niepotwierdzonego zapisu. Testy jednostkowe i DOM objęły wartości domyślne dla trwającej czynności, walidację nazwanej operacji, ponowienie oczekującego polecenia z tym samym zamiarem, licznik czasu i odmowę odczytu. W U3 sprawdzono w Chromium obsługę klawiaturą i zachowanie widoku użytkownika z prawem odczytu; nie był to pełny audyt dostępności. |
 
 Dla [TASK-ASS-004](../projects/engineering-assurance.md#task-ass-004) znaczenie mają wyłącznie obserwacje z prób syntetycznych dotyczące atomowości, awarii, ponowienia, wyścigu, restartu na tym samym pliku i odtworzenia. Nie zmieniono stanu żadnego odroczonego zadania OBS, MAP ani ASS. P0, P1, mające zastosowanie wymagania P2, przegląd prawny i operacyjny oraz zatwierdzenie CI i wydania pozostają odrębnymi etapami.
+
+## Kalendarz tablicy produkcji — 2026-12-18
+
+Lokalna weryfikacja U1–U3 na gałęzi `feat/kalendarz-produkcji`, bez wydania:
+
+| Sprawdzenie | Wynik |
+|---|---|
+| `npm test -- src/features/production-records src/features/auth` | 39 testów zaliczonych. Granice dni zmiany czasu (23 i 25 godzin), walidacja daty, zamrożony licznik, odnośnik do bieżącej karty i ponowienie zapisu oraz startu. |
+| `NODE_ENV=test node --import tsx --test src/tests/production-records.integration.test.ts` | 18 testów zaliczonych. AE1, trzy typy zamknięć, sortowanie według czasu zajścia, granica północy, zakres zakładu i partii, odrzucenie niepełnego prefiksu i błędnego pełnego źródła, brak zmian w rejestrze po odczytach. |
+| `npm run typecheck`, `npm run lint` | Zaliczono. |
+| Chromium na lokalnym serwerze deweloperskim i izolowanej bazie syntetycznej | Przy 1280 px widok domyślny pokazał starszą otwartą partię i tylko dzisiejsze zamknięcie. Formularz zachował `site` i dodał `date`. W czwartek (2025-12-11) chleb był w retarderze, a bułki w zamknięciach; licznik pozostał na 29 s i nie było kontrolek zapisu. W piątek (2025-12-12) w zamknięciach był tylko chleb, a odnośnik otworzył bieżącą kartę zakończonej partii. Przy 390 px „Wróć do dzisiaj” zachowało zakład i usunęło datę z adresu. Brak przewijania w poziomie przy obu szerokościach; pole i przycisk miały 44 px wysokości. Nieistniejąca data wyświetliła komunikat bez tablicy. |
+
+Nie sprawdzano urządzeń fizycznych ani skali pełnego odczytu. Próba przeglądarkowa nie zastępuje testu zbudowanego wydania.

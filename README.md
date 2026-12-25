@@ -6,12 +6,14 @@ KopiecOS ma pomóc właścicielowi małej piekarni odpowiedzieć na dwa pytania:
 
 ## Zacznij tutaj
 
-- [Jak ocenić otwarcie piekarni?](docs/business/investment-case.md) — dane potrzebne przed podpisaniem najmu lub zakupem pieca.
-- [Co już sprawdzono w aplikacji?](docs/kopiecos-stan-i-kryteria.md#co-już-sprawdzono-w-aplikacji) — wyniki prób syntetycznych i pytania, na które trzeba odpowiedzieć w zakładzie. Zobacz też [przewodnik po modułach](#przewodnik-po-modułach).
-- [Jak zacząć pracę z repozytorium?](docs/index.md) — polecenia lokalne, zadania, specyfikacje i wyniki weryfikacji.
-- [Dokąd zmierza firma?](docs/company-roadmap.md) — pięć decyzji od oceny inwestycji po zastosowania poza piekarnictwem.
+[![Mapa dokumentacji: otwarcie piekarni, rozwój firmy i praca nad aplikacją.](docs/diagrams/documentation-map-overview.svg)](docs/diagrams/documentation-map.svg?raw=true)
 
-Nie wiesz, który dokument otworzyć? [Mapa dokumentacji](docs/index.md#docs-map) pokazuje trzy ścieżki lektury.
+- [Jak ocenić otwarcie piekarni?](docs/business/investment-case.md) — dane potrzebne przed podpisaniem najmu lub zakupem pieca.
+- [Dokąd zmierza firma?](docs/company-roadmap.md) — pięć decyzji od oceny inwestycji po zastosowania poza piekarnictwem.
+- [Jak zacząć pracę z repozytorium?](docs/index.md) — polecenia lokalne, zadania, specyfikacje i wyniki weryfikacji.
+- [Co już sprawdzono w aplikacji?](docs/kopiecos-stan-i-kryteria.md#co-już-sprawdzono-w-aplikacji) — wyniki prób syntetycznych i pytania, na które trzeba odpowiedzieć w zakładzie. Zobacz też [przewodnik po modułach](#przewodnik-po-modułach).
+
+[Otwórz pełną mapę dokumentacji](docs/diagrams/documentation-map.svg?raw=true), aby przejść z grafu do wybranego dokumentu.
 
 Na początek zobacz [dwa wypieki, jeden piec](#przykład-kopczyka-dwa-wypieki-jeden-piec): co zdąży na półkę, gdy obie partie potrzebują tego samego urządzenia?
 

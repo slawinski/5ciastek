@@ -27,7 +27,7 @@
     "test:quality-journal:production": "tsx scripts/quality-journal-smoke.ts",
     "demo:constraint-scheduler": "tsx scripts/constraint-scheduler-demo.ts",
     "demo:connected-scheduler": "tsx scripts/connected-scheduler-demo.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint src scripts",
     "payload": "payload",
     "security": "node scripts/security.mjs && npm audit",
